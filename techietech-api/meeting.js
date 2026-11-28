@@ -145,7 +145,9 @@ ${inAir ? `\nRight now ${nameOf(cur, inAir.who)} is saying (its content): ${inAi
   // leaving: a team member who isn't the host or the one who ends it, after the first few lines, never on the meeting's last line
   const leave = next !== 'user' && !end && o.leave === true && next !== HOST && next !== DANIEL && next !== ender(room) && log.length >= 3;
   // the line in the air closes the meeting (his note 2026-11-20: Amir said "סוגרים" and the floor went back to him): only the ender's
-  const closes = !!inAir && inAir.who === ender(room) && o.closes === true && log.length >= 2;
+  // a line that turns to the visitor never closes it (his note 2026-11-28: Amir asked Shablol a question and the meeting ended) - and
+  // this is only the organizer's guess from the director's summary: round() checks the words actually said before it ends anything
+  const closes = !!inAir && inAir.who === ender(room) && o.closes === true && o.to_visitor !== true && log.length >= 2;
   if (closes) return { next: 'user', cut: false, leave: false, end: false, closes: true, cue: '', why: String(o.why || 'the ender closed the meeting'), ms: r.ms };
   return { next, cut: next !== 'user' && !!inAir && o.cut === true, leave, end, cue: String(o.cue || ''), why: String(o.why || ''), ms: r.ms };
 }
@@ -298,6 +300,19 @@ const stateOf = (M) => Object.fromEntries(STATE.map((k) => [k, M[k] ?? null]));
 const fromState = (s, { cur, key, akey }) => ({ cur: withVisitor(cur, s.visitor || {}, s.all || s.room || []), key, akey, visitor: {}, room: [], all: [], left: [], log: [], run: 0, phrases: {}, hand: false, ended: false, cost: 0, recap: null,
   ...Object.fromEntries(STATE.filter((k) => s[k] != null).map((k) => [k, s[k]])), costBy: s.costBy || { openai: 0, anthropic: 0, unsplit: s.cost || 0 }, next: null });
 
+// does the line as actually said end the meeting? (his note 2026-11-28) - a small call on the real words; when unsure, it goes on
+async function closesReally(M, line) {
+  const sys = 'You read one line said in a work Zoom meeting and tell whether it ends the meeting. Answer JSON only: {"closes": true | false}';
+  const user = `${nameOf(M.cur, line.who)} (who runs the meeting) just said:\n"${line.text}"\n\nDoes this line end the meeting now - a goodbye, "that's it, we're synced, closing", wrapping up and leaving? A line that asks anyone a question or hands someone the floor does not end it - the meeting goes on.`;
+  try {
+    let r = null;
+    if (M.akey) r = await sonnet(M.akey, sys, user).catch(() => null);
+    if (!r) r = await call(M.key, 'direct', sys, [{ role: 'user', content: user }], { max: 100 });
+    spend(M, r);
+    return (r.out || {}).closes === true;
+  } catch (e) { console.error('meeting closes check failed - goes on', e.message); return false; }
+}
+
 async function round(M, emit, opts = {}) {
   const handNow = opts.hand || (async () => M.hand);
   const cost = () => emit({ t: 'cost', usd: Math.round(M.cost * 10000) / 10000 });
@@ -319,7 +334,7 @@ async function round(M, emit, opts = {}) {
       plan = { next: 'user' }; continue;
     }
     const line = { who: plan.next, text: s.text, cut: false };
-    const after = s.after;
+    let after = s.after;
     if (s.cut) {
       const said = cutOff(s.text, s.sent, !!after.forced, s.cutAt);
       if (said !== s.text) { line.cut = true; line.text = said; emit({ t: 'cut', who: line.who, by: after.next, text: said }); }
@@ -332,6 +347,9 @@ async function round(M, emit, opts = {}) {
       M.log.push({ who: line.who, left: true });
       emit({ t: 'left', who: line.who });
     }
+    // the organizer thought this line closes the meeting - it judged a summary before the line existed; the line as said decides
+    // (his note 2026-11-28). Not closing -> the room goes on from the real line
+    if (after.closes && !plan.end && !(await closesReally(M, line))) { after = await organize(M, null); console.log('meeting: the line did not close it - goes on'); }
     cost();
     if (plan.end || after.closes) {   // ended by plan, or the ender's line closed it (the organizer heard it)
       M.ended = true; emit({ t: 'end', who: plan.next });
