@@ -1,0 +1,8 @@
+{
+ "what": "letters that fit on a note, by the longest run of cells (spaces and punctuation counted, two lines at most). Measured by the app session, 2026-11-29: Playpen Sans Hebrew 600, 15 px, at least 95% of real phrases of that length fit. The build checks every phrase in every shape.",
+ "at320": { "1": 5, "2": 17, "3": 31, "4": 46 },
+ "at360": { "1": 5, "2": 21, "3": 39, "4": 54 },
+ "use": "at320",
+ "mix": "most phrases 8-17 and 18-31 letters, a few at up to 5",
+ "rule": "a note's words are always used whole, once, never in part"
+}

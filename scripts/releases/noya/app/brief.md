@@ -1,3 +1,7 @@
+# GATE 1 PASSED (VRM, 2026-11-29) - build the playable draft
+Art sheet `scripts/noya-games/not-precise/art/gate1.jpg`: OK. Seven shapes, loose paper, notes built in code with painted paper texture + a mark per
+kind: OK (the words must stay exact). Letter limits: `app/limits.json`. Draft for the VRM to check first; the VRM sends it to Shlomi.
+
 # SHLOMI'S OK (2026-11-29) - BUILD TO A PLAYABLE DRAFT
 His words: "game concept is ready, is great, but you know, do different shapes and do different wording and things like that. But it's great,
 and you need to fit. And the name is זה לא מדויק לי, or opposite, זה מדויק לי."
