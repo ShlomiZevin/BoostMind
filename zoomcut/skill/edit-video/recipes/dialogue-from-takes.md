@@ -143,8 +143,23 @@ His words: "part of what is funny is her pauses, her head and hand moves and the
 and an end, don't take the silences out of the middle". So every Esther take = one `whole: true` line (he marks the odd
 silence to cut himself). Tighten only BETWEEN takes: skip the selfie second (~1.0 s: she leans back from the phone), end
 ~0.5 s after the last word / move; but some takes START with a wait that is acting (keys, the tissue) - keep it, and then
-the take before ends right after its word so two waits never add up. After Omer the strip goes back to her on her LOOK
-(her clip's first frame, ~0.2 s after his last word), not on her first word. A line he says again at the start of the next
+the take before ends right after its word so two waits never add up. A pause BEFORE AN ANSWER is not one of hers to keep (see the next section). A line he says again at the start of the next
 file = a retake, the later one. Keys and fingers: the `quality` cut-out (hybrid kept blobs of the dark doorway). She walks in
 through HIS real door (left of the frame): mirror the set so its door is on the same side (bg-esther-door-A-left, box x 0).
 The Drop keeps files in the cloud until `POST /api/drop/pull {folder}` - an empty local folder is not "no footage".
+
+## THE TURNS ALWAYS OVERLAP - and it is MEASURED (esther-1, 2026-11-29: "every new video I have to ask for it again")
+His words: "how to make a dialogue: the second one always starts talking over the first. Whether we see the first or the second
+meanwhile is less critical, but the speech must overlap a little." "These are quick replicas - one starts before the other ends."
+What went wrong on esther-1: (1) I put negative `over` numbers so her silent look played before each answer; (2) the
+recogniser's word times are up to 0.5 s EARLY ("אז" 16.50 -> the voice 16.84), so even a planned overlap came out as a gap.
+- `over` = 0.25 s at playback speed on every turn, both ways. Never negative, no beat before an answer, the laugh plays UNDER
+  the answer. A lead / look before a first word goes under the other's last words. A gap only where he asks for one.
+- Before fast_cut: move the first / last word of every line at a turn onto the voice (10 ms loudness: speech = within ~14 dB of the
+  take's peaks; keys and breaths are not speech) in work/words/<take>.json. Cut the line's a / b to ~0.1-0.3 s around it.
+- After the build: measure every turn from the project's own clips (mix each speaker, count the time both are above -27 dB):
+  each must be 0.15-0.35 s. Not from the plan's numbers. The studio's stems can be stale until the editor is open.
+- Two speakers at different levels: balance by the row volumes, measured on the project's audio (not on the phone files).
+- A prop sound that is her melody (the keys): a row of keys-only stretches from her own takes under the other's lines.
+- An AI set: look at it full size for impossible objects before using it (a door with its handle on the hinge side), and
+  never mirror a picture with a clock or writing.
