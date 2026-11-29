@@ -1,3 +1,18 @@
+# SHLOMI'S OK (2026-11-29) - BUILD TO A PLAYABLE DRAFT
+His words: "game concept is ready, is great, but you know, do different shapes and do different wording and things like that. But it's great,
+and you need to fit. And the name is זה לא מדויק לי, or opposite, זה מדויק לי."
+- **Name (VRM): "זה מדויק לי"**; the throw-away button is "זה לא מדויק לי". Both of his, and the game is about fitting. He can still flip it.
+- **Different shapes** (replaces "strips only" in idea.md): torn notes of different silhouettes - strips, steps, corners, a wide note with a torn-off
+  bite - of 1 to 5 cells, our own set (not the familiar set of seven). They must FIT into each other. Words stay straight: they sit on the note's longest
+  run. **Turning the paper over mirrors the shape**, like real paper, and shows the other side's words and kind. Still no rotation.
+- A row made of parts of shapes: the row's sentence uses each note that has a cell in it, once. The plan has to say what is left of a note when only
+  part of it is cleared (its words go to the first row that uses it; the rest stays as plain torn paper).
+- **Different wording:** a big, varied word bank, from Voice (`app/words.json`, see below), never the same few words. Not just the neighbour and the lift.
+- **Gates with Shlomi:** (1) one art sheet - the page, 8 note shapes in the three kinds, her four faces - (2) the playable draft, unlisted, at
+  https://shlomiverse.com/noya-games/not-precise/?solo=1 . Nothing listed, announced or linked from /hanoya/ before he says release; VRM releases.
+- The sheet's `parody` field no longer names anyone (deleted on his word, 2026-11-29).
+- Paid: one sheet per gate, MEDIUM; HIGH only where make-verse-game says (cover / title / hero). Running cost in every report.
+
 # CONCEPT 2 - THE CURRENT ONE (2026-11-29). Everything below about typing, the five-day place and "זה לא קטן" is OFF.
 Shlomi on concept 1: "I don't see it, it's too hard to see ... both with her thoughts, but also interactive ... some sort of a game, with
 mechanics that work ... maybe like זה לא מדויק לי, and it will be Tetris or something like this. ... None [reminders] in the first version."
