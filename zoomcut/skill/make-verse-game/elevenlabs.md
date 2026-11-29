@@ -27,6 +27,12 @@ Key: `ELEVENLABS_API_KEY` in `zoomcut/.env`. Worked example: `scripts/naomi-game
   a sigh or pause makes it human) - never one tag for everything.
 
 ### What went wrong in our takes (his notes, 22 Nov 2026)
+- **A one-word reaction ("וואו", "ממש", "מה?") generated ALONE comes out slow, breathy and erotic** (zugiyut-1's interviewer, 29 Nov 2026:
+  "too slow and too erotic - it should be full of herself"; tags `[impressed, moved]`, `[amazed, leaning in]`, `[curious, eager]`).
+  Write it as the start of a full sentence ("ממש. כל אישה שמקשיבה לנו מכירה את זה.") with an attitude tag (`[smug, self-important, brisk]`,
+  `[confident podcast host, full of herself, fast]`) and play only the word from it (item `in` / `dur`, measured on the dB map).
+  Naomi's host worked for the same reason: a whole sentence, only its tail played, `pace` 1.35, lowcut 160 / presence -4, no room.
+  No "leaning in" / "moved" / "warm" on a woman's one-word reaction.
 - **Breathy / whispery / exhaling / sighing tags sound EROTIC** on a woman's voice ("the sounds sound erotic") - for a therapist,
   coach or narrator use a clear, warm, professional voice: `[clear, warm, professional, confident, natural pace, full voice, ...]`
   plus the moment's emotion (`pleased`, `concerned`, `genuinely moved`). Keep `[whispers]`, `[sighs]`, `[exhales]` for scenes that
