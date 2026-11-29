@@ -15,6 +15,10 @@ pieces, colours, music or look.
 Nobody types anything, so there is no private text, no distress screen and no AI on visitors.
 Still design only, until his OK on the pictures. Then: the plan (`idea.md`) -> a playable draft on shlomiverse.com (unlisted).
 
+**Plan = `app/idea.md` (app session), accepted by the VRM 2026-11-29:** two-sided paper strips (tap turns the note over, never rotates), a full row is
+edited by Noya into moment -> leap -> landing, colour = kind only. Folder `public/noya-games/not-precise/`. Waits for Shlomi's OK on the pictures.
+Cost so far: 36 concept-1 pictures, about $2 (the session's estimate) + 3 concept-2 pictures $0.14.
+
 ---
 # App brief - Noya's app (release `noya`)
 From: the Video Release Manager (VRM, session `boostmind-d1`). To: the app session ("Hanoya app for Shlomi verse").
