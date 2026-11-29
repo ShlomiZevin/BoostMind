@@ -233,7 +233,7 @@ export function signalLost({ video, stage, drop, signedIn, signIn, assets = {}, 
 // the class sl-on while the signal is lost (its own words and buttons step aside - signal-lost.css) ----
 let cssIn = false;
 export function lockedVersion({ video, stage, drop, host }) {
-  if (!cssIn) { cssIn = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/verse/signal-lost.css?v=2'; document.head.append(l); }
+  if (!cssIn) { cssIn = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/verse/signal-lost.css?v=3'; document.head.append(l); }
   const g = signalLost({ video, stage, drop, signedIn, signIn: () => needFan('ending'),
     assets: { logo: '/verse/logo-512.png', glitch1: '/verse/sfx/signal-glitch-1.mp3', glitch2: '/verse/sfx/signal-glitch-2.mp3', hiss: '/verse/sfx/signal-static.mp3' } });
   const mark = (e) => host?.classList.toggle('sl-on', e.detail === 'lost');

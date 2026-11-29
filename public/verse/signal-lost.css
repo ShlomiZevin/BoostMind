@@ -35,6 +35,14 @@
   animation: sl-jin .35s cubic-bezier(.2, .8, .2, 1); }
 .sl:has(.sl-card:not([hidden])) .sl-jump { display: none; }
 .sl-jump:active { transform: scale(.97); }
+/* in the feed (his note 2026-11-29: it sat on the residents-answer strip, .fd-cmh, at the video's top): right above the time bar, where
+   the title and the chips are - they step aside while it is up, so it covers nothing of the video. The clean view (no strip, no words)
+   and the video page keep it in the top corner. 46px = the time bar (.fd-strip) */
+html.feed-on:not(.fd-clean) .fd-s .sl-jump { top: auto; bottom: 52px; left: 12px; right: 12px; box-sizing: border-box; animation-name: sl-jup; }
+html.feed-on:not(.fd-clean) .fd-s .sl-jt { flex: 1; min-width: 0; }
+html.feed-on:not(.fd-clean) .fd-s .fd-info { transition: opacity .25s; }
+html.feed-on:not(.fd-clean) .fd-s:has(.sl-jump:not([hidden])) .fd-info { opacity: 0; pointer-events: none; }
+@keyframes sl-jup { from { opacity: 0; transform: translateY(14px); } }
 .sl-jt { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: calc(400 * var(--u)); }
 .sl-jt b { font-size: calc(48 * var(--u)); font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .sl-jt small { font-size: calc(37 * var(--u)); font-weight: 600; line-height: 1.15; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
