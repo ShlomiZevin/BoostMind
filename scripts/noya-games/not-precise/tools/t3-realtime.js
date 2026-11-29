@@ -13,7 +13,7 @@ const BOTS = { careless: [.5, 1.1, 80], normal: [.7, 1.5, 30], careful: [.5, 1.1
     await p.evaluate(() => { let n = 0, t0 = 0, worst = 0, last = 0; const f = (t) => { if (last) { n++; worst = Math.max(worst, t - last); } else t0 = t; last = t; window.__fps = [n / ((t - t0) / 1000), worst]; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await p.evaluate((seed) => { Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', { configurable: true, get() { return () => 'bot-' + seed; } }); }, name + k);
     const t0 = Date.now(); await p.locator('#play').click({ force: true }); let first = 0, seen = -1;
-    while (Date.now() - t0 < 420000) {
+    while (Date.now() - t0 < 1200000) {
       const s = await p.evaluate((noise) => {
         const A = NOTPRECISE, G = A.G; if (A.mode === 'over' || A.mode === 'end') return { over: 1 }; if (A.mode !== 'play' || !G.cur) return { n: -1, lines: G ? G.lines : 0 };
         const E = NPEngine, holes = (g) => { let h = 0; for (let i = 0; i < E.W; i++) { let t = 0; for (let j = 0; j < E.H; j++) { if (g[j][i]) t = 1; else if (t) h++; } } return h; }, g0 = G.grid(); let best = null;
@@ -31,6 +31,6 @@ const BOTS = { careless: [.5, 1.1, 80], normal: [.7, 1.5, 30], careful: [.5, 1.1
     }
     const t = (Date.now() - t0) / 1000, r = await p.evaluate(() => ({ n: NOTPRECISE.G.n, lines: NOTPRECISE.G.lines, full: NOTPRECISE.G.full, score: NOTPRECISE.G.score, fps: window.__fps })); console.log(`${name} #${k}: ${t.toFixed(0)} s, ${r.n} notes, ${r.lines} lines (${r.full} whole), score ${r.score}, first line at ${(first / 1000).toFixed(1)} s, ${r.fps[0].toFixed(0)} fps (worst frame ${r.fps[1].toFixed(0)} ms)${errs.length ? ' ERRORS ' + errs : ''}`); await ctx.close(); return t;
   };
-  for (const name in BOTS) { const T = await Promise.all(Array.from({ length: N }, (_, k) => one(name, k))); console.log(`  ${name}: median ${T.sort((x, y) => x - y)[N >> 1].toFixed(0)} s`); }
+  for (const name in BOTS) { const OFF = +process.argv[3] || 0, T = []; for (let i = 0; i < N; i += 5) T.push(...await Promise.all(Array.from({ length: Math.min(5, N - i) }, (_, k) => one(name, OFF + i + k)))); console.log(`  ${name}: median ${T.sort((x, y) => x - y)[N >> 1].toFixed(0)} s`); }
   await br.close(); srv.close();
 })();

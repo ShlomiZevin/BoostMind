@@ -1,6 +1,6 @@
 // "זה מדויק לי" - drawing, touch, sound, screens. The rules are in engine.js.
 (() => {
-  const V = 2, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
+  const V = 3, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} } };
   const app = $('app'), cv = $('c'), g = cv.getContext('2d'), HE = "Noya,system-ui,sans-serif";
   const INK = { m: '#4a1425', l: '#fff1e6', g: '#4a1425' };
@@ -13,6 +13,7 @@
   const SND = { ctx: null, buf: {}, raw: {}, on: LS.get('shlomiverse:not-precise:mute') !== '1', last: {}, music: null, gain: null };
   const FILES = ['slide1', 'slide2', 'turn1', 'turn2', 'land1', 'land2', 'land3', 'tear1', 'tear2', 'pen1', 'pen2', 'no', 'chord1', 'chord2', 'chord3', 'loose', 'warn', 'end', 'go', 'music'];
   const fetchSounds = () => FILES.forEach((n) => fetch(`assets/sfx/${n}.mp3?v=${V}`).then((r) => r.arrayBuffer()).then((b) => { SND.raw[n] = b; decode(n); }).catch(() => {}));
+  const LOOP = [.25, 61]; // tools/sound.py: the file is a period with half a second of itself on each side, so the mp3's padding never reaches the loop point
   const decode = (n) => { if (SND.ctx && SND.raw[n] && !SND.buf[n]) { const c = SND.ctx; c.decodeAudioData(SND.raw[n].slice(0), (b) => { if (c === SND.ctx) { SND.buf[n] = b; if (n === 'music') music(); } }, () => {}); } };
   function build() { try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } SND.buf = {}; SND.music = null; SND.gain = SND.ctx.createGain(); SND.gain.gain.value = SND.on ? 1 : 0; SND.gain.connect(SND.ctx.destination); FILES.forEach(decode); }
   function wake() {
@@ -20,7 +21,7 @@
     if (c.state !== 'running') { c.resume && c.resume().catch(() => {}); try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(); } catch (e) {} setTimeout(() => { if (SND.ctx === c && c.state !== 'running' && !document.hidden) { try { c.close(); } catch (e) {} SND.ctx = null; SND.stale = true; } }, 400); }
     if (SND.stale && SND.ctx) SND.stale = false; music();
   }
-  function music() { if (SND.music || !SND.buf.music || mode === 'menu' || mode === 'load') return; const s = SND.ctx.createBufferSource(), v = SND.ctx.createGain(); s.buffer = SND.buf.music; s.loop = true; v.gain.value = .5; s.connect(v); v.connect(SND.gain); s.start(); SND.music = s; SND.mv = v; }
+  function music() { if (SND.music || !SND.buf.music || mode === 'menu' || mode === 'load') return; const s = SND.ctx.createBufferSource(), v = SND.ctx.createGain(); s.buffer = SND.buf.music; s.loop = true; s.loopStart = LOOP[0]; s.loopEnd = LOOP[0] + LOOP[1]; v.gain.value = .5; s.connect(v); v.connect(SND.gain); s.start(0, LOOP[0]); SND.music = s; SND.mv = v; }
   const stopMusic = () => { if (SND.music) { try { SND.music.stop(); } catch (e) {} SND.music = null; } };
   function play(n, vol, many) { let f = n; if (many) { let i; do i = 1 + Math.random() * many | 0; while (many > 1 && SND.last[n] === i); SND.last[n] = i; f = n + i; } const b = SND.buf[f]; if (!b || !SND.ctx || SND.ctx.state !== 'running') return; const s = SND.ctx.createBufferSource(), v = SND.ctx.createGain(); s.buffer = b; v.gain.value = vol || 1; s.connect(v); v.connect(SND.gain); s.start(); API.played.push(f); if (API.played.length > 60) API.played.shift(); }
   const ICON = (on) => `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${on ? '<path d="M16 8c2 2 2 6 0 8M18.500 5.500c3.500 3.500 3.500 9.500 0 13" fill="none" stroke="#fff3ea" stroke-width="2"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="#fff3ea" stroke-width="2"/>'}</svg>`;
@@ -45,14 +46,14 @@
     do { const list = next.get(p + ''); if (!list || !list.length) break; const q = list.shift(), dx = q[0] - p[0], dy = q[1] - p[1]; for (let i = 0; i < 8; i++) { const t = i / 8, j = .01 + R() * .03; out.push([p[0] + dx * t - dy * j, p[1] + dy * t + dx * j]); } p = q; } while (p + '' !== st && n++ < 60);
     return out;
   }
-  let LASTFIT = null; const AIR = () => 6.3 + C * .04, room = (n) => n * C - 2 * (6.5 + C * .04);
+  let LASTFIT = null; const AIR = () => 6.3 + C * .04, room = (n) => n * C - 2 * (6.5 + C * .04 + (n === 1 ? (C < 55 ? .2 : 1.6) : 0));
   const lines = (c, t, w) => { const L = ['']; for (const q of t.split(' ')) { const n = (L[L.length - 1] + ' ' + q).trim(); if (L[L.length - 1] === '' || c.measureText(n).width <= w) L[L.length - 1] = n; else L.push(q); } return L; };
   // the real ink is what must fit (a lamed or a kuf is taller than its size says): two lines at most, 14 px at least, then a little narrower
   function fit(c, t, w, h) {
-    let f = C * .33, L, sx = 1, mid = 0; const GAP = .98;
+    let f = C * (w < C ? .29 : .33), L, sx = 1, mid = 0; const GAP = .98;
     const ok = () => { c.font = `600 ${f}px ${HE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; L = lines(c, t, w / sx); const M = L.map((q) => c.measureText(q)), n = L.length, up = Math.max(...M.map((m, i) => m.actualBoundingBoxAscent - (i - (n - 1) / 2) * f * GAP)), dn = Math.max(...M.map((m, i) => m.actualBoundingBoxDescent + (i - (n - 1) / 2) * f * GAP)); mid = (up - dn) / 2; return n <= 2 && M.every((m) => 2 * Math.max(m.actualBoundingBoxLeft, m.actualBoundingBoxRight) * sx <= w && m.width * sx <= w + 1) && up + dn <= h; };
     while (!ok() && f > 14) f = Math.max(14, f - .5);
-    while (!ok() && sx > .7) sx -= .02;
+    while (!ok() && sx > .7) sx = Math.round(sx * 100 - 2) / 100;
     return { f, L, sx, mid, gap: GAP };
   }
   function sprite(cells, k, t, run, seed) {
@@ -158,8 +159,8 @@
     const best = +LS.get('shlomiverse:not-precise:best') || 0, rec = G.score > best; if (rec) LS.set('shlomiverse:not-precise:best', G.score); const [dd, dv] = (LS.get('shlomiverse:not-precise:day') || '|0').split('|'); if (dd !== day() || +dv < G.score) LS.set('shlomiverse:not-precise:day', day() + '|' + G.score);
     in_(1.1, () => { fx = []; fly = []; $('endt').textContent = line('page_full'); $('endt').style.fontSize = $('endt').textContent.length > 26 ? 'clamp(15px,4.3vw,22px)' : 'clamp(18px,5.2vw,27px)'; $('endtxt').textContent = G.best ? G.best.text : ''; $('end').querySelector('.sig').hidden = !G.best; $('share').hidden = !G.best; $('count').innerHTML = `היום סידרתם לנויה <b>${G.lines}</b> ${G.lines === 1 ? 'תובנה' : 'תובנות'}<small>${G.score} נקודות${rec && G.score ? ' · שיא אישי' : ''}</small>`; show('end'); mode = 'end'; heroes(); });
   }
-  const turn = () => { if (mode === 'play' && (!tut || tut.can('turn'))) { if (G.turn()) { G.turnAt = clock; rest = 0; play('turn', .8, 2); if (tut) tut.did('turn'); } else play('no', .5); } };
-  const shift = (d) => { if (mode === 'play' && (!tut || tut.can('move')) && G.move(d)) { G.slide = -d * .6; rest = 0; play('slide', .45, 2); if (tut) tut.did('move'); return true; } return false; };
+  const turn = () => { if (mode === 'play' && (!tut || tut.can('turn'))) { if (G.turn()) { G.turnAt = clock; rest = 0; play('turn', .8, 2); if (tut) tut.did('turn'); } else play('no', .75); } };
+  const shift = (d) => { if (mode === 'play' && (!tut || tut.can('move')) && G.move(d)) { G.slide = -d * .6; rest = 0; play('slide', .75, 2); if (tut) tut.did('move'); return true; } return false; };
   const slam = () => { if (mode === 'play' && (!tut || tut.can('drop'))) { while (G.down()); acc = 0; land(true); if (tut) tut.did('drop'); } };
 
   // ---- one thumb: drag = move, tap = the other side, swipe down = put down
@@ -196,7 +197,7 @@
     let i = -1; const hand = $('hand');
     tut = {
       btn: false, steps, at: () => i, can: (a) => steps[i] && steps[i].do === a,
-      did(a) { const s = steps[i]; if (!s || s.do !== a || (s.ok && !s.ok()) || s.land) return; play('pen', .6, 2); drag = null; in_(.25, () => tut && tut.nextStep()); s.do = null; hand.hidden = true; },
+      did(a) { const s = steps[i]; if (!s || s.do !== a || (s.ok && !s.ok()) || s.land) return; play('pen', .8, 2); drag = null; in_(.25, () => tut && tut.nextStep()); s.do = null; hand.hidden = true; },
       landed() { in_(.1, () => tut && tut.nextStep()); },
       nextStep() { i++; if (i >= steps.length) return endTut(); const s = steps[i]; tut.btn = !!s.btn; mode = 'play'; if (s.pre) s.pre(); card(s); },
       real,
@@ -226,11 +227,13 @@
       const up = Math.max(0, Math.min(F.foot * h + 4 - (H - need), F.tx[1] * h - sT - 8)), y0 = -up;
       el.style.backgroundImage = `url(assets/hero-${id === 'menu' ? 'start' : 'end'}.webp?v=${V})`; el.style.backgroundSize = `${w}px ${h}px`; el.style.backgroundPosition = `${x0}px ${y0}px`;
       const box = (q, b, lim) => { const l = Math.max(8, x0 + b[0] * w), r = Math.min(W - 8, x0 + b[2] * w), t = y0 + b[1] * h, m = Math.min(y0 + b[3] * h, lim || 1e9); q.style.cssText = `left:${l}px;width:${r - l}px;top:${t}px;height:${m - t}px`; };
-      const tt = el.querySelector('.tt'), tx = el.querySelector('.tx');
+      el.querySelector('.tx').classList.remove('sheet'); const tt = el.querySelector('.tt'), tx = el.querySelector('.tx');
       box(tt, F.tt); tt.style.top = Math.max(y0 + F.tt[1] * h, sT + 8) + 'px'; tt.style.visibility = up > h * .06 ? 'hidden' : ''; box(tx, F.tx, H - need - 4);
       bt.style.top = Math.min(y0 + F.foot * h + 4, H - need) + 'px'; bt.style.bottom = sB + 8 + 'px';
-      const ts = id === 'menu' ? [$('note'), $('ask')] : [$('endtxt')], ok = () => [...tx.children].reduce((n, c) => n + c.offsetHeight, 0) + 6 <= tx.clientHeight && ts.every((q) => q.scrollWidth <= q.clientWidth + 1), size = (f) => ts.forEach((q, i) => (q.style.fontSize = f * (i ? 1.12 : 1) + 'px'));
-      ts[0].hidden = false; let f = id === 'menu' ? 26 : 40; size(f); while (!ok() && f > 13) size(f -= .5);
+      const ts = id === 'menu' ? [$('note'), $('ask')] : [$('endtxt')], ok = () => [...tx.children].reduce((n, c) => n + c.offsetHeight, 0) + 6 <= tx.clientHeight - (tx.classList.contains('sheet') ? 34 : 0) && ts.every((q) => q.scrollWidth <= q.clientWidth + 1), size = (f) => ts.forEach((q, i) => (q.style.fontSize = f * (i ? 1.12 : 1) + 'px'));
+      ts[0].hidden = false; let f = id === 'menu' ? 26 : 40; size(f); while (!ok() && f > 14) size(f -= .5);
+      // a small phone: the whole note on a bigger torn page of its own, her picture above it
+      tx.classList.remove('sheet'); if (!ok() && id === 'menu' && H >= 480) { el.style.backgroundPosition = `${x0}px 0px`; tt.style.visibility = ''; tt.style.top = sT + 6 + 'px'; tt.style.height = H * .24 + 'px'; tx.classList.add('sheet'); tx.style.cssText = `left:4px;right:4px;width:auto;top:${Math.round(H * .345)}px;height:${Math.round(H - need - 2 - H * .345)}px`; bt.style.top = H - need + 'px'; f = 20; size(f); while (!ok() && f > 13.5) size(f -= .25); }
       if (!ok() && id === 'menu') { ts[0].hidden = true; f = 24; size(f); while (!ok() && f > 14) size(f -= .5); }
     }
   }

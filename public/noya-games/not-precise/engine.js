@@ -2,7 +2,7 @@
 (function (root) {
   const W = 6, H = 9, MAXTHROW = 3;
   const SHAPES = { one: ['x'], two: ['xx'], three: ['xxx'], corner: ['x.', 'xx'], bite: ['x.x', 'xxx'], tab: ['xx.', 'xxx'], step: ['xx..', '.xxx'], four: ['xxxx'], resh: ['xxx', '..x'], vav: ['xx', '.x', '.x'] }; // four: only a thrown note that came back
-  const WEIGHT = { one: 10, two: 6.5, three: 2, corner: .3, bite: .08, tab: .08, step: .08, resh: 1.6, vav: 1.6 }, SMALL = { one: 1, two: 1, three: 1 };
+  const WEIGHT = { one: 9, two: 6.3, three: 2.3, corner: .4, bite: .09, tab: .09, step: .09, resh: 1.8, vav: 1.8 }, SMALL = { one: 1, two: 1, three: 1 };
   const BIGGER = { one: 'two', two: 'three', three: 'four', corner: 'three', bite: 'four', tab: 'four', step: 'four', four: 'four', resh: 'four', vav: 'three' };
   const NAME = { m: 'moment', l: 'leap', g: 'landing' }, FORM = { 2: 's', 3: 'l', 4: 'again' };
   let SUM = Object.values(WEIGHT).reduce((x, y) => x + y, 0);

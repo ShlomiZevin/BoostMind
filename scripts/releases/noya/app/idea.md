@@ -1,3 +1,10 @@
+# DRAFT 3 (2026-11-29; wins over anything below)
+- Speed: .95 s a line, x .9955 a note, x .987 a line, and x .95 a line after line 15, never under .1 s. Weights: one 9, two 6.3, three 2.3, resh 1.8, vav 1.8, corner .4, others .09.
+- Real browser, real speed (t3-realtime.js): careful 282 s (15 rounds); same weights, 30 rounds: normal 136 s, careless about 57 s. The engine model (t1) runs far shorter than the
+  real page, so balance is judged only by t3, with 15 rounds or more: 5 rounds gave 110, 165 and 88 s for changes that did not explain it.
+- Sound: tools/sound.py levels and measures everything and bakes the music into a 61 s period (loop point inside the file, so the mp3's padding is never heard).
+- 320: the whole note of the day on its own torn page. t6-best.js proves the best-sentence order and that each tiny word grows into its own phrase.
+
 # DRAFT 2 (2026-11-29; wins over anything below)
 - The letters Shlomi asked for: resh (3 wide + a leg of 1) and vav (a head of 2 + a leg of 2), both directions by the turn; words on the top run. The first notes, and the one
   after a letter or any other big note, are small. Weights: one 10, two 6.5, three 2, resh 1.6, vav 1.6, corner .3, bite / tab / step .08. Speed .95 s a line, slower to rise.
