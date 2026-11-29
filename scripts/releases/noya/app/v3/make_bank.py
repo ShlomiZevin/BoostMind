@@ -17,6 +17,7 @@ for ln in open(D + 'bank.tsv', encoding='utf8').read().splitlines():
     o[k].append(e)
 old = json.load(open(D + '../words.json', encoding='utf8'))
 R = dict(old['reactions']); R.pop('one_repeat', None)
+R['one'] = [x.replace('שעה ו-48 דקות', '42 דקות') for x in R['one']]
 new = {'about': "Noya's bank v3 (2026-11-29, Shlomi's direction, written by the VRM): moment = the trivial event, leap = the pompous insight, landing = her awe of it. On the note: t / s / l / again by its run (1 / 2 / 3 / 4 cells). In the sentence ONLY f, already punctuated, joined by a space, in that order.",
        'limits': old['limits'], 'join': {'all': '{moment} {leap} {landing}', 'moment_leap': '{moment} {leap}', 'moment_landing': '{moment} {landing}', 'leap_landing': '{leap} {landing}'},
        'one_repeat': ['{f} {f}', '{f} רגע. {f}', '{f} אני אגיד את זה שוב. {f}'], **o, 'reactions': R}
