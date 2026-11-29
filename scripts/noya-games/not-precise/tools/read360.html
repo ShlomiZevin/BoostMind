@@ -1,0 +1,13 @@
+<!doctype html><html lang=he dir=rtl><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Playpen+Sans+Hebrew:wght@600&display=block" rel=stylesheet>
+<style>body{margin:0;background:#8f3a49;width:360px;height:640px;position:relative;overflow:hidden}b{position:absolute;display:grid;place-items:center;text-align:center;line-height:1.05;font-weight:600}i{position:absolute}</style><body><script>
+const W=6,C=56,L=12,T=20,F=new URLSearchParams(location.search).get('f');
+const K={m:['#f4c9c9','#4a1425'],l:['#7a1f38','#fff1e6'],g:['#e9bd62','#4a1425']};
+const put=(x,y,a,k,t)=>{a.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!='x')return;const e=document.createElement('i');e.style=`left:${L+(x+i)*C}px;top:${T+(y+j)*C}px;width:${C}px;height:${C}px;background:${K[k][0]}`;document.body.append(e)}));
+ let best=[0,0,0];a.forEach((r,j)=>{const m=r.match(/x+/g).sort((p,q)=>q.length-p.length)[0];if(m.length>=best[2])best=[r.indexOf(m),j,m.length]});
+ const b=document.createElement('b');b.style=`left:${L+(x+best[0])*C}px;top:${T+(y+best[1])*C}px;width:${best[2]*C}px;height:${C}px;color:${K[k][1]};padding:0 4px;box-sizing:border-box;font-family:'${F}'`;b.textContent=t;document.body.append(b);
+ let f=24;b.style.fontSize=f+'px';while((b.scrollWidth>b.clientWidth||b.scrollHeight>b.clientHeight)&&f>8)b.style.fontSize=--f+'px';b.dataset.f=f;b.dataset.w=best[2];b.dataset.n=t.length};
+put(0,0,['x'],'m','רגע');put(1,0,['xx'],'l','מי אני');put(3,0,['xxx'],'g','שלישית, תודה');
+put(0,1,['x.','xx'],'m','מה השעה');put(2,1,['x.x','xxx'],'l','לא איפה, אלא מאיפה');
+put(0,3,['xx.','xxx'],'g','אמרתי לה: יום טוב');put(3,3,['x..','x..','xxx'],'m','השכנה הסתכלה בטלפון');
+put(0,6,['xx..','.xxx'],'l','יש שקט שאני מנחה');put(0,8,['..xx','xxx.'],'m','מישהי בתור שאלה אותי');put(4,6,['x'],'g','לא');put(4,8,['xx'],'g','עשר וחצי');
+</script>

@@ -1,4 +1,25 @@
-# "זה לא מדויק לי" - the plan (app session, 2026-11-29)
+# "זה מדויק לי" - the plan (app session, 2026-11-29)
+His words: "game concept is ready, is great, but you know, do different shapes and do different wording and things like that. But it's great, and you need to
+fit. And the name is זה לא מדויק לי, or opposite, זה מדויק לי." The throw-away button is "זה לא מדויק לי".
+
+## ROUND 2 - SHAPES (this section wins over anything below that says strips)
+- **Page 6 x 9.** Cell = (screen - 12) / 6: 51 px at 320, 58 at 360. Words always lie straight, on the note's longest run.
+- **The set** (`scripts/noya-games/not-precise/tools/shapes.js`), 1-5 cells, none of four: one, two, three, corner (2+1), bite (3 wide, the top's middle torn
+  out), tab (3 + 2), step (3 + 2, shifted one sideways). Turning the paper over mirrors the shape and shows the other side's words and kind.
+  Corner, tab and step change with the turn; one, two, three and bite only change words and kind.
+- **Tested with bots, because it was not playable as first drawn** (a careful bot lasted 15-38 notes): `t0-shapes.js`. What fixed it: (1) no tall
+  hook, big notes rare (weights one 4, two 5, three 4, corner 2.5, bite .25, tab .4, step .25); (2) **loose paper** - below; (3) the throw button
+  (3 to start, +1 every 3 lines, at most 3). Median notes careless / normal / careful = **25 / 43 / 121** (lines 5 / 8 / 37). Without loose paper: 22 / 36 / 89.
+- **A half-cleared note:** its words go whole, once, to the first line that has a cell of it. What is left is blank torn paper, and after a line
+  clears the loose paper drops down its column and may fill another line.
+- A line made only of blank paper has no words: it clears, scores 1 and she only breathes out. No sentence is invented.
+- **Letters that fit** (Playpen Sans Hebrew 600, 15 px, two lines, 6 px torn edge each side, at 320 px; a length counts when at least 95% of the real
+  phrases of that length fit; spaces counted): **run of 1 = 5, of 2 = 17, of 3 = 31, of 4 = 46**. No shape has a run of 4 today. At 360: 5 / 21 / 39 / 54.
+  Measured by `read360.js`. A limit is not a promise: one long word can still miss, so the build checks every phrase in every shape.
+- Words: always a whole phrase, never a part. Placeholder text until `app/words.json`.
+
+---
+# The first plan (kept where Round 2 doesn't change it)
 Plan only. Nothing is built; waits for Shlomi's OK on `mock/concept.jpg`. Numbers are first guesses until a bot and a phone have played it.
 His words: "both with her thoughts, but also interactive ... some sort of a game, with mechanics that work ... maybe like זה לא מדויק לי".
 

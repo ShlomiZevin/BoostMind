@@ -1,0 +1,33 @@
+<!doctype html><html lang=he dir=rtl><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@600;700&display=block" rel=stylesheet>
+<style>body{margin:0;background:#8f3a49;width:1500px;height:1000px;position:relative;overflow:hidden;font-family:'Playpen Sans Hebrew'}canvas{position:absolute;left:0;top:0}</style><canvas id=c width=1500 height=1000></canvas><script src=shapes-web.js></script><script>
+const g=c.getContext('2d'),img=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src='../art/'+s});
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const INK={m:'#4a1425',l:'#fff1e6',g:'#4a1425'};
+// one torn silhouette around the cells: outline edges, jittered like a tear
+function path(a,C){const has=(x,y)=>a[y]&&a[y][x]==='x',E=new Map;a.forEach((r,y)=>[...r].forEach((q,x)=>{if(q!=='x')return;const add=(p,n)=>E.set(p+'',[...(E.get(p+'')||[]),n]);
+ if(!has(x,y-1))add([x,y],[x+1,y]);if(!has(x+1,y))add([x+1,y],[x+1,y+1]);if(!has(x,y+1))add([x+1,y+1],[x,y+1]);if(!has(x-1,y))add([x,y+1],[x,y])}));
+ const st=[...E.keys()][0].split(',').map(Number);let p=st,pts=[];do{const n=E.get(p+'').shift();const N=9;for(let i=0;i<N;i++){const t=i/N,x=(p[0]+(n[0]-p[0])*t)*C,y=(p[1]+(n[1]-p[1])*t)*C,dx=n[0]-p[0],dy=n[1]-p[1],j=1+R()*C*.05;pts.push([x-dy*j,y+dx*j])}p=n}while(p+''!==st+'');return pts}
+function note(x,y,a,k,t,C,P){const pts=path(a,C),p=new Path2D;pts.forEach(([u,v],i)=>i?p.lineTo(u,v):p.moveTo(u,v));p.closePath();g.save();g.translate(x,y);
+ g.save();g.shadowColor='rgba(60,10,25,.45)';g.shadowBlur=C*.12;g.shadowOffsetY=C*.06;g.fillStyle='#fff4e8';g.fill(p);g.restore();
+ g.save();g.clip(p);g.save();g.translate(0,0);g.scale(1.2,1.2);g.fillStyle=g.createPattern(P[k],'repeat');g.fillRect(-20,-20,900,900);g.restore();g.strokeStyle='rgba(255,250,240,.75)';g.lineWidth=C*.06;g.stroke(p);g.restore();
+ let b=[0,0,0];a.forEach((r,j)=>{const m=(r.match(/x+/g)||[]).sort((p,q)=>q.length-p.length)[0]||'';if(m.length>=b[2])b=[r.indexOf(m),j,m.length]});
+ const bx=b[0]*C,by=b[1]*C,w=b[2]*C;
+ // the kind's mark, without colour: moment = a strip of tape, leap = a pen's double underline, landing = a pressed gold flower
+ const cx=bx+w/2;if(k==='m'){g.fillStyle='rgba(255,244,220,.75)';g.save();g.translate(cx,by+C*.03);g.rotate(-.05);g.fillRect(-C*.2,-C*.07,C*.4,C*.14);g.restore()}
+ if(k==='l'){g.strokeStyle='#f0cd88';g.lineWidth=C*.03;for(const d of[.84,.9]){g.beginPath();g.moveTo(bx+w*.14,by+C*d);g.quadraticCurveTo(cx,by+C*(d-.04),bx+w*.86,by+C*d);g.stroke()}}
+ if(k==='g'){g.save();g.translate(bx+w-C*.13,by+C*.14);g.fillStyle='#7a1f38';for(let i=0;i<5;i++){g.rotate(Math.PI*.4);g.beginPath();g.arc(0,-C*.05,C*.04,0,7);g.fill()}g.fillStyle='#fff1e6';g.beginPath();g.arc(0,0,C*.028,0,7);g.fill();g.restore()}
+ if(t){let f=C*.4,L;const wrap=()=>{g.font=`600 ${f}px 'Playpen Sans Hebrew'`;L=[''];for(const q of t.split(' ')){const n=(L.at(-1)+' '+q).trim();if(g.measureText(n).width<=w-C*.3)L[L.length-1]=n;else if(L.at(-1)==='')L[L.length-1]=q;else L.push(q)}};wrap();while((L.length>2||(L.length>1&&f>C*.31)||L.some(q=>g.measureText(q).width>w-C*.3))&&f>8){f-=.5;wrap()}g.fillStyle=INK[k];g.textAlign='center';g.textBaseline='middle';g.direction='rtl';L.forEach((q,i)=>g.fillText(q,cx,by+C*(k==='l'?.46:.54)+(i-(L.length-1)/2)*f*1.1))}
+ g.restore()}
+(async()=>{await document.fonts.load("600 20px 'Playpen Sans Hebrew'",'שלום');const P={m:await img('paper-m.png'),l:await img('paper-l.png'),g:await img('paper-g.png')},pg=await img('page.png');
+ g.drawImage(pg,20,0,616,1000);const C=84,X=76,Y=930-9*C+10,at=(x,y,s,k,t)=>note(X+x*C,Y+y*C,s,k,t,C,P),f=s=>mirror(S[s]);
+ at(0,8,S.three,'m','השכנה שאלה אותי');at(3,7,f('corner'),'l','מי אני');at(5,8,S.one,'g','תודה');
+ at(0,6,S.tab,'l','כשאני רק מסתכלת');at(3,6,S.two,'g','עשר וחצי');
+ at(5,6,S.one,'m','רגע');at(0,4,S.corner,'g','יום טוב');at(2,5,S.three,'m','על הדלת היה שלט');
+ at(2,1,f('step'),'l','יש שקט שאני מנחה');
+ // the set
+ const K=58,gx=690;g.fillStyle='#fdf1e6';g.beginPath();g.roundRect(660,20,480,960,26);g.fill();
+ const put=(x,y,s,k,t)=>note(gx+x,y,s,k,t,K,P);put(20,60,S.one,'m','רגע');put(180,60,S.two,'g','לא, תודה');put(20,180,S.three,'l','מי אני כשאני שם');put(260,150,S.corner,'m','מה השעה');
+ put(20,330,S.bite,'g','אמרתי לה: שלישית');put(250,330,f('corner'),'l','רגע, לא');put(20,510,S.tab,'m','המוכר שאל אם לעזור');put(210,510,f('tab'),'l','לאן אני עולה');
+ put(20,690,S.step,'g','אני רק מסתכלת, תודה');put(20,845,f('step'),'m','מישהי בתור הסתובבה');
+ for(let i=1;i<5;i++){g.drawImage(await img(`face${i}.png`),1165,20+(i-1)*242,315,234)}document.title='ok'})();
+</script>
