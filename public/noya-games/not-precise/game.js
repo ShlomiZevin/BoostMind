@@ -1,6 +1,6 @@
 // "זה מדויק לי" - drawing, touch, sound, screens. The rules are in engine.js.
 (() => {
-  const V = 8, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
+  const V = 9, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} } };
   const app = $('app'), cv = $('c'), g = cv.getContext('2d'), HE = "Noya,system-ui,sans-serif";
   const INK = { m: '#4a1425', l: '#fff1e6', g: '#4a1425' };
@@ -160,7 +160,7 @@
   function full() {
     mode = 'over'; hudScore(); stopMusic(); play('end', 1); speak('', 4); window.track && window.track('game_over', SLUG); if (G.score > 0 && window.VerseFrame) window.VerseFrame.score(G.score);
     const best = +LS.get('shlomiverse:not-precise:best') || 0, rec = G.score > best; if (rec) LS.set('shlomiverse:not-precise:best', G.score); const [dd, dv] = (LS.get('shlomiverse:not-precise:day') || '|0').split('|'); if (dd !== day() || +dv < G.score) LS.set('shlomiverse:not-precise:day', day() + '|' + G.score);
-    in_(1.1, () => { fx = []; fly = []; $('endt').textContent = line('page_full'); $('endt').style.fontSize = $('endt').textContent.length > 26 ? 'clamp(15px,4.3vw,22px)' : 'clamp(18px,5.2vw,27px)'; $('endtxt').textContent = G.best ? G.best.text : ''; $('end').querySelector('.sig').hidden = !G.best; $('share').hidden = !G.best; $('count').innerHTML = `היום סידרתם לנויה <b>${G.lines}</b> ${G.lines === 1 ? 'תובנה' : 'תובנות'}<small>${G.score} נקודות${rec && G.score ? ' · שיא אישי' : ''}</small>`; show('end'); mode = 'end'; saved(); heroes(); });
+    in_(1.1, () => { fx = []; fly = []; $('endt').textContent = line('page_full'); $('endt').style.fontSize = $('endt').textContent.length > 26 ? 'clamp(15px,4.3vw,22px)' : 'clamp(18px,5.2vw,27px)'; $('endtxt').textContent = G.best ? G.best.text : line('page_blank'); $('end').querySelector('.sig').hidden = !G.best; $('share').hidden = !G.best; $('count').innerHTML = `היום סידרתם לנויה <b>${G.lines}</b> ${G.lines === 1 ? 'תובנה' : 'תובנות'}<small>${G.score} נקודות${rec && G.score ? ' · שיא אישי' : ''}</small>`; show('end'); mode = 'end'; saved(); heroes(); });
   }
   const turn = () => { if (mode === 'play' && (!tut || tut.can('turn'))) { if (G.turn()) { G.turnAt = clock; rest = 0; play('turn', .8, 2); if (tut) tut.did('turn'); } else play('no', .75); } };
   const shift = (d) => { if (mode === 'play' && (!tut || tut.can('move')) && G.move(d)) { G.slide = -d * .6; rest = 0; play('slide', .75, 2); if (tut) tut.did('move'); return true; } return false; };
@@ -250,7 +250,7 @@
   // fromApp: the app's button leaves a mark; it's read once and removed, and counts only in the page that button opened, straight away
   // (a phone: the game's slide + its play button = two steps of history). Kept on the frame itself, so a round reloaded in place keeps it.
   // Noya's app: one more layer before a simple action (never before a first game), the saved insight, and the way back to the app
-  const NL = (a, f) => (window.Noya ? Noya.ask(a, f) : f()), saved = () => { const t = $('endtxt').textContent, on = !!(window.Noya && t && Noya.has(t)); $('save').hidden = !window.Noya || !t; $('save').disabled = on; $('save').textContent = on ? (Noya.words && Noya.words.saved_where) || 'נשמר' : 'לשמור'; };
+  const NL = (a, f) => (window.Noya ? Noya.ask(a, f) : f()), saved = () => { const t = G && G.best ? $('endtxt').textContent : '', on = !!(window.Noya && t && Noya.has(t)); $('save').hidden = !window.Noya || !t; $('save').disabled = on; $('save').textContent = on ? (Noya.words && Noya.words.saved_where) || 'נשמר' : 'לשמור'; };
   const fromApp = () => {
     try {
       const raw = sessionStorage.getItem('hanoya:from'), f = JSON.parse(raw), me = window.frameElement; sessionStorage.removeItem('hanoya:from'); if (!me) return false;
