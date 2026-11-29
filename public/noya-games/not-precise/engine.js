@@ -1,9 +1,9 @@
 // "זה מדויק לי" - the rules, no drawing. Runs in the page and in node (the bots).
 (function (root) {
   const W = 6, H = 9, MAXTHROW = 3;
-  const SHAPES = { one: ['x'], two: ['xx'], three: ['xxx'], corner: ['x.', 'xx'], bite: ['x.x', 'xxx'], tab: ['xx.', 'xxx'], step: ['xx..', '.xxx'], four: ['xxxx'] }; // four: only a thrown note that came back
-  const WEIGHT = { one: 6, two: 6, three: 2.5, corner: 1, bite: .15, tab: .2, step: .15 };
-  const BIGGER = { one: 'two', two: 'three', three: 'four', corner: 'three', bite: 'four', tab: 'four', step: 'four', four: 'four' };
+  const SHAPES = { one: ['x'], two: ['xx'], three: ['xxx'], corner: ['x.', 'xx'], bite: ['x.x', 'xxx'], tab: ['xx.', 'xxx'], step: ['xx..', '.xxx'], four: ['xxxx'], resh: ['xxx', '..x'], vav: ['xx', '.x', '.x'] }; // four: only a thrown note that came back
+  const WEIGHT = { one: 10, two: 6.5, three: 2, corner: .3, bite: .08, tab: .08, step: .08, resh: 1.6, vav: 1.6 }, SMALL = { one: 1, two: 1, three: 1 };
+  const BIGGER = { one: 'two', two: 'three', three: 'four', corner: 'three', bite: 'four', tab: 'four', step: 'four', four: 'four', resh: 'four', vav: 'three' };
   const NAME = { m: 'moment', l: 'leap', g: 'landing' }, FORM = { 2: 's', 3: 'l', 4: 'again' };
   let SUM = Object.values(WEIGHT).reduce((x, y) => x + y, 0);
   const shuffle = (p, r) => { for (let i = p.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } return p; };
@@ -25,7 +25,8 @@
     onPage() { const s = new Set(this.pieces.filter((p) => p.t).map((p) => p.e)); for (const q of [this.cur, this.next]) if (q) q.s.forEach((x) => s.add(x.e)); for (const b of this.back) s.add(b.e); return s; }
     pick(k, len, taken) {
       const W1 = this.words, n = len === 1 ? W1.tiny[NAME[k]].length : W1[NAME[k]].length;
-      const e = (i) => { if (len > 1) return k + i; const j = W1[NAME[k]].findIndex((q) => q.s === W1.tiny[NAME[k]][i]); return j < 0 ? k + 't' + i : k + j; };
+      // a tiny word belongs to the entry with the same root (or, when there is none, to a free entry of its kind)
+      const e = (i) => { if (len > 1) return k + i; const w = W1.tiny[NAME[k]][i], root = w.replace(/(תי|ו)$/, ''), L = W1[NAME[k]]; let j = L.findIndex((q) => q.s === w); if (j < 0) j = L.findIndex((q) => q.s.includes(root)); if (j < 0) j = L.findIndex((q, n2) => !taken.has(k + n2)); return k + Math.max(j, 0); };
       const key = k + (len === 1 ? 't' : 'e'), bag = this.bag[key] = this.bag[key] && this.bag[key].length ? this.bag[key] : shuffle(Array.from({ length: n }, (_, i) => i), this.r);
       let at = bag.findIndex((i) => !taken.has(e(i))); if (at < 0) at = 0;
       const i = bag.splice(at, 1)[0], id = e(i); taken.add(id); return { e: id, t: len === 1 ? W1.tiny[NAME[k]][i] : W1[NAME[k]][i][FORM[len]] };
@@ -33,7 +34,8 @@
     form(id, len) { const k = id[0], q = this.words[NAME[k]][+id.slice(1)]; return q ? q[FORM[len]] : null; }
     make() {
       const taken = this.onPage(), due = this.back.findIndex((b) => b.at <= this.n), bk = due >= 0 ? this.back.splice(due, 1)[0] : null;
-      let t = this.r() * SUM; const name = bk ? bk.name : Object.keys(WEIGHT).find((p) => (t -= WEIGHT[p]) < 0) || 'two';
+      // the first notes, and the one after a letter, are small
+      const small = this.n < 3 || (this.next && !SMALL[this.next.name]), from = Object.keys(WEIGHT).filter((p) => !small || SMALL[p]); let t = this.r() * from.reduce((x, p) => x + WEIGHT[p], 0); const name = bk ? bk.name : from.find((p) => (t -= WEIGHT[p]) < 0) || 'two';
       const ka = bk ? bk.k : KINDS[this.r() * 3 | 0], kb = KINDS.filter((q) => q !== ka)[this.r() * 2 | 0], a = this.r() < .5 ? SHAPES[name] : mirror(SHAPES[name]);
       const side = (sh, k, id) => { const b = run(sh), own = id && b[2] > 1 && this.form(id, b[2]); return { a: sh, k, run: b, ...(own ? { e: id, t: own } : this.pick(k, b[2], taken)) }; };
       return { name, s: [side(a, ka, bk && bk.e), side(mirror(a), kb)], f: 0, again: !!bk };
@@ -48,7 +50,7 @@
     shape(f) { return this.cur.s[f === undefined ? this.cur.f : f].a; }
     fits(a, x, y, g) { g = g || this.grid(); return cellsOf(a).every(([i, j]) => i + x >= 0 && i + x < W && j + y < H && (j + y < 0 || !g[j + y][i + x])); }
     spawn() {
-      this.cur = this.next; this.n++; this.next = this.make();
+      this.cur = this.next; this.n++; this.next = this.make(); if (this.force) this.force();
       const a = this.shape(), mid = (W - a[0].length) >> 1, free = [];
       for (let x = 0; x + a[0].length <= W; x++) if (this.fits(a, x, 0)) free.push(x);
       if (!free.length) { this.over = true; return false; }
@@ -92,13 +94,15 @@
       }
       return out;
     }
-    // Noya edits the line: moment -> leap -> landing, the longest phrase of each kind; one kind alone = she repeats herself
+    // Noya edits the line: moment -> leap -> landing, one note of each kind, each grown into its LONG form; one kind alone = she repeats herself
+    long(p) { const q = this.words[NAME[p.k]][+p.e.slice(1)]; return p.run && p.run[2] === 4 ? q.again : q.l; }
     say(notes) {
-      const pick = (k) => notes.filter((p) => p.k === k).sort((a, b) => b.t.length - a.t.length)[0], J = this.words.join;
-      const P = KINDS.map(pick).filter(Boolean), kinds = P.length, key = P.map((p) => NAME[p.k]).join('_'); let text = '';
-      if (kinds === 1) { const R = this.words.reactions.one_repeat, long = P[0].run[2] > 2, n = long ? R.length - 1 : R.length; text = R[this.r() * n | 0].replaceAll('{p}', P[0].t); }
-      else if (kinds) { text = J[kinds === 3 ? 'all' : key]; for (const p of P) text = text.replace(`{${NAME[p.k]}}`, () => p.t); }
-      return { kinds, text, parts: P.map((p) => ({ k: p.k, t: p.t })) };
+      const pick = (k) => notes.filter((p) => p.k === k).sort((a, b) => this.long(b).length - this.long(a).length)[0], J = this.words.join;
+      const P = KINDS.map(pick).filter(Boolean), kinds = P.length, R = this.words.reactions.one_repeat;
+      const tpl = !kinds ? '' : kinds === 1 ? R[this.r() * (R.length - 1) | 0].replaceAll('{p}', `{${NAME[P[0].k]}}`) : J[kinds === 3 ? 'all' : P.map((p) => NAME[p.k]).join('_')];
+      const parts = P.map((p) => ({ k: p.k, t: p.t, long: this.long(p), key: NAME[p.k] }));
+      let text = tpl; for (const p of parts) text = text.replaceAll(`{${p.key}}`, () => p.long);
+      return { kinds, text, tpl, parts };
     }
     // everything unsupported drops one line (loose paper cell by cell, a whole note as one piece); false when all rest
     settle() {

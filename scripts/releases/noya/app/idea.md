@@ -1,3 +1,12 @@
+# DRAFT 2 (2026-11-29; wins over anything below)
+- The letters Shlomi asked for: resh (3 wide + a leg of 1) and vav (a head of 2 + a leg of 2), both directions by the turn; words on the top run. The first notes, and the one
+  after a letter or any other big note, are small. Weights: one 10, two 6.5, three 2, resh 1.6, vav 1.6, corner .3, bite / tab / step .08. Speed .95 s a line, slower to rise.
+- In the sentence only, every part is in its LONG form (again, for a returned strip of four); the short words light up in gold, then grow. Every tiny word belongs to an entry
+  (by its root, else a free entry of its kind).
+- The sentence: a torn page in a printed face (Frank Ruhl Libre); gold page, bigger face, light and gold dust for a whole one. Start and end = painted (art/hero-*.txt), words in code.
+- Words fit by their real ink: 14 px at least, two lines, 6 px of air from the tear, squeezed to 80% at most (t4-words.js photographs all of it: 1756 notes x 3 sizes).
+- Real browser, real speed, 5 rounds each: see the report in draft2 / the commit.
+
 # DRAFT 1 - what was built (2026-11-29; wins over anything below)
 Game: `public/noya-games/not-precise/` (engine.js = rules, speed.js, game.js, words.json = Voice's bank, a copy of app/words.json). Tests: `scripts/noya-games/not-precise/tools/`
 t1-balance (engine bots), t2-play (phones), t3-realtime (bots in a real browser at real speed). Assets: tools/assets.py.
