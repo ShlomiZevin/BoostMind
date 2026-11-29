@@ -1,3 +1,16 @@
+# DRAFT 1 - what was built (2026-11-29; wins over anything below)
+Game: `public/noya-games/not-precise/` (engine.js = rules, speed.js, game.js, words.json = Voice's bank, a copy of app/words.json). Tests: `scripts/noya-games/not-precise/tools/`
+t1-balance (engine bots), t2-play (phones), t3-realtime (bots in a real browser at real speed). Assets: tools/assets.py.
+- **Measured again on the real rules, and changed:** a whole note that loses its support falls as one piece (the first simulation let it break apart), which made it
+  much harder: a normal bot lasted 30 s. So: weights one 6, two 6, three 2.5, corner 1, tab .2, bite .15, step .15; a slower fall; and
+- **NEW RULE: a whole sentence (three kinds) also sweeps every loose blank paper off the page.** Thinking about kinds is what keeps you alive.
+- **A throw comes back with a whole sentence** (not every 3 lines), as Voice's throw_empty line says. A thrown note returns as its own longer form; three -> a strip of four
+  (only for a returned note).
+- Every round opens with a line that its first note completes into a whole sentence. First play = six-step tutorial, tried for real, on its own page.
+- Points 30 / 20 / 10 / 5, times the run of lines in a row (up to 4).
+- The day's note is Voice's note 1, fixed. The daily call is not built.
+- Real browser, real speed, median of 3 rounds each: careless 45 s, normal 106 s, careful 267 s. No hands: ~37 s and no line (engine clock).
+
 # "זה מדויק לי" - the plan (app session, 2026-11-29)
 His words: "game concept is ready, is great, but you know, do different shapes and do different wording and things like that. But it's great, and you need to
 fit. And the name is זה לא מדויק לי, or opposite, זה מדויק לי." The throw-away button is "זה לא מדויק לי".

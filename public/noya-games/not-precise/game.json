@@ -1,0 +1,12 @@
+{
+  "slug": "not-precise",
+  "title": "זה מדויק לי",
+  "tagline": "המחשבות של נויה שנקר נופלות אל הדף. שורה מלאה היא תובנה, ומה שלא מתאים - זה לא מדויק לי.",
+  "character": "noya-shenkar",
+  "world": "הנויה",
+  "status": "draft",
+  "cover": "cover.jpg",
+  "best": { "key": "shlomiverse:not-precise:best", "label": "נקודות" },
+  "record": { "unit": "נקודות", "better": "high" },
+  "date": "2026-11-29"
+}
