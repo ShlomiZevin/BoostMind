@@ -493,3 +493,17 @@ while we see Hani, in the room while we see the mother.
     `voice.<hash>.in.f32` removed by the other) - the export fails; give one a 1 Hz different `lowcut`.
     (3) "Full quality to my email": the email channel compresses to Gmail's limit (154 MB -> 21 MB) - say so; the real
     file needs a private link.
+
+## haredit-7 - prepared before the footage (2026-11-29): Hani in the ward with her mother, her father in bed, a Zoom on her laptop
+Script `haredit-7` (חני / פערל / יותם / אחות / ר׳ יצחק; every translation = its own `(תרגום – ...)` row), Drop folder
+`haredit-7`, project from haredit-6, 1.25x. He asked for "the camera angles" and to use the hospital sounds we have: only
+the beeps (`h6/monitor-beeps-busy.wav`), the Nokia ring and the freilach bed - nothing new generated. One ward, a set per
+camera (`_assets/haredit/h7/`, prompts + `make.py`, rough timeline `fill.py`): Perel seated = `h6/hosp-up`, Perel up
+(wallet, calling the nurse) = `perel-stand-up`, Hani entering = `hani-door-up`, seated / laptop on the table =
+`hani-seat-up`, laptop on her knees = `hani-knees-up` (almost all ceiling), the nurse over her = `nurse-up`,
+R' Yitzchak = `yitzchak-bed` (the empty pillow behind him), Yotam = `h4/seat-yotam`. Two options each in Media (b is on).
+- **A set that must match an older one**: describe the same room word by word, then match its colour to the old photo (the
+  mean of the light walls / ceiling, per channel) - the model drew every wall yellower. "Late afternoon" in a prompt draws
+  a sunset; the script says there is still time before sunset, so the window is blue.
+- **Check sets with last video's takes cut out on them** (their mattes are in `_haredit-6-takes`) - real scale, before he films.
+- Video rows are empty until the takes, so the strip is hatched; the sets still show.
