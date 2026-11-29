@@ -6,7 +6,7 @@ import json
 import os
 
 R = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(R, '..', '..', '..', 'public', 'hanoya')
+OUT = os.environ.get('HANOYA_OUT') or os.path.join(R, '..', '..', '..', 'public', 'hanoya')
 A = json.load(open(R + '/copy/a.json', encoding='utf8'))['episodes']
 B = json.load(open(R + '/copy/b.json', encoding='utf8'))
 H = json.load(open(R + '/copy/home.json', encoding='utf8'))
@@ -31,14 +31,15 @@ def E(s):
 
 P = lambda l: ''.join(f'<p>{E(x)}</p>' for x in l)
 UL = lambda l: '<ul>' + ''.join(f'<li>{E(x)}</li>' for x in l) + '</ul>'
-NAV = [('episodes/', 'כל הפרקים'), ('method/', 'שיטת המרווח'), ('work/', 'לעבוד איתי'), ('journal/', 'היומן'), ('texts/', 'טקסטים'),
+GAME = '/play/noya-games-not-precise'
+NAV = [('episodes/', 'כל הפרקים'), ('app/', 'האפליקציה שלי'), (GAME, 'המשחק ״זה מדויק לי״'), ('method/', 'שיטת המרווח'), ('work/', 'לעבוד איתי'), ('journal/', 'היומן'), ('texts/', 'טקסטים'),
        ('#about', 'קצת עליי'), ('guest/', 'התארחתי ב...'), ('press/', 'לתקשורת'), ('#contact', 'בואי נדבר')]
 WAVE = '<svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fdf5ef" d="M0 60V34C200 2 420 2 640 28s380 26 560-6v38z"/></svg>'
 FONTS = 'https://fonts.googleapis.com/css2?family=Bellefair&amp;family=Assistant:wght@400;600;700&amp;display=swap'
 
 
 def page(path, title, desc, body, extra=''):
-    nav = ''.join(f'<a href="/hanoya/{h}">{t}</a>' for h, t in NAV)
+    nav = ''.join(f'<a href="{h if h[0] == "/" else "/hanoya/" + h}">{t}</a>' for h, t in NAV)
     url = 'https://shlomiverse.com/hanoya/' + path
     t, d = html.escape(title), html.escape(desc)
     s = f'''<!doctype html>
@@ -57,7 +58,7 @@ def page(path, title, desc, body, extra=''):
 <link rel="icon" href="/hanoya/img/icon.png"><link rel="apple-touch-icon" href="/hanoya/img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{FONTS}" rel="stylesheet">
-<link rel="stylesheet" href="/hanoya/site.css">
+<link rel="stylesheet" href="/hanoya/site.css?v=4">
 </head>
 <body>
 <header><div class="w"><a href="/hanoya/" aria-label="הנויה"><img src="/hanoya/img/logo.webp?v=3" alt="הנויה" width="700" height="526"></a><button class="bg" id="burger" aria-label="תפריט" aria-expanded="false"><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2h24M2 10h24M2 18h24"/></svg></button></div></header>
@@ -94,6 +95,7 @@ det = lambda q, a: f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>'
 L, SV = A[0], H['services']
 home = f'''<section class="dark hero"><div class="w"><img class="lg" src="/hanoya/img/logo.webp?v=3" alt="הנויה" width="700" height="526"><h1>כל מפגש הוא<br>מפגש עם עצמי</h1><p>{E(H["sub"])}</p><div class="row"><a class="btn" href="/hanoya/episodes/{L["n"]}/">לפרק האחרון</a><a class="btn o" href="#podcast">על הפודקאסט</a></div></div><img class="ph" src="/hanoya/img/hero.webp" alt="נויה שנקר" width="1024" height="990">{WAVE}</section>
 <section id="podcast"><div class="w"><div class="k">הפודקאסט</div><h2>המנחה והמתארחת</h2><div class="pw">{pic("noya-host.webp", "נויה שנקר מראיינת את נויה שנקר")}</div><div class="art">{P(H["podcast"])}</div></div></section>
+<section class="dark" id="app"><div class="w"><div class="k">חדש</div><h2>להיות איתי גם בין הפרקים</h2><div class="g2"><div class="card pc">{pic("card-app.webp", "האפליקציה של נויה שנקר", 900, 473)}<h3>האפליקציה שלי</h3><p>התובנה היומית, לוח הוויז׳ן, הפרקים והתובנות שלך. מקום לבדוק מי בתוכך פתחה אותו.</p><a class="btn w2" href="/hanoya/app/">לפתוח את האפליקציה</a></div><div class="card pc">{pic("card-game.webp", "המשחק זה מדויק לי", 900, 473)}<h3>המשחק ״זה מדויק לי״</h3><p>המחשבות שלי נופלות אל הדף, ואת מסדרת אותן. שורה מלאה הופכת לתובנה. שלי, דרכך.</p><a class="btn w2" href="{GAME}">לעלות קומה בתודעה</a></div></div></div></section>
 <section class="blush"><div class="w"><div class="k">הפרק האחרון</div><h2>פרק {L["n"]}: {E(L["title"])}</h2><div class="art"><p class="meta ctr">{L["date"]} · {E(L["len"])}</p><p>{E(H["latest"])}</p><blockquote>״{E(L["quote"])}״</blockquote></div><div class="row"><a class="btn" href="/hanoya/episodes/{L["n"]}/">לעמוד הפרק</a></div></div></section>
 <section><div class="w"><h2>פרקים</h2><div class="art">{"".join(eprow(e) for e in A[1:6])}</div><div class="row"><a class="btn w2" href="/hanoya/episodes/">כל הפרקים</a></div></div></section>
 <section class="dark"><div class="w"><h2>המספרים</h2>{nums(H["numbers"])}</div></section>
