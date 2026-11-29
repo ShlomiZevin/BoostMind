@@ -18,7 +18,7 @@ Addresses: app `/hanoya/app/`, game `/noya-games/not-precise/`, its page in the 
    Also test in the frame: the saved insight appears in the app, the extra layer isn't under the verse's own bars, the three buttons on the end screen fit the short frame (~380 px; the game's end screen was only tested from 568 up).
 9. `public/noya-games/not-precise/game.json`: `"status": "draft"` -> `"live"`, `"date"` = the day. Add `"max"` to record if wanted (best bot score seen: about 1,660).
 10. Remove `noindex` from the game's index.html and the app's index.html; og tags + canonical (from A2). Keep the cookie dialog as it is (VRM's decision).
-11. Listings: the app's card and menu line on `/hanoya/` (VRM; the site is built by `scripts/releases/noya/build.py`), links strip, the resident's record, `/all/` (`scripts/all/catalog.py`), the sites table in `zoomcut/skill/edit-video/wiki.md`.
+11. Listings: on `/hanoya/`, TWO links, each a card on the home + a menu line (Shlomi, 2026-11-29): the app (`/hanoya/app/`) and the game (`/play/noya-games-not-precise`) (VRM; the site is built by `scripts/releases/noya/build.py`), links strip, the resident's record, `/all/` (`scripts/all/catalog.py`), the sites table in `zoomcut/skill/edit-video/wiki.md`.
 12. Stats: add `noya-games` to `SITES` in `techietech-api/analytics.js` (a search found no `noya-games` there [code]; that `hanoya` is listed is NOT verified [?] - look) and to `SITE` + the game's name to `GAME` in BOTH `public/backstage/index.html` and `v2/site/backstage/index.html` (identical when compared on 2026-11-29 - keep them so), and the `GAME` table of `public/stats/index.html` [?]. Without it the game's visits count as "other".
 13. Run everything on the local copy: `t2-play.js`, `t4-words.js`, `t5-cold.js`, `t6-best.js` (scripts/noya-games/not-precise/tools), `t1-app.js` (scripts/hanoya-app). They use `?solo=1` themselves; `t1-app.js` follows the app's game button, so after step 7 its game part has to be adapted.
 
@@ -38,7 +38,7 @@ Addresses: app `/hanoya/app/`, game `/noya-games/not-precise/`, its page in the 
 24. Only then: stories, posts, the story's button opens the GAME PAGE address, never /play (make-verse-game, step 9). VRM / Marketing. Never on Shabbat.
 
 ## E. Taking it back
-- Hide: game.json `"status": "draft"` + wiki build + push (the game leaves the lists); remove the card from /hanoya/; deploy. The addresses stay open but unlinked; put `noindex` back.
+- Hide: game.json `"status": "draft"` + wiki build + push (the game leaves the lists); remove both cards and both menu lines from /hanoya/; deploy. The addresses stay open but unlinked; put `noindex` back.
 - Whole code back: revert the release commit, push, deploy. Visitors' insights and boards are on their phones and aren't touched.
 - Don't delete `public/hanoya/app/app.json` while the game is live: it reads its daily line there (it falls back to daily[0] if the file is missing).
 
