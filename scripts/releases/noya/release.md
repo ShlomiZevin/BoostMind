@@ -25,3 +25,9 @@ pictures about $1.4, music about $0.95, voices a few cents, copy (Terra) not mea
 
 ## The app "מרווח" (2026-11-29, his ask - design stage)
 Brief: `app/brief.md`. Session: "Hanoya app for Shlomi verse". Voice + Conversion asked for input. No code until his OK on the concept and the mockups.
+
+## The app + the game - LIVE 2026-11-29, 21:45 (his word: "everything is approved ... you review yourself and decide")
+App https://shlomiverse.com/hanoya/app/ · game https://shlomiverse.com/play/noya-games-not-precise · cards + menu lines on /hanoya/, links page, /all/.
+Verse stories: app JIgy4uwUKU2Rh4ZdaoBy, game YSzjR1kxOA8DaudwwWqs. Event FsVHyHYHiaOSWEDcDji0. Six Instagram posters in his Telegram (he posts).
+Checked live (Chrome as a phone, 390 + 360): site -> app -> game -> round -> save -> back, an empty round, both story buttons.
+Open: sound on a real iPhone, a signed-in record, the game's own counter keys (none yet - no visitor yet), daily[1] after midnight, the bots' round times.
