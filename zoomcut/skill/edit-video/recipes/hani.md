@@ -501,7 +501,8 @@ the beeps (`h6/monitor-beeps-busy.wav`), the Nokia ring and the freilach bed - n
 camera (`_assets/haredit/h7/`, prompts + `make.py`, rough timeline `fill.py`): Perel seated = `h6/hosp-up`, Perel up
 (wallet, calling the nurse) = `perel-stand-up`, Hani entering = `hani-door-up`, seated / laptop on the table =
 `hani-seat-up`, laptop on her knees = `hani-knees-up` (almost all ceiling), the nurse over her = `nurse-up`,
-R' Yitzchak = `yitzchak-bed` (the empty pillow behind him), Yotam = `h4/seat-yotam`. Two options each in Media (b is on).
+R' Yitzchak = `yitzchak-bed` (the empty pillow behind him), Yotam = only a voice from her laptop (his
+call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop speaker). Two options each in Media (b is on).
 - **A set that must match an older one**: describe the same room word by word, then match its colour to the old photo (the
   mean of the light walls / ceiling, per channel) - the model drew every wall yellower. "Late afternoon" in a prompt draws
   a sunset; the script says there is still time before sunset, so the window is blue.
