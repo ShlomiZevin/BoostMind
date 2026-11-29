@@ -31,9 +31,10 @@ p,.st span,.fit li span,.wolt span{text-wrap:pretty}
 .dim{color:var(--dim)}
 /* hero */
 .hero{position:relative}
-.hero .art{height:min(86vw,440px);margin-top:calc(env(safe-area-inset-top) + 92px);background:url(/collab/img/hero.jpg?v=4) 30% 22%/cover;-webkit-mask:linear-gradient(transparent,#000 9%,#000 72%,transparent);mask:linear-gradient(transparent,#000 9%,#000 72%,transparent)}
-.hero .tx{margin-top:-14px;position:relative}
-.hero p{font-size:1.16rem;color:rgba(255,255,255,.82);margin-top:16px;max-width:34em}
+.hero .hd{padding-top:calc(env(safe-area-inset-top) + 104px)}
+.hero .art{height:min(86vw,440px);margin-top:8px;background:url(/collab/img/hero.jpg?v=4) 30% 22%/cover;-webkit-mask:linear-gradient(transparent,#000 12%,#000 72%,transparent);mask:linear-gradient(transparent,#000 12%,#000 72%,transparent)}
+.hero .ld{position:relative}
+.hero p{font-size:1.16rem;color:rgba(255,255,255,.82);max-width:34em}
 /* quotes */
 .says{margin-top:44px;padding-inline-start:22px;border-inline-start:4px solid var(--acc)}
 .says p{text-wrap:balance}
@@ -98,13 +99,14 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .end{display:grid;gap:16px;justify-items:center;text-align:center;padding:60px 0 calc(64px + env(safe-area-inset-bottom))}
 .end img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}
 .end .q{font-weight:800;font-size:clamp(1.4rem,5.4vw,2.1rem);line-height:1.3;max-width:22em;text-wrap:balance}
-@media(min-width:800px){
+@media(min-width:1060px){
  section{padding-top:84px}
  header img{width:108px}
- .hero{min-height:600px;display:grid;align-items:center}
- .hero .art{position:absolute;inset:0 auto 0 0;width:min(66%,960px);margin:0;height:auto;background:url(/collab/img/hero.jpg?v=4) left 40%/cover;-webkit-mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
- .hero .tx{margin:0 auto;width:100%}
- .hero .tx>div{max-width:450px;padding-top:80px}
+ .hero{min-height:600px;display:grid;align-content:center;gap:16px}
+ .hero .art{position:absolute;inset:0 auto 0 0;width:min(66%,960px);margin:0;height:auto;background-position:left 40%;-webkit-mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
+ .hero .hd,.hero .ld{width:100%;position:relative;z-index:1}
+ .hero .hd{padding-top:80px}
+ .hero p{max-width:450px;margin:0}
  .says{margin-top:64px;padding-inline-start:32px}
  .br{grid-template-columns:repeat(4,1fr)}
  .br div{height:112px}
@@ -124,11 +126,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 <body>
 <header><div class="w"><img src="/collab/img/logo.png" alt="שלומיוורס"></div></header>
 
-<div class="hero"><div class="art"></div><div class="w tx"><div>
-  <div class="eb">שיתופי פעולה בשלומי<span class="or">וורס</span></div>
-  <h1>רוצים לשלב <br><span class="nw">את המותג שלכם</span> <br>בתכנים?</h1>
-  <p>אני עושה מעט שיתופי פעולה, ורק כשהמותג יושב טבעי בעולם של התושבים. ככה יוצא תוכן מצחיק ונייטיב, שהקהל לא מרגיש כפרסומת.</p>
-</div></div></div>
+<div class="hero">
+  <div class="w hd"><div class="eb">שיתופי פעולה בשלומי<span class="or">וורס</span></div>
+  <h1>רוצים לשלב <br><span class="nw">את המותג שלכם</span> <br>בתכנים?</h1></div>
+  <div class="art"></div>
+  <div class="w ld"><p>אני עושה מעט שיתופי פעולה, ורק כשהמותג יושב טבעי בעולם של התושבים. ככה יוצא תוכן מצחיק ונייטיב, שהקהל לא מרגיש כפרסומת.</p></div>
+</div>
 
 <div class="w">
 <div class="says">
