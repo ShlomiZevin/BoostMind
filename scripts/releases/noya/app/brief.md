@@ -1,3 +1,21 @@
+# CONCEPT 2 - THE CURRENT ONE (2026-11-29). Everything below about typing, the five-day place and "זה לא קטן" is OFF.
+Shlomi on concept 1: "I don't see it, it's too hard to see ... both with her thoughts, but also interactive ... some sort of a game, with
+mechanics that work ... maybe like זה לא מדויק לי, and it will be Tetris or something like this. ... None [reminders] in the first version."
+The five-day place: "whatever you think" -> VRM: not in v1. Daily reminders: none in v1.
+**The app = today's note + a falling-notes game, "זה לא מדויק לי".** Pictures: `app/mock/concept.jpg` (3 screens) - shown to him, waiting for his OK.
+1. **הפתק של היום** (Voice's note) and one button: "לסדר לי את המחשבות".
+2. **The game:** Noya's thoughts fall as torn paper notes into her open journal. Move / turn them to fill a row. A full row becomes ONE SENTENCE - an
+   insight of Noya's made of that row's words; she is moved by it ("זה מטורף. זה מטורף."). The button "זה לא מדויק לי" throws a note away -
+   limited, and it comes back later bigger. The page full = she has too much insight for one day.
+   Three kinds of notes (the moment / the leap / the landing = blush / burgundy / gold): a row with all three = a sentence that really reads,
+   worth more. That is the thinking; the rows must read well whatever the order (Voice writes the word bank).
+3. **The end:** the best sentence as a page to share, signed by Noya. Sign-in = like every verse game (save the best), nothing more.
+**Our own game:** falling-block puzzle as a genre, with our own pieces (paper notes), page, art, sounds, rules and name. No existing game's name,
+pieces, colours, music or look.
+Nobody types anything, so there is no private text, no distress screen and no AI on visitors.
+Still design only, until his OK on the pictures. Then: the plan (`idea.md`) -> a playable draft on shlomiverse.com (unlisted).
+
+---
 # App brief - Noya's app (release `noya`)
 From: the Video Release Manager (VRM, session `boostmind-d1`). To: the app session ("Hanoya app for Shlomi verse").
 Status: **design stage. Nothing is approved yet: no code, no page in `public/`, no deploy, until Shlomi OKs the concept and the mockups.**
