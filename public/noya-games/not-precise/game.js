@@ -1,6 +1,6 @@
 // "זה מדויק לי" - drawing, touch, sound, screens. The rules are in engine.js.
 (() => {
-  const V = 5, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
+  const V = 7, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} } };
   const app = $('app'), cv = $('c'), g = cv.getContext('2d'), HE = "Noya,system-ui,sans-serif";
   const INK = { m: '#4a1425', l: '#fff1e6', g: '#4a1425' };
@@ -136,7 +136,7 @@
     const my = VH * .44, order = o.parts.map((p) => o.notes.find((n) => n.k === p.k && n.t === p.t)), H0 = order.length * C * 1.25;
     order.forEach((n, j) => { const [s, x, y] = ofPiece({ c: n.c, k: n.k, t: n.t, run: n.run }); fly.push({ s, x0: BX + (x + s.w / 2) * C, y0: BY + (y + s.h / 2) * C, x1: VW / 2, y1: my - H0 / 2 + (j + .5) * C * 1.25, t: clock + .12 + j * .12, d: .42 }); });
     for (const n of o.notes) if (!order.includes(n)) { const [s, x, y] = ofPiece({ c: n.c, k: n.k, t: n.t, run: n.run }); fly.push({ s, x0: BX + (x + s.w / 2) * C, y0: BY + (y + s.h / 2) * C, x1: VW / 2, y1: my, t: clock + .1, d: .5, gone: true }); }
-    const at = .62 + order.length * .12, read = .75 + Math.max(1.6, o.text.length / 19); // long enough to read; a tap skips
+    const at = .62 + order.length * .12, read = Math.min(6, .75 + Math.max(1.6, o.text.length / 19)); // long enough to read; a tap skips
     in_(at, () => {
       const b = $('sent'); b.className = 'k' + o.kinds; b.innerHTML = `<div class="w"><div class="f" style="background-image:url(assets/face${o.kinds + 1}.webp?v=${V})"></div><div class="pg"><p></p><div class="pt"></div></div></div>`;
       // the headlines you placed light up first, then the sentence they were the headlines of takes their place
@@ -160,7 +160,7 @@
   function full() {
     mode = 'over'; hudScore(); stopMusic(); play('end', 1); speak('', 4); window.track && window.track('game_over', SLUG); if (G.score > 0 && window.VerseFrame) window.VerseFrame.score(G.score);
     const best = +LS.get('shlomiverse:not-precise:best') || 0, rec = G.score > best; if (rec) LS.set('shlomiverse:not-precise:best', G.score); const [dd, dv] = (LS.get('shlomiverse:not-precise:day') || '|0').split('|'); if (dd !== day() || +dv < G.score) LS.set('shlomiverse:not-precise:day', day() + '|' + G.score);
-    in_(1.1, () => { fx = []; fly = []; $('endt').textContent = line('page_full'); $('endt').style.fontSize = $('endt').textContent.length > 26 ? 'clamp(15px,4.3vw,22px)' : 'clamp(18px,5.2vw,27px)'; $('endtxt').textContent = G.best ? G.best.text : ''; $('end').querySelector('.sig').hidden = !G.best; $('share').hidden = !G.best; $('count').innerHTML = `היום סידרתם לנויה <b>${G.lines}</b> ${G.lines === 1 ? 'תובנה' : 'תובנות'}<small>${G.score} נקודות${rec && G.score ? ' · שיא אישי' : ''}</small>`; show('end'); mode = 'end'; heroes(); });
+    in_(1.1, () => { fx = []; fly = []; $('endt').textContent = line('page_full'); $('endt').style.fontSize = $('endt').textContent.length > 26 ? 'clamp(15px,4.3vw,22px)' : 'clamp(18px,5.2vw,27px)'; $('endtxt').textContent = G.best ? G.best.text : ''; $('end').querySelector('.sig').hidden = !G.best; $('share').hidden = !G.best; $('count').innerHTML = `היום סידרתם לנויה <b>${G.lines}</b> ${G.lines === 1 ? 'תובנה' : 'תובנות'}<small>${G.score} נקודות${rec && G.score ? ' · שיא אישי' : ''}</small>`; show('end'); mode = 'end'; saved(); heroes(); });
   }
   const turn = () => { if (mode === 'play' && (!tut || tut.can('turn'))) { if (G.turn()) { G.turnAt = clock; rest = 0; play('turn', .8, 2); if (tut) tut.did('turn'); } else play('no', .75); } };
   const shift = (d) => { if (mode === 'play' && (!tut || tut.can('move')) && G.move(d)) { G.slide = -d * .6; rest = 0; play('slide', .75, 2); if (tut) tut.did('move'); return true; } return false; };
@@ -243,18 +243,21 @@
   let was = 'play';
   function pause() { if (mode !== 'play' && mode !== 'say') return; was = mode; mode = 'pause'; drag = null; show('paused'); if (SND.mv) SND.mv.gain.value = .12; }
   function resume() { if (mode !== 'pause') return; mode = was; show(null); if (was === 'say' && say) $('sent').hidden = false; if (SND.mv) SND.mv.gain.value = .5; wake(); }
+  // Noya's app: one more layer before a simple action (never before a first game), the saved insight, and the way back to the app
+  const NL = (a, f) => (window.Noya ? Noya.ask(a, f) : f()), saved = () => { const t = $('endtxt').textContent, on = !!(window.Noya && t && Noya.has(t)); $('save').hidden = !window.Noya || !t; $('save').disabled = on; $('save').textContent = on ? (Noya.words && Noya.words.saved_where) || 'נשמר' : 'לשמור'; };
+  if (new URLSearchParams(location.search).get('from') === 'app') { const b = $('back'); b.href = '/hanoya/app/'; b.removeAttribute('data-verse-back'); b.lastChild.textContent = 'אני היום'; b.querySelector('img').src = `assets/logo.webp?v=${V}`; }
   const tap = (id, f) => $(id).addEventListener('click', () => { wake(); f(); });
-  tap('play', newRound); tap('again', newRound); tap('again2', () => { tut = null; $('tut').hidden = true; $('hand').hidden = true; newRound(); }); tap('cont', resume); tap('pause', pause); tap('menu2', menu); tap('menu3', menu); tap('toss', toss); tap('snd', () => mute(1)); tap('snd2', () => mute(1)); tap('how', () => { newRound(); if (!tut) startTut(); });
+  tap('play', newRound); tap('again', () => NL('again', newRound)); tap('save', () => NL('save', () => { if (window.Noya && Noya.save($('endtxt').textContent)) saved(); })); tap('again2', () => { tut = null; $('tut').hidden = true; $('hand').hidden = true; newRound(); }); tap('cont', resume); tap('pause', pause); tap('menu2', menu); tap('menu3', menu); tap('toss', toss); tap('snd', () => mute(1)); tap('snd2', () => mute(1)); tap('how', () => { newRound(); if (!tut) startTut(); });
   // the share picture: her sentence on the page, signed, and the game's title under it
   function card() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), bg = x.createLinearGradient(0, 0, 0, 1350); bg.addColorStop(0, '#a8485a'); bg.addColorStop(1, '#5a1a2c'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350); x.drawImage(img.page, 110, 50, 860, 930);
     x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#7a1f38'; let f = 98, L; const t = $('endtxt').textContent; do { f -= 2; x.font = `700 ${f}px Print,serif`; L = lines(x, t, 690); } while (L.length * f * 1.22 > 560 || L.some((q) => x.measureText(q).width > 690)); L.forEach((q, i) => x.fillText(q, 540, 470 + f * .3 + (i - (L.length - 1) / 2) * f * 1.22));
     x.fillStyle = '#a8741a'; x.font = '700 64px Print,serif'; x.fillText('נויה', 540, 880); const w = 390, h = w * img.title.height / img.title.width; x.drawImage(img.title, 540 - w / 2, 1010, w, h); return c;
   }
-  tap('share', async () => {
+  tap('share', () => NL('share', async () => { if (window.Noya) return Noya.share(card(), 'noya.png');
     const c = card();
     const b = await new Promise((r) => c.toBlob(r, 'image/png')), file = new File([b], 'noya.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'noya.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  });
+  }));
   addEventListener('pointerdown', wake, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (SND.ctx) SND.ctx.suspend().catch(() => {}); } else if (SND.ctx) SND.ctx.resume().catch(() => {}); });
   addEventListener('pagehide', () => { if (SND.ctx) SND.ctx.suspend().catch(() => {}); });

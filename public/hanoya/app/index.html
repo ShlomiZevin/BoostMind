@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5a1a2c">
+<title>הנויה – נויה שנקר</title>
+<link rel="icon" href="/hanoya/img/icon.png"><link rel="apple-touch-icon" href="/hanoya/img/icon.png">
+<link rel="preload" href="/noya-games/not-precise/assets/frank-hebrew.woff2?v=5" as="font" type="font/woff2" crossorigin>
+<script src="/t.js" data-site="hanoya" defer></script>
+<style>
+@font-face{font-family:Print;src:url(/noya-games/not-precise/assets/frank-hebrew.woff2?v=5) format('woff2');font-weight:700;font-display:block}
+:root{--wine:#5a1a2c;--deep:#3d0f1e;--gold:#d9a748;--gold2:#f3d594;--cream:#fdf5ef;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--tab:68px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;background:var(--deep);color:var(--wine);font:700 18px/1.3 Print,'Frank Ruhl Libre',serif;overflow:hidden;-webkit-text-size-adjust:100%}
+button,a{font:inherit;color:inherit;text-decoration:none}button{border:0;cursor:pointer;background:none}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#7a1f31 url(img/bg.webp?v=1) center top/100% 100%;overflow:hidden}
+.tab{position:absolute;top:0;left:0;right:0;bottom:calc(var(--tab) + var(--sb));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 14px) 16px 22px;overscroll-behavior:contain}
+.tab h1{font-size:clamp(30px,9vw,42px);line-height:1.05;text-align:center;color:#f3cf82;text-shadow:0 2px 0 #5a1a2c,0 5px 14px #3d0f1e;margin-bottom:10px}
+.lead{color:#ffe9d6;text-align:center;font-size:17px;margin:0 auto 14px;width:fit-content;max-width:100%;background:#4c1022d9;border-radius:18px;padding:5px 16px}
+nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--tab) + var(--sb));padding:0 4px var(--sb);display:flex;background:linear-gradient(#7a1f31,#4c1022);border-top:2px solid #b8863a;border-radius:20px 20px 0 0;z-index:5}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#ffe4d2;font-size:clamp(13px,3.7vw,15px);line-height:1;border-radius:16px;margin:5px 1px;padding:0}
+nav img{width:29px;height:29px;object-fit:contain}nav .on{background:linear-gradient(#f3d594,#d9a748 70%,#c4902f);color:var(--deep)}nav .on img{filter:brightness(.36) saturate(1.5)}
+.gold{display:grid;place-items:center;width:100%;min-height:56px;border-radius:999px;background:linear-gradient(#f3d594,#d9a748 60%,#c4902f);border:2px solid #fbe6b4;color:var(--deep);font-size:clamp(19px,5.6vw,23px);box-shadow:0 8px 18px #3d0f1e66;padding:4px 16px;text-align:center}
+.line{min-height:46px;border-radius:999px;border:1.5px solid #c9964a;color:#7a1f38;background:#fff8eeaa;padding:4px 20px;font-size:17px}
+.note{background:url(/noya-games/not-precise/assets/panel-plain.webp?v=5) center/100% 100%;text-align:center;padding:30px 26px 32px;margin:0 -6px}
+.note small{display:block;color:#a8741a;font-size:16px;margin-bottom:4px}
+/* home */
+#home{padding:0 0 20px}#home .pic{position:relative;width:100%;aspect-ratio:860/600;background:url(img/home.webp?v=1) 50% 0/cover;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+#home .pic img{position:absolute;left:53%;width:42%;top:calc(var(--st) + 12%)}
+#home .in{position:relative;margin-top:-13%;padding:0 14px;display:flex;flex-direction:column;gap:14px}
+#home .note{font-size:clamp(20px,6vw,26px);line-height:1.22}
+.game{border:2px solid var(--gold);border-radius:24px;background:linear-gradient(#8f2238cc,#5a1a2ccc);padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 10px 24px #3d0f1e77}
+.game img{width:min(66%,260px)}.game p{color:#ffe9d6;font-size:17px;text-align:center}
+.card{display:flex;align-items:stretch;border-radius:20px;overflow:hidden;background:linear-gradient(#fdf1e2,#f3dfc4);border:2px solid var(--gold);box-shadow:0 8px 18px #3d0f1e66;margin-bottom:12px;width:100%;text-align:center;min-height:112px}
+.card .im{width:36%;flex:none;background:#b5545f center 12%/cover}.card .tx{flex:1;min-width:0;padding:12px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:clamp(18px,5.4vw,22px);line-height:1.15}
+.card .go{min-width:96px;min-height:40px;border-radius:999px;background:linear-gradient(#f3d594,#d9a748);display:grid;place-items:center;font-size:17px;color:var(--deep);padding:0 18px}
+.card small{color:#a8741a;font-size:15px}
+/* insights */
+.ins{position:relative;background:url(/noya-games/not-precise/assets/panel-plain.webp?v=5) center/100% 100%;padding:30px 28px 24px;margin:0 -4px 8px;text-align:center;font-size:clamp(18px,5.3vw,21px);line-height:1.25}
+.ins .r{display:flex;gap:10px;justify-content:center;margin-top:12px}.sec{color:#f3cf82;text-align:center;font-size:21px;margin:16px 0 6px}.sec small{display:block;font-size:15px;color:#ffe4d2}
+/* vision */
+#vision{display:flex;flex-direction:column;padding-bottom:10px;overflow:hidden}#vision h1{margin-bottom:4px}#vision .lead{margin-bottom:8px;font-size:clamp(16px,4.5vw,18px);line-height:1.2}
+#board{position:relative;flex:1;min-height:0;border:13px solid transparent;border-image:url(img/board.webp?v=1) 46 fill/15px stretch;touch-action:none}
+.slot{position:absolute;border:2px dashed #e9c79a88;border-radius:14px}.slot.on{border:0}
+.pin{position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;background:url(img/pin.webp?v=1) center/contain no-repeat;z-index:2}
+.pc{position:absolute;inset:0;background:#fdf1e2;border-radius:9px 12px 8px 13px;box-shadow:0 4px 10px #2a0813aa;display:flex;flex-direction:column;padding:4px;animation:pin .3s cubic-bezier(.2,1.6,.5,1)}@keyframes pin{0%{transform:scale(1.35) rotate(5deg);opacity:0}}
+.pc .im{flex:1;min-height:0;border-radius:7px;background:center/cover}.pc b{font-size:clamp(13px,3.7vw,16px);line-height:1.05;text-align:center;padding-top:3px}.pc i{font-style:normal;font-size:12px;line-height:1.02;color:#9b5a1c;text-align:center;padding-bottom:1px}
+#me{position:absolute;z-index:3;border:4px solid var(--gold);border-radius:16px;background:#b5545f url(img/noya.webp?v=1) center 12%/cover;box-shadow:0 6px 16px #2a0813}#me.shake{animation:shk .4s}@keyframes shk{20%{transform:translateX(-5px) rotate(-1.5deg)}50%{transform:translateX(5px) rotate(1.5deg)}80%{transform:translateX(-2px)}}
+#tray{flex:none;margin-top:8px;display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch}#tray::-webkit-scrollbar{display:none}
+.w{flex:none;width:clamp(86px,25vw,108px);height:clamp(98px,16.5vh,128px);background:#fdf1e2;border-radius:10px 13px 9px 14px;padding:4px;display:flex;flex-direction:column;box-shadow:0 4px 9px #3d0f1e77;color:var(--wine);touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.w .im{flex:1;min-height:0;border-radius:8px;background:center/cover;pointer-events:none}.w b{font-size:clamp(14px,3.8vw,16px);line-height:1.05;padding:4px 0 2px;text-align:center;pointer-events:none}
+.ghost{position:fixed;z-index:30;pointer-events:none;transform:rotate(-4deg) scale(1.05)}
+#vend{flex:none;margin-top:10px}#vend .note{font-size:clamp(20px,5.8vw,25px);line-height:1.18;padding:22px 26px 22px}#vend .sig{color:#a8741a;font-size:20px}#vend .r{display:flex;gap:10px;margin-top:8px}#vend .r>*{flex:1}
+#vend .line{color:#ffe9d6;background:#5a1a2c66;border-color:#ffe4d2aa;min-height:52px}
+.ov{position:absolute;inset:0;z-index:20;background:#3d0f1ed0;display:flex;align-items:center;justify-content:center;padding:16px}.ov>div{width:100%;max-width:420px;background:url(/noya-games/not-precise/assets/panel-plain.webp?v=5) center/100% 100%;padding:40px 28px 38px;text-align:center}
+.ov p{font-size:clamp(23px,6.8vw,28px);line-height:1.2}.ov button{display:block;width:100%;min-height:50px;margin-top:9px;border-radius:999px;border:2px solid var(--gold);background:#fff8ee;font-size:19px;padding:4px 12px}
+@media(min-width:700px){#app{max-width:min(520px,60vh)}}
+@media(max-height:600px){#vision.done h1{display:none}#vision.done{padding-top:calc(var(--st) + 8px)}#vend .note{padding:16px 22px!important;font-size:19px!important}#vend .sig{font-size:16px}.pc{padding:3px}.pc b{font-size:13px}#board{border-width:11px;border-image-width:12px}:root{--tab:60px}.tab h1{font-size:28px;margin-bottom:4px}.ov>div{padding:30px 26px}.ov button{min-height:46px;margin-top:7px}nav img{width:25px;height:25px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main class="tab" id="home"></main>
+  <main class="tab" id="vision" hidden></main>
+  <main class="tab" id="episodes" hidden></main>
+  <main class="tab" id="insights" hidden></main>
+  <nav></nav>
+</div>
+<script src="layer.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
