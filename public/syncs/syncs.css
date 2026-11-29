@@ -122,6 +122,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .mt-tt-card .mt-btn.go { width: 100%; height: 46px; margin-top: 14px; font-size: 16px; font-weight: 800; transition: background .15s, color .15s, box-shadow .15s; }
 /* not yet (no title): the same button, asleep - the card's warm brown, dim words, no glow */
 .mt-tt-card .mt-btn.go:disabled { background: #3a2a1f; color: rgba(255, 255, 255, .42); box-shadow: none; cursor: default; transform: none; }
+/* the sex field of a passport from before it (mockup G4): two buttons, the chosen one in the app's orange */
+.mt-tt-sex { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.mt-tt-sex button { height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .22); background: #15151a; color: #fff; font: inherit; font-size: 16px; font-weight: 700; transition: border-color .15s, background .15s; }
+.mt-tt-sex button[aria-checked="true"] { border-color: #ff6a1f; background: rgba(255, 106, 31, .2); }
+/* the lock (mockup G3): no passport yet */
+.mt-lock { align-items: center; text-align: center; padding-top: 22px; }
+.mt-lock-pp { width: 88px; aspect-ratio: 570 / 880; margin-bottom: 14px; border-radius: 4px; background: url(/verse/art/citizen-passport.jpg) 50% 50% / 108% auto; box-shadow: 0 8px 20px rgba(0, 0, 0, .55); }
+.mt-lock h2 { padding-inline: 0; }
+.mt-lock p { margin: 8px 0 4px; color: #b9b5bf; font-size: 16px; line-height: 1.4; text-wrap: balance; }
+.mt-lock .mt-btn.go { display: grid; place-items: center; text-decoration: none; }
 
 /* ---------- the room is booked ---------- */
 .mt-bk { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 26px 40px; gap: 12px; }

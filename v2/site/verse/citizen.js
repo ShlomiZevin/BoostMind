@@ -37,6 +37,10 @@ export function citizenBanner() {
     <span class="cz-pass-peek">${esc(Z().pass.title)}</span></a>`;
 }
 
+// they came for the passport from Syncs' lock (syncs/app.js lockCard): at the end the way back is there. Kept for this tab, cleared by
+// Syncs when they are back in
+const fromSyncs = () => { try { return sessionStorage.getItem('cz-back') === 'syncs'; } catch (e) { return false; } };
+
 // ---------- the page ----------
 let S = null;   // the journey as the server has it
 export function citizenPage() {
@@ -214,6 +218,12 @@ function booth() {
   const i = S.booth.length, el = box(), prev = i > 0 ? (S.bt || [])[i - 1] : null, opts = (S.opts || [])[i] || [], L = (S.lines || [])[i] || { kind: 'line' };
   const bubble = `${prev && prev.react ? `<span class="cz-re">${esc(prev.react)}</span>` : ''}${L.pre ? `<span class="cz-re cz-pre">${esc(L.pre)}</span>` : ''}<b>${esc((S.script || [])[i] || '')}</b>`;
   if (L.kind === 'bday') return boothBday(i, bubble);
+  if (L.kind === 'gender') {   // the sex field (plan syncs-passport): two buttons, no writing bar, no skip
+    el.innerHTML = scene(3, 'citizen-booth.jpg', bubble, `<div class="cz-opts two">${opts.map((o, k) => `<button data-cz-a="${k}"><span>${esc(o)}</span></button>`).join('')}</div>`, '');
+    answers(el, (data, label, b) => boothStep(i, data, b));
+    window.scrollTo(0, 0);
+    return;
+  }
   if (i === 0 && opts.length === 1) return boothPass(bubble);
   el.innerHTML = desk(3, 'citizen-booth.jpg', bubble, opts, opts.length ? Z().boothType : Z().boothOpen, '', null, L.note ? `<p class="cz-note">${esc(L.note)}</p>` : '');
   answers(el, async (data, label, b) => {
@@ -390,12 +400,13 @@ const ddmmyy = (d) => [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100].map
 function mrz() {
   const d = issued(), ymd = ddmmyy(d).split('.').reverse().join('');
   const fill = (t) => (t + '<'.repeat(44)).slice(0, 44);
-  return [fill(`P<SLVSHLOMIVERSE<<CITIZEN<${pad(S.n)}`), fill(`${String(S.n || 0).padStart(9, '0')}0SLV${ymd}0${S.founding ? 'F' : 'C'}`).slice(0, 43) + '0'];
+  return [fill(`P<SLVSHLOMIVERSE<<CITIZEN<${pad(S.n)}`), fill(`${String(S.n || 0).padStart(9, '0')}0SLV${ymd}0${S.gender ? S.gender.toUpperCase() : '<'}`).slice(0, 43) + '0'];
 }
 // the department: the one Yotam gave in the simulation test, else the registry's from the check-in (plan cz-sim-r4)
 const ppDept = () => (S.sim && S.sim.dept) || S.dept || '';
 const ppFields = () => [
-  [[P().type, 'P', 2], [P().code, 'SLV', 3], [P().no, pad(S.n), 7, 'n']],
+  // a passport from before the sex field (2026-11-29) has none until it is asked (Syncs' join card, the אני page)
+  S.gender ? [[P().type, 'P', 2], [P().code, 'SLV', 3], [P().no, pad(S.n), 5, 'n'], [P().sex, P().sexV[S.gender], 2]] : [[P().type, 'P', 2], [P().code, 'SLV', 3], [P().no, pad(S.n), 7, 'n']],
   ppDept() ? [[P().name, S.nick || '-', 4], [P().dept, ppDept(), 8, 'd']] : [[P().name, S.nick || '-', 12]],
   // only fields a real passport has, filled in deadpan (his note 2026-11-07: no 'סיווג', no 'סימנים מיוחדים')
   [[P().nat, P().natV, 5], [P().birth, P().birthV, 7]],
@@ -441,7 +452,7 @@ function idCard() {
     ${sim && sim.name ? `<a class="cz-id-sim done" href="/simulation?r=${esc(sim.rid)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="10" ry="3.4" transform="rotate(-18 12 12)"/></svg><span><small>${esc(T.sim.yours)}${sim.dept ? ` · ${esc(sim.dept)}` : ''}</small><b>${esc(sim.name)}</b></span>${CHEV}</a>`
       : !simOpen() ? '' : `<a class="cz-id-sim" href="/simulation">${CLOCK}<span>${esc(Z().id.noSim)} · ${esc(Z().id.noSimGo)}</span>${CHEV}</a>`}
     ${rights()}
-    <a class="vx-btn main block" href="/">${esc(Z().id.home)}</a>
+    ${fromSyncs() ? `<a class="vx-btn main block" href="/syncs">${esc(Z().id.toSyncs)}</a>` : `<a class="vx-btn main block" href="/">${esc(Z().id.home)}</a>`}
     ${czTools()}</section>`;   // no share button any more (round 5, his note 2026-11-08: "no need for share my passport")
 }
 

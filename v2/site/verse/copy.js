@@ -529,10 +529,10 @@ export const T = {
     stamp: { title: 'החותמת התקבלה', number: 'מספר האזרח שלכם', founding: (n) => `אזרח מייסד · ${n} מתוך 1,000 הראשונים`, regular: 'אזרח שלומיוורס מן המניין', go: 'טסים פנימה', entry: 'כניסה · שלומיוורס' },
     visa: { office: 'ביקורת הגבולות · השלומיוורס', entry: 'כניסה · ENTRY', status: 'מעמד: אזרח', by: 'הרב דמוקרטוביץ׳', page: 'עמוד הוויזה' },
     flight: { skip: 'דלגו', landing: 'ברוכים הבאים, אזרחים', landing2: 'נחתתם פנימה. העולם שאתם מכירים נשאר בחוץ.', toId: 'לדרכון שלכם' },
-    id: { title: 'הדרכון שלכם', open: (n) => (n ? `מספר ${n} · לפתיחה` : 'לפתיחה'), pp: { head: 'דרכון · PASSPORT', issuer: 'השלומיוורס · THE SHLOMIVERSE', type: 'סוג / Type', code: 'קוד / Code', no: 'מספר דרכון / Passport No.',
+    id: { title: 'הדרכון שלכם', open: (n) => (n ? `מספר ${n} · לפתיחה` : 'לפתיחה'), pp: { head: 'דרכון · PASSPORT', issuer: 'השלומיוורס · THE SHLOMIVERSE', type: 'סוג / Type', sex: 'מין / Sex', sexV: { m: 'ז / M', f: 'נ / F' }, code: 'קוד / Code', no: 'מספר דרכון / Passport No.',
         name: 'שם / Name', nat: 'אזרחות / Nationality', natV: 'השלומיוורס', birth: 'מקום לידה / Place of birth', birthV: 'העולם שאתם מכירים',
         issued: 'הונפק / Issued', exp: 'בתוקף עד / Expiry', expV: 'עד שהמציאות תשתנה', auth: 'רשות מנפיקה / Authority', authV: 'ביקורת הגבולות, הרב דמוקרטוביץ׳', status: 'מעמד / Status', dept: 'מחלקה / Department' }, number: 'מספר אזרח', dept: 'מחלקה', cls: 'סיווג', status: 'מעמד', founding: 'אזרח מייסד', citizen: 'אזרח', sim: 'בסימולציה של',
-      noSim: 'שלוש דקות, שבע שאלות', noSimGo: 'תעודת סיווג לדרכון', home: 'לדף הבית', add: 'הוסיפו לדרכון' ,
+      noSim: 'שלוש דקות, שבע שאלות', noSimGo: 'תעודת סיווג לדרכון', home: 'לדף הבית', toSyncs: 'חזרה לישיבה', add: 'הוסיפו לדרכון' ,
       // what the passport opens: the right to speak on ציפציפ (ח24's articles go up there too) - plan tz-perks, his OK 2026-11-08, Terra's words; the channel is 'החרדות' wherever it's shown (his rule)
       rights: { title: 'זכויות דיבור', tz: ['ציפציפ', 'צייצו, הגיבו והטביעו חותמות'], ch: ['החרדות', 'הכתבות עולות לציפציפ, ושם מגיבים'],
         before: ['זכות הדיבור', 'אזרחים יכולים לצייץ בציפציפ ולהגיב שם לכתבות של החרדות.'] } },   // Terra's line (plan cz-sim-r4)
@@ -556,7 +556,7 @@ export const T = {
   about: {
     title: 'מה סיפרתם לנו', sub: 'מרים, הרב דמוקרטוביץ׳ ויותם רשמו. אפשר לשנות הכול.',
     empty: 'עוד לא סיפרתם', change: 'שינוי', add: 'להוסיף', save: 'שמירה', saved: 'נשמר', fail: 'לא נשמר. נסו שוב.',
-    labels: { fav: 'התושבים שבאתם לבקר', source: 'מאיפה הגעתם', bday: 'יום הולדת', push: 'התראות', world: 'העולם שמצחיק אתכם', wish: 'מה הייתם רוצים לעשות כאן', stage: 'שלב בחיים', first: 'מה עושים פה קודם', channel: 'איך לספר לכם על משהו חדש' },
+    labels: { fav: 'התושבים שבאתם לבקר', source: 'מאיפה הגעתם', bday: 'יום הולדת', gender: 'מין בדרכון', push: 'התראות', world: 'העולם שמצחיק אתכם', wish: 'מה הייתם רוצים לעשות כאן', stage: 'שלב בחיים', first: 'מה עושים פה קודם', channel: 'איך לספר לכם על משהו חדש' },
     search: 'חיפוש תושב', picked: (n, of) => `נבחרו ${n} מתוך ${of}`, none: 'לא נמצא תושב כזה',
     bdayPh: 'כתבו איך שנוח לכם: 3 במרץ, 3.3, ט״ו בשבט…', bdayNo: 'מעדיפים לא לומר', wishPh: 'מה הייתם רוצים לעשות בשלומיוורס?',
     worldPh: 'או כתבו במילים שלכם',   // round 4: "העולם שמצחיק אתכם" can also be written, not only picked (his note 2026-11-07)
@@ -627,6 +627,9 @@ export const T = {
     // the title step (his ask 2026-11-21: "you join a meeting, you must give a title" - theirs, not the AI's; his pick: design B,
     // a card of its own after the picker - "I like to isolate steps")
     meAsk: 'איך להציג אותך?', meName: 'השם שלך', meNamePh: 'איך לקרוא לך בפגישה', meTitle: 'התפקיד שלך בפגישה', meTitlePh: 'למשל: משקיע שבא לשמוע על המוצר', meEnter: 'להיכנס לפגישה',
+    // the lock (his rule 2026-11-28, plan syncs-passport): a meeting only with a passport; one from before the sex field is asked for it once
+    lockTitle: 'לישיבה נכנסים עם דרכון', lockLine: 'כמה שאלות אצל מרים והרב, ומשם ישר לכאן.', lockGo: 'להוציא דרכון',
+    meSex: 'בדרכון שלך חסר שדה: מין', sexM: 'זכר', sexF: 'נקבה',
     meClose: 'סגירה', meTitleNeed: 'צריך לכתוב את התפקיד שלך בפגישה',
     // the moment before someone talks, like on Zoom - on their tile in the row (the speakers queue) - f = Ronit
     pre: [

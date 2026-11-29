@@ -17,6 +17,8 @@ const FIELDS = {
   first: { goal: 'invest', label: 'מה עושים פה קודם', kind: 'pick', opts: { videos: 'סרטונים', chat: 'לדבר עם דמות', games: 'משחקים', stickers: 'סטיקרים' } },
   wish: { goal: 'invest', label: 'מה הייתם רוצים לעשות כאן', kind: 'text', max: 200 },
   bday: { goal: 'return', label: 'יום הולדת', kind: 'date' },
+  // must: an answer or nothing - it is never skipped or emptied (his rule 2026-11-28: the passport's sex field is required; Syncs speaks by it)
+  gender: { goal: 'mine', label: 'מין בדרכון', kind: 'pick', must: true, opts: { m: 'זכר', f: 'נקבה' } },
   push: { goal: 'return', label: 'התראות', kind: 'pick', opts: { yes: 'מסכימים', no: 'לא עכשיו' } },
   stage: { goal: 'audience', label: 'שלב בחיים', kind: 'pick', opts: { school: 'בית ספר', army: 'צבא או שירות', student: 'לימודים', work: 'עבודה', parent: 'הורים', retired: 'פנסיה' } },
   world: { goal: 'mine', label: 'העולם שמצחיק אתכם', kind: 'series' },
@@ -99,7 +101,7 @@ async function parseDate(key, text) {
 function clean(k, v, ids = null) {
   const f = FIELDS[k];
   if (!f) return undefined;
-  if (v === null) return null;
+  if (v === null) return f.must ? undefined : null;
   if (f.kind === 'pick') return Object.prototype.hasOwnProperty.call(f.opts, v) ? v : undefined;
   if (f.kind === 'text') { const s = clip(String(v || '').trim(), f.max); return s || undefined; }
   if (f.kind === 'chars' || f.kind === 'series') {
@@ -118,6 +120,7 @@ function clean(k, v, ids = null) {
 const ref = (uid) => db().collection('about').doc(uid);
 async function get(uid) { if (!uid) return {}; const g = await ref(uid).get(); return g.exists ? g.data() : {}; }
 // which of these fields this person was never asked (answered or skipped both count as asked)
+const genderOf = (about) => (about && about.gender && (about.gender.v === 'm' || about.gender.v === 'f') ? about.gender.v : null);   // 'm' / 'f' / null
 const missing = (about, keys) => keys.filter((k) => !about || !about[k]);
 
 // save answers: { field: value }. `force` (the person editing their own page) overwrites; anyone else only fills what is empty
@@ -167,4 +170,4 @@ async function stats() {
   return { fields: FIELDS, people: snap.size, count, week: week.map((w) => ({ ...w, nick: nick[w.uid] || '' })), recent: people.slice(0, 300) };
 }
 
-module.exports = { FIELDS, BY, clean, get, save, missing, view, stats, brain, ids, idsFor, worldsOf, mapText, parseDate, llm };
+module.exports = { FIELDS, BY, clean, get, save, missing, genderOf, view, stats, brain, ids, idsFor, worldsOf, mapText, parseDate, llm };

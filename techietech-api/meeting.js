@@ -116,7 +116,8 @@ async function organize(M, inAir) {
   if (inAir && inAir.who === DANIEL && M.room.includes(HOST) && !inAir.leaving)
     return { next: HOST, cut: true, leave: false, end: false, forced: true, cue: `${nameOf(cur, HOST)} cuts ${nameOf(cur, DANIEL)} off`, why: 'Daniel never finishes a sentence (his rule)' };
   const room = M.room.filter((id) => !(inAir && inAir.leaving && id === inAir.who));   // the one leaving now is not on the call after their line
-  const user = `${M.topic ? invite(M) + '\n' : ''}Team lines since the visitor's last turn: ${M.run}.${M.left.length ? `\nLeft the call (gone): ${M.left.map((id) => nameOf(cur, id)).join(', ')}.` : ''}
+  const user = `${genderLine(M)}
+${M.topic ? invite(M) + '\n' : ''}Team lines since the visitor's last turn: ${M.run}.${M.left.length ? `\nLeft the call (gone): ${M.left.map((id) => nameOf(cur, id)).join(', ')}.` : ''}
 The meeting so far:
 ${transcript(cur, log)}
 ${inAir ? `\nRight now ${nameOf(cur, inAir.who)} is saying (its content): ${inAir.say}${inAir.leaving ? `\n(${nameOf(cur, inAir.who)} drops off the call after this line.)` : ''}\n\nWho speaks after ${nameOf(cur, inAir.who)}?` : '\nWho speaks now?'}`;
@@ -131,6 +132,12 @@ ${inAir ? `\nRight now ${nameOf(cur, inAir.who)} is saying (its content): ${inAi
   // the host takes it (he drives the meeting), else the floor is the visitor's
   if (next === DANIEL && o.asks_daniel !== true) next = speaking !== HOST && room.includes(HOST) ? HOST : 'user';
   if (M.run + (inAir ? 1 : 0) >= MAX_RUN) next = 'user';   // the guard: the floor goes back to the visitor
+  // the line in the air closes the meeting (his note 2026-11-20: Amir said "סוגרים" and the floor went back to him): only the ender's.
+  // Decided before who speaks next: a goodbye is a goodbye whoever would have had the floor, also one said to the visitor by name.
+  // Only the organizer's guess from the director's summary - round() checks the words actually said before it ends anything (his
+  // note 2026-11-28: Amir asked Shablol a question and the meeting ended)
+  if (inAir && inAir.who === ender(room) && o.closes === true && log.length >= 2)
+    return { next: 'user', cut: false, leave: false, end: false, closes: true, cue: '', why: String(o.why || 'the ender closed the meeting'), ms: r.ms };
   // the floor never passes to the visitor in silence (his note 2026-11-27: nobody turned to the guest, who never spoke): when the line
   // doesn't turn to them, the host does - by name, with a question - and the floor is theirs after his line (one line past the guard).
   // Never Daniel (he only answers questions); nobody to turn to them -> the floor is simply theirs
@@ -144,11 +151,6 @@ ${inAir ? `\nRight now ${nameOf(cur, inAir.who)} is saying (its content): ${inAi
   const end = next === ender(room) && o.end === true;
   // leaving: a team member who isn't the host or the one who ends it, after the first few lines, never on the meeting's last line
   const leave = next !== 'user' && !end && o.leave === true && next !== HOST && next !== DANIEL && next !== ender(room) && log.length >= 3;
-  // the line in the air closes the meeting (his note 2026-11-20: Amir said "סוגרים" and the floor went back to him): only the ender's
-  // a line that turns to the visitor never closes it (his note 2026-11-28: Amir asked Shablol a question and the meeting ended) - and
-  // this is only the organizer's guess from the director's summary: round() checks the words actually said before it ends anything
-  const closes = !!inAir && inAir.who === ender(room) && o.closes === true && o.to_visitor !== true && log.length >= 2;
-  if (closes) return { next: 'user', cut: false, leave: false, end: false, closes: true, cue: '', why: String(o.why || 'the ender closed the meeting'), ms: r.ms };
   return { next, cut: next !== 'user' && !!inAir && o.cut === true, leave, end, cue: String(o.cue || ''), why: String(o.why || ''), ms: r.ms };
 }
 
@@ -267,7 +269,8 @@ ${PLAN_FORMAT(c)}`;
 // opts.hand: async () => is the visitor's hand up (the live function reads it from Firestore; the try-out from M.hand)
 function newMeeting({ cur, key, akey, room, visitor = {}, visitorNote = '' }) {
   const r = [HOST, ...TEAM.filter((id) => id !== HOST && (room || []).includes(id) && cur.byId[id])];
-  const v = { name: String(visitor.name || '').trim().slice(0, 40), title: String(visitor.title || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+  const v = { name: String(visitor.name || '').trim().slice(0, 40), title: String(visitor.title || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+    ...(visitor.gender === 'm' || visitor.gender === 'f' ? { gender: visitor.gender } : {}) };   // the passport's sex field (about.js)
   return { cur: withVisitor(cur, v, r), visitor: v, visitorNote: String(visitorNote || '').slice(0, 3000), key, akey, room: r, all: r.slice(), left: [], log: [], run: 0, phrases: {}, hand: false, ended: false, cost: 0, costBy: { openai: 0, anthropic: 0, unsplit: 0 }, next: null, recap: null };
 }
 // what is kept between requests (meeting-fn.js puts it in Firestore) and how it comes back
@@ -282,6 +285,7 @@ async function subject(M) {
     .map((v) => `- ${v.title}${v.card || v.teaser ? ': ' + String(v.card || v.teaser).split(/\s*נושאים:/)[0].trim().slice(0, 200) : ''}`).join('\n');
   const title = (M.visitor || {}).title;
   const ask = `A Zoom meeting of טקי-טק is about to start. On the call: ${M.room.map((x) => `${nameOf(cur, x)} (${cur.byId[x].role || ''})`).join(', ')}, and a visitor from outside, ${M.visitor.name || 'a guest'}${title ? ` - who joined as "${title}"` : ''}.
+${genderLine(M)}
 The team's history - what its meetings were about:
 ${history || '-'}
 
@@ -362,13 +366,14 @@ async function round(M, emit, opts = {}) {
     emit({ t: 'org', next: plan.next, cut: plan.cut, leave: plan.leave, end: plan.end, why: plan.why });
   }
 }
-// how to talk TO the visitor (his note 2026-11-20: Amir said "ברוכה הבאה" to "צוות השיווק"): their gender only when the account says it
-// (none of the verse's accounts does today) - otherwise always the plural
+// how to talk TO the visitor and ABOUT them (his note 2026-11-20: Amir said "ברוכה הבאה" to "צוות השיווק"; 2026-11-28: Gilad said
+// "אוריאל ביקשו" - the plural is for speaking to someone, never about them): by the sex field of their passport (about.js); unknown
+// (the preview key, meetings from before it) - the plural to them, no gendered verb about them
 const genderLine = (M) => {
   const g = (M.visitor || {}).gender;
-  if (g === 'm') return 'The visitor is a man: speak to him in the masculine singular.';
-  if (g === 'f') return 'The visitor is a woman: speak to her in the feminine singular.';
-  return "Nobody knows the visitor's gender (never guess it from their name or title): speak to them in the PLURAL - אתם, תודה שהצטרפתם, לפני שאתם זזים, תגידו, איתכם - never a masculine or feminine singular form for them.";
+  if (g === 'm') return 'The visitor is a man: speak to him, and about him, in the masculine singular.';
+  if (g === 'f') return 'The visitor is a woman: speak to her, and about her, in the feminine singular.';
+  return "Nobody knows the visitor's gender (never guess it from their name or title): speak to them in the PLURAL - אתם, תודה שהצטרפתם, לפני שאתם זזים, תגידו, איתכם - never a masculine or feminine singular form for them. The plural is only for speaking TO them: speaking ABOUT them they are one person, so never a plural verb with their name - say it with no verb that shows gender (הבקשה של, לפי, מבחינת).";
 };
 
 // the visitor says something: on the log, the count starts again, and the next round answers it (hand: they raised a hand before
@@ -400,7 +405,7 @@ The whole meeting:
 ${transcript(cur, M.log)}
 
 Write the meeting summary you send everyone after the call ("סיכום ישיבה") - in your own corporate voice, the way you really write these: confident, full of your words, sure it was a productive meeting whatever happened in it - you spin everything that happened as progress (being cut off is "a valuable input", someone dropping off the call "took it offline", a question nobody answered is "an open item"). It is funny because it is true to THIS meeting: every point and every action item comes from what was really said here (who said what, who was cut off, who left, what the visitor said) - never invented topics. Short.
-${(M.visitor || {}).gender ? '' : "The visitor's gender is unknown (never guess it from their name or title): write about them in the plural (הציגו, ביקשו) or without a gendered verb."}
+${(M.visitor || {}).gender ? genderLine(M) : "The visitor's gender is unknown (never guess it from their name or title): write about them without a verb that shows gender (a noun: הצגה של, בקשה ל) - never a plural verb, they are one person."}
 
 Answer JSON only:
 {"title": "the meeting's subject as you would name it in the summary - 2 to 6 words",

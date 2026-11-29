@@ -36,21 +36,32 @@ const SCRIPT = [
 ];
 const AFTER_STAMP = 'הכניסה אושרה. מעמד: אזרח. משך השהייה: עד שבג״ץ יפסוק אחרת.';
 const OPTS = [['הנה הדרכון'], [], ['מקבל/ת', 'לא מקבל/ת'], ['מכיר/ה', 'לא מכיר/ה'], ['חותמים', 'לא חותמים']];
-// two lines the booth adds only when the profile still misses them (plan cz-sim-r3 mockups bday / push): the birthday right after
+// three lines the booth adds only when the profile still misses them (plan cz-sim-r3 mockups bday / push): the birthday right after
 // "דרכון בבקשה", the notifications right before his last line. Kept on the citizen's doc as d.script once the booth starts.
 const LINE_BDAY = { kind: 'bday', field: 'bday', pre: 'הדרכון חסר שדה אחד, ואין דרכון בלי תאריך לידה.', t: 'תאריך לידה, לצורך הדרכון?', opts: [] };
+// the sex field (his rule 2026-11-28, plan syncs-passport): right after the birthday, two buttons, required - no skip, no own words.
+// "גם" only when the birthday line came before it.
+const LINE_GENDER = { kind: 'gender', field: 'gender', pre: 'שדה המין ריק, ואין דרכון עם שדה ריק.', t: 'מין, לצורך הדרכון?', opts: ['זכר', 'נקבה'], vals: ['m', 'f'] };
 const LINE_PUSH = { kind: 'push', field: 'push', pre: 'אזרח מחויב להתעדכן בפסיקות.', t: 'האם אתה מסכים לקבל צווים מהשלטונות?', opts: ['מסכים/ה', 'לא מסכים/ה'], vals: ['yes', 'no'], note: 'צווים = התראה כשדמות שבחרתם מעלה משהו חדש' };
 const NO_BDAY = 'מעדיפים לא לומר';
 const baseScript = () => SCRIPT.map((t, i) => ({ kind: 'line', t, opts: OPTS[i] }));
 function scriptFor(ab) {
-  const m = new Set(about.missing(ab, ['bday', 'push']));
+  const m = new Set(about.missing(ab, ['bday', 'gender', 'push']));
   const lines = baseScript();
   if (m.has('push')) lines.splice(lines.length - 1, 0, LINE_PUSH);
+  if (m.has('gender')) lines.splice(1, 0, m.has('bday') ? { ...LINE_GENDER, pre: 'גם ' + LINE_GENDER.pre } : LINE_GENDER);
   if (m.has('bday')) lines.splice(1, 0, LINE_BDAY);
   return lines;
 }
 // journeys that reached the booth before the per-person script keep the plain one
 const scriptOf = (d) => (d.script && d.script.length ? d.script : baseScript());
+// a journey already at the booth from before the sex field, not stamped yet: the line goes in where they stand now (null = nothing to add)
+function withGender(d, ab) {
+  const lines = scriptOf(d), k = (d.booth || []).length;
+  if (d.step !== 'booth' || d.n || d.stamped || k >= lines.length || about.genderOf(ab) || lines.some((l) => l.kind === 'gender')) return null;
+  const at = Math.max(k, 1);
+  return [...lines.slice(0, at), LINE_GENDER, ...lines.slice(at)];
+}
 const said = (l) => (l.pre ? l.pre + ' ' : '') + l.t;
 
 // Miriam's questions = the profile's fields (plan cz-sim-r3): fixed wording (the mockups' lines), only the ones still missing, in
@@ -180,12 +191,12 @@ async function tester(user) {
   return !!(t.exists && (t.data().uids || []).includes(user.uid));
 }
 const turnView = (t) => ({ say: t.say, q: t.q, kind: t.kind || 'pick', field: t.field || null, opts: t.opts || [], sugg: t.sugg || null, a: t.a ?? null });
-const view = (d, fan) => {
+const viewOf = (d, fan, gender) => {
   const lines = scriptOf(d);
   return { step: d.step || 'boarding', turns: (d.turns || []).map(turnView), pending: d.pending ? turnView(d.pending) : null,
     booth: d.booth || [], script: lines.map((l) => l.t), opts: lines.map((l) => l.opts || []), lines: lines.map((l) => ({ kind: l.kind, pre: l.pre || '', note: l.note || '' })),
     bday: d.bdayDraft ? { raw: d.bdayDraft.raw, date: d.bdayDraft.date || null } : null,
-    bt: (d.bt || []).map((t) => ({ a: t.a ?? null, react: t.react || '' })), n: d.n || null, issued: d.stamped && d.stamped.toMillis ? d.stamped.toMillis() : null, founding: !!d.founding, dept: d.dept || null, cls: d.cls || null, nick: fan.nick || '', photo: fan.photo || null, sim: fan.sim || null, test: !!d.test };
+    bt: (d.bt || []).map((t) => ({ a: t.a ?? null, react: t.react || '' })), n: d.n || null, issued: d.stamped && d.stamped.toMillis ? d.stamped.toMillis() : null, founding: !!d.founding, dept: d.dept || null, cls: d.cls || null, nick: fan.nick || '', photo: fan.photo || null, sim: fan.sim || null, gender: gender || null, test: !!d.test };
 };
 
 // every step that asks the AI costs money: an account 80 an hour, an address (IPv6 by /64) 200 an hour, across instances (22.11
@@ -203,6 +214,9 @@ async function handle(req) {
   const [fanSnap, got] = await Promise.all([fanRef.get(), ref.get()]);
   const fan = fanSnap.exists ? fanSnap.data() : {};
   if (!fan.nick) return { error: 'resident' };   // residents only (an account with a name)
+  const ab0 = await about.get(user.uid);
+  let gender = about.genderOf(ab0);   // the passport's sex field
+  const view = (x, f) => viewOf(x, f, gender);
   let d = got.exists ? got.data() : null;
 
   // "להתחיל מחדש (בדיקה)" / "להחזיר את המצב שלי" (his ask 2026-11-07): the journey from zero without touching his real one. The
@@ -240,6 +254,8 @@ async function handle(req) {
       d = { uid: user.uid, step: 'boarding', turns: [], booth: [], created: FieldValue.serverTimestamp(), own: !!b.own, ...(test ? { test: true } : {}) };
       await ref.set(d);
     }
+    const script = withGender(d, ab0);
+    if (script) { d.script = script; d.bdayDraft = null; await ref.update({ script, bdayDraft: FieldValue.delete() }); }
     return view(d, fan);
   }
   if (!d) return { error: 'start' };
@@ -338,6 +354,11 @@ async function handle(req) {
         if (b.skip) { a = NO_BDAY; save = null; }
         else if (d.bdayDraft && d.bdayDraft.i === i && d.bdayDraft.date) { a = d.bdayDraft.raw; save = d.bdayDraft.date; }
         else return { error: 'answer' };
+      } else if (line.kind === 'gender') {   // a button or nothing
+        a = pick !== null ? line.opts[pick] : null;
+        if (!a) return { error: 'answer' };
+        await about.save(user.uid, { gender: line.vals[pick] }, 'demokratovich');   // not saved = not answered (the page asks again)
+        gender = about.genderOf(await about.get(user.uid));
       } else {
         a = pick !== null ? (line.opts || [])[pick] : clip(String(b.text || '').trim(), 120);
         if (!a) return { error: 'answer' };
@@ -432,4 +453,4 @@ exports.owner = async (op) => {
   return { started: all.length, at, citizens: c.exists ? c.data().n || 0 : 0, shared, skippedAll, why, answers };
 };
 
-exports._test = { scriptFor, scriptOf, SLOTS, SLOT_ORDER, wishSugg, talk, handle, boothInput, BT, SAY, OWN };
+exports._test = { scriptFor, scriptOf, withGender, SLOTS, SLOT_ORDER, wishSugg, talk, handle, boothInput, BT, SAY, OWN };

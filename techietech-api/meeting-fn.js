@@ -1,11 +1,13 @@
 // ישיבת זום · טקי-טק - the live meeting (his ask 2026-11-20: the engine, meeting.js, as a real page of the app, /meeting). One HTTP
 // function, verseMeeting; the page (v2/site/verse/meeting.js) reads its answer as an ndjson stream - the very events the engine
 // emits (meeting.js round()).
-//   {op:'peek'}            -> {ok, owner, booked}   - may this account hold a meeting now (the page asks before the picker)
+//   {op:'peek'}            -> {ok, owner, booked, citizen, gender}   - may this account hold a meeting now (the page asks before the picker)
 //   {op:'start', room, title} -> stream: {t:'meeting', id, room}, {t:'visitor', name, title} (their name + the title they typed for
 //                             this meeting - his ask 2026-11-21), then the first round (Amir opens). A title sent but empty after the
 //                             visitor-line check below -> 400 {error:'title'}, before the day's meeting is taken; no title sent at
 //                             all (an older page) -> the meeting starts with their name only
+//                             Only with a passport (his rule 2026-11-28; plan syncs-passport): none -> 403 {error:'passport'}; a
+//                             passport from before the sex field -> start sends gender 'm' / 'f' once (kept on it), else 400 {error:'gender'}
 //   {op:'say', id, text}   -> stream: {t:'guest', text} (the visitor's line first, so the order is true), then a round answering it
 //   {op:'nudge', id}       -> stream: {t:'silence'}, then a round - the floor was the visitor's and they said nothing for ~10 s (the
 //                             page asks, once per silence, only while it is open and they typed nothing); the silence goes on the log
@@ -26,6 +28,7 @@ const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const { Timestamp, FieldValue } = require('firebase-admin/firestore');
 const meeting = require('./meeting');
+const about = require('./about');
 const guard = require('./guard');
 const ag = require('./ai-guard');   // the preview key's door, rounds per account / network / meeting, Syncs' money for the day (2026-11-22)
 
@@ -86,6 +89,13 @@ const takeDay = (who) => (who.owner ? Promise.resolve(true) : db().runTransactio
   tx.set(ref, { n: n + 1, kind: 'meeting', exp: Timestamp.fromMillis(Date.now() + 3 * 864e5) }, { merge: true });
   return true;
 }));
+// the passport of who asks (the citizenship journey - citizen.js): fans/<uid>.citizen, and its sex field in their profile (about.js).
+// The preview key has no account: no passport asked, the gender stays unknown.
+async function passportOf(who) {
+  if (who.preview) return { citizen: true, gender: null, preview: true };
+  const [f, ab] = await Promise.all([db().collection('fans').doc(who.uid).get(), about.get(who.uid)]);
+  return { citizen: !!(f.data() || {}).citizen, gender: about.genderOf(ab) };
+}
 const giveBackDay = (who) => (who.owner ? null : dayRef(who.uid).delete().catch(() => {}));
 
 // ---------- a shared meeting: its page and its picture (the link previews' pattern of page.js versePage) ----------
@@ -171,7 +181,10 @@ exports.verseMeeting = onRequest({
   if (!who.uid || (!MEETING_OPEN && !who.owner && !who.preview)) return res.status(404).json({});
   const b = req.body || {};
 
-  if (b.op === 'peek') return res.json({ ok: true, owner: who.owner, preview: !!who.preview, more: who.owner || !!who.preview, booked: await booked(who), ...(who.preview ? { name: PREVIEW_NAME } : {}) });
+  if (b.op === 'peek') {
+    const pp = await passportOf(who);
+    return res.json({ ok: true, citizen: pp.citizen, gender: !!pp.gender || !!pp.preview, owner: who.owner, preview: !!who.preview, more: who.owner || !!who.preview, booked: await booked(who), ...(who.preview ? { name: PREVIEW_NAME } : {}) });
+  }
 
   if (b.op === 'hand') {
     const ref = meetRef(String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 30));
@@ -217,6 +230,13 @@ exports.verseMeeting = onRequest({
     // a page that sends a title must send a real one; an older page sends none - that meeting starts without one (nothing invented)
     const title = titleOf(b.title);
     if (b.title != null && !title) return res.status(400).json({ error: 'title' });
+    const pp = await passportOf(who);
+    if (!pp.citizen) return res.status(403).json({ error: 'passport' });
+    if (!pp.gender && !pp.preview) {
+      if (b.gender !== 'm' && b.gender !== 'f') return res.status(400).json({ error: 'gender' });
+      await about.save(who.uid, { gender: b.gender }, 'me');
+      pp.gender = b.gender;
+    }
     if (!(await takeDay(who))) return res.status(429).json({ error: 'booked' });
     ref = db().collection('meetings').doc();
     // the visitor's Shlomiverse name (their fans record) - the team calls them by it, with the title they gave themselves
@@ -228,7 +248,7 @@ exports.verseMeeting = onRequest({
       || said(String(b.name || '').replace(/[\r\n\t]+/g, ' ').replace(/["“”„«»״`<>]/g, '').replace(/\s+/g, ' '), 24).trim();
     // what the residents know about this person - the chat's own note (wiki.js visitorLine), its facts part (the meeting has its own scene)
     const note = who.preview ? '' : await require('./wiki')._visitorLine(who).then((t) => (String(t || '').split('What you know about them:')[1] || '').trim()).catch(() => '');
-    M = meeting.newMeeting({ ...keys, room, visitor: { name: nick, title }, visitorNote: note });
+    M = meeting.newMeeting({ ...keys, room, visitor: { name: nick, title, gender: pp.gender }, visitorNote: note });
     await ref.set({ uid: who.uid, t: Timestamp.now(), exp: Timestamp.fromMillis(Date.now() + KEEP_DAYS * 864e5), busy: Timestamp.now(), ...meeting.stateOf(M) });
   } else {
     ref = meetRef(String(b.id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 30));

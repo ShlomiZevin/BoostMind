@@ -107,7 +107,8 @@ async function boot() {
   try { r = await api({ op: 'peek' }); } catch (e) { r = null; }
   if (!r || !r.ok) return notFound();
   const p = await r.json().catch(() => ({}));
-  S = { mode: 'live', owner: !!(p.more || p.owner), booked: !!p.booked, visitor: me0() };
+  S = { mode: 'live', owner: !!(p.more || p.owner), booked: !!p.booked, citizen: p.citizen !== false, askSex: p.gender === false, visitor: me0() };
+  if (S.citizen) S.room = lockRoom();   // back from the passport: the room they had picked
   if (S.booked) booked(); else pick();
 }
 const me0 = () => ({ name: (auth?.st.fan && auth.st.fan.nick) || '', photo: (auth?.st.fan && auth.st.fan.photo) || '' });
@@ -183,7 +184,7 @@ function pick() {
   const faces = () => { el.querySelector('#mt-faces').innerHTML = picked().map((id) => `<img src="${esc(PIC(id))}" alt="">`).join(''); };
   el.querySelector('.mt-pk-list').addEventListener('change', faces);
   faces();
-  el.querySelector('#mt-go').onclick = async () => { const room = picked(); if (S.guest && !(await signInFirst())) return; titleCard(room); };
+  el.querySelector('#mt-go').onclick = async () => { const room = picked(); if (S.guest && !(await signInFirst())) return; if (S.citizen === false) return lockCard(room); titleCard(room); };
 }
 
 // a signed-out visitor pressed "start": the Shlomiverse's sign-in (the sites' sheet - this page has no verse styles), then the server is
@@ -200,7 +201,7 @@ async function signInFirst() {
   try { r = await api({ op: 'peek' }); } catch (e) { r = null; }
   if (!r || !r.ok) { toast(M_().signFail); return false; }
   const p = await r.json().catch(() => ({}));
-  Object.assign(S, { guest: false, owner: !!(p.more || p.owner), booked: !!p.booked, visitor: me0() });
+  Object.assign(S, { guest: false, owner: !!(p.more || p.owner), booked: !!p.booked, citizen: p.citizen !== false, askSex: p.gender === false, visitor: me0() });
   track('meeting', 'signin-ok');
   if (S.booked) { booked(); return false; }
   return true;
@@ -216,34 +217,72 @@ const keepTitle = (t) => { try { localStorage.setItem(TITLE_KEY, t); } catch (e)
 const NAME_MAX = 24, NAME_KEY = 'syncs-name';
 const lastName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } };
 const keepName = (t) => { try { localStorage.setItem(NAME_KEY, t); } catch (e) { /* no storage - it is asked again next time */ } };
-const XMARK = svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2);
-function titleCard(picked) {
-  const el = root(); if (!el || el.querySelector('#mt-dim')) return;
-  // an email sign-in has no name (his note 2026-11-27: the team called a visitor by their title) - then the card asks for one too
-  const known = vName() || String((auth && auth.st.user && auth.st.user.displayName) || '').trim();
+// ---------- the lock (his rule 2026-11-28; plan syncs-passport, mockup G3): only passport holders hold a meeting. They pick the room as
+// ever; "start" opens this card - the citizenship journey, and from its passport straight back here with the room they picked
+const LOCK_KEY = 'syncs-room';
+function lockRoom() {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(LOCK_KEY) || '[]');
+    sessionStorage.removeItem(LOCK_KEY); sessionStorage.removeItem('cz-back');
+    return (Array.isArray(r) ? r : []).filter((id) => TEAM.includes(id));
+  } catch (e) { return []; }
+}
+// a card over the dimmed page: the X, Esc or a tap on the dim closes it
+function overCard(html) {
+  const el = root(); if (!el || el.querySelector('#mt-dim')) return null;
   const top = el.querySelector('.mt-bar');
   const dim = document.createElement('div');
   dim.className = 'mt-dim'; dim.id = 'mt-dim';
   dim.style.setProperty('--top', (top ? top.offsetTop + top.offsetHeight : 0) + 'px');
-  dim.innerHTML = `<div class="mt-tt-card" role="dialog" aria-modal="true" aria-labelledby="mt-tt-h">
+  dim.innerHTML = html;
+  el.append(dim);
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const off = () => removeEventListener('keydown', onKey);
+  const close = () => { off(); dim.remove(); };
+  addEventListener('keydown', onKey);
+  dim.addEventListener('click', (e) => { if (e.target === dim) close(); });
+  dim.querySelector('#mt-tt-x').onclick = close;
+  return { dim, off };
+}
+function lockCard(picked) {
+  const c = overCard(`<div class="mt-tt-card mt-lock" role="dialog" aria-modal="true" aria-labelledby="mt-tt-h">
+    <button type="button" class="mt-tt-x" id="mt-tt-x" aria-label="${esc(M_().meClose)}">${XMARK}</button>
+    <i class="mt-lock-pp"></i>
+    <h2 id="mt-tt-h">${esc(M_().lockTitle)}</h2><p>${esc(M_().lockLine)}</p>
+    <a class="mt-btn go" id="mt-lock-go" href="/citizenship">${esc(M_().lockGo)}</a></div>`);
+  if (!c) return;
+  track('meeting', 'lock');
+  c.dim.querySelector('#mt-lock-go').onclick = () => {
+    track('meeting', 'lock-go');
+    try { sessionStorage.setItem('cz-back', 'syncs'); sessionStorage.setItem(LOCK_KEY, JSON.stringify(picked.filter((id) => TEAM.includes(id)))); } catch (e) { /* no storage: the passport page just leads home */ }
+  };
+}
+const XMARK = svg('<path d="M6 6l12 12M18 6 6 18"/>', 2.2);
+function titleCard(picked) {
+  // an email sign-in has no name (his note 2026-11-27: the team called a visitor by their title) - then the card asks for one too
+  const known = vName() || String((auth && auth.st.user && auth.st.user.displayName) || '').trim();
+  const c = overCard(`<div class="mt-tt-card" role="dialog" aria-modal="true" aria-labelledby="mt-tt-h">
     <button type="button" class="mt-tt-x" id="mt-tt-x" aria-label="${esc(M_().meClose)}">${XMARK}</button>
     <h2 id="mt-tt-h">${esc(M_().meAsk)}</h2>
     <div class="mt-tt-me">${meFace('mt-tt-face')}<b>${esc(known || M_().you)}</b></div>
     ${known ? '' : `<label class="mt-tt-l" for="mt-name">${esc(M_().meName)}</label>
     <input id="mt-name" class="mt-tt-name" maxlength="${NAME_MAX}" enterkeyhint="next" autocomplete="given-name" placeholder="${esc(M_().meNamePh)}">`}
+    ${S.askSex ? `<span class="mt-tt-l" id="mt-sex-l">${esc(M_().meSex)}</span>
+    <div class="mt-tt-sex" role="radiogroup" aria-labelledby="mt-sex-l">${['m', 'f'].map((g) => `<button type="button" role="radio" aria-checked="${S.gender === g}" data-sex="${g}">${esc(g === 'm' ? M_().sexM : M_().sexF)}</button>`).join('')}</div>` : ''}
     <label class="mt-tt-l" for="mt-title">${esc(M_().meTitle)}</label>
     <input id="mt-title" maxlength="${TITLE_MAX}" enterkeyhint="go" autocomplete="off" placeholder="${esc(M_().meTitlePh)}">
-    <button type="button" class="mt-btn go" id="mt-enter">${esc(M_().meEnter)}</button></div>`;
-  el.append(dim);
+    <button type="button" class="mt-btn go" id="mt-enter">${esc(M_().meEnter)}</button></div>`);
+  if (!c) return;
+  const dim = c.dim;
   const ti = dim.querySelector('#mt-title'), enter = dim.querySelector('#mt-enter'), ni = dim.querySelector('#mt-name');
   const title = () => ti.value.replace(/\s+/g, ' ').trim().slice(0, TITLE_MAX);
   const name = () => (ni ? ni.value.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) : '');
-  const ready = () => { enter.disabled = !title() || (!!ni && !name()); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  const close = () => { removeEventListener('keydown', onKey); dim.remove(); };
-  addEventListener('keydown', onKey);
-  dim.addEventListener('click', (e) => { if (e.target === dim) close(); });
-  dim.querySelector('#mt-tt-x').onclick = close;
+  const ready = () => { enter.disabled = !title() || (!!ni && !name()) || (!!S.askSex && !S.gender); };
+  dim.querySelectorAll('[data-sex]').forEach((b) => (b.onclick = () => {
+    S.gender = b.dataset.sex;
+    dim.querySelectorAll('[data-sex]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    ready();
+  }));
   ti.value = (S.title || lastTitle()).slice(0, TITLE_MAX);
   ti.addEventListener('input', ready);
   if (ni) { ni.value = (S.name || lastName()).slice(0, NAME_MAX); ni.addEventListener('input', ready); ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ti.focus(); } }); }
@@ -253,9 +292,10 @@ function titleCard(picked) {
     const t = title();
     if (ni && !name()) { ni.focus(); return; }
     if (!t) { ti.focus(); return; }
+    if (S.askSex && !S.gender) return;
     S.title = t; keepTitle(t);
     if (ni) { S.name = name(); keepName(S.name); S.visitor = { ...VIS(), name: S.name }; }
-    removeEventListener('keydown', onKey);
+    c.off();
     track('meeting', 'start:' + picked.join(','));
     live([HOST, ...TEAM.filter((id) => id !== HOST && picked.includes(id))]);
   };
@@ -290,7 +330,7 @@ function live(room, opts = {}) {
   inp.addEventListener('input', () => { el.querySelector('#mt-box').classList.toggle('has', !!inp.value.trim()); if (inp.value.trim()) raise(); armNudge(S); });
   el.querySelector('#mt-hand').onclick = () => { raise(); inp.focus(); };
   el.querySelector('#mt-box').onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t || S.ended || S.pending) return; inp.value = ''; el.querySelector('#mt-box').classList.remove('has'); say(t); };
-  stream({ op: 'start', room, title: S.title || '', ...(S.name ? { name: S.name } : {}) });
+  stream({ op: 'start', room, title: S.title || '', ...(S.name ? { name: S.name } : {}), ...(S.askSex && S.gender ? { gender: S.gender } : {}) });
 }
 // a tile: the face, the name; a tag on top (next) and a band over the face for what they are doing right now
 const tile = (id) => `<div class="mt-tile" data-id="${id}"><img src="${esc(PIC(id))}" alt=""><span class="mt-tag"></span><span class="mt-un"></span><span class="mt-ic"></span><span class="mt-nm"><b>${esc(NAME(id))}</b></span></div>`;
@@ -306,8 +346,16 @@ async function stream(body) {
     try {
       const res = await api(body, me.abort.signal);
       if (res.status === 429) { me.booked = true; return booked(); }
-      // no title (empty after the server's check): back to the picker, the room as it was, the title card open to fill
-      if (res.status === 400 && body.op === 'start') { me.abort.abort(); clearInterval(ticker); pick(); titleCard(me.room.slice()); toast(M_().meTitleNeed); return; }
+      // the server says there is no passport (a page open from before they lost it / a test account): back to the picker with the lock
+      if (res.status === 403 && body.op === 'start') { me.abort.abort(); clearInterval(ticker); me.citizen = false; pick(); lockCard(me.room.slice()); return; }
+      // no title (empty after the server's check) / no sex field: back to the picker, the room as it was, the card open to fill
+      if (res.status === 400 && body.op === 'start') {
+        const why = await res.json().catch(() => ({}));
+        me.abort.abort(); clearInterval(ticker);
+        if (why.error === 'gender') { me.askSex = true; me.gender = null; } else toast(M_().meTitleNeed);
+        pick(); titleCard(me.room.slice());
+        return;
+      }
       if (res.status === 409 && body.op === 'nudge') { push(me, { t: 'floor', _g: gen }); return; }   // not now (a round runs / it ended): the floor stays theirs, quietly
       if (!res.ok || !res.body) throw new Error('http ' + res.status);
       const rd = res.body.getReader(), dec = new TextDecoder();
@@ -635,7 +683,7 @@ function ended(me, who) {
 }
 async function again() {
   const room = S.room, owner = S.owner;
-  S = { mode: 'live', owner, room, visitor: KEY && !auth ? { ...S.visitor } : me0() };
+  S = { mode: 'live', owner, room, citizen: S.citizen, askSex: S.askSex && !S.gender, visitor: KEY && !auth ? { ...S.visitor } : me0() };
   const el = root(); if (el) { el.className = 'mt'; el.innerHTML = loaderHtml(); }
   let p = {};
   try { const r = await api({ op: 'peek' }); p = r.ok ? await r.json() : {}; } catch (e) { p = {}; }
@@ -760,6 +808,8 @@ function sharedView(d) {
   S.stick = false;
 }
 
+// the browser's Back from the citizenship journey shows this page as it was kept - the passport may be there by now
+addEventListener('pageshow', (e) => { if (e.persisted && S && S.citizen === false) location.reload(); });
 boot();
 // recording a demo (scripts/meeting/record-demo.cjs drives a real meeting in a browser): ?rec=1 keeps every event with its time
 export const takeRec = () => (S ? { room: S.everyone, visitor: { name: vName() }, ms: Date.now() - S.t0, events: S.rec || [] } : null);
