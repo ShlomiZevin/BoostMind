@@ -221,6 +221,11 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   BEHIND it.
 - The interviewer is very quiet and fast: ~11 dB under (measure her STEM x the row's volume against his voice's stem - the
   voice chain lifts her by ~6 dB, so file levels lie: 0.5 was too loud, 0.2 right), `pace` 1.65. Noya = podcast chain.
+- **Her exaggerated reactions "worked really well" (his words) - the next video keeps the SAME voice, intonation and sound**: Danit
+  `s0T0DT6EAPeX57MQpn3I`, `eleven_v4`, seed 11, `[smug, self-important, brisk]` stability .5 (row B: `[confident podcast host, full of
+  herself, fast]` .35), each line = the start of a full sentence, only the line played, pace 1.65, row volume .2, gain levelled to
+  zugiyut-1's items. zugiyut-2's maker: `_assets/zugiyut/z2/` (voice.mjs, levels.py, fill.mjs). "אמאלה" = written `אִמָאלֶה` (with a geresh
+  it garbles); STT every CUT piece, not only the full take.
 - The socials drop sits on the build-up he adds in the take ("אני חייבת להראות לך את זה" x2), not on the scripted place.
 - Music for a women's podcast: NOT romantic / soft (piano + cello, guitar + strings = "terrible") - women power, full of
   herself: a luxury perfume commercial (`_assets/zugiyut/music/noya-power-1-perfume.mp3`; he turned it UP).
