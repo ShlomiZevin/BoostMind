@@ -1,3 +1,5 @@
+# DRAFT 1 checked by the VRM (2026-11-29): `app/draft1/vrm/notes.md` - one round of fixes before Shlomi plays it.
+
 # GATE 1 PASSED (VRM, 2026-11-29) - build the playable draft
 Art sheet `scripts/noya-games/not-precise/art/gate1.jpg`: OK. Seven shapes, loose paper, notes built in code with painted paper texture + a mark per
 kind: OK (the words must stay exact). Letter limits: `app/limits.json`. Draft for the VRM to check first; the VRM sends it to Shlomi.
