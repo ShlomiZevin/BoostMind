@@ -60,10 +60,10 @@ def page(path, title, desc, body, extra=''):
 <link rel="stylesheet" href="/hanoya/site.css">
 </head>
 <body>
-<header><div class="w"><a href="/hanoya/" aria-label="הנויה"><img src="/hanoya/img/logo.webp?v=2" alt="הנויה" width="700" height="526"></a><button class="bg" id="burger" aria-label="תפריט" aria-expanded="false"><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2h24M2 10h24M2 18h24"/></svg></button></div></header>
+<header><div class="w"><a href="/hanoya/" aria-label="הנויה"><img src="/hanoya/img/logo.webp?v=3" alt="הנויה" width="700" height="526"></a><button class="bg" id="burger" aria-label="תפריט" aria-expanded="false"><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2h24M2 10h24M2 18h24"/></svg></button></div></header>
 <div class="menu" id="menu"><button aria-label="סגירה">×</button><a href="/hanoya/">הנויה</a>{nav}</div>
 <main>{body}</main>
-<footer><div class="w"><img src="/hanoya/img/logo.webp?v=2" alt="הנויה" width="700" height="526" loading="lazy"><nav>{nav}</nav><p>נויה שנקר | ״הנויה״ | פודקאסט, מפגשים וכלים להתבוננות | כל הזכויות שמורות</p><p>הליווי והסדנאות אינם טיפול נפשי ואינם תחליף לו.</p></div></footer>
+<footer><div class="w"><img src="/hanoya/img/logo.webp?v=3" alt="הנויה" width="700" height="526" loading="lazy"><nav>{nav}</nav><p>נויה שנקר | ״הנויה״ | פודקאסט, מפגשים וכלים להתבוננות | כל הזכויות שמורות</p><p>הליווי והסדנאות אינם טיפול נפשי ואינם תחליף לו.</p></div></footer>
 <script src="/hanoya/site.js" defer></script>
 {extra}<script src="/t.js" data-site="hanoya" defer></script>
 </body>
@@ -92,7 +92,7 @@ det = lambda q, a: f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>'
 
 # ---- home
 L, SV = A[0], H['services']
-home = f'''<section class="dark hero"><div class="w"><img class="lg" src="/hanoya/img/logo.webp?v=2" alt="הנויה" width="700" height="526"><h1>כל מפגש הוא<br>מפגש עם עצמי</h1><p>{E(H["sub"])}</p><div class="row"><a class="btn" href="/hanoya/episodes/{L["n"]}/">לפרק האחרון</a><a class="btn o" href="#podcast">על הפודקאסט</a></div></div><img class="ph" src="/hanoya/img/hero.webp" alt="נויה שנקר" width="1024" height="990">{WAVE}</section>
+home = f'''<section class="dark hero"><div class="w"><img class="lg" src="/hanoya/img/logo.webp?v=3" alt="הנויה" width="700" height="526"><h1>כל מפגש הוא<br>מפגש עם עצמי</h1><p>{E(H["sub"])}</p><div class="row"><a class="btn" href="/hanoya/episodes/{L["n"]}/">לפרק האחרון</a><a class="btn o" href="#podcast">על הפודקאסט</a></div></div><img class="ph" src="/hanoya/img/hero.webp" alt="נויה שנקר" width="1024" height="990">{WAVE}</section>
 <section id="podcast"><div class="w"><div class="k">הפודקאסט</div><h2>המנחה והמתארחת</h2><div class="pw">{pic("noya-host.webp", "נויה שנקר מראיינת את נויה שנקר")}</div><div class="art">{P(H["podcast"])}</div></div></section>
 <section class="blush"><div class="w"><div class="k">הפרק האחרון</div><h2>פרק {L["n"]}: {E(L["title"])}</h2><div class="art"><p class="meta ctr">{L["date"]} · {E(L["len"])}</p><p>{E(H["latest"])}</p><blockquote>״{E(L["quote"])}״</blockquote></div><div class="row"><a class="btn" href="/hanoya/episodes/{L["n"]}/">לעמוד הפרק</a></div></div></section>
 <section><div class="w"><h2>פרקים</h2><div class="art">{"".join(eprow(e) for e in A[1:6])}</div><div class="row"><a class="btn w2" href="/hanoya/episodes/">כל הפרקים</a></div></div></section>

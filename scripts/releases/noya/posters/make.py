@@ -6,7 +6,7 @@ def bg(src,out,top):
 bg('game-art.png','bg-game.jpg',206);bg('app-art2.jpg','bg-app.jpg',176)
 def page(n,body): open(n+'.html','w',encoding='utf8').write(F+body)
 S='filter:drop-shadow(0 12px 22px #3d0f1eaa)'
-page('game',f'''<img src=bg-game.jpg style="top:0;left:0"><img src=logo.png style="top:184px;left:430px;width:220px"><img src=title.png style="top:322px;left:290px;width:490px;{S}">
+page('game',f'''<img src=bg-game.jpg style="top:0;left:0"><img src=logo.png style="top:150px;left:412px;width:256px"><img src=title.png style="top:322px;left:290px;width:490px;{S}">
 <div class="x sh" style="top:1628px;font-size:50px">מסדרים פתקים בשורה.<br>שורה מלאה הופכת לתובנה.</div><div class=x style="top:1758px"><span class=pill>עכשיו בשלומיוורס</span></div>''')
-page('app',f'''<img src=bg-app.jpg style="top:0;left:0"><img src=logo.png style="top:196px;left:330px;width:420px;{S}"><div class="x sh" style="top:486px;font-size:66px">האפליקציה של נויה שנקר</div>
+page('app',f'''<img src=bg-app.jpg style="top:0;left:0"><img src=logo.png style="top:160px;left:325px;width:430px;{S}"><div class="x sh" style="top:486px;font-size:66px">האפליקציה של נויה שנקר</div>
 <div class="x sh" style="top:1612px;font-size:54px">הפתק של היום. המשחק. הפרקים.<br>והתובנות ששמרת.</div><div class=x style="top:1758px"><span class=pill>עכשיו בשלומיוורס</span></div>''')
