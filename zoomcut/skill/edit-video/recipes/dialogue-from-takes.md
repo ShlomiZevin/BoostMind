@@ -137,3 +137,14 @@ end = the targeted late-round fixes). What got it to "perfect" in 3 rounds - do 
   stalling (two cut-out videos at once), the file is smooth; tell him to check it on "Test on my phone". **A voice
   glitch at a picture change**: the same take as two butted voice clips (split where the picture switched) clicks /
   repeats a few ms - one continuous voice clip per line (merge back-to-back clips of the same take whose source runs on).
+
+## Principal Esther (esther-1, 2026-11-29) - the pauses ARE the joke
+His words: "part of what is funny is her pauses, her head and hand moves and the noise of the keys - keep them; find a start
+and an end, don't take the silences out of the middle". So every Esther take = one `whole: true` line (he marks the odd
+silence to cut himself). Tighten only BETWEEN takes: skip the selfie second (~1.0 s: she leans back from the phone), end
+~0.5 s after the last word / move; but some takes START with a wait that is acting (keys, the tissue) - keep it, and then
+the take before ends right after its word so two waits never add up. After Omer the strip goes back to her on her LOOK
+(her clip's first frame, ~0.2 s after his last word), not on her first word. A line he says again at the start of the next
+file = a retake, the later one. Keys and fingers: the `quality` cut-out (hybrid kept blobs of the dark doorway). She walks in
+through HIS real door (left of the frame): mirror the set so its door is on the same side (bg-esther-door-A-left, box x 0).
+The Drop keeps files in the cloud until `POST /api/drop/pull {folder}` - an empty local folder is not "no footage".
