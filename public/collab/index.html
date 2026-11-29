@@ -41,6 +41,7 @@ header .w{display:flex;align-items:center;gap:14px}
 /* hero */
 .hero{position:relative}
 .hero .ld{position:relative;margin-top:calc(-3*var(--u))}
+.hero p b{color:#fff;font-weight:800;display:block;font-size:1.14em;line-height:1.35;margin-bottom:6px;text-wrap:balance}
 .hero p{font-size:1.16rem;color:rgba(255,255,255,.82);max-width:34em}
 /* quotes */
 .says{margin-top:44px;padding-inline-start:22px;border-inline-start:4px solid var(--acc)}
@@ -52,6 +53,8 @@ header .w{display:flex;align-items:center;gap:14px}
 .br{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .br div{height:88px;border-radius:18px;background:#fff;display:grid;place-items:center;padding:14px 18px}
 .br img{max-width:100%;max-height:56px;object-fit:contain}
+.br img[src$=".svg"]{height:56px;width:100%}
+.br img[src*="buyme"]{height:78px;max-height:78px;margin:-11px 0}
 .br .t{color:#00a5d8;font-weight:900;font-size:1.9rem;letter-spacing:-.03em}
 .wolt{display:flex;align-items:center;gap:18px;margin-top:12px;padding:20px;border-radius:var(--r);background:linear-gradient(120deg,rgba(255,106,31,.2),rgba(255,106,31,.05));border:1px solid rgba(255,106,31,.32)}
 .wolt b{font-weight:900;font-size:2.7rem;line-height:1;color:var(--acc);direction:ltr;flex:none}
@@ -72,6 +75,7 @@ header .w{display:flex;align-items:center;gap:14px}
 .fit ul{list-style:none;padding:0;display:grid;gap:10px}
 .fit li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
 .fit svg{width:20px;height:20px;flex:none;margin-top:3px}
+.pick{font-size:1.16rem;line-height:1.5;color:rgba(255,255,255,.86);margin:-8px 0 20px;text-wrap:balance}
 .why{margin-top:14px;color:var(--dim)}
 .why b{color:#fff}
 /* what you get */
@@ -121,7 +125,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
  .stk{margin-top:.45em;margin-inline-start:.45em;font-size:1.08em}
  .hero .ld{position:absolute;inset:392px calc(50% - 520px) auto auto;width:400px;padding:0;margin:0}
  .says{margin-top:64px;padding-inline-start:32px}
- .br{grid-template-columns:repeat(4,1fr)}
+ .br{grid-template-columns:repeat(3,1fr)}
  .br div{height:112px}
  .nums b{font-size:2.6rem}
  .fit{grid-template-columns:1fr 1fr}
@@ -142,7 +146,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 <div class="hero">
   <div class="scene"><div class="art"></div>
   <h1><span class="l1">רוצים לשלב בתכנים</span> <span class="stk"><span class="pp"><span class="tx">את המותג שלכם?</span></span></span></h1></div>
-  <div class="w ld"><p>אני עושה מעט שיתופי פעולה, ורק כשהמותג יושב טבעי בעולם של התושבים. ככה יוצא תוכן מצחיק ונייטיב, שהקהל לא מרגיש כפרסומת.</p></div>
+  <div class="w ld"><p><b>מגיעות אליי הרבה פניות, ואני בוחר רק מעט.</b> רק מותגים שיושבים טבעי בעולם של התושבים. ככה יוצא תוכן מצחיק ונייטיב, שהקהל לא מרגיש כפרסומת.</p></div>
 </div>
 
 <div class="w">
@@ -154,13 +158,14 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 </div>
 
 <section><h2>כבר היו כאן</h2>
-  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div></div>
+  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div></div>
   <div class="wolt"><b>500K+</b><span>צפיות אורגניות לקמפיין של Wolt. שלושה סרטונים, בלי תקציב מדיה.</span></div>
   <div class="faces" id="faces"></div>
   <div class="nums"><div><b>94</b><span>תושבים</span></div><div><b>337</b><span>סרטונים</span></div><div><b>21</b><span>משחקים</span></div></div>
 </section>
 
 <section><h2>למי זה מתאים</h2>
+  <p class="pick">אני לא לוקח כל פנייה. כדי שזה יעבוד, לכם ולקהל, זה צריך להתאים.</p>
   <div class="fit">
     <div class="yes"><h3>מתאים</h3><ul data-i="v"><li>סיפור שהקהל עוקב אחריו</li><li>מותג שמשתלב טבעי בחיים של התושבים</li><li>חופש יצירתי בהומור</li></ul></div>
     <div class="no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון בודד</li><li>תסריט מוכן שרק צריך לצלם</li><li>ברטר</li></ul></div>
