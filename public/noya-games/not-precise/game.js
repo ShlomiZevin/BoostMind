@@ -1,11 +1,12 @@
 // "זה מדויק לי" - drawing, touch, sound, screens. The rules are in engine.js.
 (() => {
-  const V = 4, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
+  const V = 5, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} } };
   const app = $('app'), cv = $('c'), g = cv.getContext('2d'), HE = "Noya,system-ui,sans-serif";
   const INK = { m: '#4a1425', l: '#fff1e6', g: '#4a1425' };
-  // the first day's note: Voice's own (voice.md, note 1); later a daily one
-  const NOTE = ['השכנה שאלה אותי במעלית "איזו קומה?". ואני חושבת שהיא לא באמת שאלה לאן אני עולה. היא שאלה אם אני יודעת לתת כיוון בלי לספר את כל הדרך. בלי לספר את כל הדרך. היא הסתכלה בטלפון, ואני אמרתי לה: "שלישית, תודה."', 'לאן את עולה, כשאף אחת לא שואלת איך הגעת?'];
+  // the day's insight: app.json daily[], one a day by the date in Israel; today is the first one until release day is set in it
+  let APP = { daily: ['האם את באמת במקום שאת רוצה להיות בו, או במקום שבו את רוצה לרצות להיות?'], release: null };
+  const daily = () => { const n = APP.release ? Math.max(0, Math.round((Date.parse(day()) - Date.parse(APP.release)) / 864e5)) : 0; return APP.daily[n % APP.daily.length]; };
   const day = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
   let words, img = {}, pat = {}, VW, VH, C, BX, BY, top, bot, dpr, mode = 'load', G, fx = [], fly = [], later = [], clock = 0, acc = 0, rest = 0, say = null, tut = null, shown = 0, warnAt = 0, drop = null;
 
@@ -105,7 +106,7 @@
   // ---- her
   const lastLine = {}, line = (k) => { const L = words.reactions[k]; let i; do i = Math.random() * L.length | 0; while (L.length > 1 && lastLine[k] === i); lastLine[k] = i; return L[i]; };
   const face = (n) => { $('face').style.backgroundImage = `url(assets/face${n}.webp?v=${V})`; $('face').classList.toggle('on', n > 1); };
-  function speak(t, n, host) { $('say').textContent = t; $('say').style.opacity = t ? 1 : 0; $('say').classList.toggle('host', !!host); $('say').style.fontSize = t.length > 34 ? '13.5px' : ''; if (n) face(n); }
+  function speak(t, n, host) { $('say').textContent = t; $('say').style.opacity = t ? 1 : 0; $('say').classList.toggle('host', !!host); { const e = $('say'); let f = 15; e.style.fontSize = f + 'px'; while ((e.scrollHeight > e.clientHeight || e.scrollWidth > e.clientWidth) && f > 10) e.style.fontSize = (f -= .5) + 'px'; } if (n) face(n); }
   const hudScore = () => { $('score').firstElementChild.textContent = G.score; $('score').lastElementChild.textContent = 'תובנות ' + G.lines; $('toss').querySelector('i').innerHTML = [1, 2, 3].map((i) => `<b class="${i <= G.throws ? 'on' : ''}"></b>`).join(''); };
   const in_ = (s, f) => later.push({ at: clock + s, f });
 
@@ -135,16 +136,18 @@
     const my = VH * .44, order = o.parts.map((p) => o.notes.find((n) => n.k === p.k && n.t === p.t)), H0 = order.length * C * 1.25;
     order.forEach((n, j) => { const [s, x, y] = ofPiece({ c: n.c, k: n.k, t: n.t, run: n.run }); fly.push({ s, x0: BX + (x + s.w / 2) * C, y0: BY + (y + s.h / 2) * C, x1: VW / 2, y1: my - H0 / 2 + (j + .5) * C * 1.25, t: clock + .12 + j * .12, d: .42 }); });
     for (const n of o.notes) if (!order.includes(n)) { const [s, x, y] = ofPiece({ c: n.c, k: n.k, t: n.t, run: n.run }); fly.push({ s, x0: BX + (x + s.w / 2) * C, y0: BY + (y + s.h / 2) * C, x1: VW / 2, y1: my, t: clock + .1, d: .5, gone: true }); }
-    const at = .62 + order.length * .12, read = o.kinds === 3 ? 2.3 : 1.5;
+    const at = .62 + order.length * .12, read = .75 + Math.max(1.6, o.text.length / 19); // long enough to read; a tap skips
     in_(at, () => {
       const b = $('sent'); b.className = 'k' + o.kinds; b.innerHTML = `<div class="w"><div class="f" style="background-image:url(assets/face${o.kinds + 1}.webp?v=${V})"></div><div class="pg"><p></p><div class="pt"></div></div></div>`;
-      // the scraps you placed light up first, then grow into her long words
-      const p = b.querySelector('p'), grow = [];
-      for (const tok of o.tpl.split(/(\{\w+\})/)) { const part = o.parts.find((q) => tok === `{${q.key}}`); if (!part) { p.append(tok); continue; } const e = document.createElement('i'); e.className = 's'; e.textContent = part.t; grow.push([e, part]); p.append(e); }
-      grow.forEach(([e, q], j) => in_(.28 + j * .16, () => { e.textContent = q.long; e.className = 'g'; })); // (Element.part is taken by the browser)
-      b.querySelector('.pt').textContent = '\u200e+' + o.points + '\u200f' + (o.combo > 1 ? ` · ברצף ${Math.min(o.combo, 4)}×` : ''); b.hidden = false; void b.offsetWidth; b.classList.add('on'); fly = fly.filter((f) => f.gone); play('chord' + o.kinds, 1);
+      // the headlines you placed light up first, then the sentence they were the headlines of takes their place
+      const p = b.querySelector('p'), pg = b.querySelector('.pg'), seen = new Set(), grow = []; b.hidden = false; p.textContent = o.text;
+      { let f = o.text.length > 110 ? 29 : 33; const room = .94 * VH - 2 * top - b.querySelector('.f').offsetHeight + 28; /* face and page are centred together, under the strip */ const big = () => { p.style.fontSize = f + 'px'; return pg.offsetHeight > room || p.scrollWidth > p.clientWidth + 1; }; while (big() && f > 15) f -= .5; pg.style.height = Math.max(pg.offsetHeight, 0) + 'px'; }
+      p.textContent = '';
+      for (const tok of o.tpl.split(/(\{\w+\})/)) { const q = o.parts.find((z) => tok === `{${z.key}}`); if (!q) { const e = document.createElement('span'); e.textContent = tok; e.hidden = true; grow.push([e, null]); p.append(e); continue; } const e = document.createElement('i'); e.className = 's'; e.textContent = seen.has(q.key) ? '' : q.t; seen.add(q.key); grow.push([e, q]); p.append(e); }
+      in_(.75, () => { for (const [e, q] of grow) { if (!q) e.hidden = false; else { e.textContent = q.long; e.className = 'g'; } } }); // (Element.part is taken by the browser)
+      b.querySelector('.pt').textContent = '\u200e+' + o.points + '\u200f' + (o.combo > 1 ? ` · ברצף ${Math.min(o.combo, 4)}×` : ''); void b.offsetWidth; b.classList.add('on'); fly = fly.filter((f) => f.gone); play('chord' + o.kinds, 1);
       if (o.kinds === 3) { burst(VW / 2, my, 60, ['#f3d594', '#d9a748', '#fff4e8', '#f4c9c9']); in_(.5, () => burst(VW / 2, my - 90, 40, ['#f3d594', '#fbe6b4'])); }
-      say = { skip: clock + .9, end: clock + read, next: () => { say = null; b.hidden = true; sayLine(out, i + 1); } };
+      say = { skip: clock + 1.0, end: clock + read, next: () => { say = null; b.hidden = true; sayLine(out, i + 1); } };
       in_(.55, () => { if (o.combo > 1 && Math.random() < .6) speak(line('combo_host'), o.kinds === 3 ? 4 : 2, true); else speak(line(o.kinds === 3 ? 'full' : o.kinds === 2 ? 'two' : 'one'), o.kinds === 3 ? (o.combo > 1 ? 4 : 3) : 2); if (o.gift) { $('toss').classList.remove('gift'); void $('toss').offsetWidth; $('toss').classList.add('gift'); } });
     });
   }
@@ -184,9 +187,9 @@
   function startTut() {
     const real = G; const T = new E.Game(words, 'tut'); G = T; T.throws = 3; fly = []; fx = [];
     const side = (a, k, id, f) => { const L = E.run(a)[2]; return { a, k, run: E.run(a), e: id, t: words[E.NAME[k]][+id.slice(1)][E.FORM[L]] }; };
-    T.put(side(['xxx'], 'm', 'm1'), 0, E.H - 1); T.put({ a: ['x'], k: 'g', run: [0, 0, 1], e: 'g' + words.landing.findIndex((q) => q.s === words.tiny.landing[0]), t: words.tiny.landing[0] }, 5, E.H - 1);
+    T.put(side(['xxx'], 'm', 'm0'), 0, E.H - 1); T.put(side(['x'], 'g', 'g0'), 5, E.H - 1);
     const note = (a, b) => ({ name: 'two', s: [a, b], f: 0 });
-    T.cur = note(side(['xx'], 'l', 'l0'), side(['xx'], 'g', 'g0')); T.x = 1; T.y = 1; T.next = note(side(['xx'], 'm', 'm3'), side(['xx'], 'l', 'l4')); mode = 'play'; acc = 0;
+    T.cur = note(side(['xx'], 'l', 'l0'), side(['xx'], 'g', 'g3')); T.x = 1; T.y = 1; T.next = note(side(['xx'], 'm', 'm3'), side(['xx'], 'l', 'l4')); mode = 'play'; acc = 0;
     const steps = [
       { t: 'גררו את המחשבה לרווח', do: 'move', ok: () => T.x === 3, hand: 'drag' },
       { t: 'החלקה למטה מניחה', do: 'drop', hand: 'down', land: true },
@@ -230,8 +233,8 @@
       el.querySelector('.tx').classList.remove('sheet'); const tt = el.querySelector('.tt'), tx = el.querySelector('.tx');
       box(tt, F.tt); tt.style.top = Math.max(y0 + F.tt[1] * h, sT + 8) + 'px'; tt.style.visibility = up > h * .06 ? 'hidden' : ''; box(tx, F.tx, H - need - 4);
       bt.style.top = Math.min(y0 + F.foot * h + 4, H - need) + 'px'; bt.style.bottom = sB + 8 + 'px';
-      const ts = id === 'menu' ? [$('note'), $('ask')] : [$('endtxt')], ok = () => [...tx.children].reduce((n, c) => n + c.offsetHeight, 0) + 6 <= tx.clientHeight - (tx.classList.contains('sheet') ? 34 : 0) && ts.every((q) => q.scrollWidth <= q.clientWidth + 1), size = (f) => ts.forEach((q, i) => (q.style.fontSize = f * (i ? 1.12 : 1) + 'px'));
-      ts[0].hidden = false; let f = id === 'menu' ? 26 : 40; size(f); while (!ok() && f > 14) size(f -= .5);
+      const ts = id === 'menu' ? [$('note')] : [$('endtxt')], ok = () => [...tx.children].reduce((n, c) => n + c.offsetHeight, 0) + 6 <= tx.clientHeight - (tx.classList.contains('sheet') ? 34 : 0) && ts.every((q) => q.scrollWidth <= q.clientWidth + 1), size = (f) => ts.forEach((q, i) => (q.style.fontSize = f * (i ? 1.12 : 1) + 'px'));
+      ts[0].hidden = false; let f = id === 'menu' ? 34 : 40; size(f); while (!ok() && f > 14) size(f -= .5);
       // a small phone: the whole note on a bigger torn page of its own, her picture above it
       tx.classList.remove('sheet'); if (!ok() && id === 'menu' && H >= 480) { el.style.backgroundPosition = `${x0}px 0px`; tt.style.visibility = ''; tt.style.top = sT + 6 + 'px'; tt.style.height = H * .325 + 'px'; tx.classList.add('sheet'); tx.style.cssText = `left:4px;right:4px;width:auto;top:${Math.round(H * .345)}px;height:${Math.round(H - need - 2 - H * .345)}px`; bt.style.top = H - need + 'px'; f = 20; size(f); while (!ok() && f > 13.5) size(f -= .25); }
       if (!ok() && id === 'menu') { ts[0].hidden = true; f = 24; size(f); while (!ok() && f > 14) size(f -= .5); }
@@ -271,10 +274,10 @@
     fx = fx.filter((p) => clock - p.t < p.d);
   }
   let lastT = 0; function frame(t) { const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t; if (!API.manual) step(dt); if (mode !== 'menu' && mode !== 'load') { draw(); hands(); } requestAnimationFrame(frame); }
-  const API = window.NOTPRECISE = { played: [], SND, get mode() { return mode; }, get G() { return G; }, get tut() { return tut; }, get say() { return say; }, get shown() { return shown; }, get line() { return G && G.lastText; }, get geo() { return { C, BX, BY, VW, VH, top, bot }; }, photo: (a, k, t) => { const cells = E.cellsOf(a); sprites.clear(); const s = sprite(cells, k, t, E.run(a), 7), F = LASTFIT, out = outline(cells, 7), m = document.createElement('canvas').getContext('2d'); m.font = `600 ${F.f}px ${HE}`; m.direction = 'rtl'; m.textAlign = 'center'; m.textBaseline = 'middle'; let air = 1e9; F.L.forEach((q, i) => { const b = m.measureText(q), y = F.cy + (i - (F.L.length - 1) / 2) * F.f * F.gap, l = F.cx - b.actualBoundingBoxLeft * F.sx, r = F.cx + b.actualBoundingBoxRight * F.sx, u = y - b.actualBoundingBoxAscent, d = y + b.actualBoundingBoxDescent; for (let n = 0; n < out.length; n++) { const A = out[n], B = out[(n + 1) % out.length]; for (let z = 0; z < 4; z++) { const x = (A[0] + (B[0] - A[0]) * z / 4) * C, yy = (A[1] + (B[1] - A[1]) * z / 4) * C; const dx = Math.max(l - x, 0, x - r), dy = Math.max(u - yy, 0, yy - d); air = Math.min(air, Math.hypot(dx, dy)); } } }); return { s, f: F.f, sx: F.sx, n: F.L.length, air }; },
+  const API = window.NOTPRECISE = { speak, played: [], SND, get mode() { return mode; }, get G() { return G; }, get tut() { return tut; }, get say() { return say; }, get shown() { return shown; }, get line() { return G && G.lastText; }, get geo() { return { C, BX, BY, VW, VH, top, bot }; }, photo: (a, k, t) => { const cells = E.cellsOf(a); sprites.clear(); const s = sprite(cells, k, t, E.run(a), 7), F = LASTFIT, out = outline(cells, 7), m = document.createElement('canvas').getContext('2d'); m.font = `600 ${F.f}px ${HE}`; m.direction = 'rtl'; m.textAlign = 'center'; m.textBaseline = 'middle'; let air = 1e9; F.L.forEach((q, i) => { const b = m.measureText(q), y = F.cy + (i - (F.L.length - 1) / 2) * F.f * F.gap, l = F.cx - b.actualBoundingBoxLeft * F.sx, r = F.cx + b.actualBoundingBoxRight * F.sx, u = y - b.actualBoundingBoxAscent, d = y + b.actualBoundingBoxDescent; for (let n = 0; n < out.length; n++) { const A = out[n], B = out[(n + 1) % out.length]; for (let z = 0; z < 4; z++) { const x = (A[0] + (B[0] - A[0]) * z / 4) * C, yy = (A[1] + (B[1] - A[1]) * z / 4) * C; const dx = Math.max(l - x, 0, x - r), dy = Math.max(u - yy, 0, yy - d); air = Math.min(air, Math.hypot(dx, dy)); } } }); return { s, f: F.f, sx: F.sx, n: F.L.length, air }; },
     card: () => card().toDataURL('image/png'), step, fit: (t, run) => { const c = document.createElement('canvas').getContext('2d'); return fit(c, t, room(run), C - 2 * AIR()); }, newRound, menu, endTut, shift, turn, slam, toss, manual: false };
   const load = (n, u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; ok(); }; i.onerror = () => no(new Error(u)); i.src = u; });
-  Promise.all([fetch(`words.json?v=${V}`).then((r) => r.json()).then((w) => (words = w)), ...['page', 'paper-m', 'paper-l', 'paper-g'].map((n) => load(n, `assets/${n}.webp?v=${V}`)), document.fonts.load('600 20px Noya', 'שלום'), document.fonts.load('700 20px Print', 'שלום'), load('title', `assets/title.webp?v=${V}`), load('hero', `assets/hero-start.webp?v=${V}`)]).then(() => {
-    $('note').textContent = NOTE[0]; $('ask').textContent = NOTE[1]; ['panel-plain', 'panel-rich', 'hero-end'].forEach((n) => { new Image().src = `assets/${n}.webp?v=${V}`; }); [1, 2, 3, 4].forEach((n) => { new Image().src = `assets/face${n}.webp?v=${V}`; }); layout(); mute(); $('load').hidden = true; menu(); requestAnimationFrame(frame); fetchSounds();
+  Promise.all([fetch(`words.json?v=${V}`).then((r) => r.json()).then((w) => (words = w)), fetch('/hanoya/app/app.json?v=1').then((r) => r.json()).then((a) => { if (a.daily && a.daily.length) APP = a; }).catch(() => {}), ...['page', 'paper-m', 'paper-l', 'paper-g'].map((n) => load(n, `assets/${n}.webp?v=${V}`)), document.fonts.load('600 20px Noya', 'שלום'), document.fonts.load('700 20px Print', 'שלום'), load('title', `assets/title.webp?v=${V}`), load('hero', `assets/hero-start.webp?v=${V}`)]).then(() => {
+    $('note').textContent = daily(); ['panel-plain', 'panel-rich', 'hero-end'].forEach((n) => { new Image().src = `assets/${n}.webp?v=${V}`; }); [1, 2, 3, 4].forEach((n) => { new Image().src = `assets/face${n}.webp?v=${V}`; }); layout(); mute(); $('load').hidden = true; menu(); requestAnimationFrame(frame); fetchSounds();
   }).catch((e) => { $('load').textContent = 'לא נטען. אפשר לרענן.'; console.error(e); });
 })();
