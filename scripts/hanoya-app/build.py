@@ -3,6 +3,7 @@ import json, os, shutil
 from PIL import Image
 A = 'scripts/hanoya-app/art/'; D = 'public/hanoya/app/'; G = 'public/noya-games/not-precise/assets/'
 os.makedirs(D + 'img', exist_ok=True)
+shutil.copy('scripts/releases/noya/covers/app.jpg', D + 'img/share.jpg')
 shutil.copy('scripts/releases/noya/app/v3/app.json', D + 'app.json')
 for n in (0, 1):
     im = Image.open(A + f'wish{n + 1}.png').convert('RGB'); w, h = im.width / 4, im.height / 2

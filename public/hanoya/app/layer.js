@@ -3,7 +3,7 @@
   const K = 'hanoya:insights', MAX = 200;
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  let words = null; const ready = fetch('/hanoya/app/app.json?v=3').then((r) => r.json()).then((w) => (words = w)).catch(() => null);
+  let words = null; const ready = fetch('/hanoya/app/app.json?v=4').then((r) => r.json()).then((w) => (words = w)).catch(() => null);
   const seen = (a) => { try { return sessionStorage.getItem('hanoya:layer:' + a); } catch (e) { return 1; } }, mark = (a) => { try { sessionStorage.setItem('hanoya:layer:' + a, 1); } catch (e) {} };
   const css = document.createElement('style');
   css.textContent = `.nl{position:fixed;inset:0;z-index:60;background:#3d0f1ec9;display:flex;align-items:center;justify-content:center;padding:20px;font:700 22px/1.25 Print,'Frank Ruhl Libre',serif;direction:rtl;animation:nlin .18s}@keyframes nlin{from{opacity:0}}
