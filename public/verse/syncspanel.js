@@ -6,7 +6,7 @@
 import { T } from './copy.js';
 import { esc, track } from './ui.js';
 
-export const SYNCS_PANEL = true;   // false = the band goes back to the drop video's live strip
+export const SYNCS_PANEL = false;   // his call 2026-11-29: the band goes to the drop video (zugiyut-1); true = the Syncs strip again
 // into Syncs itself, where a meeting starts (his notes 2026-11-26: not the product page, not the recording).
 // NOTE: while MEETING_OPEN is false (techietech-api/meeting-fn.js) only he can start one - anyone else gets the end of the verse
 const href = () => '/syncs';
