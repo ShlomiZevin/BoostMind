@@ -26,12 +26,22 @@ h2{font-weight:900;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.15;letter-s
 section{padding:52px 0 0}
 p,.st span,.fit li span,.wolt span{text-wrap:pretty}
 .nw{white-space:nowrap}
-.eb{font-weight:700;font-size:1.12rem;margin-bottom:8px;color:rgba(255,255,255,.86)}
+header .w{display:flex;align-items:center;gap:14px}
+.eb{font-weight:700;font-size:1.06rem;line-height:1;color:rgba(255,255,255,.9);padding-inline-start:14px;border-inline-start:1px solid rgba(255,255,255,.22);padding-block:7px}
+.hero h1{display:grid;justify-items:center;font-size:clamp(2.6rem,12.4vw,4.4rem);line-height:1;letter-spacing:-.025em}
+.hero .l1{font-size:.8em}
+.hero .l3{font-size:1.16em}
+.hero .l3{position:relative;z-index:2}
+.stk{display:block;transform:rotate(-3deg);margin:.2em 0 .16em;filter:drop-shadow(0 .07em .09em rgba(0,0,0,.6));position:relative;z-index:1}
+.stk .pp{display:block;position:relative;padding:.07em;background:#fff;border-radius:.26em;clip-path:polygon(0 0,100% 0,100% 100%,.5em 100%,0 calc(100% - .5em))}
+.stk .tx{display:block;white-space:nowrap;background:linear-gradient(170deg,#ff8136,#f2590d);color:#fff;padding:.13em .34em .2em;border-radius:.2em;font-size:1.08em;line-height:1.02;text-shadow:0 .03em 0 #a83c05}
+.stk .pp::after{content:"";position:absolute;left:0;bottom:0;width:.5em;height:.5em;background:linear-gradient(45deg,#fff 50%,#d9d0c8 54%,#fff 86%);border-radius:0 .16em 0 0;box-shadow:.03em -.03em .1em rgba(0,0,0,.4)}
 .or{color:var(--acc)}
 .dim{color:var(--dim)}
 /* hero */
 .hero{position:relative}
-.hero .hd{padding-top:calc(env(safe-area-inset-top) + 104px)}
+.hero{overflow:hidden}
+.hero .hd{padding-top:calc(env(safe-area-inset-top) + 116px);background:radial-gradient(90% 62% at 50% 66%,rgba(255,106,31,.2),transparent 72%)}
 .hero .art{height:min(86vw,440px);margin-top:8px;background:url(/collab/img/hero.jpg?v=4) 30% 22%/cover;-webkit-mask:linear-gradient(transparent,#000 12%,#000 72%,transparent);mask:linear-gradient(transparent,#000 12%,#000 72%,transparent)}
 .hero .ld{position:relative}
 .hero p{font-size:1.16rem;color:rgba(255,255,255,.82);max-width:34em}
@@ -105,7 +115,9 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
  .hero{min-height:600px;display:grid;align-content:center;gap:16px}
  .hero .art{position:absolute;inset:0 auto 0 0;width:min(66%,960px);margin:0;height:auto;background-position:left 40%;-webkit-mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
  .hero .hd,.hero .ld{width:100%;position:relative;z-index:1}
- .hero .hd{padding-top:80px}
+ .hero .hd{padding-top:80px;background:none}
+ .hero h1{justify-items:start;font-size:4rem}
+ .stk{margin-inline-start:-.1em}
  .hero p{max-width:450px;margin:0}
  .says{margin-top:64px;padding-inline-start:32px}
  .br{grid-template-columns:repeat(4,1fr)}
@@ -124,11 +136,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 </style>
 </head>
 <body>
-<header><div class="w"><img src="/collab/img/logo.png" alt="שלומיוורס"></div></header>
+<header><div class="w"><img src="/collab/img/logo.png" alt="שלומיוורס"><span class="eb">שיתופי פעולה</span></div></header>
 
 <div class="hero">
-  <div class="w hd"><div class="eb">שיתופי פעולה בשלומי<span class="or">וורס</span></div>
-  <h1>רוצים לשלב <br><span class="nw">את המותג שלכם</span> <br>בתכנים?</h1></div>
+  <div class="w hd"><h1><span class="l1">רוצים לשלב את</span> <span class="stk"><span class="pp"><span class="tx">המותג שלכם</span></span></span> <span class="l3">בתכנים?</span></h1></div>
   <div class="art"></div>
   <div class="w ld"><p>אני עושה מעט שיתופי פעולה, ורק כשהמותג יושב טבעי בעולם של התושבים. ככה יוצא תוכן מצחיק ונייטיב, שהקהל לא מרגיש כפרסומת.</p></div>
 </div>
