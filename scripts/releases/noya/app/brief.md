@@ -8,7 +8,9 @@ and you need to fit. And the name is זה לא מדויק לי, or opposite, ז�
 - A row made of parts of shapes: the row's sentence uses each note that has a cell in it, once. The plan has to say what is left of a note when only
   part of it is cleared (its words go to the first row that uses it; the rest stays as plain torn paper).
 - **Different wording:** a big, varied word bank, from Voice (`app/words.json`, see below), never the same few words. Not just the neighbour and the lift.
-- **Gates with Shlomi:** (1) one art sheet - the page, 8 note shapes in the three kinds, her four faces - (2) the playable draft, unlisted, at
+- **Everything goes through the VRM** (his word, 2026-11-29: "You will update me about everything ... You are the responsible for everything"):
+  questions and gates come to the VRM, never to him directly. No other session is asked for anything.
+- **Gates (VRM checks, then shows him):** (1) one art sheet - the page, 8 note shapes in the three kinds, her four faces - (2) the playable draft, unlisted, at
   https://shlomiverse.com/noya-games/not-precise/?solo=1 . Nothing listed, announced or linked from /hanoya/ before he says release; VRM releases.
 - The sheet's `parody` field no longer names anyone (deleted on his word, 2026-11-29).
 - Paid: one sheet per gate, MEDIUM; HIGH only where make-verse-game says (cover / title / hero). Running cost in every report.
