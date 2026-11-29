@@ -262,7 +262,9 @@ after every build (no strip frame without a clip, no overlap on a row, ≥1 s sh
 - **Cutting a silence in a dialogue project**: cut every row, the strip, the captions and his notes together (split
   clips that cross the cut, `in` moved); measure the WORD edges first - three cuts clipped a word ("לך" -> "לה",
   "בפוניבז'", the "ה" of "הסתכלתי"); a few frames given back fixes it. Moving something later = shift everything after.
-- **THE OVERLAP - 100 ms, word to word, at playback speed. Every dialogue, every kind of video** (decided by ear,
+- **THE OVERLAP - SINCE 2026-11-29: 0.25 s, word edges MEASURED on the voice, every turn measured again after the build**
+  (recipes/dialogue-from-takes.md "THE TURNS ALWAYS OVERLAP" - he had to ask for it in every new video). Before that:
+  100 ms, word to word, at playback speed. Every dialogue, every kind of video (decided by ear,
   the-consultant 2026-11-18: five A/B samples of the same stretch at 0 / 100 / 200 / 300 / 400 ms - "even 0 was good,
   but 100 was also good, so 100 - for our dialogue in general"; ~360 ms had been "too much - many times you don't hear the
   speaker at all"). Measured from the LAST WORD of one speaker to the FIRST WORD of the next (speech energy in the takes'
