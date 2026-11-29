@@ -35,7 +35,7 @@ Terra for anything."). `openai.js` defaults to Terra and switches a `--model gpt
 
 ```bash
 node ~/.claude/skills/openai-leonardo/scripts/openai.js --in brief.txt --out answer.md
-node ~/.claude/skills/openai-leonardo/scripts/openai.js --in brief.txt --out answer.md --model gpt-6.1-terra --effort high
+node ~/.claude/skills/openai-leonardo/scripts/openai.js --in brief.txt --out answer.md --model gpt-6.1-terra --effort medium
 node ~/.claude/skills/openai-leonardo/scripts/openai.js --models      # what this key can actually reach
 node ~/.claude/skills/openai-leonardo/scripts/openai.js --in brief.txt --out answer.md --image home.png --image ideas.png   # Terra looks at screenshots (design critique)
 ```
@@ -47,7 +47,7 @@ Then read `answer.md` with the **Read** tool.
 |---|---|
 | `gpt-6.1-terra` | **the only one - default and everything**: wording, naming, Hebrew copy, positioning, second opinions, analysis, critique. |
 | `gpt-5.6-sol` | **never** (his rule, 2026-11-14 - too expensive, overcomplicates). |
-| others (luna, pro) | not used unless he asks for one by name. |
+| any `-pro`, luna, any other model | **never** (his rule, 2026-11-29: "don't ever use Pro... Terra with medium thinking, that's it" - one gpt-5.5-pro call burned 23K tokens). Not through the helper, not straight through the API. |
 
 Run `--models` rather than assuming — the roster on this key changes.
 
