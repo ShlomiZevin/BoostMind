@@ -1,6 +1,6 @@
 // "זה מדויק לי" - drawing, touch, sound, screens. The rules are in engine.js.
 (() => {
-  const V = 3, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
+  const V = 4, SLUG = 'not-precise', E = window.NPEngine, S = window.NPSpeed, $ = (i) => document.getElementById(i);
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} } };
   const app = $('app'), cv = $('c'), g = cv.getContext('2d'), HE = "Noya,system-ui,sans-serif";
   const INK = { m: '#4a1425', l: '#fff1e6', g: '#4a1425' };
@@ -219,7 +219,7 @@
   function show(id) { for (const s of ['menu', 'paused', 'end']) $(s).hidden = s !== id; const play_ = id !== 'menu' && id !== 'end'; $('hud').hidden = !play_; $('bar').hidden = !play_; if (id) { $('sent').hidden = true; } }
   function menu() { mode = 'menu'; G = null; tut = null; say = null; later = []; $('tut').hidden = true; $('hand').hidden = true; stopMusic(); const b = +LS.get('shlomiverse:not-precise:best') || 0; $('rec').textContent = b ? `השיא: ${b} נקודות` : ''; show('menu'); heroes(); }
   // a painted screen: the picture covers the phone, the words sit in its empty faces (boxes in parts of the picture); a short screen slides the picture up
-  const FACES = { menu: { tt: [.5, .02, .97, .215], tx: [.145, .468, .855, .705], need: 128, foot: .715 }, end: { tt: [.54, .012, .97, .175], tx: [.17, .365, .87, .575], need: 176, foot: .637 } };
+  const FACES = { menu: { tt: [.497, .014, .99, .29], tx: [.145, .468, .855, .705], need: 128, foot: .715 }, end: { tt: [.54, .012, .97, .175], tx: [.17, .365, .87, .575], need: 176, foot: .637 } };
   function heroes() {
     for (const id of ['menu', 'end']) {
       const el = $(id); if (el.hidden) continue;
@@ -233,7 +233,7 @@
       const ts = id === 'menu' ? [$('note'), $('ask')] : [$('endtxt')], ok = () => [...tx.children].reduce((n, c) => n + c.offsetHeight, 0) + 6 <= tx.clientHeight - (tx.classList.contains('sheet') ? 34 : 0) && ts.every((q) => q.scrollWidth <= q.clientWidth + 1), size = (f) => ts.forEach((q, i) => (q.style.fontSize = f * (i ? 1.12 : 1) + 'px'));
       ts[0].hidden = false; let f = id === 'menu' ? 26 : 40; size(f); while (!ok() && f > 14) size(f -= .5);
       // a small phone: the whole note on a bigger torn page of its own, her picture above it
-      tx.classList.remove('sheet'); if (!ok() && id === 'menu' && H >= 480) { el.style.backgroundPosition = `${x0}px 0px`; tt.style.visibility = ''; tt.style.top = sT + 6 + 'px'; tt.style.height = H * .24 + 'px'; tx.classList.add('sheet'); tx.style.cssText = `left:4px;right:4px;width:auto;top:${Math.round(H * .345)}px;height:${Math.round(H - need - 2 - H * .345)}px`; bt.style.top = H - need + 'px'; f = 20; size(f); while (!ok() && f > 13.5) size(f -= .25); }
+      tx.classList.remove('sheet'); if (!ok() && id === 'menu' && H >= 480) { el.style.backgroundPosition = `${x0}px 0px`; tt.style.visibility = ''; tt.style.top = sT + 6 + 'px'; tt.style.height = H * .325 + 'px'; tx.classList.add('sheet'); tx.style.cssText = `left:4px;right:4px;width:auto;top:${Math.round(H * .345)}px;height:${Math.round(H - need - 2 - H * .345)}px`; bt.style.top = H - need + 'px'; f = 20; size(f); while (!ok() && f > 13.5) size(f -= .25); }
       if (!ok() && id === 'menu') { ts[0].hidden = true; f = 24; size(f); while (!ok() && f > 14) size(f -= .5); }
     }
   }
@@ -242,8 +242,14 @@
   function resume() { if (mode !== 'pause') return; mode = was; show(null); if (was === 'say' && say) $('sent').hidden = false; if (SND.mv) SND.mv.gain.value = .5; wake(); }
   const tap = (id, f) => $(id).addEventListener('click', () => { wake(); f(); });
   tap('play', newRound); tap('again', newRound); tap('again2', () => { tut = null; $('tut').hidden = true; $('hand').hidden = true; newRound(); }); tap('cont', resume); tap('pause', pause); tap('menu2', menu); tap('menu3', menu); tap('toss', toss); tap('snd', () => mute(1)); tap('snd2', () => mute(1)); tap('how', () => { newRound(); if (!tut) startTut(); });
+  // the share picture: her sentence on the page, signed, and the game's title under it
+  function card() {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), bg = x.createLinearGradient(0, 0, 0, 1350); bg.addColorStop(0, '#a8485a'); bg.addColorStop(1, '#5a1a2c'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350); x.drawImage(img.page, 110, 50, 860, 930);
+    x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#7a1f38'; let f = 98, L; const t = $('endtxt').textContent; do { f -= 2; x.font = `700 ${f}px Print,serif`; L = lines(x, t, 690); } while (L.length * f * 1.22 > 560 || L.some((q) => x.measureText(q).width > 690)); L.forEach((q, i) => x.fillText(q, 540, 470 + f * .3 + (i - (L.length - 1) / 2) * f * 1.22));
+    x.fillStyle = '#a8741a'; x.font = '700 64px Print,serif'; x.fillText('נויה', 540, 880); const w = 390, h = w * img.title.height / img.title.width; x.drawImage(img.title, 540 - w / 2, 1010, w, h); return c;
+  }
   tap('share', async () => {
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'); x.fillStyle = '#8f3a49'; x.fillRect(0, 0, 1080, 1350); x.drawImage(img.page, 100, 100, 880, 1080); x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#8f3a49'; let f = 96, L; const t = $('endtxt').textContent; do { f -= 2; x.font = `700 ${f}px Print,serif`; L = lines(x, t, 720); } while (L.length * f * 1.25 > 620 || L.some((q) => x.measureText(q).width > 720)); L.forEach((q, i) => x.fillText(q, 540, 560 + (i - (L.length - 1) / 2) * f * 1.25)); x.fillStyle = '#a8741a'; x.font = '700 70px Print,serif'; x.fillText('נויה', 540, 1060); x.fillStyle = '#fff3ea'; x.font = '700 50px Print,serif'; x.fillText('זה מדויק לי', 540, 1262);
+    const c = card();
     const b = await new Promise((r) => c.toBlob(r, 'image/png')), file = new File([b], 'noya.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'noya.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
   addEventListener('pointerdown', wake, true);
@@ -266,9 +272,9 @@
   }
   let lastT = 0; function frame(t) { const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t; if (!API.manual) step(dt); if (mode !== 'menu' && mode !== 'load') { draw(); hands(); } requestAnimationFrame(frame); }
   const API = window.NOTPRECISE = { played: [], SND, get mode() { return mode; }, get G() { return G; }, get tut() { return tut; }, get say() { return say; }, get shown() { return shown; }, get line() { return G && G.lastText; }, get geo() { return { C, BX, BY, VW, VH, top, bot }; }, photo: (a, k, t) => { const cells = E.cellsOf(a); sprites.clear(); const s = sprite(cells, k, t, E.run(a), 7), F = LASTFIT, out = outline(cells, 7), m = document.createElement('canvas').getContext('2d'); m.font = `600 ${F.f}px ${HE}`; m.direction = 'rtl'; m.textAlign = 'center'; m.textBaseline = 'middle'; let air = 1e9; F.L.forEach((q, i) => { const b = m.measureText(q), y = F.cy + (i - (F.L.length - 1) / 2) * F.f * F.gap, l = F.cx - b.actualBoundingBoxLeft * F.sx, r = F.cx + b.actualBoundingBoxRight * F.sx, u = y - b.actualBoundingBoxAscent, d = y + b.actualBoundingBoxDescent; for (let n = 0; n < out.length; n++) { const A = out[n], B = out[(n + 1) % out.length]; for (let z = 0; z < 4; z++) { const x = (A[0] + (B[0] - A[0]) * z / 4) * C, yy = (A[1] + (B[1] - A[1]) * z / 4) * C; const dx = Math.max(l - x, 0, x - r), dy = Math.max(u - yy, 0, yy - d); air = Math.min(air, Math.hypot(dx, dy)); } } }); return { s, f: F.f, sx: F.sx, n: F.L.length, air }; },
-    step, fit: (t, run) => { const c = document.createElement('canvas').getContext('2d'); return fit(c, t, room(run), C - 2 * AIR()); }, newRound, menu, endTut, shift, turn, slam, toss, manual: false };
+    card: () => card().toDataURL('image/png'), step, fit: (t, run) => { const c = document.createElement('canvas').getContext('2d'); return fit(c, t, room(run), C - 2 * AIR()); }, newRound, menu, endTut, shift, turn, slam, toss, manual: false };
   const load = (n, u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { img[n] = i; ok(); }; i.onerror = () => no(new Error(u)); i.src = u; });
-  Promise.all([fetch(`words.json?v=${V}`).then((r) => r.json()).then((w) => (words = w)), ...['page', 'paper-m', 'paper-l', 'paper-g'].map((n) => load(n, `assets/${n}.webp?v=${V}`)), document.fonts.load('600 20px Noya', 'שלום'), document.fonts.load('700 20px Print', 'שלום'), load('hero', `assets/hero-start.webp?v=${V}`)]).then(() => {
+  Promise.all([fetch(`words.json?v=${V}`).then((r) => r.json()).then((w) => (words = w)), ...['page', 'paper-m', 'paper-l', 'paper-g'].map((n) => load(n, `assets/${n}.webp?v=${V}`)), document.fonts.load('600 20px Noya', 'שלום'), document.fonts.load('700 20px Print', 'שלום'), load('title', `assets/title.webp?v=${V}`), load('hero', `assets/hero-start.webp?v=${V}`)]).then(() => {
     $('note').textContent = NOTE[0]; $('ask').textContent = NOTE[1]; ['panel-plain', 'panel-rich', 'hero-end'].forEach((n) => { new Image().src = `assets/${n}.webp?v=${V}`; }); [1, 2, 3, 4].forEach((n) => { new Image().src = `assets/face${n}.webp?v=${V}`; }); layout(); mute(); $('load').hidden = true; menu(); requestAnimationFrame(frame); fetchSounds();
   }).catch((e) => { $('load').textContent = 'לא נטען. אפשר לרענן.'; console.error(e); });
 })();
