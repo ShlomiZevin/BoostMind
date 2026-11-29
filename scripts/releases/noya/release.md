@@ -31,3 +31,7 @@ App https://shlomiverse.com/hanoya/app/ · game https://shlomiverse.com/play/noy
 Verse stories: app JIgy4uwUKU2Rh4ZdaoBy, game YSzjR1kxOA8DaudwwWqs. Event FsVHyHYHiaOSWEDcDji0. Six Instagram posters in his Telegram (he posts).
 Checked live (Chrome as a phone, 390 + 360): site -> app -> game -> round -> save -> back, an empty round, both story buttons.
 Open: sound on a real iPhone, a signed-in record, the game's own counter keys (none yet - no visitor yet), daily[1] after midnight, the bots' round times.
+
+## zugiyut-2 (2026-11-30, his word: "את כל התסריט בלי סושיאל. ועם פרוספקט לאפליקציה שלה בסוף הסרטון")
+- No socials ending (no split, no signal lost): the whole script goes everywhere; the socials line is out of the script / Reader.
+- The video ends on the app's prospectus, 5 s, hard cut on the last word, music through it: `scripts/releases/noya/end/` (end-app.jpg, make.py), layer `end` in the project (`z2/end.mjs`).
