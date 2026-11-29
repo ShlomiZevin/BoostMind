@@ -2,7 +2,8 @@
 # pure green screens (biz-art3.mjs) filled with REAL frames - screenshots of the site with its sponsored banner, frames of his videos. Any frame swaps in.
 #   python scripts/v2-design/biz-fill.py                     -> the laptop + phone scene (biz-media-a.jpg)
 #   python scripts/v2-design/biz-fill.py hand | fan          -> the hand-held phone / the three phones
-#   python scripts/v2-design/biz-fill.py --scene S --out O --src a.png [--src b.jpg:pill ...]   (screens are filled left to right; ":pill" = "המותג שלכם")
+#   python scripts/v2-design/biz-fill.py --scene S --out O --src a.png [--src b.jpg:pill ...]   (screens are filled left to right; ":pill" = "המותג שלכם";
+#   ":fit" = the whole frame, nothing cropped - bars above and below like a real phone, narrowed with the tilted screen)
 import argparse
 import numpy as np
 import cv2
@@ -60,12 +61,19 @@ def pill(img, text):
 out = scene.copy()
 for i, spec in zip(blobs, P['src']):
     has_pill = spec.endswith(':pill')
-    path = spec[:-5] if has_pill else spec
+    fit = spec.endswith(':fit')
+    path = spec[:-5] if has_pill else spec[:-4] if fit else spec
     m = (lab == i).astype(np.uint8) * 255
     q = quad(m)
     w = int(max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[3])))
     h = int(max(np.linalg.norm(q[3] - q[0]), np.linalg.norm(q[2] - q[1])))
-    src = cover(Image.open(path).convert('RGB'), w * 2, h * 2)
+    src = Image.open(path).convert('RGB')
+    if fit:
+        page = Image.new('RGB', (src.width, int(src.width * 19.5 / 9)), (10, 10, 12))
+        page.paste(src, (0, int((page.height - src.height) * 0.4)))
+        src = page.resize((w * 2, h * 2), Image.LANCZOS)
+    else:
+        src = cover(src, w * 2, h * 2)
     if has_pill:
         src = pill(src, 'המותג שלכם')
     s = cv2.cvtColor(np.array(src), cv2.COLOR_RGB2BGR)
