@@ -1,0 +1,42 @@
+{
+ "char": "noya-shenkar",
+ "file": "c:/workspace/BoostMind/scripts/releases/noya/story/app.jpg",
+ "toVideos": false,
+ "everyone": false,
+ "text": "האפליקציה שלי כאן. עכשיו תבדקי מי בתוכך פותחת אותה.",
+ "link": "/hanoya/app/",
+ "label": "לפתוח את האפליקציה",
+ "keepClear": [
+  [
+   28,
+   7,
+   72,
+   24
+  ],
+  [
+   12,
+   30,
+   48,
+   72
+  ],
+  [
+   50,
+   32,
+   92,
+   74
+  ]
+ ],
+ "boxes": [
+  {
+   "t": "האפליקציה שלי כאן. עכשיו תבדקי\nמי בתוכך פותחת אותה.",
+   "x": 50,
+   "y": 92,
+   "w": 92,
+   "s": 5.8,
+   "st": "shadow",
+   "f": "suez",
+   "c": "#fff3ea",
+   "al": "center"
+  }
+ ]
+}

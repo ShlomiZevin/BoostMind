@@ -1,0 +1,36 @@
+{
+ "char": "noya-shenkar",
+ "file": "c:/workspace/BoostMind/scripts/releases/noya/story/game.jpg",
+ "toVideos": false,
+ "everyone": false,
+ "text": "המשחק שלי, ״זה מדויק לי״. המחשבות שלי נופלות, את רק מסדרת אותן.",
+ "link": "/noya-games/not-precise/",
+ "label": "לעלות קומה בתודעה",
+ "keepClear": [
+  [
+   26,
+   16,
+   74,
+   36
+  ],
+  [
+   34,
+   37,
+   70,
+   70
+  ]
+ ],
+ "boxes": [
+  {
+   "t": "המחשבות שלי נופלות אל הדף.\nאת רק מסדרת אותן.",
+   "x": 50,
+   "y": 92,
+   "w": 92,
+   "s": 6,
+   "st": "shadow",
+   "f": "suez",
+   "c": "#fff3ea",
+   "al": "center"
+  }
+ ]
+}
