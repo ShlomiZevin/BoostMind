@@ -1,4 +1,6 @@
 // Noya's app: four tabs. Every word comes from app.json (his words are exact) and episodes.json.
+// the mark that says 'came from the app' is the game's to read; standing in the app again, it is gone (before any wait: pageshow may pass first)
+const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (_) {} }; unmark(); addEventListener('pageshow', unmark);
 (async () => {
   const $ = (i) => document.getElementById(i), N = window.Noya, G = '/noya-games/not-precise/', TABS = ['home', 'vision', 'episodes', 'insights'];
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -12,7 +14,7 @@
   {
     const H = $('home'), pic = el('div', 'pic'), lg = el('img'); lg.src = G + 'assets/logo.webp?v=5'; lg.alt = 'הנויה'; pic.append(lg);
     const inn = el('div', 'in'), note = el('div', 'note'); note.append(el('small', '', W.home.daily_label), el('div', '', W.daily[n % W.daily.length]));
-    const game = el('div', 'game'), ti = el('img'); ti.src = G + 'assets/title.webp?v=5'; ti.alt = W.home.game_title; const go = el('a', 'gold', W.home.game_button); go.href = G + '?solo=1&from=app'; go.id = 'go'; game.append(ti, el('p', '', W.home.game_sub), go);
+    const game = el('div', 'game'), ti = el('img'); ti.src = G + 'assets/title.webp?v=5'; ti.alt = W.home.game_title; const go = el('a', 'gold', W.home.game_button); go.href = '/play/noya-games-not-precise'; go.id = 'go'; go.onclick = () => { try { sessionStorage.setItem('hanoya:from', JSON.stringify({ t: Date.now(), n: history.length })); } catch (e) {} }; game.append(ti, el('p', '', W.home.game_sub), go);
     const last = el('div', 'card'), im = el('div', 'im'), tx = el('div', 'tx'); im.style.backgroundImage = 'url(img/ep0.webp?v=1)'; tx.append(el('small', '', W.home.last_episode), el('div', '', EPS[0].title), btn('go', W.buttons.episode, () => openEp(EPS[0]))); last.append(im, tx);
     inn.append(note, game, last); H.append(pic, inn);
   }
