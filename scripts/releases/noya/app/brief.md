@@ -49,6 +49,29 @@ Noya is the subject. The stats page is honest: "השבוע: 7 מחשבות של�
 - Where: `public/hanoya/app/` (draft = unlisted, only after his OK). Words: תושבים, never דמות / פרודיה / מעריצים / "של שלומי".
 - No generated voice unless he asks (if he does: acted, the elevenlabs.md recipe).
 
+## Round 1 additions (VRM, 2026-11-29, from Conversion's review - design them in; Shlomi hasn't approved the concept yet)
+**In (detail level, decided):**
+- **The return hangs on one open thing on the desk**, the same for everyone, from the server. 3-4 thoughts on the desk, exactly one at a
+  cliffhanger; after the visitor's answer they see what stays unfinished for tomorrow ("הקפה הקר עובר מחר מלהרגיש לשאול. אני לא מוכנה").
+- **"אתמול כתבת" is a bonus.** Text on the phone doesn't follow them from Instagram's browser to Safari, and a browser may delete it. With no
+  yesterday on this phone, show Noya's yesterday - never an empty state. Don't promise to save or sync what they wrote. She never implies she read it.
+- **First minute:** open straight on today's note - no splash, sign-in, install or menu. Read, answer one sentence, see what is open for tomorrow.
+- **The insight card brings new people**; the default share carries no word of the visitor's.
+- **Distress screen:** no joke, no share, no sign-in, no Noya, not again that day, and NO analytics event of any kind for it.
+- **Measure (fixed values only, t.js):** app_open (door: video / site / story), note_view, note_answer, next_day_open (with / without yesterday),
+  next_day_answer, desk_open, gap_start, gap_stage 1-5, insight_done, insight_share. Never the typed text, its length or its subject. No ?src= on links.
+- No install offer inside Instagram, nor before the second visit. The site's cookie notice must not cover the note (VRM checks with Platform).
+- To verify on a real phone before the build is called done: what happens to saved text in Safari after days, and in a home-screen icon.
+
+**Waits for Shlomi - mock it as a separate, removable screen, don't build the app around it:**
+- **The five-day place:** after the first finished insight card, once, Noya offers a card with the visitor's first name on her desk, seen only by
+  them, moving through her five stages over five days with a fixed note a day (no AI), each about what their visit did to HER. Day 5 = a signed page
+  from the journal. Needs a Google / email sign-in; the server keeps only the account and the start day. It ends, so there is no streak.
+  Needs a nameless version (an email sign-in may have no name). Refused by the visitor = "אולי בפעם אחרת" and everything keeps working. Refused by
+  Shlomi = v1 has no sign-in at all.
+- **Any daily reminder** (push or mail): not in v1, don't design as if it exists.
+- **A place on the home page.**
+
 ## What I need from you now (gate 1 - design)
 1. Mockups by GPT Image 2.6 (design key, MEDIUM, phone size, concept prompts say WHAT is on the screen, never the look):
    **3 directions (A / B / C), each shown as the same 4 screens** - הפתק של היום, השולחן של נויה, one stage of המרווח שלך, the insight card.
