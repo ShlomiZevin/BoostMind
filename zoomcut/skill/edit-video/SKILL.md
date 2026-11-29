@@ -1343,6 +1343,12 @@ own site, the wiki, the chat agent - tested).
     `node zoomcut/tools/leonardo.mjs portrait <his-frame.jpg> <prompt.txt> <out.jpg> flare LOW 0.6 1024x1024`
     (`OPENAI_API_KEY` in `zoomcut/.env`; LOW is enough, MEDIUM at most, never HIGH; ~$0.01 LOW / $0.019 MEDIUM).
     Never Leonardo for it (the tool only falls back there by itself on an OpenAI error - say so if it does).
+    **A woman he plays = a REAL woman in her picture** (his words, noya-shenkar, 2026-11-29, after a prettified him: "our
+    profile pictures are always the real character ... how she would really look, based on me, and not me pretty"): the
+    frame is the reference, strength 0.5, and the prompt says it - "the person in the reference is a man in a wig who plays
+    her; show how SHE would really look, features BASED on his (eyes, gaze, nose, mouth, hair), soft jaw, slim neck, narrow
+    shoulders; not a man in make-up, not a beautified man". Ghost glasses / erased brows of his face filter come through:
+    a second pass at 0.85, "change only this". A logo plays on the name (נויה = נוי, beauty), not just its letters.
   - Then the video lists them: project.json `"characters": [ids]`. The builders fill it (Zoom: the participants;
     one camera: the series' character). Check it, and add a guest character by hand.
   - Use the profile when writing for the character: the catchphrases, the writing rules (e.g. Yotam speaks in the first

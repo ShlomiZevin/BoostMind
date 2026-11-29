@@ -213,3 +213,14 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   Spell English words in Hebrew (ג׳י-טי-איי). v4 doubles a bare "כן..." into "כן, כן" on every seed - give it a
   lead-in ("אֶה... כֵּן."). Transcribe every take; level each line to -24 LUFS; same soft chain as above (tempo 1.2).
   Files: `_assets/night-guy/gta/girl-gta-{1..6}.wav`.
+
+## Series "zugiyut" - Noya, a guest on a podcast, an interviewer only heard (zugiyut-1, 2026-11-29, "really really good")
+- The set's SOFA: he leans on his real cushion - that is the TOP of the backrest, so the set shows only the backrest's top
+  edge, at his elbow's height (a set with the whole sofa = "she has to lean on the top, not the bottom"). The wall sign
+  goes on the side his head is NOT. The microphone = its own cut-out image row right above the picture: the hands pass
+  BEHIND it.
+- The interviewer is very quiet and fast: ~11 dB under (measure her STEM x the row's volume against his voice's stem - the
+  voice chain lifts her by ~6 dB, so file levels lie: 0.5 was too loud, 0.2 right), `pace` 1.65. Noya = podcast chain.
+- The socials drop sits on the build-up he adds in the take ("אני חייבת להראות לך את זה" x2), not on the scripted place.
+- Music for a women's podcast: NOT romantic / soft (piano + cello, guitar + strings = "terrible") - women power, full of
+  herself: a luxury perfume commercial (`_assets/zugiyut/music/noya-power-1-perfume.mp3`; he turned it UP).
