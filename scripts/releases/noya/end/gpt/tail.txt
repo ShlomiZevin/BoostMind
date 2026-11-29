@@ -1,6 +1,0 @@
-Words on the poster, exactly these and nothing else (the small wishes' captions of image 3 may appear exactly as there), Hebrew, right to left, every letter exact, big and easy to read on a phone:
-- the logo (image 2)
-- "האפליקציה של נויה שנקר"
-- the headline, two lines: "תבדקי מי בתוכך" / "רוצה את זה."
-- below the picture's subject, a button-like call to action in Latin letters: "shlomiverse.com/hanoya"
-The video app's own buttons cover the edges: the logo starts at 11% of the height and the button ends at 78%; below it and at the edges the scene simply continues, calm and empty.
