@@ -143,6 +143,12 @@ dialog input { width: 100%; height: 38px; margin-bottom: 10px; background: var(-
 .ln.dir { margin: 10px 0; padding: 8px 18px; border: 1px dashed var(--edge-2); border-radius: 8px; opacity: 1; cursor: default; }
 .ln.dir .who, .solo .ln.dir .who { display: block; font-size: 12px; font-weight: 700; color: #f0b44c; }
 .ln.dir .t { font-size: calc(var(--fs) * 0.55); color: var(--dim); font-style: italic; }
+/* something to do in front of the camera (not a scene title / a translation): it stands out; naming the one you play - more */
+.ln.dir.act { border: 2px solid #f0b44c; background: rgba(240,180,76,.13); padding: 12px 18px; }
+.ln.dir.act .who { font-size: 14px; }
+.ln.dir.act .t { font-size: calc(var(--fs) * 0.8); font-weight: 800; font-style: normal; color: #ffd98a; }
+.ln.dir.act.yours { background: #f0b44c; }
+.ln.dir.act.yours .who, .ln.dir.act.yours .t { color: #1d1400; }
 .idir { color: var(--faint); font-style: italic; font-weight: 500; font-size: .78em; }
 .btn.play { min-width: 92px; background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.play:hover { background: #ff8270; }
@@ -182,6 +188,7 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
 #printpage { display: none; }
 @media print {
   @page { margin: 16mm 14mm; }
+  :root { color-scheme: light !important; }  /* (dark = the page's margins print black) */
   html, body { background: #fff !important; color: #000; }
   body > *:not(#printpage) { display: none !important; }
   #printpage { display: block; direction: rtl; font: 12.5pt/1.55 Assistant, Inter, sans-serif; color: #000; }
@@ -202,6 +209,17 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
   #printpage .bc-d { color: #777; font-style: italic; font-size: 12pt; margin-bottom: 3pt; }
   #printpage .bc-t { font-size: 23pt; line-height: 1.38; font-weight: 700; color: var(--ink); background: var(--bg); border-right: 6pt solid var(--c); padding: 5pt 9pt; border-radius: 3pt; }
   #printpage .bc-t .idir { color: #777; font-weight: 500; font-size: .62em; font-style: italic; }
+  /* a direction to film: a thick black box with a box to tick - strong in black and white too */
+  #printpage .bc-a { display: flex; align-items: flex-start; gap: 9pt; margin: 4pt 0 6pt; padding: 6pt 9pt; border: 3pt solid #000; border-radius: 4pt; background: #ffe27a; break-inside: avoid; }
+  #printpage .bc-a > i { flex: none; width: 15pt; height: 15pt; margin-top: 10pt; border: 2pt solid #000; border-radius: 2pt; background: #fff; }
+  #printpage .bc-a small { display: block; font-size: 10pt; font-weight: 700; line-height: 1.2; color: #000; }
+  #printpage .bc-a b { display: block; font-size: 21pt; font-weight: 800; line-height: 1.3; color: #000; }
+  #printpage .bc-s { font-weight: 700; font-size: 14pt; color: #444; margin-bottom: 3pt; }
+  #printpage .bc-todo { margin-top: 18pt; padding-top: 8pt; border-top: 3pt solid #000; break-inside: avoid; }
+  #printpage .bc-todo > b { font-size: 20pt; color: #000; }
+  #printpage .bc-todo div { display: flex; align-items: flex-start; gap: 8pt; margin-top: 6pt; font-size: 15pt; font-weight: 700; line-height: 1.3; }
+  #printpage .bc-todo div > i { flex: none; width: 12pt; height: 12pt; margin-top: 3pt; border: 1.5pt solid #000; border-radius: 2pt; }
+  #printpage .bc-todo span { color: #555; font-weight: 500; font-size: 12pt; }
   #printpage .bc-n { float: left; color: #888; font-size: 10pt; font-weight: 600; margin-top: 3pt; }
 }
 /* the Print window: the whole script, or each character on its own pages */
@@ -384,13 +402,12 @@ function render() {
   box.innerHTML = '';
   lines.forEach((l, i) => {
     if (cues && me) {  // only my lines, each with the line before it as the cue
-      const mine = l.who === me, nextMine = lines[i + 1] && lines[i + 1].who === me;
-      if (!mine && !nextMine) return;
+      if (hiddenInCues(i)) return;
     }
     const d = document.createElement('div');
     const mine = solo ? i === cur && !l.dir : !l.dir && me && l.who === me;
     const cls = l.dir ? '' : solo ? (i < cur ? ' past' : i === cur ? ' mine' : ' other') : mine ? ' mine' : me ? ' other' : '';
-    d.className = 'ln' + (l.dir ? ' dir' : '') + cls + (i === cur && !l.dir ? ' cur' : '') + (i === mark ? ' ckpt' : '')  /* (not 'mark': that is the logo square's class) */ + (cues && !mine && !solo ? ' cue' : '');
+    d.className = 'ln' + (l.dir ? ' dir' + (dirKind(l.text) === 'act' ? ' act' + (yours(l) ? ' yours' : '') : '') : '') + cls + (i === cur && !l.dir ? ' cur' : '') + (i === mark ? ' ckpt' : '')  /* (not 'mark': that is the logo square's class) */ + (cues && !mine && !solo && !(l.dir && dirKind(l.text) === 'act') ? ' cue' : '');
     d.dataset.i = i;
     if (!l.dir && l.who) d.style.setProperty('--c', color(l.who));  // (a script with no characters: the solo colour)
     const cut = /[—–-]\s*$/.test(l.text);
@@ -442,6 +459,7 @@ function center() {
 // directions (הוראות בימוי) are there to see, never a place to stop: the cursor goes to the nearest spoken line that
 // way (d = 1 forward, -1 back), else the other way
 const DIR = 'הוראת בימוי';
+const yours = (l) => !!me && dirKind(l.text) === 'act' && dirWho(l.text, chars).includes(me);  // a direction that names the one you play
 function spoken(i, d = 1) {
   for (let k = i; k >= 0 && k < lines.length; k += d) if (!lines[k].dir) return k;
   for (let k = i; k >= 0 && k < lines.length; k -= d) if (!lines[k].dir) return k;
@@ -555,7 +573,7 @@ function schedule() {
   timer = setTimeout(() => {
     let n = cur + 1;
     while (n < lines.length && lines[n].dir) n++;  // directions are passed by
-    if (cues && me) while (n < lines.length - 1 && (lines[n].dir || (lines[n].who !== me && lines[n + 1]?.who !== me))) n++;  // cue mode skips hidden lines
+    if (cues && me) while (n < lines.length - 1 && (lines[n].dir || hiddenInCues(n))) n++;  // cue mode skips hidden lines
     if (n >= lines.length) return setPlay(false);
     go(n);
   }, secs * 1000);
@@ -668,7 +686,19 @@ $('copy').onclick = async () => {
 };
 // Print: a window - the whole script (small, to read) or by character (each character on its own pages, in its
 // colour, big letters - he hangs it up and films one character at a time). Built fresh each time from the script on screen.
+// Cues: your lines, the directions that are yours, and the line before each (a direction in between doesn't hide the cue)
+function hiddenInCues(i) {
+  if (lines[i].dir ? yours(lines[i]) : lines[i].who === me) return false;
+  for (let k = i + 1; k < lines.length; k++) {
+    if (!lines[k].dir) return lines[k].who !== me;
+    if (!lines[i].dir && yours(lines[k])) return false;
+  }
+  return true;
+}
 const printTitle = () => { const opt = $('ep')?.selectedOptions?.[0]?.textContent?.trim() || ''; return /[\p{L}\d]/u.test(opt) ? opt : 'תסריט'; };  // (a pasted script with no project: the picker shows a dash)
+// a direction on paper: something to do = the box to tick; a scene title; a translation / someone else's = small
+const actHtml = (d) => `<div class="bc-a"><i></i><div><small>${DIR}</small><b>${esc(d.text)}</b></div></div>`;
+const smallHtml = (d) => (dirKind(d.text) === 'scene' ? `<div class="bc-s">${esc(d.text)}</div>` : `<div class="bc-d">[${esc(d.text)}]</div>`);
 const printPage = (html) => {
   let pg = document.getElementById('printpage');
   if (!pg) { pg = document.createElement('div'); pg.id = 'printpage'; document.body.appendChild(pg); }
@@ -694,7 +724,7 @@ $('prAll').onclick = () => {
   const count = lines.filter((l) => !l.dir).length; let n = 0;
   const cast = solo || !chars.length ? '' : `<div class="ws-cast">${chars.map((c) => `<span class="${me === c ? 'me' : ''}" style="${vars(c)}">${esc(c)}</span>`).join('')}</div>`;
   printPage(`<section class="bc" style="--c:#222;--ink:#111"><div class="bc-h"><b>${esc(printTitle())}</b><span>${count} שורות${me ? `  ·  אני משחק את: ${esc(me)}` : ''}</span></div>${cast}` + lines.map((l) => {
-    if (l.dir) return `<div class="bc-d">[${esc(l.text)}]</div>`;
+    if (l.dir) return dirKind(l.text) === 'act' ? actHtml(l) : smallHtml(l);
     const who = l.solo || !l.who ? '' : l.who;
     return `<div class="bc-l${me && who === me ? ' me' : ''}" style="${vars(who)}"><span class="bc-n">${++n}</span>`
       + (who ? `<div class="bc-w">${esc(who)}</div>` : '') + `<div class="bc-t">${spokenHtml(l.text)}</div></div>`;
@@ -710,16 +740,26 @@ $('prChars').onclick = () => {
   printPage(pick.map((c) => {
     const ink = `color-mix(in srgb, ${color(c)} 70%, #000)`, bg = `color-mix(in srgb, ${color(c)} 11%, #fff)`;
     const mine = lines.map((l, i) => i).filter((i) => !lines[i].dir && lines[i].who === c);
-    const body = mine.map((i) => {
-      let k = i - 1; const dirs = [];
-      while (k >= 0 && lines[k].dir) dirs.unshift(lines[k--]);  // the directions just before his line
-      const cue = withCue && k >= 0 && lines[k].who !== c ? lines[k] : null;  // (after his own line: no cue)
-      return `<div class="bc-l"><span class="bc-n">${num[i]}</span>`
-        + (cue ? `<div class="bc-cue"><b>${esc(cue.who)}:</b> ${spokenHtml(cue.text)}</div>` : '')
-        + dirs.map((d) => `<div class="bc-d">[${esc(d.text)}]</div>`).join('')
-        + `<div class="bc-t">${spokenHtml(lines[i].text)}</div></div>`;
-    }).join('');
-    return `<section class="bc" style="--c:${color(c)};--ink:${ink};--bg:${bg}"><div class="bc-h"><b>${esc(c)}</b><span>${esc(title)} · ${mine.length} שורות</span></div>${body}</section>`;
+    // (his directions are never lost, 2026-11-29: "this time I can't miss them" - every one that names him, wherever it is,
+    // and the ones that name nobody beside his lines, as a box to tick; someone else's just before his line = small. After
+    // the last line: the list of them all)
+    const todo = [];
+    let body = '', group = [], p = -1;  // the directions since the last spoken line (p)
+    const no = (i) => `<span class="bc-n">${num[i]}</span>`;  // (beside the cue; with none, beside his line - never squeezing a box)
+    const flush = (i) => {  // i = the next spoken line (-1 at the end)
+      const next = i >= 0 && lines[i].who === c, prev = p >= 0 && lines[p].who === c;
+      const isMine = (d) => dirKind(d.text) === 'act' && ((w) => w.includes(c) || (!w.length && (next || prev)))(dirWho(d.text, chars));
+      const shown = group.filter((d) => isMine(d) || next || (prev && dirKind(d.text) === 'trans'));
+      const html = shown.map((d) => { if (!isMine(d)) return smallHtml(d); todo.push({ d, p }); return actHtml(d); }).join('');
+      const cue = withCue && p >= 0 && !prev ? `<div class="bc-cue"><b>${esc(lines[p].who)}:</b> ${spokenHtml(lines[p].text)}</div>` : '';
+      if (next) body += `<div class="bc-l">${cue ? no(i) : ''}${cue}${html}${cue ? '' : no(i)}<div class="bc-t">${spokenHtml(lines[i].text)}</div></div>`;
+      else if (html) body += `<div class="bc-l">${cue}${html}</div>`;
+      group = [];
+    };
+    lines.forEach((l, i) => { if (l.dir) group.push(l); else { flush(i); p = i; } });
+    flush(-1);
+    const list = todo.length ? `<div class="bc-todo"><b>לפני שמסיימים – צילמתי?</b>${todo.map(({ d, p }) => `<div><i></i><p style="margin:0">${esc(d.text)} <span>${p < 0 ? 'בפתיחה' : `אחרי שורה ${num[p]}`}</span></p></div>`).join('')}</div>` : '';
+    return `<section class="bc" style="--c:${color(c)};--ink:${ink};--bg:${bg}"><div class="bc-h"><b>${esc(c)}</b><span><bdi>${esc(title)}</bdi> · ${mine.length} שורות${todo.length ? ` · ${todo.length} הוראות בימוי` : ''}</span></div>${body}${list}</section>`;
   }).join(''));
 };
 $('use').onclick = async () => {

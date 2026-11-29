@@ -495,7 +495,7 @@ while we see Hani, in the room while we see the mother.
     file needs a private link.
 
 ## haredit-7 - prepared before the footage (2026-11-29): Hani in the ward with her mother, her father in bed, a Zoom on her laptop
-Script `haredit-7` (חני / פערל / יותם / אחות / ר׳ יצחק; every translation = its own `(תרגום – ...)` row), Drop folder
+Script `haredit-7` (חני / פערל / יותם / אחות / ר׳ יצחק; translations inside the lines since his update the same day, 37 lines), Drop folder
 `haredit-7`, project from haredit-6, 1.25x. He asked for "the camera angles" and to use the hospital sounds we have: only
 the beeps (`h6/monitor-beeps-busy.wav`), the Nokia ring and the freilach bed - nothing new generated. One ward, a set per
 camera (`_assets/haredit/h7/`, prompts + `make.py`, rough timeline `fill.py`): Perel seated = `h6/hosp-up`, Perel up
@@ -508,3 +508,6 @@ call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop
   a sunset; the script says there is still time before sunset, so the window is blue.
 - **Check sets with last video's takes cut out on them** (their mattes are in `_haredit-6-takes`) - real scale, before he films.
 - Video rows are empty until the takes, so the strip is hatched; the sets still show.
+- **Directions he must not miss (his update)**: Hani listening to the laptop, moving the laptop to her knees (the move itself on
+  camera), startled + mute (twice), back to the Zoom, the end where all three overlap. Each has its own time on the timeline
+  (`h7/refill.py`); when the takes come, check each one is there and tell him which is missing.

@@ -23,7 +23,7 @@ const spoken = lines.filter((l) => !l.dir);
 const solo = lines.some((l) => l.solo);
 const who = [...new Set(spoken.map((l) => l.who).filter(Boolean))];
 console.log(`${file}\n${solo ? 'monologue (prompter)' : 'dialogue: ' + who.join(', ')} - ${spoken.length} spoken lines, ${lines.length - spoken.length} directions`);
-for (const l of lines) console.log(l.dir ? `  [הוראת בימוי] ${l.text}` : `  ${l.who ? l.who + ': ' : ''}${l.text}`);
+for (const l of lines) console.log(l.dir ? `  [${{ scene: 'סצנה', trans: 'תרגום', act: 'הוראת בימוי' + ((w) => (w.length ? ' → ' + w.join(', ') : ''))(globalThis.dirWho(l.text, who)) }[globalThis.dirKind(l.text)]}] ${l.text}` : `  ${l.who ? l.who + ': ' : ''}${l.text}`);
 if (lost.length) console.log(`\n!! ${lost.length} rows of the file are NOT shown in the Reader:\n` + lost.map((x) => `   row ${x.k + 1}: ${x.r}`).join('\n'));
 if (!spoken.length) console.log('\n!! no spoken lines - the Reader would show only directions');
 process.exit(lost.length || !spoken.length ? 1 : 0);

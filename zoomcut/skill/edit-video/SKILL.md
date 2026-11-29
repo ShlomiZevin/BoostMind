@@ -563,6 +563,9 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
 - **A dialogue:** EVERY spoken row `Name: text` (the same spelling of each name every time).
 - **A direction (הוראת בימוי):** its own row, whole in `(…)` or `[…]` - where we are, what he does, what is heard
   (`(בגייט, ליד שער העלייה)`, `(מתיישב)`, `(ברקע - כריזה, קריאה אחרונה...)`). Never inside a spoken row, never `**`.
+  **Name the character in it** (`(חני נבהלת ועושה מיוט)`, not `(נבהלת)`) - by name it prints on that character's pages as a
+  box to tick (2026-11-29). Every action he has to film = its own row. A translation stays inside the line, where he wrote
+  it: `שטיל! (שקט!)` - small, grey, not counted, not in the subtitles.
 - `#` rows are not shown (the title `# ...` on row 1).
 - **Then ALWAYS run `node tools/reader_check.mjs <project>`** - the Reader's own parser (`render/reader/parse.js`):
   it prints monologue / dialogue, the count of spoken lines and every line as he will see it; exit 1 = rows he won't see.

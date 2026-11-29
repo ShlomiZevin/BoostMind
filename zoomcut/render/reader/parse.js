@@ -37,5 +37,9 @@
     }
     return out;
   }
+  // What a direction is: 'scene' "(2 – אמא מתקשרת)", 'trans' "(תרגום – ...)", else 'act' - something to DO in front of the
+  // camera, never to be missed. And whose it is: the characters it names ([] = nobody by name).
+  root.dirKind = (t) => (/^\s*(\d+|סצנה|סצינה)\s*\d*\s*[–—-]/.test(t) ? 'scene' : /^\s*תרגום\s*[–—-]/.test(t) ? 'trans' : 'act');
+  root.dirWho = (t, chars) => chars.filter((c) => new RegExp(`(^|[^א-ת])[ובלמשהכ]{0,2}${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^א-ת])`).test(t));
   root.parseScript = parse;
 })(typeof window !== 'undefined' ? window : globalThis);
