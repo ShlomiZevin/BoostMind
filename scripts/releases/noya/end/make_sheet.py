@@ -8,4 +8,4 @@ e, dx, dy = min((np.abs(np.array(W.crop((X+i, Y+j, X+i+w, Y+j+h))).astype(int)[6
 lo = lambda im: np.stack([np.array(c.filter(ImageFilter.GaussianBlur(50))).astype(float) for c in im.split()], -1)
 s = Image.fromarray(np.clip(np.array(s)+lo(W.crop((X, Y, X+w, Y+h)))-lo(s), 0, 255).astype('uint8'))
 m = Image.new('L', (w, h), 0); m.paste(255, (22, 92, w-22, h-118)); m.paste(255, (150, 24, 420, 120)); W.paste(s, (X, Y), m.filter(ImageFilter.GaussianBlur(4)))
-o = W.crop((4, 0, 1084, 1920)); f = Image.new('RGB', (1080, 1920)); f.paste(o, (0, -40)); f.paste(o.crop((0, 1880, 1080, 1920)).transpose(Image.FLIP_TOP_BOTTOM), (0, 1880)); f.save('end-app.jpg', quality=95)
+o = W.crop((4, 0, 1084, 1920)); f = Image.new('RGB', (1080, 1920)); f.paste(o, (0, -40)); f.paste(o.crop((0, 1880, 1080, 1920)).transpose(Image.FLIP_TOP_BOTTOM), (0, 1880)); f.save('keep/sheet-four-panels.jpg', quality=95)

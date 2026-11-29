@@ -34,4 +34,4 @@ Open: sound on a real iPhone, a signed-in record, the game's own counter keys (n
 
 ## zugiyut-2 (2026-11-30, his word: "את כל התסריט בלי סושיאל. ועם פרוספקט לאפליקציה שלה בסוף הסרטון")
 - No socials ending (no split, no signal lost): the whole script goes everywhere; the socials line is out of the script / Reader.
-- The video ends on the app's prospectus, 5 s, hard cut on the last word, music through it: `scripts/releases/noya/end/` (end-app.jpg, make.py), layer `end` in the project (`z2/end.mjs`).
+- The video ends on the app's prospectus, 5 s, hard cut on the last word, music through it: `scripts/releases/noya/end/` (end-app.jpg, make.py), layer `end` in the project (`z2/end.mjs`). The final one = the phone on marble, all GPT Image (his OK on that round: "כל אחד מאלו טוב"); the rest in `end/keep/`.
