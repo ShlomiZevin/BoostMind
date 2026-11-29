@@ -1,0 +1,61 @@
+# App brief - Noya's app (release `noya`)
+From: the Video Release Manager (VRM, session `boostmind-d1`). To: the app session ("Hanoya app for Shlomi verse").
+Status: **design stage. Nothing is approved yet: no code, no page in `public/`, no deploy, until Shlomi OKs the concept and the mockups.**
+
+## What Shlomi asked (2026-11-29, his words)
+"I want to create now an app. Now, not a game, maybe a game, but more like an app for Noya, how she is managing her thoughts and
+maybe the daily notes, like what she gives to her audience, things like that. Okay, so let's design it, prepare it. You are the
+release manager, you have the session to work on it, but you need to coordinate all of the sites, character, voice, and so on."
+
+## Who does what
+- **The app session (you):** the concept's design, the mockups, then (after his OK) the build and the tests. Load
+  `shlomiverse-game-creator` (the position) and `make-verse-game` (the craft) - it is an app, so take from them the makers, the
+  phone rules, the draft rules and the tests, not the game mechanics. Design questions: ask Shlomi directly.
+- **VRM (me):** the concept, the gate on every piece, the site (`/hanoya/` gets the app's card and menu line), the listings, the
+  release, the stories and the marketing. If he says "release it" in your session, tell me; you never release or announce.
+- **Voice** ("Shlomiverse Voice"): how Noya writes a note and talks inside the app - the copy goes through it.
+- **Conversion** ("Shlomiverse Conversion"): the reason to come back tomorrow and when a Google sign-in is asked for.
+
+## Who she is
+Resident `noya-shenkar` (`node scripts/verse/content.mjs profile noya-shenkar --out p.md`), her video
+https://shlomiverse.com/v/zugiyut-1, her site https://shlomiverse.com/hanoya/ (copy: `scripts/releases/noya/copy/`, look:
+`public/hanoya/site.css`, photos and logo: `public/hanoya/img/`). Her podcast is with herself: she is the host AND the guest.
+"כל מפגש הוא מפגש עם עצמי". Her method: שיטת המרווח - לתאר, לזהות, להרגיש, לשאול, לחזור. Her printed journal: "מרווח".
+Never name the real person she was inspired by, anywhere (the record's `parody` field is not a source).
+
+## The concept (my recommendation - waiting for his OK). Name: "מרווח"
+Noya's own app, the digital side of her journal. Real product, played straight. Three things in it:
+1. **הפתק של היום** - every morning Noya leaves her audience one handwritten note (a tiny moment from her day, made enormous) and one
+   question. The visitor answers in ONE sentence. Tomorrow it comes back: "אתמול כתבת: ... מה השתנה מאז?"
+2. **השולחן של נויה** - how she manages her thoughts. Her real thoughts as cards on a desk, each in one of the five stages of her method.
+   They move by themselves from day to day ("הקפה הקר" has been in להרגיש for 11 days). Open one: her own notes on it, crossed out
+   and rewritten, host's notes and guest's notes in two handwritings.
+3. **המרווח שלך** - the visitor puts in a small thought and goes through the five stages, about a minute. At every stage Noya shares hers
+   first. The end is a beautiful insight card to share - signed by Noya, and it is about Noya.
+**The comedy (found, never told):** a perfect, generous, beautifully made wellness app - in which the user's thought is the occasion and
+Noya is the subject. The stats page is honest: "השבוע: 7 מחשבות שלך, 41 מחשבות של נויה שעלו בעקבותיהן".
+
+## Fixed decisions (VRM)
+- **Privacy first:** real people may write real things. What the visitor writes stays ON THE PHONE (localStorage), can be deleted in one tap,
+  and is said plainly on the screen ("עדיף בלי שמות"). Nothing they write goes to a server or a model in v1. If the words look like
+  distress (a short on-device list), the app drops the act and shows ער"ן 1201 plainly - no joke, no insight card. No diagnosis, no therapy.
+- **AI:** none on the visitor's text. The daily note = at most one Terra call a day for everyone, on the server, never written ahead in bulk,
+  from her sheet (without `parody`). Cost under 5c a day.
+- The note and the desk change daily for everyone at the same hour; a missed day is shown as Noya's, not as the visitor's failure. No streak-shaming.
+- Reading, the first answer and the first insight card need no account. Google sign-in only where she gives something for it
+  (`SiteSignIn`, site `hanoya`) - Conversion proposes where.
+- Phone only: 390 and 360, WebKit, safe areas, works in Instagram's browser. Hebrew RTL. No emoji icons. Home-screen friendly.
+- Look: her world (rose, burgundy, cream, gold; logo with נוי) but an APP, not the site again: paper, handwriting, a desk.
+- Where: `public/hanoya/app/` (draft = unlisted, only after his OK). Words: תושבים, never דמות / פרודיה / מעריצים / "של שלומי".
+- No generated voice unless he asks (if he does: acted, the elevenlabs.md recipe).
+
+## What I need from you now (gate 1 - design)
+1. Mockups by GPT Image 2.6 (design key, MEDIUM, phone size, concept prompts say WHAT is on the screen, never the look):
+   **3 directions (A / B / C), each shown as the same 4 screens** - הפתק של היום, השולחן של נויה, one stage of המרווח שלך, the insight card.
+   One labelled sheet per direction is fine, plus ONE overview sheet A/B/C. Read every Hebrew word, letter by letter; a misspelled
+   option is fixed or dropped.
+2. A one-page flow: screens, what each button does, what is stored where (`scripts/releases/noya/app/flow.md`).
+3. Anything in this concept you think is wrong or thin - say it, with a better idea. Terra's unanchored take: `app/terra.md`.
+Commit only your own files (`scripts/releases/noya/app/...`), pull --rebase --autostash, push, and send me the paths and the cost.
+</content>
+</invoke>

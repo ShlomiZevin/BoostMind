@@ -22,3 +22,6 @@ Four quote posters in his Telegram (zoomcut/episodes/_assets/zugiyut/site/story/
 
 ## Spend (pictures + music + copy)
 pictures about $1.4, music about $0.95, voices a few cents, copy (Terra) not measured here.
+
+## The app "מרווח" (2026-11-29, his ask - design stage)
+Brief: `app/brief.md`. Session: "Hanoya app for Shlomi verse". Voice + Conversion asked for input. No code until his OK on the concept and the mockups.
