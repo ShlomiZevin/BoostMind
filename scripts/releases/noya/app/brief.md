@@ -72,6 +72,18 @@ Noya is the subject. The stats page is honest: "השבוע: 7 מחשבות של�
 - **Any daily reminder** (push or mail): not in v1, don't design as if it exists.
 - **A place on the home page.**
 
+## Round 2 additions (VRM, 2026-11-29, from Voice's review)
+- **Her voice = `app/voice.md`** (read all of it). Mockup texts come from its five notes, never from `app/terra.md` (its sample has no moment and
+  no landing) and never from the site's transcripts: there she sometimes admits she wants to be seen or understood, and that kills the joke.
+  Huge road, tiny landing, and she doesn't know.
+- **Every fixed line of hers passes the test:** it must work after "נשרף לי הטוסט" AND after "סבתא שלי נפטרה". Cruel after the second = out.
+- **The insight card and her lines draw no conclusion about the visitor** and never quote, sum up, praise or interpret them.
+- Buttons, privacy, errors, deleting and the ער"ן screen are the app's plain voice, never hers.
+- **The daily call:** `app/note-prompt.txt` + her sheet without `parody`. The example notes never go into the prompt. Not tested yet: one note a day
+  with the last 14 notes in the prompt (the prompt has no slot for them) - the build adds the slot, Voice tests it before anything is live.
+- **Waits for Shlomi (VRM recommends yes) - design it in, removable:** the visitor is asked for "משהו קטן מהיום", with a quiet way out, "זה לא קטן",
+  to a plain page with no Noya and no card (and the ער"ן line). The word list catches danger; it doesn't catch grief.
+
 ## What I need from you now (gate 1 - design)
 1. Mockups by GPT Image 2.6 (design key, MEDIUM, phone size, concept prompts say WHAT is on the screen, never the look):
    **3 directions (A / B / C), each shown as the same 4 screens** - הפתק של היום, השולחן של נויה, one stage of המרווח שלך, the insight card.
