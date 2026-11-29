@@ -54,13 +54,13 @@ wrong side is up and the finger shows the tap; the third shows the button. Rules
   code in a Hebrew handwriting font, never painted (the mockup's handwriting is where its letters went wrong).
 - Sounds: paper falling / turning / placed / torn (3-4 variants each), pen on a line, a chord for each sentence kind. Music: ours
   (noya-power-1-perfume exists), not a folk tune and not an arcade march. No voice unless he asks.
-- Folder: `public/hanoya/app/` or `public/noya-games/not-precise/` - VRM decides (a game's contract is the second, with game.json).
+- Folder: `public/noya-games/not-precise/` + game.json; workshop `scripts/noya-games/not-precise/` (VRM). /hanoya/ links to it.
 
 ## What I think is weak in concept.jpg (for the VRM)
 1. The notes at the top hang in the air, and the same words appear in three colours, so colour means nothing yet. Colour must be the kind.
 2. One-column notes of ~60 px hold one short word. Real phrases need the 2-3 wide strips.
 3. "Move / turn": turning a strip of words makes it unreadable. Turning it over keeps it readable and is our own mechanic.
-4. The face + logo + counter take a third of the screen; the rule is ~75% page.
+4. The face + logo + counter take about a fifth of the screen, the button strip more; the rule is ~75% page.
 5. The main risk is whether people read while things fall. The answer is that reading is never required to play (kind + width are enough), and the
    sentence shows big for ~1.5 s while the fall pauses.
 
@@ -68,5 +68,6 @@ wrong side is up and the finger shows the tap; the third shows the button. Rules
 A bot with three levels of care (a round should last 1.5 / 3 / 5+ minutes); no seed ever unfair in its first 20 notes; every phrase fits its strip at
 320 px; the 300 sentences read by Voice; touch on real WebKit; sound returns after leaving.
 
-## Open for Shlomi (VRM asks, or I do)
-Does he want the two-sided notes (recommended) or plain one-sided ones? Everything else above I can decide.
+## Decided (VRM, 2026-11-29)
+Two-sided notes, the edited sentence, colour = kind only, strips 1-3 wide, page ~75%. Voice gets the word bank brief after Shlomi's yes.
+No paid pictures before his OK on the pictures; after it one sheet per gate, running cost with each report. No code before his OK.
