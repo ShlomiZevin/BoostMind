@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>שיתופי פעולה · שלומיוורס</title>
+<meta name="description" content="איך עובדים עם השלומיוורס, מה מקבלים ומה קנה המידה.">
+<meta property="og:title" content="שיתופי פעולה בשלומיוורס">
+<meta property="og:description" content="איך עובדים, מה מקבלים ומה קנה המידה.">
+<meta property="og:image" content="https://shlomiverse.com/collab/img/og.jpg">
+<meta property="og:url" content="https://shlomiverse.com/collab/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/collab/img/favicon-48.png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0e;--card:#141419;--line:rgba(255,255,255,.11);--dim:rgba(255,255,255,.66);--acc:#ff6a1f;--r:24px}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:#fff;font:400 1.06rem/1.6 Heebo,Arial,sans-serif;overflow-x:hidden}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:absolute;inset:0 0 auto;z-index:2;padding:calc(env(safe-area-inset-top) + 14px) 0 0}
+header img{width:84px;display:block}
+h1{font-weight:900;font-size:clamp(2.3rem,8.6vw,4rem);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+h2{font-weight:900;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.15;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance}
+section{padding:52px 0 0}
+p,.say b,.st span,.fit li span,.wolt span{text-wrap:pretty}
+.nw{white-space:nowrap}
+.or{color:var(--acc)}
+.dim{color:var(--dim)}
+/* hero */
+.hero{position:relative}
+.hero .art{height:min(86vw,440px);margin-top:calc(env(safe-area-inset-top) + 92px);background:url(/collab/img/fan.jpg) 30% 22%/cover;-webkit-mask:linear-gradient(transparent,#000 9%,#000 72%,transparent);mask:linear-gradient(transparent,#000 9%,#000 72%,transparent)}
+.hero .tx{margin-top:-14px;position:relative}
+.hero p{font-size:1.16rem;color:rgba(255,255,255,.82);margin-top:16px;max-width:34em}
+/* quotes */
+.says{display:grid;gap:12px;margin-top:28px}
+.say{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 6px 22px;padding:16px 20px}
+.say b{display:block;font-weight:700;font-size:1.14rem;line-height:1.4}
+.say small{color:var(--dim);font-size:.88rem}
+/* brands */
+.br{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.br div{height:88px;border-radius:18px;background:#fff;display:grid;place-items:center;padding:14px 18px}
+.br img{max-width:100%;max-height:56px;object-fit:contain}
+.br .t{color:#00a5d8;font-weight:900;font-size:1.9rem;letter-spacing:-.03em}
+.wolt{display:flex;align-items:center;gap:18px;margin-top:12px;padding:20px;border-radius:var(--r);background:linear-gradient(120deg,rgba(255,106,31,.2),rgba(255,106,31,.05));border:1px solid rgba(255,106,31,.32)}
+.wolt b{font-weight:900;font-size:2.7rem;line-height:1;color:var(--acc);direction:ltr;flex:none}
+.wolt span{line-height:1.4}
+/* faces */
+.faces{display:flex;justify-content:center;margin-top:28px;padding-inline-start:14px}
+.faces img{width:min(15vw,92px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--bg);margin-inline-start:-14px;background:#222}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;text-align:center}
+.nums b{display:block;font-weight:900;font-size:1.9rem;line-height:1.1}
+.nums span{color:var(--dim);font-size:.95rem}
+/* fit */
+.fit{display:grid;gap:12px}
+.fit>div{border-radius:var(--r);border:1px solid var(--line);background:var(--card);padding:22px}
+.fit .yes{border-color:rgba(255,106,31,.5)}
+.fit h3{font-weight:800;font-size:1.22rem;margin-bottom:10px}
+.fit .yes h3,.yes svg{color:var(--acc)}
+.fit .no h3,.fit .no li{color:var(--dim)}
+.fit ul{list-style:none;padding:0;display:grid;gap:10px}
+.fit li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.fit svg{width:20px;height:20px;flex:none;margin-top:3px}
+.why{margin-top:14px;color:var(--dim)}
+.why b{color:#fff}
+/* what you get */
+.get{display:grid;gap:12px}
+.get>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto 1fr;gap:0 16px}
+.get i{width:48px;height:48px;border-radius:15px;background:rgba(255,106,31,.14);color:var(--acc);display:grid;place-items:center;grid-row:span 2}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.get svg{width:25px;height:25px}
+.get h3{font-weight:800;font-size:1.16rem;line-height:1.3}
+.get p{color:var(--dim);line-height:1.5;grid-column:2;margin-top:2px}
+.get .big{background:linear-gradient(150deg,#ee6212,#c9470a);border:0}
+.get .big i{background:rgba(255,255,255,.2);color:#fff}
+.get .big p{color:#fff}
+.get .big h3{font-size:1.4rem}
+/* steps */
+.st{list-style:none;padding:0;display:grid}
+.st li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding-bottom:24px;position:relative}
+.st li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:21px;top:48px;bottom:4px;width:2px;background:var(--line)}
+.st .n{width:44px;height:44px;border-radius:50%;background:var(--acc);font-weight:900;font-size:1.2rem;display:grid;place-items:center}
+.st b{font-weight:800;font-size:1.14rem;display:block;line-height:1.3;padding-top:8px}
+.st span{color:var(--dim)}
+/* price */
+.price{border-radius:30px;border:1px solid rgba(255,106,31,.45);background:radial-gradient(120% 130% at 100% 0,rgba(255,106,31,.22),transparent 60%),var(--card);padding:30px 24px}
+.price .l{font-weight:700;color:rgba(255,255,255,.86)}
+.price .p{font-weight:900;font-size:clamp(2.5rem,11.4vw,4.2rem);line-height:1.1;letter-spacing:-.02em;margin:4px 0;white-space:nowrap}
+.price .p small{font-size:.38em;font-weight:700;color:var(--dim);letter-spacing:0}
+.price hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.price h3{font-weight:800;font-size:1.22rem;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tags span{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:99px;padding:6px 14px;font-weight:500;font-size:.98rem}
+/* end */
+.end{display:grid;gap:16px;justify-items:center;text-align:center;padding:60px 0 calc(64px + env(safe-area-inset-bottom))}
+.end img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}
+.end .q{font-weight:800;font-size:clamp(1.4rem,5.4vw,2.1rem);line-height:1.3;max-width:22em;text-wrap:balance}
+.end .go{margin-top:8px;border:2px solid var(--acc);background:rgba(255,106,31,.12);border-radius:24px;padding:18px 24px;font-weight:700;font-size:1.12rem;line-height:1.45;max-width:30em;text-wrap:balance}
+@media(min-width:800px){
+ section{padding-top:84px}
+ header img{width:108px}
+ .hero{min-height:600px;display:grid;align-items:center}
+ .hero .art{position:absolute;inset:0 auto 0 0;width:min(66%,960px);margin:0;height:auto;background:url(/collab/img/fan.jpg) left 40%/cover;-webkit-mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,#000 72%,transparent 96%),linear-gradient(#000 82%,transparent);mask-composite:intersect}
+ .hero .tx{margin:0 auto;width:100%}
+ .hero .tx>div{max-width:450px;padding-top:80px}
+ .says{grid-template-columns:repeat(3,1fr)}
+ .br{grid-template-columns:repeat(4,1fr)}
+ .br div{height:112px}
+ .nums b{font-size:2.6rem}
+ .fit{grid-template-columns:1fr 1fr}
+ .get{grid-template-columns:1fr 1fr 1fr}
+ .get .big{grid-column:1/-1}
+ .st{grid-template-columns:repeat(4,1fr);gap:20px}
+ .st li{display:block;padding:0}
+ .st b{padding-top:14px}
+ .st li:not(:last-child)::after{inset:21px 58px auto -6px;width:auto;height:2px}
+ .price{padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+ .price hr{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="/collab/img/logo.png" alt="שלומיוורס"></div></header>
+
+<div class="hero"><div class="art"></div><div class="w tx"><div>
+  <h1>שיתופי פעולה <span class="nw">בשלומי<span class="or">וורס</span></span></h1>
+  <p>אנחנו עושים מעט שיתופי פעולה, ורק כשהמותג יושב טבעי בעולם של התושבים. ככה יוצא תוכן מצחיק ונייטיב, שהקהל לא מרגיש כפרסומת.</p>
+</div></div></div>
+
+<div class="w">
+<div class="says">
+  <div class="say"><b>סוף סוף פרסומת שאני לא רוצה לדלג עליה</b><small>תגובה מהקהל</small></div>
+  <div class="say"><b>לא אכפת לי בכלל שזאת פרסומת</b><small>תגובה מהקהל</small></div>
+  <div class="say"><b>תמשיכו עם הסדרה הזאת בבקשה</b><small>תגובה מהקהל</small></div>
+</div>
+
+<section><h2>כבר היו כאן</h2>
+  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div></div>
+  <div class="wolt"><b>500K+</b><span>צפיות אורגניות לקמפיין של Wolt. שלושה סרטונים, בלי תקציב מדיה.</span></div>
+  <div class="faces" id="faces"></div>
+  <div class="nums"><div><b>94</b><span>תושבים</span></div><div><b>337</b><span>סרטונים</span></div><div><b>21</b><span>משחקים</span></div></div>
+</section>
+
+<section><h2>למי זה מתאים</h2>
+  <div class="fit">
+    <div class="yes"><h3>מתאים</h3><ul data-i="v"><li>אתם רוצים סיפור שהקהל עוקב אחריו</li><li>המותג יכול להשתלב טבעי בחיים של התושבים</li><li>אתם סומכים עלינו בהומור</li></ul></div>
+    <div class="no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון בודד</li><li>תסריט מוכן שרק צריך לצלם</li><li>ברטר</li></ul></div>
+  </div>
+  <p class="why"><b>למה שלושה סרטונים?</b> סרטון אחד הוא הימור על האלגוריתם. שלושה בונים סיפור.</p>
+</section>
+
+<section><h2>מה מקבלים</h2>
+  <div class="get">
+    <div class="big"><i><svg><use href="#film"/></svg></i><h3>קמפיין של 3 סרטונים עם התושבים</h3><p>סיפור אחד שנבנה סביב המותג, עם תושבים שהקהל כבר מכיר.</p></div>
+    <div><i><svg><use href="#all"/></svg></i><h3>הכל כלול</h3><p>כתיבה, צילום, עריכה, סאונד, תמונות, כתוביות וסבבי תיקונים.</p></div>
+    <div><i><svg><use href="#net"/></svg></i><h3>כל הרשתות</h3><p>כל סרטון עולה לטיקטוק, אינסטגרם, פייסבוק ועוד.</p></div>
+    <div><i><svg><use href="#story"/></svg></i><h3>סטוריז ותוספות</h3><p>סטוריז, ולפעמים סרטונים קצרים בין העלילות, כשזה בא טבעי. בלי תוספת.</p></div>
+    <div><i><svg><use href="#mega"/></svg></i><h3>מודעות ממומנות</h3><p>אפשר להריץ את הסרטונים גם כממומן אצלכם.</p></div>
+    <div><i><svg><use href="#ban"/></svg></i><h3>באנר בשלומיוורס</h3><p>לאורך כל הקמפיין, עם לינק ייעודי אליכם.</p></div>
+    <div><i><svg><use href="#bar"/></svg></i><h3>דוח באנר</h3><p>כמה ראו אותו, וכמה הקליקו.</p></div>
+  </div>
+</section>
+
+<section><h2>איך זה עובד</h2>
+  <ol class="st">
+    <li><div class="n">1</div><div><b>היכרות</b><span>מספרים לנו על המותג ומה חשבתם.</span></div></li>
+    <li><div class="n">2</div><div><b>תסריט</b><span>לכל סרטון מגיע קודם תסריט. מגיבים ומדייקים.</span></div></li>
+    <li><div class="n">3</div><div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. מהר ומסודר.</span></div></li>
+    <li><div class="n">4</div><div><b>עולים לאוויר</b><span>בכל הרשתות ובשלומיוורס.</span></div></li>
+  </ol>
+</section>
+
+<section><h2>קנה המידה</h2>
+  <div class="price">
+    <div><div class="l">קמפיין של 3 סרטונים, הכל כלול</div>
+      <div class="p">45,000 ₪ <small>+ מע"מ</small></div>
+      <div class="dim">30% בחתימה, והשאר עם עליית הסרטונים.</div></div>
+    <hr>
+    <div><h3>יש לכם משהו אחר בראש?</h3>
+      <p>אנחנו פתוחים לרעיונות, וכל דבר נסגר לגופו. זה סדר הגודל שבו אנחנו עובדים. אם הוא רחוק ממה שתכננתם, כנראה שזה פחות מתאים.</p>
+      <div class="tags"><span>משחק ממותג</span><span>קמפיין ארוך יותר</span><span>נוכחות קבועה בשלומיוורס</span><span>הרעיון שלכם</span></div></div>
+  </div>
+</section>
+
+<div class="end">
+  <img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/amir.jpg" alt="אמיר">
+  <div class="dim">נשמע לכם מתאים? אז כמו שאמיר אומר בזומים:</div>
+  <div class="q">״בואו נייצר פה התקדמות שלא מייצרת מחויבות, אבל כן מייצרת מומנטום.״</div>
+  <div class="go">השיבו להודעה שבה קיבלתם את הלינק, עם כתובת מייל וכמה מילים על הרעיון. משם ממשיכים במייל.</div>
+</div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
+<symbol id="all" viewBox="0 0 24 24"><path d="M12 3l8.5 4.6L12 12.2 3.5 7.600zM3.500 12l8.500 4.600 8.500-4.600M3.500 16.300 12 21l8.500-4.700"/></symbol>
+<symbol id="net" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="18.5" r="2.7"/><path d="m8.400 10.700 7.200-3.900M8.400 13.300l7.200 3.900"/></symbol>
+<symbol id="story" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" stroke-dasharray="11 2.8"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
+<symbol id="mega" viewBox="0 0 24 24"><path d="M4 10v4h3.500l9.500 4.500v-13L7.500 10zM8 14.200l1.300 5.300H12l-1.200-4M20 9.800a3.500 3.500 0 0 1 0 4.400"/></symbol>
+<symbol id="ban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M3 9.500h18M11 13.500h6M13 16.500h4"/></symbol>
+<symbol id="bar" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20V10"/></symbol>
+<symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.6" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.4" d="M7 7l10 10M17 7 7 17"/></symbol>
+</defs></svg>
+<script src="/t.js" data-site="collab" defer></script>
+<script>
+document.getElementById('faces').innerHTML = ['hani', 'avram', 'yudit', 'demokratovich', 'osnat', 'daniel', 'miriam', 'nahor']
+  .map((i) => `<img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/${i}.jpg" alt="">`).join('');
+document.querySelectorAll('ul[data-i] li').forEach((l) => { l.innerHTML = `<svg><use href="#${l.parentNode.dataset.i}"/></svg><span>${l.innerHTML}</span>`; });
+</script>
+</body>
+</html>
