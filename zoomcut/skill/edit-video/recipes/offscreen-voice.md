@@ -222,6 +222,13 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   a p95-22 speech gate takes everything for speech - measure the floor first. A doubled "כן, כן" from the voice is fine
   ("we can change the text"). Her level: what I told him ("14 dB under, 9 in part 1") was never reconciled with the ~20 dB
   above - set it by his ear.
+- **night-guy-dogs-2 (2026-11-30, published) - this replaces the cutting above:** he leaves room for her when he films, so
+  **each take plays straight through and the only cuts are between takes** ("let him flow... he jumps, I think you tried to take out
+  silences, no need"). My first cut (46 pieces, voice handles overlapping at each) was what "sounded strange". Her lines sit in his
+  pauses. Her level: 15 dB under = "not heard enough"; I set ~5, he set it himself to ~12 under (row volume 0.263). An acted vowel
+  ("אה…") = "just a strange sound" -> a word ("מה?"). "AI" in her line is written `AI` in Latin letters, stability 0.3 (אֵיי-אַיי came
+  out "AA"). A "yes" that answers must FALL in pitch (`[confident, definite, matter-of-fact answer] כֵּן.`, cut out the first one);
+  a rising one sounds like a question. **Fix, send, he listens - no recogniser / level checks first** (his words).
 - **YouTube without `options.youtube.privacy: "public"` in the post goes up PRIVATE** - both parts did (publish log), while I
   reported "published". Save the option in the first pass, and read every platform's `note` before saying it is out.
 
