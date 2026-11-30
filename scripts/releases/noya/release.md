@@ -51,3 +51,5 @@ video's continuation at once on shlomiverse.com; check it on a phone signed out 
 Round 2 ("perfect", 3 small notes done): banner = "אני רציני. הסיומת שם." for 9.8 s (`noya-answer-final2.jpg`, H1), interviewer .46, less wait at 0:13. Socials 92.2 s, full 89.9 s.
 
 Export (2026-11-30): the first one had the interviewer slow and cut (a Studio bug: the export ignores item.pace) - baked, exported again, each line checked in the file, mailed to him. zugiyut-1 is live with the same bug (4 lines slow). The Studio fix = its own session, his word.
+
+**His decisions (2026-11-30):** zugiyut-1 stays as it is ("a great success"); **zugiyut-2 is NOT to be published yet** - nothing goes out until he says so; the pace bug went to the Studio session ("Studio Dialoug") to fix, I tell him when it is fixed.
