@@ -39,3 +39,5 @@ Open: sound on a real iPhone, a signed-in record, the game's own counter keys (n
 ### zugiyut-2 - first cut from his takes (2026-11-30)
 Takes F4CF, 63CA, F002, 7EA6, AD86 (the later one wherever two overlapped; 2A8D and FE22 = earlier attempts). 81.8 s + the two end pictures = 89.8 s;
 socials stop at 78.2 s + signal lost + the poster "רוצים לדעת מה היא ענתה לי?" (end/answer/, C shown, A hidden row) = 83.4 s. **His change: WITH socials** (not "בלי סושיאל").
+
+The ending (his OK to change time + look, GPT only): one picture, `end/answer/noya-answer-lost.jpg` (E1), 4 s after 0.6 s of broken picture; socials 82.8 s. The box and posters A / C = hidden rows.

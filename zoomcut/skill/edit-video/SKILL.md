@@ -155,11 +155,13 @@ them below stay as reference for when he asks.
    drop (no spoiler) for the home's live strip (shown 7 days for every drop video); without them the strip falls back
    to the poster.
    **Every socials end asks its question out loud** (his rule, 2026-11-30: "let's make it clearer ... on every end we should have a
-   poster saying want to know what she answered me, and then people will understand" - viewers kept asking him what happened): after
-   the error box (~1.7 s, its rows trimmed) a full-screen poster for ~3.4 s, `only: 'social'`, group "Socials ending": ONE big
-   question about exactly what was cut ("רוצים לדעת מה היא ענתה לי?"), "השידור ממשיך בשלומיוורס", the `shlomiverse.com/videos` button above
-   the bottom 20%. GPT Image makes the whole picture (the resident's nice look, 2 options in the editor: one shown, one hidden);
-   first made: `scripts/releases/noya/end/answer/`, rows by `episodes/zugiyut-2/work/answer.py`. The line before the drop has to make
+   poster saying want to know what she answered me, and then people will understand" - viewers kept asking him what happened): one
+   full-screen GPT picture instead of the error box (he authorised changing the ending's time and look, 2026-11-30, 'but design it with GPT
+   images'): the two glitches, the frozen picture breaking up for 0.6 s, a glitch, then the poster for 4 s (`ending.one`, `only: 'social'`;
+   the box's rows stay hidden). On it: the no-signal icon + "הקשר עם יקום שלומיוורס נותק" small, ONE big
+   question about exactly what was cut ("רוצים לדעת מה היא ענתה לי?"), "לסיום המלא – מוזמנים לטוס לביקור", the `shlomiverse.com/videos` button above
+   the bottom 20%. GPT Image makes the whole picture (the resident's nice look, pick the best yourself, check every letter);
+   first made: `scripts/releases/noya/end/answer/`, rows by `episodes/zugiyut-2/work/answer2.py`. The line before the drop has to make
    the question clear by itself - the voice asking it is never the quietest one.
    **Why it works - every video is a live broadcast** (his framing, 2026-11-18: "each video is like we are
    broadcasting something that happens live now in the verse - that is why our break-connection ending ... makes so
