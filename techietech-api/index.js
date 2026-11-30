@@ -291,3 +291,5 @@ exports.garden = require('./garden').garden;
 exports.costAlert = require('./costs').costAlert;
 // Shlomiverse Online: the scheduled cleaner of stale rooms (net.js) - the moves themselves never pass through a function
 exports.verseNetSweep = require('./net').verseNetSweep;
+// agreements brands sign online (shlomiverse.com/contract/<id>): the text is per link, from the database - see contract.js
+exports.verseContract = require('./contract').verseContract;

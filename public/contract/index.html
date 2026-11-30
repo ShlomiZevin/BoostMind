@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>הסכם שיתוף פעולה · שלומיוורס</title>
+<meta name="description" content="קוראים, חותמים ויוצאים לדרך.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="שלומיוורס">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="הסכם שיתוף פעולה | שלומיוורס">
+<meta property="og:description" content="קוראים, חותמים ויוצאים לדרך.">
+<meta property="og:image" content="https://shlomiverse.com/contract/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/collab/img/favicon-48.png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* the text of an agreement never lives here: it comes from the server, per link (techietech-api/contract.js) */
+:root{--bg:#070404;--dim:rgba(255,255,255,.72);--acc:#ff6a1f;--rim:rgba(255,140,60,.75);--card:#120c09;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:#fff;font:400 1.06rem/1.6 Heebo,Arial,sans-serif;overflow-x:hidden;min-height:100vh}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+p,li{text-wrap:pretty}
+bdi,.num{white-space:nowrap}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding-top:84px}
+h2{display:flex;align-items:center;justify-content:center;gap:16px;text-align:center;font-weight:900;font-size:clamp(1.75rem,7vw,2.6rem);line-height:1.15;letter-spacing:-.015em;margin-bottom:14px}
+h2::before,h2::after,.eb::before,.eb::after{content:"";flex:0 100000 100px;min-width:8px;height:2px;border-radius:2px;background:linear-gradient(to right,var(--acc),transparent)}
+h2::after,.eb::after{transform:scaleX(-1)}
+h2 span{flex:0 1 auto;text-wrap:balance}
+.sub{max-width:34em;margin:0 auto 34px;text-align:center;color:rgba(255,255,255,.86);font-size:1.12rem;line-height:1.5;text-wrap:balance}
+/* what state it is in */
+.bar{position:sticky;top:0;z-index:5;padding:calc(9px + env(safe-area-inset-top)) 16px 9px;text-align:center;font-weight:700;font-size:1rem;line-height:1.35;background:#3a1a08;color:#ffd9bd}
+.bar.ok{background:#0d3a22;color:#c9f7dc}
+/* top */
+main{overflow:hidden}
+.hero{position:relative;text-align:center;isolation:isolate;padding:14px 0 0}
+/* the planet rises between the words and the four facts */
+.hero::after{content:"";display:block;position:relative;z-index:-1;--pw:min(170vw,1240px);width:var(--pw);height:calc(var(--pw)*.6667);margin:calc(var(--pw)*-.1) calc(50% - var(--pw)/2) calc(var(--pw)*-.365);background:url(/collab/img/planet.webp?v=1) 0 0/100% 100%;-webkit-mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 14%,#000 46%,transparent 78%);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 14%,#000 46%,transparent 78%);mask-composite:intersect;pointer-events:none}
+.lg{width:118px;display:block;margin:0 auto 12px}
+.eb{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:700;font-size:1.1rem}
+h1{font-weight:900;font-size:clamp(2.5rem,12.4vw,5rem);line-height:1.04;letter-spacing:-.03em;margin:24px 0 18px}
+h1 span{display:block}
+h1 .x{color:var(--acc);font-weight:500;line-height:.9}
+.hero .sub{margin-bottom:0;color:#fff}
+.vr{margin-top:14px;color:var(--dim);font-size:1rem}
+/* four facts */
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.gl div{position:relative;border-radius:24px;padding:22px 10px 20px;background:linear-gradient(#1c0f08,#0d0705);box-shadow:inset 0 0 0 1.5px rgba(255,140,60,.5);min-width:0}
+.gl svg{width:28px;height:28px;color:var(--acc);margin-bottom:8px}
+.gl b{display:block;font-weight:900;font-size:clamp(1.4rem,6.4vw,1.9rem);line-height:1.15;white-space:nowrap}
+.gl span{display:block;color:var(--dim);font-size:1rem;line-height:1.35;margin-top:4px;text-wrap:balance}
+/* the way of work */
+.pr{list-style:none;padding:0;max-width:640px;margin:0 auto;display:grid;gap:34px;position:relative}
+.pr::before{content:"";position:absolute;top:22px;bottom:40px;right:21px;width:2px;background:linear-gradient(var(--acc),rgba(255,106,31,.35));box-shadow:0 0 14px rgba(255,106,31,.8)}
+.pr>li{position:relative;padding-right:64px;min-height:44px}
+.pr .n{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.2rem;background:#160b05;box-shadow:inset 0 0 0 2px var(--acc),0 0 16px rgba(255,106,31,.45)}
+.pr b.t{display:block;font-weight:900;font-size:1.36rem;line-height:1.2;padding-top:8px}
+.pr p{color:rgba(255,255,255,.84);margin-top:4px}
+.ui{margin-top:16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;font-size:1rem;line-height:1.45}
+.ui .hd{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.09);font-weight:700;color:var(--dim)}
+.ui .hd svg{width:19px;height:19px;color:var(--acc)}
+.ui .ln{padding:10px 16px}.ui .ln i{font-style:normal;font-weight:800;color:#ff9a52}
+.ui .ln.on{background:rgba(255,106,31,.17);box-shadow:inset -3px 0 0 var(--acc)}
+.cmt{margin:0 16px 12px;border-radius:0 16px 16px 16px;background:#24170f;padding:9px 13px}
+.cmt b{font-weight:800}.cmt.me{margin:-4px 34px 12px 16px;border-radius:16px 16px 0 16px;background:#1b1b1d}
+.cmt .ok{color:#69d99a;font-weight:700;display:inline-flex;gap:5px;align-items:center}.cmt .ok svg{width:16px;height:16px;stroke-width:2.6}
+.lock{display:inline-flex;align-items:center;gap:10px;margin-top:14px;border-radius:99px;padding:9px 20px;font-weight:800;box-shadow:inset 0 0 0 1.5px var(--acc),0 0 18px rgba(255,106,31,.3);background:#160b05}
+.lock svg{width:20px;height:20px;color:var(--acc)}
+.vd{display:grid;grid-template-columns:112px 1fr;gap:0}
+.vd .im{position:relative;min-height:198px;background:url(/collab/img/h/2.jpg?v=2) 50% 30%/cover}
+.vd .im::after{content:"";position:absolute;bottom:12px;left:calc(50% - 19px);width:38px;height:38px;border-radius:50%;background:rgba(255,106,31,.95) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8 5.200c0-1 1.100-1.600 2-1.100l10 6.800c.8.5.8 1.700 0 2.200l-10 6.800c-.9.5-2-.1-2-1.100z'/%3E%3C/svg%3E") 52% 50%/20px no-repeat}
+.vd .cs{padding:14px 0 2px}
+.vd .cmt{margin-inline:12px}
+.vd .cmt u{text-decoration:none;color:#ff9a52;font-weight:800}
+.tl{direction:ltr;position:relative;height:30px;border-top:1px solid rgba(255,255,255,.09)}
+.tl::before{content:"";position:absolute;left:16px;right:16px;top:14px;height:3px;border-radius:3px;background:linear-gradient(to right,var(--acc) 38%,rgba(255,255,255,.2) 38%)}
+.tl i{position:absolute;top:9px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc)}
+/* a month */
+.mon{max-width:720px;margin:0 auto;border-radius:34px;padding:34px 24px 36px;text-align:center;background:radial-gradient(90% 130% at 50% 0,rgba(255,106,31,.26),#0b0504 72%);box-shadow:inset 0 0 0 2px #ff9a4d,0 0 30px rgba(255,106,31,.4)}
+.mon h3{font-weight:900;font-size:clamp(1.6rem,6.6vw,2.2rem);line-height:1.15;margin-bottom:10px;text-wrap:balance}
+.mon p{font-size:1.14rem;line-height:1.5;text-wrap:balance;max-width:32em;margin:0 auto}
+/* money */
+.py{display:grid;gap:12px;max-width:640px;margin:0 auto}
+.py div{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;border-radius:24px;padding:18px 16px;background:linear-gradient(#1c0f08,#0d0705);box-shadow:inset 0 0 0 1.5px rgba(255,140,60,.42)}
+.py i{font-style:normal;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font-weight:900;font-size:1.16rem;box-shadow:inset 0 0 0 2.5px var(--acc),0 0 16px rgba(255,106,31,.4)}
+.py b{display:block;font-weight:800;font-size:1.14rem;line-height:1.25}
+.py span{display:block;color:var(--dim);font-size:1rem;line-height:1.3;margin-top:2px}
+.py strong{font-weight:900;font-size:1.36rem;white-space:nowrap}
+.ft{text-align:center;color:var(--dim);margin:18px auto 0;max-width:34em;text-wrap:balance}
+/* included */
+.inc{list-style:none;padding:0;display:grid;gap:12px;max-width:760px;margin:26px auto 0}
+.inc li{display:flex;gap:12px;font-weight:500;font-size:1.1rem;line-height:1.4}
+.inc svg{width:22px;height:22px;color:var(--acc);stroke-width:2.6;margin-top:2px}
+/* the agreement itself */
+.tm{max-width:760px;margin:0 auto;border-radius:34px;padding:10px 22px 30px;background:#f7f2ec;color:#1b1410}
+.tm h3{font-weight:900;font-size:1.24rem;line-height:1.3;margin:28px 0 8px;display:flex;gap:10px}
+.tm h3 i{font-style:normal;color:#c94a05}
+.tm ol{list-style:none;padding:0;display:grid;gap:10px}
+.tm li{display:grid;grid-template-columns:2.5em 1fr;line-height:1.6}
+.tm li i{font-style:normal;direction:ltr;text-align:right;color:#8a5a3c;font-weight:700;font-size:1rem}
+/* filling and signing */
+.fm{max-width:640px;margin:0 auto;display:grid;gap:16px}
+.fm label{display:block;font-weight:700;font-size:1.04rem;line-height:1.3}
+.fm input:not([type=checkbox]):not([type=radio]){display:block;width:100%;height:54px;margin-top:6px;border-radius:16px;border:1.5px solid rgba(255,255,255,.2);background:#150e0a;color:#fff;font:500 1.06rem Heebo,Arial,sans-serif;padding:0 16px}
+.fm input:focus{outline:0;border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(255,106,31,.25)}
+.fm input.bad{border-color:#ff5a5a!important}
+.fm input[type=email],.fm input[inputmode=numeric]{direction:ltr;text-align:right}
+.g2{display:grid;gap:16px}
+.per{border-radius:24px;padding:18px 16px;background:#0f0906;box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:12px}
+.per .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
+.per .ph label{display:flex;gap:9px;align-items:center;font-weight:700;cursor:pointer;min-height:44px}
+.fm input[type=radio],.fm input[type=checkbox]{accent-color:var(--acc);width:22px;height:22px;flex:none;margin:0}
+.add{all:unset;cursor:pointer;text-align:center;min-height:48px;line-height:48px;border-radius:99px;font-weight:700;box-shadow:inset 0 0 0 1.5px rgba(255,140,60,.55)}
+.add:focus-visible,.cd button:focus-visible,.pad button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cd{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.cd button{all:unset;cursor:pointer;height:54px;padding:0 18px;border-radius:16px;font-weight:800;text-align:center;background:#2a160b;box-shadow:inset 0 0 0 1.5px var(--acc);white-space:nowrap}
+.cd button[disabled]{opacity:.55;cursor:default}
+.hint{color:var(--dim);font-size:1rem;line-height:1.4;font-weight:400;margin-top:6px}
+.pad{position:relative;border-radius:24px;background:#150e0a;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);height:210px;overflow:hidden}
+.pad.bad{box-shadow:inset 0 0 0 1.5px #ff5a5a}
+.pad::before{content:"";position:absolute;inset:auto 26px 52px;height:1.5px;background:rgba(255,140,60,.5)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad .ph{position:absolute;inset:auto 0 62px;text-align:center;color:rgba(255,255,255,.5);pointer-events:none;font-size:1.06rem}
+.pad button{all:unset;position:absolute;left:8px;top:6px;padding:0 12px;min-height:44px;line-height:44px;cursor:pointer;font-weight:700;color:var(--dim)}
+.fm input[type=checkbox]{appearance:none;-webkit-appearance:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--acc);background:#150e0a;cursor:pointer}
+.fm input[type=checkbox]:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.500 12.500 4.300 4.300L18.500 7.500'/%3E%3C/svg%3E") 50%/22px no-repeat}
+.fm input[type=checkbox]:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ck{display:flex!important;gap:12px;align-items:flex-start;cursor:pointer;font-weight:500!important;line-height:1.45!important}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:72px;line-height:72px;text-align:center;border-radius:99px;font-weight:900;font-size:1.36rem;background:radial-gradient(120% 140% at 50% 0,#d94f06,#ff6a1f 60%,#e2560b);box-shadow:inset 0 0 0 2px #ffa25c,0 0 34px rgba(255,106,31,.55)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn[disabled]{opacity:.5;cursor:default;box-shadow:none}
+.er{color:#ffb4a8;font-weight:700;text-align:center;min-height:1.6em}
+/* both signatures */
+.sg{display:grid;gap:16px;max-width:760px;margin:0 auto}
+.sg>div{border-radius:28px;padding:20px 20px 18px;background:var(--card);box-shadow:inset 0 0 0 1.5px rgba(255,140,60,.5);min-width:0}
+.sg>div.no{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--dim)}
+.sg h3{font-weight:900;font-size:1.14rem;line-height:1.3}
+.sg .im{height:110px;margin:6px 0;border-bottom:1.5px solid rgba(255,140,60,.45);display:grid;place-items:center}
+.sg img{max-width:100%;max-height:104px}
+.sg p{line-height:1.45;overflow-wrap:anywhere}.sg small{display:block;color:var(--dim);font-size:.94rem;line-height:1.4;margin-top:4px}
+.seal{max-width:760px;margin:18px auto 0;color:var(--dim);text-align:center;font-size:.94rem;line-height:1.5;overflow-wrap:anywhere}
+.pl{max-width:760px;margin:18px auto 0;text-align:center}
+.end{padding:34px 20px calc(80px + env(safe-area-inset-bottom));text-align:center}
+.lnk{all:unset;cursor:pointer;display:inline-block;min-height:50px;line-height:50px;padding:0 28px;border-radius:99px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.msg{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:12px}
+.msg b{font-weight:900;font-size:1.6rem;line-height:1.25}
+@media(min-width:700px){
+ .gl{grid-template-columns:repeat(4,1fr);gap:16px}.gl b{font-size:clamp(1.3rem,2.9vw,1.8rem)}
+ h1 span{display:inline}h1{font-size:clamp(3rem,7.4vw,4.8rem)}
+ .inc{grid-template-columns:1fr 1fr;gap:14px 30px}
+ .tm{padding:20px 48px 44px}
+ .g2{grid-template-columns:1fr 1fr}
+ .per{grid-template-columns:1fr 1fr}.per .ph{grid-column:1/-1}
+ .sg{grid-template-columns:1fr 1fr}
+ .hero{padding-top:30px}.lg{width:148px}
+}
+@media print{
+ @page{margin:16mm}
+ html,body{background:#fff!important;color:#000;font-size:10.5pt}
+ .bar,.noprint,#sgn,.end,.hero::after{display:none!important}
+ section{padding-top:22px}.w{padding:0;max-width:none}
+ h1{font-size:26pt;margin:8px 0}h1 span{display:inline}h2{font-size:15pt;justify-content:flex-start;margin-bottom:6px}h2::before,h2::after,.eb::before,.eb::after{display:none}
+ .hero{padding:0;text-align:right}.hero .lg{margin:0 0 6px}.eb{justify-content:flex-start}main{overflow:visible}.hero .sub,.sub,.ft,.seal,.py span,.sg small,.sg>div.no,.vr{color:#333!important}.sub{text-align:right;margin:0 0 10px;max-width:none}
+ .tm{background:none;padding:0;max-width:none;color:#000}.tm li{break-inside:avoid}.tm h3{break-after:avoid;margin:14px 0 4px}.tm ol{gap:4px}
+ .py div,.sg>div{background:none;box-shadow:inset 0 0 0 1px #999;border-radius:8px;break-inside:avoid;padding:8px 12px}.py i{box-shadow:none;width:auto;height:auto}
+ .sg{grid-template-columns:1fr 1fr;break-inside:avoid}.sg img{filter:brightness(0)}.lg{filter:none;width:80px}
+ h1 .x,.tm h3 i,.tm li i{color:#000}
+ .inc{grid-template-columns:1fr 1fr;gap:2px 20px;margin-top:8px}.inc svg{display:none}
+}
+</style>
+</head>
+<body>
+<div class="msg" id="msg"><b>רגע...</b></div>
+<main id="app" hidden></main>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i0" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9.200v5.600l4.800-2.800z"/></symbol>
+<symbol id="i1" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i2" viewBox="0 0 24 24"><ellipse cx="12" cy="6.500" rx="8" ry="3"/><path d="M4 6.500v5.500c0 1.700 3.600 3 8 3s8-1.300 8-3V6.500M4 12v5.500c0 1.700 3.600 3 8 3s8-1.300 8-3V12"/></symbol>
+<symbol id="i3" viewBox="0 0 24 24"><path d="M12 3l8.500 4.600L12 12.200 3.500 7.600zM3.500 12l8.500 4.600 8.500-4.600M3.500 16.300 12 21l8.500-4.700"/></symbol>
+<symbol id="v" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="lk" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+<symbol id="dc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8.500 13h7M8.500 17h5"/></symbol>
+</defs></svg>
+<script>window.__ck = 1;/* no cookie notice over an agreement */</script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// a sum or a "14-day" number never breaks in two
+const T = (s) => esc(s).replace(/\d[\d,]*\s?₪( \+ מע״מ)?|ה-AI|ב-AI|\+ מע״מ|מ-\d+ ימים/g, (m) => `<span class="num">${m}</span>`);
+const ic = (n) => `<svg viewBox="0 0 24 24"><use href="#${n}"/></svg>`;
+const id = (location.pathname.match(/\/contract\/([A-Za-z0-9]{14})/) || [])[1];
+const key = (location.hash.match(/k=([A-Za-z0-9]+)/) || [])[1] || '';
+const mine = location.hash === '#shlomi';
+let C = null, token = '';
+async function api(op, data = {}) {
+  let r, j;
+  try { r = await fetch('/contract-api', { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify({ op, id, ...data }) }); j = await r.json(); } catch { throw new Error('net'); }
+  if (!r.ok) throw new Error(j.error || 'server');
+  return j;
+}
+const when = (t) => (t ? new Date(t).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const SHOW = {
+  script: `<div class="ui noprint" aria-hidden="true"><div class="hd">${ic('dc')}תסריט · סרטון 1</div><div class="ln"><i>אסנת:</i> יותם, היי, זה זמן טוב לדבר?</div><div class="ln on"><i>יותם:</i> אני בדיוק מחכה למעלית, אבל זה בסדר.</div><div class="cmt"><b>אתם:</b> אפשר לקצר קצת?</div><div class="cmt me"><b>שלומי:</b> קיצרתי. <span class="ok">${ic('v')}טופל</span></div><div class="ln"><i>יותם:</i> זה נשמע בסדר.</div></div>`,
+  lock: `<div class="lock noprint">${ic('lk')}התסריט ננעל</div>`,
+  video: `<div class="ui noprint" aria-hidden="true"><div class="vd"><div class="im"></div><div class="cs"><div class="cmt"><b>אתם</b> <u>0:42</u><br>הכתובית פה יורדת מהר מדי</div><div class="cmt me"><b>שלומי:</b> נשארת עוד שנייה. <span class="ok">${ic('v')}טופל</span></div></div></div><div class="tl"><i style="left:24%"></i><i style="left:40%"></i><i style="left:71%"></i></div></div>`,
+};
+const sigCard = (title, s, wait) => (s ? `<div><h3>${esc(title)}</h3><div class="im">${s.img ? `<img src="${s.img}" alt="חתימה">` : ''}</div><p><b>${esc(s.name)}</b>${s.role ? `, ${esc(s.role)}` : ''}${s.company ? `<br>${esc(s.company)}` : ''}${s.companyId ? `<br>${s.company ? 'ח.פ / ע.מ' : 'עוסק'} <bdi>${esc(s.companyId)}</bdi>` : ''}${s.address ? `<br>${esc(s.address)}` : ''}</p><small>נחתם ב-${esc(when(s.at))}${s.email ? `<br>המייל אומת: <bdi>${esc(s.email)}</bdi>` : ''}</small></div>` : `<div class="no"><h3>${esc(title)}</h3><div class="im">${wait}</div><small>עוד לא נחתם</small></div>`);
+
+function render() {
+  const d = C.doc, st = C.status, [a, b] = d.title.split(' × ');
+  const bar = { draft: ['', 'טיוטה. עדיין אי אפשר לחתום.'], signed: ['ok', `${d.sign.done_title}. ${d.sign.done_text}`], done: ['ok', `${d.sign.both_title}. ${d.sign.both_text}`] }[st];
+  $('#app').innerHTML = `${bar ? `<div class="bar ${bar[0]}">${esc(bar[1])}</div>` : ''}
+<header class="hero"><div class="w"><img class="lg" src="/collab/img/logo.png" alt="שלומיוורס"><div class="eb">הסכם שיתוף פעולה</div>
+<h1><span>${esc(a)}</span> <span class="x">×</span> <span>${esc(b || '')}</span></h1><p class="sub">${T(d.lead)}</p></div></header>
+<div class="w">
+<div class="gl noprint">${d.glance.map((g, i) => `<div>${ic('i' + i)}<b>${esc(g.big)}</b><span>${T(g.text)}</span></div>`).join('')}</div>
+<section class="noprint"><h2><span>${esc(d.process.title)}</span></h2><p class="sub">${T(d.process.intro)}</p>
+<ol class="pr">${d.process.steps.map((s, i) => `<li><div class="n">${i + 1}</div><b class="t">${esc(s.name)}</b><p>${T(s.text)}</p>${SHOW[s.show] || ''}</li>`).join('')}</ol></section>
+<section class="noprint"><div class="mon"><h3>${esc(d.month.title)}</h3><p>${T(d.month.text)}</p></div></section>
+<section><h2><span>${esc(d.pay.title)}</span></h2><p class="sub">${T(d.pay.intro)}</p>
+<div class="py">${d.pay.steps.map((s) => `<div><i>${esc(s.pct)}</i><p><b>${esc(s.when)}</b><span>${esc(s.note)}</span></p><strong>${esc(s.sum)}</strong></div>`).join('')}</div><p class="ft">${T(d.pay.foot)}</p></section>
+<section><h2><span>${esc(d.includes.title)}</span></h2><ul class="inc">${d.includes.items.map((x) => `<li>${ic('v')}<span>${T(x)}</span></li>`).join('')}</ul></section>
+<section><h2><span>${esc(d.terms_title)}</span></h2><p class="sub">${T(d.terms_intro)}</p>
+<div class="tm">${d.terms.map((t, i) => `<h3><i>${i + 1}.</i><span>${esc(t.title)}</span></h3><ol>${t.clauses.map((c, j) => `<li><i>${i + 1}.${j + 1}</i><span>${T(c)}</span></li>`).join('')}</ol>`).join('')}</div></section>
+${st === 'open' || st === 'draft' ? form(d) : `<section id="sigs"><h2><span>חתימות</span></h2><div class="sg">${sigCard(a, C.client, '')}${sigCard('שלומיוורס', C.owner, 'מחכה לחתימה של שלומי')}</div>
+<div class="pl"><b>מעירים ומאשרים:</b> ${C.people.map((p) => `${esc(p.name)}${p.final ? ' (מאשר סופי)' : ''}`).join(', ')}</div>
+<p class="seal">גרסה ${C.version} של ההסכם. טביעת האצבע של הטקסט שנחתם:<br><bdi>${esc(C.print.slice(0, 32))}</bdi></p>
+${st === 'signed' && mine ? mineForm() : ''}</section><div class="end noprint"><button class="lnk" onclick="print()">לשמור כ-PDF</button></div>`}
+</div>${st === 'open' || st === 'draft' ? '<div class="end"></div>' : ''}`;
+  document.title = `${d.title} · הסכם שיתוף פעולה`;
+  $('#msg').hidden = true; $('#app').hidden = false;
+  if (st === 'open' || st === 'draft') wireForm(); else if (st === 'signed' && mine) wireMine();
+}
+const person = (i) => `<div class="per" data-p="${i}"${i ? ' hidden' : ''}><div class="ph"><span>${i + 1}</span><label><input type="radio" name="final" value="${i}"${i ? '' : ' checked'}>המאשר הסופי</label></div><label>שם<input name="pn${i}" autocomplete="off" maxlength="80"></label><label>מייל<input name="pe${i}" type="email" autocomplete="off" maxlength="254"></label></div>`;
+const padHtml = `<div class="pad"><canvas></canvas><div class="ph">חותמים כאן</div><button type="button">ניקוי</button></div>`;
+function form(d) {
+  return `<form id="sgn" class="noprint" novalidate><section id="people"><h2><span>${esc(d.people.title)}</span></h2><p class="sub">${T(d.people.text)}</p>
+<div class="fm">${[0, 1, 2].map(person).join('')}<button type="button" class="add">להוסיף עוד אדם</button></div></section>
+<section id="sign"><h2><span>${esc(d.sign.title)}</span></h2><p class="sub">${T(d.sign.text)}</p>
+<div class="fm"><div class="g2"><label>שם החברה<input name="company" autocomplete="organization" maxlength="120"></label><label>ח.פ / ע.מ<input name="companyId" inputmode="numeric" maxlength="12"></label>
+<label>שם החותם<input name="name" autocomplete="name" maxlength="80"></label><label>תפקיד<input name="role" autocomplete="organization-title" maxlength="80"></label></div>
+<label>מייל לחשבוניות<input name="invoiceEmail" type="email" maxlength="254"></label>
+<div><div class="cd"><label>המייל שלך<input name="email" type="email" autocomplete="email" maxlength="254"></label><button type="button" id="gc">לקבל קוד</button></div><p class="hint" id="gh">נשלח קוד בן 6 ספרות כדי לאמת את החותם.</p></div>
+<label>הקוד מהמייל<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+<div><label style="margin-bottom:6px">חתימה</label>${padHtml}</div>
+<label class="ck"><input type="checkbox" name="consent"><span>${T(d.sign.consent)}</span></label>
+<button class="btn" type="submit"${C.status === 'draft' ? ' disabled' : ''}>${esc(C.status === 'draft' ? 'טיוטה, עוד אי אפשר לחתום' : d.sign.button)}</button><p class="er" role="alert"></p></div></section></form>`;
+}
+const mineForm = () => `<form id="me" class="noprint" novalidate style="padding-top:40px"><h2><span>החתימה שלך</span></h2><div class="fm"><div class="g2"><label>שם<input name="name" autocomplete="name"></label><label>מספר עוסק<input name="companyId" inputmode="numeric" maxlength="12"></label></div><label>כתובת<input name="address"></label>${padHtml}<button class="btn" type="submit">לחתום</button><p class="er" role="alert"></p></div></form>`;
+
+// the signature pad: strokes are kept as points, so turning the phone never loses them
+function pad(box) {
+  const cv = $('canvas', box), x = cv.getContext('2d'), strokes = []; let cur = null;
+  const draw = () => {
+    const r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2); if (!r.width) return;
+    if (cv.width !== Math.round(r.width * k)) { cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); }
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, r.width, r.height); x.lineWidth = 3; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#ff7a2f';
+    const left = (r.width - 600) / 2;   // points are kept around the middle
+    for (const s of strokes) {
+      const p = s.map(([a, b]) => [a + left, b]);
+      if (p.length < 3) { x.beginPath(); x.arc(p[0][0], p[0][1], 1.8, 0, 7); x.fill(); if (p.length < 2) continue; }
+      x.beginPath(); x.moveTo(...p[0]);
+      for (let i = 1; i < p.length - 1; i++) x.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      x.lineTo(...p[p.length - 1]); x.stroke();
+    }
+    $('.ph', box).hidden = !!strokes.length;
+  };
+  const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left - (r.width - 600) / 2, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} document.activeElement && document.activeElement.blur(); cur = [at(e)]; strokes.push(cur); box.classList.remove('bad'); draw(); });
+  cv.addEventListener('pointermove', (e) => { if (!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e.getCoalescedEvents && e.getCoalescedEvents().length ? [] : [e]).forEach((q) => cur.push(at(q))); draw(); });
+  ['pointerup', 'pointercancel'].forEach((n) => cv.addEventListener(n, () => { cur = null; }));
+  $('button', box).onclick = () => { strokes.length = 0; draw(); };
+  new ResizeObserver(draw).observe(cv);
+  const len = () => strokes.reduce((n, s) => n + s.reduce((m, p, i) => m + (i ? Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : 0), 0), 0);
+  return { ok: () => len() > 60, png: () => { draw(); return cv.toDataURL('image/png'); } };
+}
+const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל הזה לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'צריך שם ומייל לכל מי שמעיר, ומאשר סופי אחד.', code: 'הקוד לא נכון. אפשר לנסות שוב.', code_old: 'הקוד כבר לא בתוקף. בקשו קוד חדש.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', mail: 'המייל לא יצא. נסו שוב.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
+const mailOk = (s) => /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(s.trim());
+function wireForm() {
+  const f = $('#sgn'), v = (n) => f.elements[n].value.trim(), er = $('.er', f), p = pad($('.pad', f));
+  const bad = (n, code) => { const e = n && f.elements[n]; if (e && e.classList) { e.classList.add('bad'); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } er.textContent = ERR[code] || ERR.server; };
+  f.addEventListener('input', (e) => { e.target.classList.remove('bad'); er.textContent = ''; save(); });
+  // half a form isn't lost when the page reloads (this browser only; never the code or the signature)
+  const K = 'contract-' + id, fields = ['company', 'companyId', 'name', 'role', 'email', 'invoiceEmail', 'pn0', 'pe0', 'pn1', 'pe1', 'pn2', 'pe2'];
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(fields.map((n) => [n, f.elements[n].value])))); } catch {} };
+  try { const o = JSON.parse(localStorage.getItem(K) || '{}'); for (const n of fields) if (o[n]) f.elements[n].value = o[n]; } catch {}
+  const per = $$('.per', f), add = $('.add', f);
+  per.forEach((b, i) => { if (i && (v('pn' + i) || v('pe' + i))) b.hidden = false; });
+  const more = () => { add.hidden = per.every((b) => !b.hidden); }; more();
+  add.onclick = () => { const b = per.find((x) => x.hidden); if (b) { b.hidden = false; $('input[name^=pn]', b).focus(); } more(); };
+  const gc = $('#gc'), gh = $('#gh');
+  gc.onclick = async () => {
+    if (!mailOk(v('email'))) return bad('email', 'email');
+    if (C.status === 'draft') { er.textContent = 'זאת טיוטה, לא נשלחים ממנה קודים.'; return; }
+    gc.disabled = true; er.textContent = '';
+    try { await api('code', { email: v('email') }); gh.textContent = `שלחנו קוד אל ${v('email')}. הוא בתוקף 10 דקות.`; f.elements.code.focus(); let s = 30; const tick = () => { gc.textContent = s ? `שוב בעוד ${s}` : 'לשלוח שוב'; gc.disabled = !!s; if (s--) setTimeout(tick, 1000); }; tick(); }
+    catch (e) { gc.disabled = false; bad('email', e.message); }
+  };
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const ppl = [0, 1, 2].filter((i) => !per[i].hidden && (v('pn' + i) || v('pe' + i) || !i)).map((i) => ({ i, name: v('pn' + i), email: v('pe' + i), final: f.elements.final.value === String(i) }));
+    for (const q of ppl) { if (q.name.length < 2) return bad('pn' + q.i, 'people'); if (!mailOk(q.email)) return bad('pe' + q.i, 'people'); }
+    if (ppl.filter((q) => q.final).length !== 1) return bad('pn0', 'people');
+    for (const n of ['company', 'companyId', 'name', 'role']) if (n === 'companyId' ? !/^\d{8,9}$/.test(v(n).replace(/\D/g, '')) : v(n).length < 2) return bad(n, n);
+    for (const n of ['invoiceEmail', 'email']) if (!mailOk(v(n))) return bad(n, n);
+    if (!/^\d{6}$/.test(v('code'))) return bad('code', 'code');
+    if (!p.ok()) { $('.pad', f).classList.add('bad'); $('.pad', f).scrollIntoView({ block: 'center', behavior: 'smooth' }); return void (er.textContent = ERR.signature); }
+    if (!f.elements.consent.checked) return void (er.textContent = ERR.consent);
+    const btn = $('.btn', f), was = btn.textContent; btn.disabled = true; btn.textContent = 'רגע...';
+    try {
+      C = await api('sign', { print: C.print, people: ppl, company: v('company'), companyId: v('companyId'), name: v('name'), role: v('role'), email: v('email'), invoiceEmail: v('invoiceEmail'), code: v('code'), consent: true, signature: p.png() });
+      try { localStorage.removeItem(K); } catch {}
+      render(); $('#sigs').scrollIntoView();
+    } catch (x) { btn.disabled = false; btn.textContent = was; bad(f.elements[x.message] && f.elements[x.message].tagName ? x.message : x.message === 'code_old' ? 'code' : '', x.message); }
+  };
+}
+function wireMine() {
+  const f = $('#me'), p = pad($('.pad', f)), er = $('.er', f), v = (n) => f.elements[n].value.trim();
+  f.onsubmit = async (e) => {
+    e.preventDefault(); er.textContent = '';
+    if (v('name').length < 2) return void (er.textContent = ERR.name);
+    if (!/^\d{8,9}$/.test(v('companyId').replace(/\D/g, ''))) return void (er.textContent = ERR.companyId);
+    if (!p.ok()) return void (er.textContent = ERR.signature);
+    const sig = p.png(), btn = $('.btn', f); btn.disabled = true;
+    try {
+      const who = window.SiteSignIn ? await SiteSignIn.ensure('contract') : null;
+      if (!who && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { btn.disabled = false; return; }
+      token = who ? who.token : '';
+      C = await api('countersign', { name: v('name'), companyId: v('companyId'), address: v('address'), signature: sig });
+      render(); $('#sigs').scrollIntoView();
+    } catch (x) { btn.disabled = false; er.textContent = ERR[x.message] || ERR.server; }
+  };
+}
+(async () => {
+  const say = (t, s) => { $('#msg').innerHTML = `<img class="lg" src="/collab/img/logo.png" alt="שלומיוורס"><b>${t}</b><p>${s}</p>`; };
+  if (!id) return say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.');
+  if (mine) { const s = document.createElement('script'); s.src = '/verse/site-signin.js'; document.head.append(s); }
+  try { C = await api('get', { key, mine }); render(); } catch (e) { e.message === 'missing' ? say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.') : (console.error(e), say('משהו השתבש', 'נסו לרענן את הדף.')); }
+})();
+</script>
+</body>
+</html>

@@ -102,6 +102,17 @@
         }
       },
       {
+        "source": "/contract-api",
+        "function": {
+          "functionId": "verseContract",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/contract/*",
+        "destination": "/contract/index.html"
+      },
+      {
         "source": "/greeting/*/**",
         "function": {
           "functionId": "versePage",
