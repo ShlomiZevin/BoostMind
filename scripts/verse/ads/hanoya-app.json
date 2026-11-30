@@ -1,0 +1,11 @@
+{
+  "id": "hanoya-app",
+  "sponsor": "הנויה",
+  "href": "/hanoya/app/",
+  "alt": "תבדקי מי בתוכך רוצה את זה. האפליקציה של נויה שנקר - לאפליקציה",
+  "look": "strip",
+  "places": ["home"],
+  "order": -3,
+  "wide": "../../releases/noya/strip/wide.jpg",
+  "card": "../../releases/noya/strip/card.jpg"
+}

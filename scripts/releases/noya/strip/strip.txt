@@ -1,0 +1,8 @@
+A design sheet by a top agency: three different thin ad strips for the mobile app of Noya Shenkar, for the home page of a website seen on a phone, where the whole strip is only 56 pixels high. Image 1 is the exact template: each grey band becomes one finished strip that fills it edge to edge, nothing outside the bands, the gaps stay pure black.
+It is a real, serious app ad, like a big company's banner, in the world of image 2 (burgundy marble, gold, flowers). Noya is exactly the woman of image 3 (this face, this hair, the black top), natural proportions, her face whole inside the strip. Image 4 is her brand's logo, exactly as it is. Image 5 is the app's real screen: if a phone is shown, this is what is on it.
+Each strip, read right to left, has: on the right Noya (head and shoulders, big); then the line, by far the biggest words, on one row; under it the small row; on the left one gold pill button. Every word is printed, Hebrew, every letter exact, big enough to read when the strip is 56 pixels high, and nothing else is written:
+the line: תבדקי מי בתוכך רוצה את זה.
+the small row: האפליקציה של נויה שנקר
+the button: לאפליקציה
+The three strips are three different ideas of this: the first with the logo beside her, deep burgundy marble; the second light, cream paper and gold, with the logo; the third with the app's phone between her and the words, rose set.
+The bottom left corner of each strip, 8% of its width and 22% of its height, is empty background: a small mark is put there later. Nothing covers her face or a word.
