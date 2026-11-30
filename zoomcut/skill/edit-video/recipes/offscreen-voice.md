@@ -213,6 +213,17 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   Spell English words in Hebrew (ג׳י-טי-איי). v4 doubles a bare "כן..." into "כן, כן" on every seed - give it a
   lead-in ("אֶה... כֵּן."). Transcribe every take; level each line to -24 LUFS; same soft chain as above (tempo 1.2).
   Files: `_assets/night-guy/gta/girl-gta-{1..6}.wav`.
+- **night-guy-gta after his takes (7 rounds, 2026-11-19) - start the next פסיכופת גינה here:** she talks OVER him, no pause
+  kept for her ("she speaks short and fast, no need to hear her much"); she answers before he finishes the question's last
+  word; her line never sits on a picture cut (the silence cut is off under each of her lines) nor on the jump between
+  takes; her punchline line is glued to his answer (~0.1 s); a slow two-word line ("כן, בטח") = the words cut apart
+  and put tight; quiet, most of all at the opening. The video opens on him looking around before he asks. The end is
+  cut mid-word but the syllable before the cut is fully heard (the first cut was too early). This park is loud (~-37 dB):
+  a p95-22 speech gate takes everything for speech - measure the floor first. A doubled "כן, כן" from the voice is fine
+  ("we can change the text"). Her level: what I told him ("14 dB under, 9 in part 1") was never reconciled with the ~20 dB
+  above - set it by his ear.
+- **YouTube without `options.youtube.privacy: "public"` in the post goes up PRIVATE** - both parts did (publish log), while I
+  reported "published". Save the option in the first pass, and read every platform's `note` before saying it is out.
 
 ## Series "zugiyut" - Noya, a guest on a podcast, an interviewer only heard (zugiyut-1, 2026-11-29, "really really good")
 - The set's SOFA: he leans on his real cushion - that is the TOP of the backrest, so the set shows only the backrest's top
