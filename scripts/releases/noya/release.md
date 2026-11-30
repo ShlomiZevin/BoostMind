@@ -35,3 +35,7 @@ Open: sound on a real iPhone, a signed-in record, the game's own counter keys (n
 ## zugiyut-2 (2026-11-30, his word: "את כל התסריט בלי סושיאל. ועם פרוספקט לאפליקציה שלה בסוף הסרטון")
 - No socials ending (no split, no signal lost): the whole script goes everywhere; the socials line is out of the script / Reader.
 - The video ends on the app's prospectus, 5 s, hard cut on the last word, music through it: `scripts/releases/noya/end/` (end-app.jpg, make.py), layer `end` in the project (`z2/end.mjs`). FINAL (his pick, 2026-11-30): two pictures - the phone on marble 3 s (end-app.jpg), then the four-panel sheet 5 s (end-app-2.jpg).
+
+### zugiyut-2 - first cut from his takes (2026-11-30)
+Takes F4CF, 63CA, F002, 7EA6, AD86 (the later one wherever two overlapped; 2A8D and FE22 = earlier attempts). 81.8 s + the two end pictures = 89.8 s;
+socials stop at 78.2 s + signal lost + the poster "רוצים לדעת מה היא ענתה לי?" (end/answer/, C shown, A hidden row) = 83.4 s. **His change: WITH socials** (not "בלי סושיאל").
