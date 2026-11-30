@@ -511,7 +511,7 @@ call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop
 - **Directions he must not miss (his update)**: Hani listening to the laptop, moving the laptop to her knees (the move itself on
   camera), startled + mute (twice), back to the Zoom, the end where all three overlap. Each has its own time on the timeline
   (`h7/refill.py`); when the takes come, check each one is there and tell him which is missing.
-- **His new opening (2026-11-30): it pours outside** (40 lines now). Rain in every window: the same sets edited by GPT Image
+- **His new opening (2026-11-30): it pours outside** (42 lines since his full update that day; compare every update to his paste word by word - one new line was nearly missed). Rain in every window: the same sets edited by GPT Image
   ("edit only the window, everything else exactly as it is", `h7/rain.py`), then matched back to the old photo's light
   (`rain_match.py`) -> `<set>-rain.jpg`; the doorway set has no window. The crop of each set was moved so its window is in
   the frame - a rain set whose window is cropped out is wasted. Sound: row `rain` (`rain-a.wav`, muffled behind the window, 22 s loop;
