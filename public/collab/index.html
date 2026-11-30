@@ -29,9 +29,9 @@ p,.st span,.fit li span,.wolt span{text-wrap:pretty}
 header .w{display:flex;align-items:center;gap:14px}
 .eb{font-weight:700;font-size:1.06rem;line-height:1;color:rgba(255,255,255,.9);padding-inline-start:14px;border-inline-start:1px solid rgba(255,255,255,.22);padding-block:7px}
 .hero{overflow:hidden;--u:min(1vw,5.6px)}
-.scene{position:relative;width:calc(100*var(--u));height:calc(150*var(--u));margin:0 auto}
-.hero .art{position:absolute;inset:0;background:url(/collab/img/hero-m.jpg) 0 0/100% 100%}
-.hero h1{position:absolute;inset:calc(37*var(--u)) 0 auto;display:grid;justify-items:center;font-size:calc(9*var(--u));line-height:1;letter-spacing:-.025em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.scene{position:relative;width:calc(100*var(--u));height:calc(137*var(--u));margin:0 auto}
+.hero .art{position:absolute;inset:calc(-13*var(--u)) 0 0;background:url(/collab/img/hero-m.jpg) 0 0/100% 100%}
+.hero h1{position:absolute;inset:calc(24*var(--u)) 0 auto;display:grid;justify-items:center;font-size:calc(9*var(--u));line-height:1;letter-spacing:-.025em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
 .stk{display:block;transform:rotate(-3deg);margin-top:.6em;filter:drop-shadow(0 .08em .12em rgba(0,0,0,.7));text-shadow:none}
 .stk .pp{display:block;position:relative;padding:.07em;background:#fff;border-radius:.26em;clip-path:polygon(0 0,100% 0,100% 100%,.5em 100%,0 calc(100% - .5em))}
 .stk .tx{display:block;white-space:nowrap;background:linear-gradient(170deg,#ff8136,#f2590d);color:#fff;padding:.13em .34em .2em;border-radius:.2em;font-size:1.08em;line-height:1.02;text-shadow:0 .03em 0 #a83c05}
@@ -44,11 +44,15 @@ header .w{display:flex;align-items:center;gap:14px}
 .hero p b{color:#fff;font-weight:800;display:block;font-size:1.14em;line-height:1.35;margin-bottom:6px;text-wrap:balance}
 .hero p{font-size:1.16rem;color:rgba(255,255,255,.82);max-width:34em}
 /* quotes */
-.says{margin-top:44px;padding-inline-start:22px;border-inline-start:4px solid var(--acc)}
-.says p{text-wrap:balance}
-.says .q1{font-weight:900;font-size:clamp(1.6rem,7.2vw,3.4rem);line-height:1.16;letter-spacing:-.015em}
-.says .q2{font-weight:500;font-size:clamp(1.16rem,4.6vw,1.6rem);line-height:1.35;color:rgba(255,255,255,.8);margin-top:14px}
-.says .by{color:var(--dim);font-size:.95rem;margin-top:16px}
+.says{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 8px;scroll-padding:0 20px;scrollbar-width:none}
+.says::-webkit-scrollbar{display:none}
+.says div{flex:0 0 min(78%,340px);scroll-snap-align:start;min-height:190px;border-radius:26px;padding:24px 24px 20px;display:flex;flex-direction:column}
+.says svg{width:40px;height:32px;fill:currentColor;stroke:none;opacity:.9;flex:none}
+.says p{font-weight:800;font-size:1.44rem;line-height:1.26;letter-spacing:-.01em;margin:16px 0 0;text-wrap:balance}
+.says .a{background:linear-gradient(155deg,#ff8136,#e2560b)}
+.says .b{background:#fff3e8;color:#1c130d}
+.says .c{background:linear-gradient(155deg,#2b1a11,#17110e);box-shadow:inset 0 0 0 1px rgba(255,106,31,.4)}
+.says .b svg,.says .c svg{color:var(--acc);opacity:1}
 /* brands */
 .br{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .br div{height:88px;border-radius:18px;background:#fff;display:grid;place-items:center;padding:14px 18px}
@@ -56,6 +60,7 @@ header .w{display:flex;align-items:center;gap:14px}
 .br img[src$=".svg"]{height:56px;width:100%}
 .br img[src*="buyme"]{height:78px;max-height:78px;margin:-11px 0}
 .br .t{color:#00a5d8;font-weight:900;font-size:1.9rem;letter-spacing:-.03em}
+.br .more{grid-column:1/-1;height:76px;background:none;border:2px dashed rgba(255,106,31,.6);font-weight:800;font-size:1.2rem}
 .wolt{display:flex;align-items:center;gap:18px;margin-top:12px;padding:20px;border-radius:var(--r);background:linear-gradient(120deg,rgba(255,106,31,.2),rgba(255,106,31,.05));border:1px solid rgba(255,106,31,.32)}
 .wolt b{font-weight:900;font-size:2.7rem;line-height:1;color:var(--acc);direction:ltr;flex:none}
 .wolt span{line-height:1.4}
@@ -124,9 +129,12 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
  .hero h1{inset:204px calc(50% - 520px) auto auto;justify-items:start;font-size:2.75rem}
  .stk{margin-top:.45em;margin-inline-start:.45em;font-size:1.08em}
  .hero .ld{position:absolute;inset:392px calc(50% - 520px) auto auto;width:400px;padding:0;margin:0}
- .says{margin-top:64px;padding-inline-start:32px}
+ .says{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0;padding:0;overflow:visible}
+ .says div{min-height:210px;padding:30px}
+ .says p{font-size:1.65rem}
  .br{grid-template-columns:repeat(3,1fr)}
  .br div{height:112px}
+ .br .more{height:88px;font-size:1.35rem}
  .nums b{font-size:2.6rem}
  .fit{grid-template-columns:1fr 1fr}
  .get{grid-template-columns:1fr 1fr 1fr}
@@ -146,31 +154,33 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 <div class="hero">
   <div class="scene"><div class="art"></div>
   <h1><span class="l1">רוצים לשלב בתכנים</span> <span class="stk"><span class="pp"><span class="tx">את המותג שלכם?</span></span></span></h1></div>
-  <div class="w ld"><p><b>יש תור, אבל יש גם ועד בית.</b> אני מכניס רק מותגים שיושבים טבעי בעולם של התושבים. כשהוועד מאשר, יוצא מצחיק, ולא מרגיש כמו פרסומת שקפצה מהשיחים.</p></div>
+  <div class="w ld"><p><b>כיף שהגעתם.</b> הרבה מותגים כותבים לי, ואני שמח על כל פנייה. אני עושה מעט שיתופי פעולה, רק כאלה שמשתלבים טבעי בסרטונים. ככה זה יוצא מצחיק, והצופים אפילו סולחים לי שזאת פרסומת.</p></div>
 </div>
 
 <div class="w">
-<div class="says">
-  <p class="q1">״סוף סוף פרסומת שאני לא רוצה <span class="nw">לדלג עליה״</span></p>
-  <p class="q2">״לא אכפת לי בכלל שזאת פרסומת״</p>
-  <p class="q2">״תמשיכו עם הסדרה הזאת בבקשה״</p>
-  <p class="by">מתוך התגובות לשיתופי הפעולה</p>
-</div>
+<section><h2>מה הצופים כתבו</h2>
+  <p class="pick">תגובות אמיתיות לשיתופי פעולה שעשיתי.</p>
+  <div class="says">
+    <div class="a"><svg viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg><p>סוף סוף פרסומת שאני לא רוצה <span class="nw">לדלג עליה</span></p></div>
+    <div class="b"><svg viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg><p>לא אכפת לי בכלל שזאת פרסומת, אני סתם רוצה לראות עוד</p></div>
+    <div class="c"><svg viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg><p>תמשיכו עם הסדרה הזאת בבקשה, אני מכור</p></div>
+  </div>
+</section>
 
 <section><h2>כבר היו כאן</h2>
-  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div></div>
+  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div><div class="more">ועוד, ואולי בקרוב גם אתם</div></div>
   <div class="wolt"><b>500K+</b><span>צפיות אורגניות לקמפיין של Wolt. שלושה סרטונים, בלי תקציב מדיה.</span></div>
   <div class="faces" id="faces"></div>
   <div class="nums"><div><b>94</b><span>תושבים</span></div><div><b>337</b><span>סרטונים</span></div><div><b>21</b><span>משחקים</span></div></div>
 </section>
 
 <section><h2>למי זה מתאים</h2>
-  <p class="pick">אם התושבים עושים פרצוף, זה כנראה נשאר בחוץ.</p>
+  <p class="pick">כדי לחסוך לכם ולי זמן:</p>
   <div class="fit">
-    <div class="yes"><h3>מתאים</h3><ul data-i="v"><li>סיפור שהקהל רוצה לדעת איך הוא ממשיך</li><li>מותג שנכנס לחיים של התושבים בלי להידחף</li><li>חופש להצחיק, בלי ועדת בדיחות</li></ul></div>
-    <div class="no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון אחד וזהו. לא בשביל זה התושבים קמו בבוקר</li><li>תסריט מוכן לצילום. אז איפה אני נכנס?</li><li>ברטר. הוא לא משלם לתושבים שכר דירה</li></ul></div>
+    <div class="yes"><h3>מתאים</h3><ul data-i="v"><li>סיפור שהקהל רוצה לדעת איך הוא ממשיך</li><li>מותג שמשתלב טבעי בחיים של התושבים</li><li>חופש יצירתי בהומור</li></ul></div>
+    <div class="no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון בודד</li><li>תסריט מוכן שרק צריך לצלם</li><li>ברטר</li></ul></div>
   </div>
-  <p class="why"><b>למה שלושה סרטונים?</b> סרטון אחד תלוי במצב הרוח של האלגוריתם. שלושה בונים סיפור.</p>
+  <p class="why"><b>למה שלושה סרטונים?</b> סרטון אחד הוא הימור על האלגוריתם. שלושה כבר בונים סיפור.</p>
 </section>
 
 <section><h2>מה מקבלים</h2>
@@ -187,9 +197,9 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 
 <section><h2>איך זה עובד</h2>
   <ol class="st">
-    <li><div class="n">1</div><div><b>היכרות</b><span>ספרו לי על המותג ומה חשבתם. בלי להכין נאום.</span></div></li>
+    <li><div class="n">1</div><div><b>היכרות</b><span>ספרו לי על המותג ומה חשבתם.</span></div></li>
     <li><div class="n">2</div><div><b>תסריט</b><span>לכל סרטון תקבלו קודם תסריט. אתם מגיבים, אני מדייק.</span></div></li>
-    <li><div class="n">3</div><div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. מהר, מסודר, בלי קרקס.</span></div></li>
+    <li><div class="n">3</div><div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. אני עובד מהר ומסודר.</span></div></li>
     <li><div class="n">4</div><div><b>עולים לאוויר</b><span>בכל הרשתות ובשלומיוורס.</span></div></li>
   </ol>
 </section>
