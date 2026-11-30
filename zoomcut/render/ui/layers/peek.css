@@ -36,7 +36,7 @@
 .mk-dot { position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 800; color: #111; line-height: 1; pointer-events: none; }
 .mk-dot.use { background: var(--ok, #7fd29a); }
 .mk-dot.skip { background: var(--bad, #ff8a7a); }
-.mk-dot.note { background: var(--panel-3); color: var(--text); }
+.mk-dot.noted { background: #f0b44c; color: #111; }  /* (not "note": editor.css .note is a padded box - the sign became a big dark oval) */
 .mk-wrap { position: relative; line-height: 0; flex: none; }
 /* face swap (beta) in a video clip's window - FaceSwap.tsx */
 .vp-fs { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--edge); display: flex; flex-direction: column; gap: 8px; }

@@ -32,7 +32,7 @@ function Marks({ id, a, send }: { id: string; a: any; send: Send }) {
 }
 // a small sign on a marked file's picture (✓ use, ✕ don't, • a note only)
 const Dot = ({ a }: { a: any }) => (a.mark ? <span className={`mk-dot ${a.mark}`}>{a.mark === 'use' ? '✓' : '✕'}</span>
-  : a.note ? <span className="mk-dot note">•</span> : null);
+  : a.note ? <span className="mk-dot noted">•</span> : null);
 
 const SECTIONS: [string, string, (a: any) => boolean][] = [
   ['video', 'Footage', (a) => a.kind === 'video' && !a.clip],
