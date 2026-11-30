@@ -233,3 +233,7 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   good mic; RNNoise ate an acted whisper "ממש חווה את הכאב" and broke the sound), a very quiet acted line = its own voice piece with gain 2.4; the interviewer
   ~3-4 dB under Noya (row volume .46 - he raised her twice), `pace` 1.85, "wow" never followed by a gap, admiration never sounds like a question; a sentence that runs over two takes
   finishes in the FIRST take, and the interviewer's wait comes from the next one. A music file that fades out at its end = silence at the repeat: loop inside it.
+- **THE EXPORT IGNORES `item.pace` (found 2026-11-30: "in the editor it's perfect but it comes out different")**: `pipeline/audio_render.py` `one()` never passes
+  it, so every paced clip exports at x1 and cut short - zugiyut-1 went out that way. Until the Studio session fixes it: each paced clip = its own file at
+  that speed (ffmpeg atempo, pitch kept) with no pace on the item (`_assets/zugiyut/z2` + `episodes/zugiyut-2/work/bake_pace.py`). After EVERY export check the
+  voices in the file itself (match each line against its sound, fast vs slow), never only length / loudness / picture.

@@ -49,3 +49,5 @@ Ending: 0.6 s broken picture + poster 2.8 s + the same with "אני רציני. 
 video's continuation at once on shlomiverse.com; check it on a phone signed out BEFORE the socials go up (and that /videos opens on it).
 
 Round 2 ("perfect", 3 small notes done): banner = "אני רציני. הסיומת שם." for 9.8 s (`noya-answer-final2.jpg`, H1), interviewer .46, less wait at 0:13. Socials 92.2 s, full 89.9 s.
+
+Export (2026-11-30): the first one had the interviewer slow and cut (a Studio bug: the export ignores item.pace) - baked, exported again, each line checked in the file, mailed to him. zugiyut-1 is live with the same bug (4 lines slow). The Studio fix = its own session, his word.
