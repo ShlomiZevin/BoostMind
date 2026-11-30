@@ -688,7 +688,18 @@ body > main#app { flex: 1 0 auto; }
 .mm-list svg { width: 19px; height: 19px; opacity: .8; flex: none; }
 .mm-list em { margin-inline-start: auto; font-style: normal; font-size: .75rem; font-weight: 800; background: var(--vx-accent); color: #fff; border-radius: 99px; padding: 1px 8px; }
 .mm-list [data-signout] { color: #ffb199; }
-.mm-sheet .mm { padding: 0 14px 18px; }
+/* a short screen: the list scrolls - without it the last row (sign out) lay under the tab bar (bug report 2026-11-30) */
+.mm-sheet .mm { padding: 0 14px 18px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+html.app .vx-sheet.mm-sheet { max-height: calc(100svh - var(--tb) - 10px); }
+@media (max-height: 800px) {
+  .mm-sheet .mm { padding-bottom: 10px; }
+  .mm-sheet .mm-list a, .mm-sheet .mm-list button { padding-block: 8px; }
+  .mm-sheet .mm-head { padding-block: 6px 8px; }
+}
+@media (max-height: 680px) {   /* the smallest phones: the list scrolls under it, sign out always in sight */
+  .mm-sheet .mm { padding-bottom: 0; }
+  .mm-sheet .mm-list [data-signout] { position: sticky; bottom: 0; background: #121116; border-radius: 0; border-top: 1px solid var(--vx-glass-line); }
+}
 
 /* ---- the signed-in home, livelier (2026-11-01): your characters' faces, one-tap picks, the fans' stickers ---- */
 .yv-faces { display: flex; gap: 16px; justify-content: center; overflow-x: auto; scrollbar-width: none; margin: 22px auto 0; padding: 6px 4px 2px; max-width: 100%; }
