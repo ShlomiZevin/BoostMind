@@ -41,3 +41,9 @@ Takes F4CF, 63CA, F002, 7EA6, AD86 (the later one wherever two overlapped; 2A8D 
 socials stop at 78.2 s + signal lost + the poster "רוצים לדעת מה היא ענתה לי?" (end/answer/, C shown, A hidden row) = 83.4 s. **His change: WITH socials** (not "בלי סושיאל").
 
 The ending (his OK to change time + look, GPT only): one picture, `end/answer/noya-answer-lost.jpg` (E1), 4 s after 0.6 s of broken picture; socials 82.8 s. The box and posters A / C = hidden rows.
+
+### zugiyut-2 - his round 1 (2026-11-30): "very very good"; 11 notes done
+Noise cleaning OFF (a good mic: podcast chain only), interviewer faster (1.85) and ~5 dB under, two of her lines re-recorded, music continuous, ends on his frame.
+Ending: 0.6 s broken picture + poster 2.8 s + the same with "אני רציני. הסיומת שם. אל תשאלו." 4.8 s (`end/answer/noya-answer-final.jpg`, G2). Socials 87.4 s, full 90.1 s. The cut-out stays as it is (no A / B).
+**RELEASE DAY - HE ASKED TO REMEMBER: put it on the home page** ("צריך לזכור לשים את זה בעמוד הראשי כשנשחרר") - whoever comes from the ending must see this
+video's continuation at once on shlomiverse.com; check it on a phone signed out BEFORE the socials go up (and that /videos opens on it).
