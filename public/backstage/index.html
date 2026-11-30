@@ -2013,7 +2013,7 @@ let avgAnswer = 0.024;
 
 // ---------- סקירה: status at a glance ----------
 const RQ = { site: ['מהאתרים', 'wh', '#7fb4ff'], business: ['עסקים', 'or', '#ff6a1f'], video: ['בקשת סרטון', 'wh', '#f5f4f1'], personal: ['סרטון אישי', 'or', '#ffb36b'], bug: ['משהו לא עובד', 'red', '#ff5a5a'], contact: ['פנייה', '', '#6f6c77'] };
-const SITES = { syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE', other: 'אתר אחר' };
+const SITES = { syncs: 'Syncs', hanoya: 'הנויה', 'hanoya-app': 'האפליקציה של נויה','dr-naomi': 'ד״ר נעמי־ציפורה', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE', other: 'אתר אחר' };
 const whoOf = (r) => r.name || r.nick || (r.contact && !/\d{6}/.test(r.contact) ? r.contact.split('@')[0] : '') || 'צופה';
 // time on the site: each visit's length in buckets (the track function's TIME_EDGES), the seconds and the visits per day
 const TIME_EDGES = [5, 10, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900, 1200, 1800, 2700, 3600];
@@ -2107,6 +2107,7 @@ function overview() {
     </div>
     ${syncsCard(sel ? [sel] : list, sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`)}
     <div class="ov-games" style="margin-top:16px">${barList('משחקים', byPrefix(sel ? [sel] : list, 'game_start'), `סיבובים ${sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`}`, { label: (k) => GAME[k] || k, n: 30 })}</div>
+    <div class="ov-games" style="margin-top:16px">${((l, u) => actCard(l, u) + `<div style="height:14px"></div>` + adsCard(l, u))(sel ? [sel] : list, sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`)}</div>
     <div id="ov-metric" class="tool" style="margin-top:16px"><select id="metric">${Object.entries(METRICS).map(([k, [l]]) => `<option value="${k}" ${k === metric ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     ${todayCard(metric, 'ov-fc').replace('margin-top:16px', 'margin:0 0 14px')}
     <div class="card"><div class="card-h"><h2>${METRICS[metric][0]} ביום</h2><small class="hint">${fmt(mval(metric, chartList))} ב-${chartList.length} ימים · לחיצה על יום מפרטת אותו</small></div><div class="chart" id="ov-ch" data-own="chart"></div></div>
@@ -2624,6 +2625,19 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 // ---------- נתונים: every number, a day's drill-down, and asking the data ----------
 let metric = 'visitors', drillDay = null;
 const SRC = { mail: 'מייל', tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', x: 'X', google: 'Google', whatsapp: 'WhatsApp', internal: 'מעבר פנימי', direct: 'ישיר', other: 'אחר' };
+// what people do inside a resident's app, game or site (event 'act') and the strips' / banners' views + taps (ad_view / ad_click) - 2026-11-30
+const ACT = { 'hanoya-app': ['האפליקציה של נויה', { 'tab-home': 'לשונית אני היום', 'tab-vision': 'לשונית הוויז׳ן', 'tab-episodes': 'לשונית הפרקים', 'tab-insights': 'לשונית התובנות', game: 'למשחק', episode: 'פתיחת פרק', wish: 'משאלה על הלוח', 'vision-done': 'לוח שהושלם', 'vision-share': 'שיתוף הלוח', 'vision-new': 'לוח חדש', 'insight-share': 'שיתוף תובנה', 'insight-delete': 'מחיקת תובנה' }],
+  'not-precise': ['המשחק של נויה', { save: 'שמירת תובנה', share: 'שיתוף', again: 'עוד סיבוב', 'from-app': 'הגיעו מהאפליקציה' }],
+  hanoya: ['האתר של נויה', { 'form-start': 'התחילו את הטופס', 'form-sent': 'שלחו את הטופס' }] };
+const actName = (k) => { const p = Object.keys(ACT).find((x) => k.startsWith(x + '-')); return p ? `${ACT[p][0]}: ${ACT[p][1][k.slice(p.length + 1)] || k.slice(p.length + 1)}` : k; };
+const AD = { 'hanoya-app': 'האפליקציה של נויה', igulyot: 'עיגוליות', ksa: 'KSA GROUP', 'naomi-tzipora': 'ד״ר נעמי־ציפורה', 'police-night-guy': 'המשטרה', syncs: 'Syncs' };
+const actCard = (list, unit) => barList('מה עושים בפנים', byPrefix(list, 'act'), unit, { label: actName, n: 30 });
+function adsCard(list, unit) {
+  const views = byPrefix(list, 'ad_view'), taps = byPrefix(list, 'ad_click'), by = {};
+  for (const [k, v] of Object.entries(views)) { const id = k.split('_')[0]; by[id] = (by[id] || 0) + v; }
+  const ids = [...new Set([...Object.keys(by), ...Object.keys(taps)])], seen = Object.fromEntries(ids.map((i) => [i, Math.max(by[i] || 0, taps[i] || 0)]));
+  return barList('רצועות ובאנרים', seen, `הופעות · ${unit}`, { label: (k) => `${AD[k] || k} (${fmt(taps[k] || 0)} הקשות)`, n: 20 });
+}
 const SITE = { hanoya: 'הנויה', 'noya-games': 'המשחק של נויה', 'dr-naomi': 'ד״ר נעמי־ציפורה', syncs: 'Syncs', links: 'דף הלינקים', wiki: 'שלומיוורס', ayelet: 'איילת השחר', demokratovich: 'שערי בג״ץ', hindsight: 'HINDSIGHT VIP', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'shefa-ad': 'שפע עד', 'birkat-hashefa': 'ברכת השפע', friedman: 'משפחת פרידמן', 'hani-games': 'המשחקייה של חני', 'yaniv-games': 'המשחקים של יניב', 'asaf-games': 'המשחקים של אסף', 'sagi-games': 'המשחקים של שגיא', 'yotam-games': 'המשחקים של יותם', 'osnat-games': 'המשחקים של אסנת', 'rosenblum-games': 'המשחקים של רוזנבלום', 'lola-games': 'המשחקים של לולה', 'techytech-games': 'המשחקים של טקי-טק', 'night-guy-games': 'פסיכופת גינה', 'demokratovich-games': 'המשחקים של הרב דמוקרטוביץ', 'naomi-games': 'המשחקים של נעמי־ציפורה', 'homo-useless': 'Homo Useless', techytech: 'Techy-Tech', yotamverse: 'YOTAMVERSE', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', other: 'אחר' };
 const GAME = { 'not-precise': 'זה מדויק לי (נויה)', pause: 'השהיית תגובה (נעמי־ציפורה)', 'sixty-one': '61 רוב קואליציוני (דמוקרטוביץ)', millimeters: 'מילימטרים (יניב)', sofa: 'מה אני אגיד לך? (אסף)', 'scooter-snake': 'שמעת על הקורקינט שלי? (שגיא)', pacman: 'פקי-טק (יותם)', deadlock: 'דדלוק (יותם)', 'not-a-cog': 'אתה לא בורג (אסנת)', drill: 'הקטר המאסף (רוזנבלום)', pills: 'התרופות של שמונה (לולה)', meetings: 'אז אנחנו מסונכרנים (טקי-טק)', 'not-the-question': 'לא זו השאלה (טקי-טק)', garden: 'פסיכופת גינה', ketoret: 'מזבח הקטורת', 'nisei-nissim': 'ניסי ניסים!', 'gan-run': '4:20 רצים לגן', 'shekel-tov': 'שקל טוב', yosef: 'יוסף מוקיר שבת', pilai: 'פילאי פלואים', 'shabbat-door': 'דלת של שבת', 'zot-hani': 'זוט חני', 'zot-hani-clip': 'זוט חני - הקליפ' };
 const EV = { sign_in: 'כניסות לחשבון', follow: 'מעקב אחרי דמות', push_optin: 'התראות', comment: 'תגובות', like: 'אהבתי', save: 'שמירות', share: 'שיתופים', download: 'הורדות', st_copy: 'סטיקרים שהועתקו', game: 'משחקים שנפתחו', heart: 'לייקים למשחקים', app_offer: 'הצעות למסך הבית', app_yes: 'רצו לשמור למסך', app_guide: 'מדריך מסך הבית', app_install: 'התקנות (אנדרואיד)', sticker_create: 'סטיקרים', stamp: 'החתמות', story_view: 'צפיות בסטורי', idea: 'רעיונות', vote: 'הצבעות', request: 'פניות', chat_new: 'שיחה חדשה' };

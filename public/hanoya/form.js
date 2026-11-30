@@ -3,6 +3,7 @@
   const $ = (s) => document.querySelector(s);
   const pick = $('#choice'), topic = new URLSearchParams(location.search).get('topic');
   if (topic && pick.options[+topic]) pick.selectedIndex = +topic;
+  $('#form').addEventListener('focusin', () => window.track && track('act', 'hanoya-form-start'), { once: true });
   $('#form').onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target, v = (n) => f.elements[n].value.trim(), err = $('#err'), go = $('#go');
@@ -16,6 +17,7 @@
       for (const k of Object.keys(fields)) d.append(k, fields[k]);
       const r = await fetch('https://europe-west1-boostmind-b052c.cloudfunctions.net/siteLead', { method: 'POST', body: d, headers: { authorization: 'Bearer ' + who.token } });
       if (!r.ok) throw new Error(r.status === 429 ? 'many' : 'send');
+      window.track && track('act', 'hanoya-form-sent');
       f.hidden = true; $('#done').hidden = false;
     } catch (x) {
       err.textContent = x.message === 'many' ? 'הפנייה כבר התקבלה. אחזור אלייך בהקדם.' : 'משהו לא עבר. נסי שוב בעוד רגע.';

@@ -251,6 +251,7 @@
   // (a phone: the game's slide + its play button = two steps of history). Kept on the frame itself, so a round reloaded in place keeps it.
   // Noya's app: one more layer before a simple action (never before a first game), the saved insight, and the way back to the app
   const NL = (a, f) => (window.Noya ? Noya.ask(a, f) : f()), saved = () => { const t = G && G.best ? $('endtxt').textContent : '', on = !!(window.Noya && t && Noya.has(t)); $('save').hidden = !window.Noya || !t; $('save').disabled = on; $('save').textContent = on ? (Noya.words && Noya.words.saved_where) || 'נשמר' : 'לשמור'; };
+  const act = (a) => window.track && track('act', SLUG + '-' + a);   // counted: what was done
   const fromApp = () => {
     try {
       const raw = sessionStorage.getItem('hanoya:from'), f = JSON.parse(raw), me = window.frameElement; sessionStorage.removeItem('hanoya:from'); if (!me) return false;
@@ -260,16 +261,16 @@
       me.dataset.hanoya = 1; return true;
     } catch (e) { return false; }
   };
-  if (fromApp()) { const b = $('back'); b.href = '/hanoya/app/'; b.removeAttribute('data-verse-back'); b.lastChild.textContent = 'אני היום'; b.querySelector('img').src = `assets/logo.webp?v=${V}`; }
+  if (fromApp()) { act('from-app'); const b = $('back'); b.href = '/hanoya/app/'; b.removeAttribute('data-verse-back'); b.lastChild.textContent = 'אני היום'; b.querySelector('img').src = `assets/logo.webp?v=${V}`; }
   const tap = (id, f) => $(id).addEventListener('click', () => { wake(); f(); });
-  tap('play', newRound); tap('again', () => NL('again', newRound)); tap('save', () => NL('save', () => { if (window.Noya && Noya.save($('endtxt').textContent)) saved(); })); tap('again2', () => { tut = null; $('tut').hidden = true; $('hand').hidden = true; newRound(); }); tap('cont', resume); tap('pause', pause); tap('menu2', menu); tap('menu3', menu); tap('toss', toss); tap('snd', () => mute(1)); tap('snd2', () => mute(1)); tap('how', () => { newRound(); if (!tut) startTut(); });
+  tap('play', newRound); tap('again', () => NL('again', () => { act('again'); newRound(); })); tap('save', () => NL('save', () => { if (window.Noya && Noya.save($('endtxt').textContent)) { act('save'); saved(); } })); tap('again2', () => { tut = null; $('tut').hidden = true; $('hand').hidden = true; newRound(); }); tap('cont', resume); tap('pause', pause); tap('menu2', menu); tap('menu3', menu); tap('toss', toss); tap('snd', () => mute(1)); tap('snd2', () => mute(1)); tap('how', () => { newRound(); if (!tut) startTut(); });
   // the share picture: her sentence on the page, signed, and the game's title under it
   function card() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), bg = x.createLinearGradient(0, 0, 0, 1350); bg.addColorStop(0, '#a8485a'); bg.addColorStop(1, '#5a1a2c'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350); x.drawImage(img.page, 110, 50, 860, 930);
     x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#7a1f38'; let f = 98, L; const t = $('endtxt').textContent; do { f -= 2; x.font = `700 ${f}px Print,serif`; L = lines(x, t, 690); } while (L.length * f * 1.22 > 560 || L.some((q) => x.measureText(q).width > 690)); L.forEach((q, i) => x.fillText(q, 540, 470 + f * .3 + (i - (L.length - 1) / 2) * f * 1.22));
     x.fillStyle = '#a8741a'; x.font = '700 64px Print,serif'; x.fillText('נויה', 540, 880); const w = 390, h = w * img.title.height / img.title.width; x.drawImage(img.title, 540 - w / 2, 1010, w, h); return c;
   }
-  tap('share', () => NL('share', async () => { if (window.Noya) return Noya.share(card(), 'noya.png');
+  tap('share', () => NL('share', async () => { act('share'); if (window.Noya) return Noya.share(card(), 'noya.png');
     const c = card();
     const b = await new Promise((r) => c.toBlob(r, 'image/png')), file = new File([b], 'noya.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'noya.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }));

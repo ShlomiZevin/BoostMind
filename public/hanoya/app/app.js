@@ -7,6 +7,7 @@ const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (
   const [W, EPS] = await Promise.all([N.ready, fetch('episodes.json?v=1').then((r) => r.json())]);
   if (!W) { $('home').append(el('p', 'lead', 'לא נטען. אפשר לרענן.')); return; }
   const IM = {}, img = (n, src) => IM[n] || (IM[n] = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }));
+  const act = (a) => window.track && track('act', 'hanoya-app-' + a);   // counted: what was done, never what was written
   const loaded = {}, keep = (n, src) => img(n, src).then((i) => (loaded[n] = i));
   const n = N.nth(), btn = (cls, t, f) => { const b = el('button', cls, t); b.type = 'button'; b.onclick = f; return b; };
 
@@ -14,11 +15,11 @@ const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (
   {
     const H = $('home'), pic = el('div', 'pic'), lg = el('img'); lg.src = G + 'assets/logo.webp?v=5'; lg.alt = 'הנויה'; pic.append(lg);
     const inn = el('div', 'in'), note = el('div', 'note'); note.append(el('small', '', W.home.daily_label), el('div', '', W.daily[n % W.daily.length]));
-    const game = el('div', 'game'), ti = el('img'); ti.src = G + 'assets/title.webp?v=5'; ti.alt = W.home.game_title; const go = el('a', 'gold', W.home.game_button); go.href = '/play/noya-games-not-precise'; go.id = 'go'; go.onclick = () => { try { sessionStorage.setItem('hanoya:from', JSON.stringify({ t: Date.now(), n: history.length })); } catch (e) {} }; game.append(ti, el('p', '', W.home.game_sub), go);
+    const game = el('div', 'game'), ti = el('img'); ti.src = G + 'assets/title.webp?v=5'; ti.alt = W.home.game_title; const go = el('a', 'gold', W.home.game_button); go.href = '/play/noya-games-not-precise'; go.id = 'go'; go.onclick = () => { act('game'); try { sessionStorage.setItem('hanoya:from', JSON.stringify({ t: Date.now(), n: history.length })); } catch (e) {} }; game.append(ti, el('p', '', W.home.game_sub), go);
     const last = el('div', 'card'), im = el('div', 'im'), tx = el('div', 'tx'); im.style.backgroundImage = 'url(img/ep0.webp?v=1)'; tx.append(el('small', '', W.home.last_episode), el('div', '', EPS[0].title), btn('go', W.buttons.episode, () => openEp(EPS[0]))); last.append(im, tx);
     inn.append(note, game, last); H.append(pic, inn);
   }
-  function openEp(e) { N.ask('episode', () => { location.href = `/hanoya/episodes/${e.n}/`; }); }
+  function openEp(e) { N.ask('episode', () => { act('episode'); location.href = `/hanoya/episodes/${e.n}/`; }); }
   // ---- הפרקים
   {
     const P = $('episodes'); P.append(el('h1', '', W.tabs[2]), el('p', 'lead', W.episodes_sub));
@@ -27,7 +28,7 @@ const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (
   // ---- התובנות שלי
   function insights() {
     const P = $('insights'); P.textContent = ''; P.append(el('h1', '', W.tabs[3])); const mine = N.insights();
-    const card = (t, own) => { const c = el('div', 'ins'), r = el('div', 'r'); c.append(el('div', '', t)); r.append(btn('line', W.buttons.share, () => N.ask('share', () => shareText(t)))); if (own) r.append(btn('line', W.buttons.delete, () => { N.remove(t); insights(); })); c.append(r); return c; };
+    const card = (t, own) => { const c = el('div', 'ins'), r = el('div', 'r'); c.append(el('div', '', t)); r.append(btn('line', W.buttons.share, () => N.ask('share', () => { act('insight-share'); shareText(t); }))); if (own) r.append(btn('line', W.buttons.delete, () => { act('insight-delete'); N.remove(t); insights(); })); c.append(r); return c; };
     const today = W.insights_daily[n % W.insights_daily.length];
     [today, ...W.insights_fixed].forEach((t) => P.append(card(t)));
     const s = el('div', 'sec', W.insights_saved_label); s.append(el('small', '', W.saved_where)); P.append(s);
@@ -48,8 +49,8 @@ const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (
     const B = el('div'); B.id = 'board';
     V.s.forEach((q, i) => { const s = el('div', 'slot' + (q ? ' on' : '')); s.dataset.i = i; const [l, t, w, h] = PL[i]; s.style.cssText = `left:${l}%;top:${t}%;width:${w}%;height:${h}%`; if (q) { const c = el('div', 'pc'), im = el('div', 'im'); if (V.fresh !== i) c.style.animation = 'none'; im.style.backgroundImage = `url(img/wish${q.w}.webp?v=1)`; c.append(im, el('b', '', W.vision.wishes[q.w][0]), el('i', '', W.vision.who[q.a])); s.append(el('div', 'pin'), c); } B.append(s); });
     delete V.fresh; const me = el('div'); me.id = 'me'; me.style.cssText = `left:${ME[0]}%;top:${ME[1]}%;width:${ME[2]}%;height:${ME[3]}%`; me.append(el('div', 'pin')); me.setAttribute('role', 'img'); me.setAttribute('aria-label', 'נויה שנקר'); me.addEventListener('pointerdown', (e) => { e.preventDefault(); const x = e.clientX, y = e.clientY, id = e.pointerId, mv = (m) => { if (m.pointerId === id && Math.hypot(m.clientX - x, m.clientY - y) > 8) { off(); me.classList.remove('shake'); void me.offsetWidth; me.classList.add('shake'); } }, off = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); }; addEventListener('pointermove', mv); addEventListener('pointerup', off); addEventListener('pointercancel', off); }); B.append(me); P.append(B);
-    if (V.done) { const v = el('div'); v.id = 'vend'; const note = el('div', 'note'); note.append(el('div', '', V.done), el('div', 'sig', 'נויה')); const r = el('div', 'r'); r.append(btn('gold', W.buttons.share, () => N.ask('share', () => N.share(visionCard(), 'noya-vision.png'))), btn('line', W.buttons.vision_again, wipe)); v.append(note, r); P.append(v); }
-    else if (full()) { const v = el('div'); v.id = 'vend'; v.append(btn('gold', W.vision.done_button, () => { V.done = W.vision.done[Math.random() * W.vision.done.length | 0]; saveV(); vision(); })); P.append(v); }
+    if (V.done) { const v = el('div'); v.id = 'vend'; const note = el('div', 'note'); note.append(el('div', '', V.done), el('div', 'sig', 'נויה')); const r = el('div', 'r'); r.append(btn('gold', W.buttons.share, () => N.ask('share', () => { act('vision-share'); N.share(visionCard(), 'noya-vision.png'); })), btn('line', W.buttons.vision_again, wipe)); v.append(note, r); P.append(v); }
+    else if (full()) { const v = el('div'); v.id = 'vend'; v.append(btn('gold', W.vision.done_button, () => { act('vision-done'); V.done = W.vision.done[Math.random() * W.vision.done.length | 0]; saveV(); vision(); })); P.append(v); }
     else { const T = el('div'); T.id = 'tray'; W.vision.wishes.forEach((w, i) => { if (V.s.some((q) => q && q.w === i)) return; const b = el('button', 'w'), im = el('div', 'im'); b.type = 'button'; b.dataset.w = i; im.style.backgroundImage = `url(img/wish${i}.webp?v=1)`; b.append(im, el('b', '', w[0])); drag(b, i); T.append(b); }); P.append(T); T.scrollLeft = scrollAt; T.onscroll = () => (scrollAt = T.scrollLeft); }
   }
   let scrollAt = 0;
@@ -66,11 +67,11 @@ const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (
   function ask(w, i) {
     if (i < 0 || V.s[i] || document.querySelector('.ov')) return; const o = el('div', 'ov'), box = el('div'); box.append(el('p', '', W.vision.ask));
     const pool = W.vision.who.map((_, k) => k).sort(() => Math.random() - .5).slice(0, 4);
-    pool.forEach((a) => box.append(btn('', W.vision.who[a], () => { let k; do k = Math.random() * W.vision.who_replies.length | 0; while (k === lastReply); lastReply = k; box.textContent = ''; box.append(el('p', 'rep', W.vision.who_replies[k])); let fin = false; const go = () => { if (fin) return; fin = true; o.remove(); V.s[i] = { w, a }; saveV(); V.fresh = i; vision(); }; setTimeout(() => (o.onclick = go), 350); setTimeout(go, 2200); })));
+    pool.forEach((a) => box.append(btn('', W.vision.who[a], () => { let k; do k = Math.random() * W.vision.who_replies.length | 0; while (k === lastReply); lastReply = k; box.textContent = ''; box.append(el('p', 'rep', W.vision.who_replies[k])); let fin = false; const go = () => { if (fin) return; fin = true; o.remove(); V.s[i] = { w, a }; saveV(); act('wish'); V.fresh = i; vision(); }; setTimeout(() => (o.onclick = go), 350); setTimeout(go, 2200); })));
     o.append(box); $('app').append(o);
   }
   // a new board asks first: the place the wishes took is not given back
-  function wipe() { if (document.querySelector('.ov')) return; const o = el('div', 'ov'), box = el('div'); box.append(el('p', '', 'להתחיל לוח חדש? הלוח הזה יימחק.'), btn('', 'לוח חדש', () => { o.remove(); V = blank(); saveV(); vision(); }), btn('', 'להשאיר', () => o.remove())); o.append(box); $('app').append(o); }
+  function wipe() { if (document.querySelector('.ov')) return; const o = el('div', 'ov'), box = el('div'); box.append(el('p', '', 'להתחיל לוח חדש? הלוח הזה יימחק.'), btn('', 'לוח חדש', () => { act('vision-new'); o.remove(); V = blank(); saveV(); vision(); }), btn('', 'להשאיר', () => o.remove())); o.append(box); $('app').append(o); }
   function visionCard() {
     const [c, x] = sheet(), bx = 70, by = 50, bw = 940, bh = 930, I = loaded.board; if (I) { const s = 46, d = 46, sx = [0, s, I.width - s], sw = [s, I.width - 2 * s, s], dx = [bx, bx + d, bx + bw - d], dw = [d, bw - 2 * d, d], sy = [0, s, I.height - s], sh = [s, I.height - 2 * s, s], dy = [by, by + d, by + bh - d], dh = [d, bh - 2 * d, d]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) x.drawImage(I, sx[i], sy[j], sw[i], sh[j], dx[i], dy[j], dw[i] + 1, dh[j] + 1); }
     const ix = bx + 40, iy = by + 40, iw = bw - 80, ih = bh - 80, cover = (im, X, Y, Wd, Hd, top) => { if (!im) return; const k = Math.max(Wd / im.width, Hd / im.height), w = Wd / k, h = Hd / k; x.drawImage(im, (im.width - w) / 2, top ? 0 : (im.height - h) / 2, w, h, X, Y, Wd, Hd); }, pin = (X, Y) => loaded.pin && x.drawImage(loaded.pin, X - 20, Y - 20, 40, 40);
@@ -80,7 +81,7 @@ const unmark = () => { try { sessionStorage.removeItem('hanoya:from'); } catch (
   }
 
   // ---- tabs (the address keeps the tab, so back and refresh work)
-  const nav = document.querySelector('nav'); W.tabs.forEach((t, i) => { const b = btn('', '', () => { if (cur() !== i) location.hash = TABS[i]; }), im = el('img'); im.src = `img/tab${i}.webp?v=1`; im.alt = ''; b.append(im, el('span', '', t)); nav.append(b); });
+  const nav = document.querySelector('nav'); W.tabs.forEach((t, i) => { const b = btn('', '', () => { if (cur() !== i) { act('tab-' + TABS[i]); location.hash = TABS[i]; } }), im = el('img'); im.src = `img/tab${i}.webp?v=1`; im.alt = ''; b.append(im, el('span', '', t)); nav.append(b); });
   const cur = () => Math.max(0, TABS.indexOf(location.hash.slice(1)));
   function show() { const i = cur(); document.querySelectorAll('.ov').forEach((o) => o.remove()); TABS.forEach((t, k) => ($(t).hidden = k !== i)); [...nav.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-current', k === i ? 'page' : 'false'); }); if (i === 1) { vision(); W.vision.wishes.forEach((_, k) => keep('w' + k, `img/wish${k}.webp?v=1`)); keep('board', 'img/board.webp?v=1'); keep('noya', 'img/noya.webp?v=1'); keep('pin', 'img/pin.webp?v=1'); } if (i === 3) insights(); $(TABS[i]).scrollTop = 0; }
   addEventListener('hashchange', show); addEventListener('pageshow', (e) => { if (e.persisted) show(); });
