@@ -110,7 +110,17 @@
       },
       {
         "source": "/contract/*",
-        "destination": "/contract/index.html"
+        "function": {
+          "functionId": "verseContract",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/contract/*/share.jpg",
+        "function": {
+          "functionId": "verseContract",
+          "region": "europe-west1"
+        }
       },
       {
         "source": "/greeting/*/**",

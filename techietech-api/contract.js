@@ -22,6 +22,8 @@ const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const same = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); };
 const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
+// the words of the mails are part of the text he approves (doc.mails); {code} {name} {role} are filled here
+const words = (c, k, v = {}) => { const m = (JSON.parse(c.docJson).mails || {})[k] || {}; const f = (t) => String(t || '').replace(/\{(\w+)\}/g, (x, n) => v[n] ?? x); return { subject: f(m.subject), title: f(m.title), text: f(m.text), button: f(m.button) }; };
 class Stop extends Error { constructor(code, status = 400) { super(code); this.status = status; } }
 
 // the fingerprint of exactly what the signer sees
@@ -47,6 +49,7 @@ ${big ? `<div style="font-size:42px;font-weight:900;letter-spacing:10px;color:#f
 ${href ? `<a href="${e(href)}" style="display:inline-block;margin-top:24px;background:#ff6a1f;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:15px 34px;border-radius:99px">${e(button)}</a>` : ''}
 <div style="font-size:12px;color:#8a827c;margin-top:30px">שלומיוורס</div></div></body></html>` };
 }
+const letter = (c, k, v, href, big) => { const w = words(c, k, v); return mailOf(w.subject, w.title, w.text, w.button, href, big); };
 const myEmail = async () => (await admin.auth().getUser(HIM)).email;
 const send = (to, kind, m, fromName = 'שלומיוורס') => mailer.deliver({ to, kind, m, fromName });
 
@@ -61,7 +64,7 @@ const img = async (id, who, s) => { try { const [b] = await bucket().file(`contr
 async function view(id, c) {
   const one = async (who, s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', companyId: s.companyId || '', address: s.address || '', email: s.email || '', at: ms(s.at), img: await img(id, who, s) } : null);
   const [client, owner] = await Promise.all([one('client', c.client), one('owner', c.owner)]);
-  return { id, status: c.status, version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson), client, owner,
+  return { id, status: c.status, version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson), logo: c.logo || null, client, owner,
     people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })) };
 }
 
@@ -86,7 +89,7 @@ async function code(b, req) {
   const n = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
   await codeRef(ref, email).set({ h: sha(`${b.id}|${email}|${n}`), tries: 0, exp: Timestamp.fromMillis(Date.now() + 10 * 60e3) });
   if (process.env.CONTRACT_DRY) { console.log('CODE', n); return { ok: true }; }
-  if (!(await send(email, 'contract-code', mailOf(`${n} - הקוד לחתימה על ההסכם`, 'הקוד לחתימה', `הקוד לאימות המייל בהסכם של ${c.brand} והשלומיוורס. בתוקף 10 דקות.`, '', '', n)))) throw new Stop('mail', 502);
+  if (!(await send(email, 'contract-code', letter(c, 'code', { code: n }, '', n)))) throw new Stop('mail', 502);
   return { ok: true };
 }
 
@@ -133,7 +136,7 @@ async function sign(b, req) {
   await bucket().file(`contracts/${b.id}/text-v${c.version}.json`).save(JSON.stringify({ version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson) }), { contentType: 'application/json', resumable: false });
   const l = links(b.id);
   if (!process.env.CONTRACT_DRY) await Promise.all([
-    send(s.email, 'contract-signed', mailOf(`החתימה התקבלה: ${c.brand} × שלומיוורס`, 'החתימה שלכם התקבלה', 'ההסכם מחכה עכשיו לחתימה שלי. ברגע שאחתום, יגיע לכאן הלינק לעותק החתום.', 'להסכם', l.page)),
+    send(s.email, 'contract-signed', letter(c, 'signed', {}, l.page)),
     myEmail().then((to) => send(to, 'contract-signed', mailOf(`${c.brand} חתמו על ההסכם`, `${c.brand} חתמו`, `${s.name}, ${s.role}. ההסכם מחכה לחתימה שלך.`, 'לחתום', l.mine))),
     c.test ? null : telegram(`${c.brand} חתמו על ההסכם (${s.name}, ${s.role}). מחכה לחתימה שלך:\n${l.mine}`),
   ]).catch((e) => console.error('contract mails', e.message));
@@ -160,15 +163,42 @@ async function countersign(b, req) {
   if (!ok) throw new Stop('closed', 409);
   const l = links(b.id);
   if (!process.env.CONTRACT_DRY) {
-    const mail = mailOf(`ההסכם נחתם: ${c.brand} × שלומיוורס`, 'שנינו חתמנו', 'ההסכם החתום נמצא בלינק. אפשר גם לשמור אותו שם כ-PDF.', 'להסכם החתום', l.page);
+    const mail = letter(c, 'done', {}, l.page);
     await Promise.all([send(c.client.email, 'contract-done', mail), myEmail().then((to) => send(to, 'contract-done', mail))]).catch((e) => console.error('contract mails', e.message));
   }
   return view(b.id, (await ref.get()).data());
 }
 
+// GET /contract/<id>: the page, with this agreement's own link preview (WhatsApp); /contract/<id>/share.jpg = its picture (both
+// logos, made by contract.cjs, in the private bucket). Only the names show there, never the text or the price.
+let page = { t: 0, html: '' };
+async function pageOf(req, res) {
+  const [, , id = '', file = ''] = req.path.split('/');
+  const d = idOk(id) ? await db().collection('contracts').doc(id).get() : null, c = d && d.exists && !d.data().off ? d.data() : null;
+  if (!c && await guard.limit(`contract:miss:${guard.ip(req)}`, 60, guard.HOUR)) return res.status(429).send('');
+  if (file) {
+    if (file !== 'share.jpg' || !c) return res.status(404).send('');
+    const [b] = await bucket().file(`contracts/${id}/share.jpg`).download().catch(() => [null]);
+    if (!b) return res.redirect(302, `${SITE}/contract/img/share.jpg`);
+    res.set('Content-Type', 'image/jpeg'); res.set('Cache-Control', 'public, max-age=600');
+    return res.send(b);
+  }
+  if (Date.now() - page.t > 60e3) { const r = await fetch(`${SITE}/contract/index.html`); if (!r.ok) throw new Error('page ' + r.status); page = { t: Date.now(), html: await r.text() }; }
+  let html = page.html;
+  if (c) {
+    const p = JSON.parse(c.docJson).preview || {}, e = guard.esc, set = (re, v) => { html = html.replace(re, (m, a, z) => a + e(v) + z); };
+    set(/(<title>)[^<]*(<\/title>)/, p.title); set(/(<meta property="og:title" content=")[^"]*(")/, p.title);
+    set(/(<meta name="description" content=")[^"]*(")/, p.text); set(/(<meta property="og:description" content=")[^"]*(")/, p.text);
+    set(/(<meta property="og:image" content=")[^"]*(")/, `${SITE}/contract/${id}/share.jpg?v=${c.shareV || 1}`);
+  }
+  res.set('Content-Type', 'text/html; charset=utf-8'); res.set('Cache-Control', 'no-cache');
+  return res.status(c ? 200 : 404).send(html);
+}
+
 const OPS = { get, code, sign, countersign };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
+  if (req.method === 'GET' && /^\/contract\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const b = req.body && typeof req.body === 'object' ? req.body : {};
   try {
