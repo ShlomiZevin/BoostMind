@@ -1,10 +1,10 @@
-// Agreements signed online (his ask, 2026-11-30): https://shlomiverse.com/contract/<id> - a page only for whoever has its link.
+// Agreements signed online (his ask, 2026-11-30): https://shlomiverse.com/contract/<id> - a simple address per brand
+// (/contract/midrag - his call 2026-11-30: "a simple URL, no thousand securities, it is someone I talk to on WhatsApp").
 // The text and the price live in Firestore `contracts/<id>` (no client rule = nobody reads it but this function) - never in git,
 // the repo is public. A session writes it with contract.cjs (the private boostart repo); he decides when it opens for signing.
-//   draft -> open -> signed (the brand) -> done (him too). A draft shows only with its preview key, and nobody can sign it.
+//   draft -> open -> signed (the brand) -> done (him too). A draft shows with a "draft" bar, and nobody can sign it.
 // What was signed can't change: the text's fingerprint is checked at signing and the exact text is kept beside the signature.
-// The brand's signer proves their email with a 6-digit code (any company address - the verse's own email sign-in takes only the
-// big providers); his own signature needs his Google account.
+// No code by mail and no sign-in for the brand (his call); his own signature needs his Google account.
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
@@ -17,12 +17,12 @@ const db = () => admin.firestore();
 const bucket = () => admin.storage().bucket('shlomiverse-private');
 const SITE = 'https://shlomiverse.com';
 const HIM = 'rJLlCV393shl7njhzWZmoaE15Yp2';   // his account
-const idOk = (s) => /^[A-Za-z0-9]{14}$/.test(String(s || ''));
+const idOk = (s) => /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(s || ''));
 const EMAIL = /^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}$/;
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const same = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); };
 const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
-// the words of the mails are part of the text he approves (doc.mails); {code} {name} {role} are filled here
+// the words of the mails are part of the text he approves (doc.mails)
 const words = (c, k, v = {}) => { const m = (JSON.parse(c.docJson).mails || {})[k] || {}; const f = (t) => String(t || '').replace(/\{(\w+)\}/g, (x, n) => v[n] ?? x); return { subject: f(m.subject), title: f(m.title), text: f(m.text), button: f(m.button) }; };
 class Stop extends Error { constructor(code, status = 400) { super(code); this.status = status; } }
 
@@ -70,27 +70,11 @@ async function view(id, c) {
 
 async function get(b, req) {
   const { ref, c } = await load(b.id);
-  if (c.status === 'draft' && !same(b.key, c.previewKey)) throw new Stop('missing', 404);
   if (c.status === 'open' && !b.mine && !c.seenAt) {
     const first = await db().runTransaction(async (t) => { const d = (await t.get(ref)).data(); if (d.seenAt) return false; t.update(ref, { seenAt: FieldValue.serverTimestamp() }); return true; });
     if (first && !c.test) await telegram(`ההסכם עם ${c.brand} נפתח בפעם הראשונה.`);
   }
   return view(b.id, c);
-}
-
-// the signer's email, proved by a code: 10 minutes, 5 tries, only its hash is kept
-const codeRef = (ref, email) => ref.collection('codes').doc(sha(email).slice(0, 40));
-async function code(b, req) {
-  const { ref, c } = await load(b.id);
-  if (c.status !== 'open') throw new Stop('closed', 409);
-  const email = guard.text(b.email, 254).toLowerCase();
-  if (!EMAIL.test(email)) throw new Stop('email');
-  if (await guard.limit(`contract:code:${b.id}`, 25, guard.DAY) || await guard.limit(`contract:email:${email}`, 5, guard.HOUR) || await guard.limit(`contract:ip:${guard.ip(req)}`, 12, guard.HOUR)) throw new Stop('slow', 429);
-  const n = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-  await codeRef(ref, email).set({ h: sha(`${b.id}|${email}|${n}`), tries: 0, exp: Timestamp.fromMillis(Date.now() + 10 * 60e3) });
-  if (process.env.CONTRACT_DRY) { console.log('CODE', n); return { ok: true }; }
-  if (!(await send(email, 'contract-code', letter(c, 'code', { code: n }, '', n)))) throw new Stop('mail', 502);
-  return { ok: true };
 }
 
 const keep = (id, who, sig) => bucket().file(`contracts/${id}/${who}-${sha(sig)}.png`).save(sig, { contentType: 'image/png', resumable: false });
@@ -117,18 +101,13 @@ async function sign(b, req) {
   if (!EMAIL.test(s.email)) throw new Stop('email');
   if (!EMAIL.test(s.invoiceEmail)) throw new Stop('invoiceEmail');
   if (b.consent !== true) throw new Stop('consent');
-  const who = people(b.people), sig = png(b.signature), n = String(b.code || '').replace(/\D/g, '');
-  if (n.length !== 6) throw new Stop('code');
+  const who = people(b.people), sig = png(b.signature);
   if (await guard.limit(`contract:sign:${guard.ip(req)}`, 30, guard.HOUR)) throw new Stop('slow', 429);
   await keep(b.id, 'client', sig);
   const r = await db().runTransaction(async (t) => {
-    const [d, k] = [await t.get(ref), await t.get(codeRef(ref, s.email))];
-    const x = d.data();
+    const x = (await t.get(ref)).data();
     if (x.status !== 'open') return 'closed';
     if (!same(b.print, printOf(x))) return 'changed';   // the text moved while they were reading
-    if (!k.exists || k.data().exp.toMillis() < Date.now() || k.data().tries >= 5) return 'code_old';
-    if (!same(k.data().h, sha(`${b.id}|${s.email}|${n}`))) { t.update(k.ref, { tries: FieldValue.increment(1) }); return 'code'; }
-    t.delete(k.ref);
     t.update(ref, { status: 'signed', people: who, client: { ...s, at: Timestamp.now(), ip: guard.ip(req), ua: guard.text(req.get('user-agent'), 300), print: printOf(x), sig: sha(sig), consent: true } });
     return 'ok';
   });
@@ -195,7 +174,7 @@ async function pageOf(req, res) {
   return res.status(c ? 200 : 404).send(html);
 }
 
-const OPS = { get, code, sign, countersign };
+const OPS = { get, sign, countersign };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'GET' && /^\/contract\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }
@@ -207,7 +186,7 @@ async function handler(req, res) {
     return res.json(await op(b, req));
   } catch (e) {
     if (!(e instanceof Stop)) console.error('verseContract', e);
-    // ids are 14 random characters; an address that keeps asking for agreements that don't exist is slowed down
+    // an address that keeps asking for agreements that don't exist is slowed down
     if (e.status === 404 && await guard.limit(`contract:miss:${guard.ip(req)}`, 30, guard.HOUR)) return res.status(429).json({ error: 'slow' });
     return res.status(e.status || 500).json({ error: e instanceof Stop ? e.message : 'server' });
   }

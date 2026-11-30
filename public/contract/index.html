@@ -105,11 +105,7 @@ h2{font-weight:900;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em;margin
 .per .ph label{display:flex;gap:9px;align-items:center;cursor:pointer;min-height:44px;color:var(--ink);font-size:1.06rem}
 .fm input[type=radio]{accent-color:var(--acc);width:22px;height:22px;flex:none;margin:0}
 .add{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:50px;line-height:48px;border-radius:99px;font-weight:800;padding:0 26px;border:1.5px solid var(--acc);color:var(--acc)}
-.add:focus-visible,.cd button:focus-visible,.pad button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.cd{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
-.cd button{all:unset;box-sizing:border-box;cursor:pointer;height:52px;line-height:49px;padding:0 15px;border-radius:12px;font-weight:800;text-align:center;color:var(--acc);border:1.5px solid var(--acc);white-space:nowrap}
-.cd button[disabled]{opacity:.6;cursor:default}
-.hint{color:var(--dim);line-height:1.4;margin-top:6px}
+.add:focus-visible,.pad button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .pad{position:relative;border-radius:16px;background:#fff;border:1.5px solid #cdbfb0;height:200px;overflow:hidden;margin-top:5px}
 .pad.bad{border-color:#c62020}
 .pad::before{content:"";position:absolute;inset:auto 24px 48px;height:1.5px;background:#cdbfb0}
@@ -173,8 +169,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // a sum or a "14-day" number never breaks in two
 const T = (s) => esc(s).replace(/\d[\d,]*\s?₪( \+ מע״מ)?|ה-AI|ב-AI|\+ מע״מ|מ-\d+ ימים/g, (m) => `<span class="num">${m}</span>`);
 const ic = (n) => `<svg viewBox="0 0 24 24"><use href="#${n}"/></svg>`;
-const id = (location.pathname.match(/\/contract\/([A-Za-z0-9]{14})/) || [])[1];
-const key = (location.hash.match(/k=([A-Za-z0-9]+)/) || [])[1] || '';
+const id = (location.pathname.toLowerCase().match(/^\/contract\/([a-z0-9][a-z0-9-]{1,40})\/?$/) || [])[1];
 const mine = location.hash === '#shlomi';
 let C = null, token = '';
 async function api(op, data = {}) {
@@ -189,7 +184,7 @@ const SHOW = {   // what the links look like, small
   lock: `<div class="lock noprint">${ic('lk')}התסריט ננעל</div>`,
   video: `<div class="ui noprint" aria-hidden="true"><div class="vd"><div class="im"></div><div class="cs"><div class="cmt"><b>אתם</b> <u>0:42</u><br>הכתובית פה יורדת מהר מדי</div><div class="cmt me"><b>שלומי:</b> נשארת עוד שנייה. <span class="ok">${ic('v')}טופל</span></div></div></div><div class="tl"><i style="left:24%"></i><i style="left:40%"></i><i style="left:71%"></i></div></div>`,
 };
-const sigCard = (title, s, wait) => `<div${s ? '' : ' class="no"'}><div class="im">${s ? (s.img ? `<img src="${s.img}" alt="חתימה">` : '') : esc(wait)}</div><h3>${esc(title)}</h3>${s ? `<p><b>${esc(s.name)}</b>${s.role ? `, ${esc(s.role)}` : ''}${s.company ? `<br>${esc(s.company)}` : ''}${s.companyId ? `<br>${s.company ? 'ח.פ / ע.מ' : 'עוסק'} <bdi>${esc(s.companyId)}</bdi>` : ''}${s.address ? `<br>${esc(s.address)}` : ''}</p><small>נחתם ב-${esc(when(s.at))}${s.email ? `<br>המייל אומת: <bdi>${esc(s.email)}</bdi>` : ''}</small>` : '<small>עוד לא נחתם</small>'}</div>`;
+const sigCard = (title, s, wait) => `<div${s ? '' : ' class="no"'}><div class="im">${s ? (s.img ? `<img src="${s.img}" alt="חתימה">` : '') : esc(wait)}</div><h3>${esc(title)}</h3>${s ? `<p><b>${esc(s.name)}</b>${s.role ? `, ${esc(s.role)}` : ''}${s.company ? `<br>${esc(s.company)}` : ''}${s.companyId ? `<br>${s.company ? 'ח.פ / ע.מ' : 'עוסק'} <bdi>${esc(s.companyId)}</bdi>` : ''}${s.address ? `<br>${esc(s.address)}` : ''}</p><small>נחתם ב-${esc(when(s.at))}${s.email ? `<br><bdi>${esc(s.email)}</bdi>` : ''}</small>` : '<small>עוד לא נחתם</small>'}</div>`;
 
 // the stamp on an agreement both sides signed
 const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="48" stroke-width="1.2"/><circle cx="60" cy="60" r="29" stroke-width="2.4"/><g transform="rotate(-14 60 60)"><rect x="-2" y="43" width="124" height="34" fill="#fffaf3" stroke="none"/><path d="M4 43h112M4 77h112" stroke-width="2"/><text x="60" y="70" text-anchor="middle">נחתם</text></g></svg>`;
@@ -228,9 +223,8 @@ function form(d) {
 <section id="sign"><h2>${esc(d.sign.title)}</h2><p class="sub">${T(d.sign.text)}</p>
 <div class="fm"><label>שם החברה<input name="company" autocomplete="organization" maxlength="120"></label><label>ח.פ / ע.מ<input name="companyId" inputmode="numeric" maxlength="12"></label>
 <label>שם החותם<input name="name" autocomplete="name" maxlength="80"></label><label>תפקיד<input name="role" autocomplete="organization-title" maxlength="80"></label>
+<label>מייל של איש הקשר<input name="email" type="email" autocomplete="email" maxlength="254"></label>
 <label>מייל לחשבוניות<input name="invoiceEmail" type="email" maxlength="254"></label>
-<div><div class="cd"><label>המייל של החותם<input name="email" type="email" autocomplete="email" maxlength="254"></label><button type="button" id="gc">לקבל קוד</button></div><p class="hint" id="gh">נשלח קוד בן 6 ספרות כדי לאמת את החותם.</p></div>
-<label>הקוד מהמייל<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
 <div><label>חתימה</label>${padHtml}</div>
 <label class="ck"><input type="checkbox" name="consent"><span>${T(d.sign.consent)}</span></label>
 <button class="btn" type="submit"${C.status === 'draft' ? ' disabled' : ''}>${esc(C.status === 'draft' ? 'טיוטה, עוד אי אפשר לחתום' : d.sign.button)}</button><p class="er" role="alert"></p></div></section></form>`;
@@ -263,13 +257,13 @@ function pad(box) {
   const len = () => strokes.reduce((n, s) => n + s.reduce((m, p, i) => m + (i ? Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : 0), 0), 0);
   return { ok: () => len() > 60, png: () => { draw(); return cv.toDataURL('image/png'); } };
 }
-const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל הזה לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'צריך שם ומייל לכל מי שמעיר, ומאשר סופי אחד.', code: 'הקוד לא נכון. אפשר לנסות שוב.', code_old: 'הקוד כבר לא בתוקף. בקשו קוד חדש.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', mail: 'המייל לא יצא. נסו שוב.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
+const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'צריך שם ומייל לכל מי שמעיר, ומאשר סופי אחד.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
 const mailOk = (s) => /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(s.trim());
 function wireForm() {
   const f = $('#sgn'), v = (n) => f.elements[n].value.trim(), er = $('.er', f), p = pad($('.pad', f));
   const bad = (n, code) => { const e = n && f.elements[n]; if (e && e.classList) { e.classList.add('bad'); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } er.textContent = ERR[code] || ERR.server; };
   f.addEventListener('input', (e) => { e.target.classList.remove('bad'); er.textContent = ''; save(); });
-  // half a form isn't lost when the page reloads (this browser only; never the code or the signature)
+  // half a form isn't lost when the page reloads (this browser only; never the signature)
   const K = 'contract-' + id, fields = ['company', 'companyId', 'name', 'role', 'email', 'invoiceEmail', 'pn0', 'pe0', 'pn1', 'pe1', 'pn2', 'pe2'];
   const save = () => { try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(fields.map((n) => [n, f.elements[n].value])))); } catch {} };
   try { const o = JSON.parse(localStorage.getItem(K) || '{}'); for (const n of fields) if (o[n]) f.elements[n].value = o[n]; } catch {}
@@ -277,30 +271,21 @@ function wireForm() {
   per.forEach((b, i) => { if (i && (v('pn' + i) || v('pe' + i))) b.hidden = false; });
   const more = () => { add.hidden = per.every((b) => !b.hidden); }; more();
   add.onclick = () => { const b = per.find((x) => x.hidden); if (b) { b.hidden = false; $('input[name^=pn]', b).focus(); } more(); };
-  const gc = $('#gc'), gh = $('#gh');
-  gc.onclick = async () => {
-    if (!mailOk(v('email'))) return bad('email', 'email');
-    if (C.status === 'draft') { er.textContent = 'זאת טיוטה, לא נשלחים ממנה קודים.'; return; }
-    gc.disabled = true; er.textContent = '';
-    try { await api('code', { email: v('email') }); gh.textContent = `שלחנו קוד אל ${v('email')}. הוא בתוקף 10 דקות.`; f.elements.code.focus(); let s = 30; const tick = () => { gc.textContent = s ? `שוב בעוד ${s}` : 'לשלוח שוב'; gc.disabled = !!s; if (s--) setTimeout(tick, 1000); }; tick(); }
-    catch (e) { gc.disabled = false; bad('email', e.message); }
-  };
   f.onsubmit = async (e) => {
     e.preventDefault();
     const ppl = [0, 1, 2].filter((i) => !per[i].hidden && (v('pn' + i) || v('pe' + i) || !i)).map((i) => ({ i, name: v('pn' + i), email: v('pe' + i), final: f.elements.final.value === String(i) }));
     for (const q of ppl) { if (q.name.length < 2) return bad('pn' + q.i, 'people'); if (!mailOk(q.email)) return bad('pe' + q.i, 'people'); }
     if (ppl.filter((q) => q.final).length !== 1) return bad('pn0', 'people');
     for (const n of ['company', 'companyId', 'name', 'role']) if (n === 'companyId' ? !/^\d{8,9}$/.test(v(n).replace(/\D/g, '')) : v(n).length < 2) return bad(n, n);
-    for (const n of ['invoiceEmail', 'email']) if (!mailOk(v(n))) return bad(n, n);
-    if (!/^\d{6}$/.test(v('code'))) return bad('code', 'code');
+    for (const n of ['email', 'invoiceEmail']) if (!mailOk(v(n))) return bad(n, n);
     if (!p.ok()) { $('.pad', f).classList.add('bad'); $('.pad', f).scrollIntoView({ block: 'center', behavior: 'smooth' }); return void (er.textContent = ERR.signature); }
     if (!f.elements.consent.checked) return void (er.textContent = ERR.consent);
     const btn = $('.btn', f), was = btn.textContent; btn.disabled = true; btn.textContent = 'רגע...';
     try {
-      C = await api('sign', { print: C.print, people: ppl, company: v('company'), companyId: v('companyId'), name: v('name'), role: v('role'), email: v('email'), invoiceEmail: v('invoiceEmail'), code: v('code'), consent: true, signature: p.png() });
+      C = await api('sign', { print: C.print, people: ppl, company: v('company'), companyId: v('companyId'), name: v('name'), role: v('role'), email: v('email'), invoiceEmail: v('invoiceEmail'), consent: true, signature: p.png() });
       try { localStorage.removeItem(K); } catch {}
       render(); $('#sigs').scrollIntoView();
-    } catch (x) { btn.disabled = false; btn.textContent = was; bad(f.elements[x.message] && f.elements[x.message].tagName ? x.message : x.message === 'code_old' ? 'code' : '', x.message); }
+    } catch (x) { btn.disabled = false; btn.textContent = was; bad(f.elements[x.message] && f.elements[x.message].tagName ? x.message : '', x.message); }
   };
 }
 function wireMine() {
@@ -324,7 +309,7 @@ function wireMine() {
   const say = (t, s) => { $('#msg').innerHTML = `<img src="/collab/img/logo.png" width="130" alt="שלומיוורס"><b>${t}</b><p>${s}</p>`; };
   if (!id) return say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.');
   if (mine) { const s = document.createElement('script'); s.src = '/verse/site-signin.js'; document.head.append(s); }
-  try { C = await api('get', { key, mine }); render(); } catch (e) { e.message === 'missing' ? say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.') : (console.error(e), say('משהו השתבש', 'נסו לרענן את הדף.')); }
+  try { C = await api('get', { mine }); render(); } catch (e) { e.message === 'missing' ? say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.') : (console.error(e), say('משהו השתבש', 'נסו לרענן את הדף.')); }
 })();
 </script>
 </body>
