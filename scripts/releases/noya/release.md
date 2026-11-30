@@ -53,3 +53,9 @@ Round 2 ("perfect", 3 small notes done): banner = "אני רציני. הסיומ
 Export (2026-11-30): the first one had the interviewer slow and cut (a Studio bug: the export ignores item.pace) - baked, exported again, each line checked in the file, mailed to him. zugiyut-1 is live with the same bug (4 lines slow). The Studio fix = its own session, his word.
 
 **His decisions (2026-11-30):** zugiyut-1 stays as it is ("a great success"); **zugiyut-2 is NOT to be published yet** - nothing goes out until he says so; the pace bug went to the Studio session ("Studio Dialoug") to fix, I tell him when it is fixed.
+
+## zugiyut-2 - LIVE 2026-11-30, 14:30 (his word: "Both are good. So you can publish them")
+Verse https://shlomiverse.com/v/zugiyut-2 (full, drop 78.97 s) - IG https://www.instagram.com/reel/DgXYa3mqNQp/ - YouTube https://youtube.com/shorts/9GboJa62haE -
+X https://x.com/ShlomiZevin/status/2127375918033141991 - TikTok in his Inbox - Facebook: he shares by hand. The exact files he approved (sha1 full 5e1ebc31, socials b05c87e2; copies in _assets/zugiyut/z2/approved).
+Checked signed out on a phone before the socials: home's first screen shows it (the live strip), /videos opens on it, the signal drops after "מה היא אמרה לי".
+The pace bug: fixed by Studio Dialoug, commit 99915737 (naomi-1 / naomi-1-tight have one paced sound exported before the fix).
