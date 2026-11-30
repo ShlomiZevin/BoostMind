@@ -51,13 +51,18 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 .ld b{color:#fff;display:block;font-weight:900;font-size:1.7rem;line-height:1.2;margin-bottom:12px}
 .ld p{font-size:1.16rem;line-height:1.55;color:rgba(255,255,255,.84);text-wrap:balance}
 .ld .key{font-weight:800;color:#fff;font-size:1.24rem;line-height:1.4;margin-top:18px}
-/* the quotes: each one inside the logo's ring */
-.q{display:grid;gap:22px;max-width:520px;margin:0 auto}
-.q div{position:relative;display:grid;place-items:center;min-height:214px;padding:30px 40px 50px}
-.q .rg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,120,30,.9)) drop-shadow(0 0 22px rgba(255,90,10,.55))}
-.q p{position:relative;font-weight:800;font-size:clamp(1.44rem,6.5vw,1.8rem);line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
-.q .qm{position:absolute;width:38px;height:30px;top:-34px;right:-16px;fill:url(#gq);stroke:none;filter:drop-shadow(0 0 10px rgba(255,110,20,.8))}
-.by{color:var(--dim);font-size:1rem;margin-top:30px}
+/* real comments, the size and shape they have in Instagram; the writers' names stay out */
+.cm{list-style:none;max-width:560px;margin:0 auto;padding:4px 16px;text-align:start;border-radius:22px;background:#121013;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.cm li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:start;padding:14px 0}
+.cm li+li{border-top:1px solid rgba(255,255,255,.07)}
+.cm i{width:34px;height:34px;border-radius:50%;background:#2b282d;color:#6f6a72;display:grid;place-items:end center;overflow:hidden}
+.cm i svg{width:26px;height:26px;fill:currentColor;stroke:none}
+.cm em{display:block;height:9px;border-radius:9px;background:#37333a;margin:3px 0 7px}
+.cm p{font-size:1rem;line-height:1.4;font-weight:400;color:#f4f2f4}
+.cm span{display:grid;justify-items:center;gap:2px;min-width:30px;font-size:.8rem;line-height:1;color:rgba(255,255,255,.62);padding-top:4px}
+.cm span svg{width:17px;height:17px;color:#ff3b4e;fill:currentColor;stroke:none}
+.by{color:var(--dim);font-size:.94rem;margin-top:16px}
+.by a{color:#fff;font-weight:700;text-underline-offset:4px}
 /* brands */
 .br{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .br div{height:96px;border-radius:24px;background:#fff;display:grid;place-items:center;padding:14px 18px;box-shadow:0 0 0 1.5px #ff9a52,0 0 22px rgba(255,106,31,.5)}
@@ -153,9 +158,6 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .ld{position:absolute;inset:404px calc(50% - 540px) auto auto;width:400px;padding:0;margin:0}
  .ld b{font-size:1.4rem;margin-bottom:6px}
  .ld p{font-size:1.1rem;text-wrap:pretty}.ld .key{font-size:1.16rem;margin-top:12px}
- .q{grid-template-columns:repeat(3,1fr);max-width:none;gap:22px}
- .q div{min-height:236px;padding:30px 44px 54px}
- .q p{font-size:1.5rem}
  .br{grid-template-columns:repeat(3,1fr);gap:18px}
  .br div{height:124px}
  .res{gap:36px 22px}
@@ -177,12 +179,13 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 
 <main><div class="w">
 <section><h2><span>לא אני אמרתי.</span></h2>
-  <div class="q">
-    <div><svg class="rg" viewBox="0 0 350 204" preserveAspectRatio="none"><path d="M344 60C358 114 264 172 150 187.500C46 201 -5 177 5 144C9 131 22 119 44 108C25 120 13 131 10.500 144C6 172 50 195.500 150 184.500C260 170 353 114 344 60Z" fill="url(#gr)" stroke="none"/></svg><p><svg class="qm" viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg>סוף סוף פרסומת שאני לא רוצה לדלג עליה</p></div>
-    <div><svg class="rg" viewBox="0 0 350 204" preserveAspectRatio="none"><path d="M344 60C358 114 264 172 150 187.500C46 201 -5 177 5 144C9 131 22 119 44 108C25 120 13 131 10.500 144C6 172 50 195.500 150 184.500C260 170 353 114 344 60Z" fill="url(#gr)" stroke="none"/></svg><p><svg class="qm" viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg>לא אכפת לי בכלל שזאת פרסומת, אני סתם רוצה לראות עוד</p></div>
-    <div><svg class="rg" viewBox="0 0 350 204" preserveAspectRatio="none"><path d="M344 60C358 114 264 172 150 187.500C46 201 -5 177 5 144C9 131 22 119 44 108C25 120 13 131 10.500 144C6 172 50 195.500 150 184.500C260 170 353 114 344 60Z" fill="url(#gr)" stroke="none"/></svg><p><svg class="qm" viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg>תמשיכו עם הסדרה הזאת בבקשה, אני מכור</p></div>
-  </div>
-  <p class="by">מתוך התגובות לשיתופי הפעולה</p>
+  <ul class="cm">
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>וואי אני שונאת פרסומות אבל זאת מעולה ואלגנטית</p></div><span><svg><use href="#like"/></svg>33</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>אני מודאג שהבנתי את כל המושגים 😂</p></div><span><svg><use href="#like"/></svg>931</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>הדיוק הטכנולוגי לא נורמלי 😂</p></div><span><svg><use href="#like"/></svg>220</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>תודה לאל שמישהו ליטרלי נותן לך קומפנסיישן על זה</p></div><span><svg><use href="#like"/></svg>36</span></li>
+  </ul>
+  <p class="by">תגובות אמיתיות מאינסטגרם, מהקמפיין של Wolt. <a href="https://www.instagram.com/reel/DW5-43gCG6N/" target="_blank" rel="noopener">לסרטון</a></p>
 </section>
 
 <section><h2><span>כבר נכנסו לשלומיוורס.</span></h2>
@@ -253,11 +256,11 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 <symbol id="mega" viewBox="0 0 24 24"><path d="M4 10v4h3.500l9.500 4.500v-13L7.500 10zM8 14.200l1.300 5.300H12l-1.200-4M20 9.800a3.500 3.500 0 0 1 0 4.400"/></symbol>
 <symbol id="ban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M3 9.500h18M11 13.500h6M13 16.500h4"/></symbol>
 <symbol id="bar" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20V10"/></symbol>
+<symbol id="man" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M2 25c0-6 4.500-9 10-9s10 3 10 9z"/></symbol>
+<symbol id="like" viewBox="0 0 24 24"><path d="M12 20.500S3 15.600 3 9.400A4.800 4.800 0 0 1 12 6.800a4.800 4.800 0 0 1 9 2.600C21 15.600 12 20.500 12 20.500z"/></symbol>
 <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.500S3.500 15.600 3.500 9.400A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500z"/></symbol>
 <symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.6" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.4" d="M7 7l10 10M17 7 7 17"/></symbol>
-<linearGradient id="gr" x1="0" y1=".9" x2="1" y2=".1"><stop offset="0" stop-color="#ffc37a"/><stop offset=".35" stop-color="#ff7a22"/><stop offset=".8" stop-color="#ff6a1f" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1f" stop-opacity=".1"/></linearGradient>
-<linearGradient id="gq" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb45a"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient>
 </defs></svg>
 <script>window.__ck = 1;/* no cookie notice over a business page */</script>
 <script src="/t.js" data-site="collab" defer></script>
