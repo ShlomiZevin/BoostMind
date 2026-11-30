@@ -163,7 +163,7 @@ them below stay as reference for when he asks.
    the bottom 20%. GPT Image makes the whole picture (the resident's nice look, pick the best yourself, check every letter);
    first made: `scripts/releases/noya/end/answer/`, rows by `episodes/zugiyut-2/work/answer3.py`. His next note (2026-11-30): "people don't
    understand it's real and don't know to go check - it must be super clear ... leave it longer": poster 2.8 s, a glitch, then the same poster
-   with a torn-paper banner in his words "אני רציני. הסיומת שם. אל תשאלו." 4.8 s. Printed letters - GPT's Hebrew handwriting comes out wrong. The line before the drop has to make
+   with a torn-paper banner in his words "אני רציני. הסיומת שם." 9.8 s (he cut "אל תשאלו" and asked for 5 more seconds). Printed letters - GPT's Hebrew handwriting comes out wrong. The line before the drop has to make
    the question clear by itself - the voice asking it is never the quietest one.
    **Why it works - every video is a live broadcast** (his framing, 2026-11-18: "each video is like we are
    broadcasting something that happens live now in the verse - that is why our break-connection ending ... makes so

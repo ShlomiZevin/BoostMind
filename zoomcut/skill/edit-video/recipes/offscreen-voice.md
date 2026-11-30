@@ -231,5 +231,5 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   herself: a luxury perfume commercial (`_assets/zugiyut/music/noya-power-1-perfume.mp3`; he turned it UP).
 - **zugiyut-2 (2026-11-30), supersedes part 1's numbers where they differ:** no noise cleaning on Noya (`clean: off`, denoise false - he films with a
   good mic; RNNoise ate an acted whisper "ממש חווה את הכאב" and broke the sound), a very quiet acted line = its own voice piece with gain 2.4; the interviewer
-  ~5 dB under Noya (row volume .36), `pace` 1.85, "wow" never followed by a gap, admiration never sounds like a question; a sentence that runs over two takes
+  ~3-4 dB under Noya (row volume .46 - he raised her twice), `pace` 1.85, "wow" never followed by a gap, admiration never sounds like a question; a sentence that runs over two takes
   finishes in the FIRST take, and the interviewer's wait comes from the next one. A music file that fades out at its end = silence at the repeat: loop inside it.
