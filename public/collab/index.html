@@ -77,6 +77,27 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 .dome::before{content:"";position:absolute;z-index:-1;top:0;left:50%;width:var(--w);height:calc(var(--w)*.6667);margin-left:calc(var(--w)/-2);background:url(/collab/img/planet.webp?v=1) 0 0/100% 100%;-webkit-mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 14%,#000 68%,transparent 94%);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 14%,#000 68%,transparent 94%);mask-composite:intersect;pointer-events:none}
 .big{font-weight:900;font-size:clamp(4.4rem,22vw,7.4rem);line-height:1;letter-spacing:-.03em;direction:ltr;background:linear-gradient(#ffb04d,#ff5f0f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dome .t2{font-weight:700;font-size:1.26rem;line-height:1.4;margin-top:10px}
+/* the Wolt series: three full videos, they open over the page */
+.ser{font-weight:500;font-size:1.16rem;line-height:1.45;color:rgba(255,255,255,.86);margin:-12px 0 26px;text-wrap:balance}
+.ep{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.ep button{all:unset;display:block;cursor:pointer;min-width:0;text-align:center;-webkit-tap-highlight-color:transparent}
+.ep .f{position:relative;display:block;border-radius:20px;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1.5px rgba(255,140,60,.75),0 0 22px rgba(255,106,31,.34)}
+.ep img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#1a0f08;border-radius:inherit}
+.ep .pl{position:absolute;inset:auto 0 0;height:46%;display:flex;direction:ltr;align-items:flex-end;justify-content:center;gap:7px;padding-bottom:12px;font-weight:700;font-size:1rem;line-height:36px;background:linear-gradient(transparent,rgba(7,4,4,.92) 78%);border-radius:0 0 20px 20px}
+.ep .pl i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--acc)}
+.ep .pl svg{width:18px;height:18px;fill:#fff;stroke:none}
+.ep b{display:block;font-weight:900;font-size:1.12rem;line-height:1.2;margin-top:12px}
+.ep .n{display:block;font-size:1rem;line-height:1.3;color:rgba(255,255,255,.82);margin-top:3px;text-wrap:balance}
+.ep button:focus-visible .f{outline:3px solid #fff;outline-offset:3px}
+#pl{border:0;padding:0;margin:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;background:#000;color:#fff;overflow:hidden}
+#pl::backdrop{background:#000}
+#pl .bar{display:flex;align-items:center;justify-content:center;gap:4px;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 52px 0;position:relative}
+#pl .bar button{all:unset;cursor:pointer;height:40px;padding:0 14px;display:grid;place-items:center;font-weight:700;line-height:1;white-space:nowrap;border-radius:99px;color:rgba(255,255,255,.72)}
+#pl .bar button[aria-pressed=true]{color:#fff;background:rgba(255,106,31,.3);box-shadow:inset 0 0 0 1.5px var(--acc)}
+#pl .bar button:focus-visible{outline:2px solid #fff}
+#pl .bar .cl{position:absolute;left:6px;bottom:8px;padding:0;width:44px;height:44px;color:#fff}
+#pl .cl svg{width:26px;height:26px}
+#pl video{display:block;width:100%;height:calc(100vh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;background:#000}
 /* residents */
 .res{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
 .res a{color:#fff;text-decoration:none;min-width:0}
@@ -140,6 +161,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .st{grid-template-columns:repeat(2,1fr)}
  .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
  .res b{font-size:1.16rem}
+ .ep{gap:18px;max-width:760px;margin-inline:auto}.ep .f{border-radius:24px}
 }
 @media(min-width:561px) and (max-width:1179px){
  .art{-webkit-mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);mask-composite:intersect}
@@ -185,13 +207,18 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
     <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>הדיוק הטכנולוגי לא נורמלי 😂</p></div><span><svg><use href="#like"/></svg>220</span></li>
     <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>תודה לאל שמישהו ליטרלי נותן לך קומפנסיישן על זה</p></div><span><svg><use href="#like"/></svg>36</span></li>
   </ul>
-  <p class="by">תגובות אמיתיות מאינסטגרם, מהקמפיין של Wolt. <a href="https://www.instagram.com/reel/DW5-43gCG6N/" target="_blank" rel="noopener">לסרטון</a></p>
+  <p class="by">תגובות אמיתיות מאינסטגרם, מהקמפיין של Wolt. <a href="#wolt">לסרטונים</a></p>
 </section>
 
 <section><h2><span>כבר נכנסו לשלומיוורס.</span></h2>
   <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div></div>
   <div class="more"><span>ועוד, ואולי בקרוב גם אתם</span></div>
   <div class="dome"><div class="big">500K+</div><div class="t2">צפיות אורגניות לקמפיין של Wolt.<br>שלושה סרטונים, בלי תקציב מדיה.</div></div>
+</section>
+
+<section id="wolt"><h2><span>HIRING</span></h2>
+  <p class="ser">מיקרו-קומדיה בשלושה פרקים, בשיתוף Wolt. הסרטונים המלאים.</p>
+  <div class="ep" id="ep"></div>
 </section>
 
 <section><h2><span>מי גר כאן</span></h2>
@@ -248,6 +275,8 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
   <a class="ml" href="mailto:shlomi@boostart.io?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9E%D7%99%D7%95%D7%95%D7%A8%D7%A1">shlomi@boostart.io</a>
 </div>
 
+<dialog id="pl" aria-label="HIRING"><div class="bar"></div><video controls playsinline preload="metadata"></video></dialog>
+
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
 <symbol id="all" viewBox="0 0 24 24"><path d="M12 3l8.5 4.6L12 12.2 3.5 7.600zM3.500 12l8.500 4.600 8.500-4.600M3.500 16.300 12 21l8.500-4.700"/></symbol>
@@ -260,6 +289,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 <symbol id="like" viewBox="0 0 24 24"><path d="M12 20.500S3 15.600 3 9.400A4.800 4.800 0 0 1 12 6.800a4.800 4.800 0 0 1 9 2.600C21 15.600 12 20.500 12 20.500z"/></symbol>
 <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.500S3.500 15.600 3.500 9.400A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500z"/></symbol>
 <symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.6" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5.200c0-1 1.100-1.600 2-1.100l10 6.800c.8.5.8 1.700 0 2.200l-10 6.800c-.9.5-2-.1-2-1.100z"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.4" d="M7 7l10 10M17 7 7 17"/></symbol>
 </defs></svg>
 <script>window.__ck = 1;/* no cookie notice over a business page */</script>
@@ -269,6 +299,29 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 document.getElementById('res').innerHTML = [['hani', 'חני', 'haredit-1', '36K'], ['zoom', 'ישיבות הזום', 'the-consultant', '15K'], ['yotam', 'יותם', 'ig-18097331743968131', '93K'], ['rosenblum', 'המורה רוזנבלום', 'rosenblum-2', '102K'],
   ['osnat', 'אסנת', 'ig-18101515034506084', '27K'], ['vova', 'וובה', 'vova-hr-1', '18K'], ['yaniv', 'יניב', 'security-1', '10K'], ['naomi', 'ד״ר נעמי', 'naomi-1-tight', '6K']]
   .map(([i, n, v, l]) => `<a href="/v/${v}" target="_blank"><img src="/collab/img/w/${i}.jpg" alt=""><b>${n}</b><span><svg><use href="#heart"/></svg><bdi dir="ltr">${l}+</bdi> לייקים</span></a>`).join('');
+// the Wolt series, the published videos from start to end
+const EPS = [['17879784561539472', 'AI Beyond AI', '1:44'], ['18116882686729347', 'Wolt-Work Balance', '1:43'], ['17856304503638234', 'קומה חדשה, חיים חדשים', '1:40']];
+const pl = document.getElementById('pl'), vid = pl.querySelector('video'), bar = pl.querySelector('.bar');
+document.getElementById('ep').innerHTML = EPS.map(([, t, d], i) => `<button type="button" data-n="${i}" aria-label="לנגן את פרק ${i + 1}, ${t}"><span class="f"><img src="/collab/img/h/${i + 1}.jpg?v=2" alt=""><span class="pl"><i><svg viewBox="0 0 24 24"><use href="#play"/></svg></i>${d}</span></span><b>פרק ${i + 1}</b><span class="n"><bdi>${t}</bdi></span></button>`).join('');
+bar.innerHTML = EPS.map((e, i) => `<button type="button" data-n="${i}">פרק ${i + 1}</button>`).join('') + '<button type="button" class="cl" aria-label="סגירה"><svg viewBox="0 0 24 24"><use href="#x"/></svg></button>';
+let cur = 0;
+const playEp = (n) => {
+  cur = n;
+  bar.querySelectorAll('[data-n]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === n));
+  vid.poster = `/collab/img/h/${n + 1}.jpg`;
+  vid.src = `https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-${EPS[n][0]}.mp4`;
+  vid.play().catch(() => {});
+};
+document.getElementById('ep').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  pl.showModal(); document.documentElement.style.overflow = 'hidden';
+  history.pushState({ pl: 1 }, '');   // the phone's back button closes the video, not the page
+  playEp(+b.dataset.n);
+};
+bar.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n) playEp(+b.dataset.n); else pl.close(); };
+vid.onended = () => { if (cur < EPS.length - 1 && !document.fullscreenElement && pl.open) playEp(cur + 1); };
+pl.onclose = () => { vid.pause(); vid.removeAttribute('src'); vid.load(); document.documentElement.style.overflow = ''; if (history.state && history.state.pl) history.back(); };
+addEventListener('popstate', () => { if (pl.open) pl.close(); });
 document.querySelectorAll('ul[data-i] li').forEach((l) => { l.innerHTML = `<svg><use href="#${l.parentNode.dataset.i}"/></svg><span>${l.innerHTML}</span>`; });
 </script>
 </body>
