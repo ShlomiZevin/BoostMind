@@ -6,7 +6,7 @@
 // 2026-10-23), and a builder's take keeps its builder's edit (LayersEditor onItemEdit) - no group there.
 // Pure helpers: the ops. Timeline.tsx / LayersEditor.tsx wire them to the mouse and the keys. Documented in
 // skill/edit-video/layers.md -> "Groups".
-import { tempoOf, paceK } from '../../src/layers/clock.js';
+import { perSecOf } from '../../src/layers/clock.js';
 import { apply, pinned } from '../../src/layers/ops.js';
 
 export type Member = { layer: any; it: any };
@@ -27,7 +27,7 @@ export function groupOf(p: any, l: any, it: any): Member[] {
 }
 
 // seconds of the source per frame here (a held frame - rate 0 - stays on its frame)
-const rateOf = (p: any, ly: any, x: any) => (x.rate ?? 1) * tempoOf(ly) * paceK(p, ly, x);
+const rateOf = (p: any, ly: any, x: any) => perSecOf(p, ly, x);
 
 /** A group's edge moved: the dragged item's `side` edge moved by m frames (already within its own limits). Every member
  *  that reaches that edge (with it, or past it - a voice heard a moment before / after its picture) moves by m; one

@@ -9,7 +9,7 @@ import './timeline.css';
 import { ask } from './ask';
 import { Note, PRESETS, saveNotes, newNote, NoteView, NOTE_VIEWS, inView, noteState } from './Notes';
 import { Find } from './Find';
-import { tempoOf, paceK } from '../../src/layers/clock.js';
+import { perSecOf } from '../../src/layers/clock.js';
 import { tabProject } from '../common';
 import { viewLayer, characters, rowColors, soundOffset, snapFrames, noPicture, moveCut, splitAt } from './dialogue';
 import { groupOf, edgeOps, splitOps, removeOps, isTakeItem } from './group';
@@ -197,7 +197,7 @@ export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit,
   const trimmer = (l: any, it: any, side: 'l' | 'r' | 'm', chain = false, alone = false) => {
     if (l.kind === 'view') return cutTrimmer(l, it, side);
     const asset = project.assets?.[it.asset];
-    const rate = (it.rate || 1) * tempoOf(l) * paceK(project, l, it);  // (seconds of the source per second here - a sound row's tempo, a group's own speed too)
+    const rate = perSecOf(project, l, it) || 1;  // (seconds of the source per second here - a sound row's tempo, a group's own speed too)
     // never past the video's end: moved there it ends at the end, stretched there it stops at it (his takes excepted -
     // pulling back footage at the end makes the video longer, their builder re-plans the length)
     const take = it.ref?.take != null || it.ref?.line != null;

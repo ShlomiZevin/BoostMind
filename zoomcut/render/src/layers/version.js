@@ -11,6 +11,8 @@
 // ONE function for the editor (LayersEditor: the Verse / Socials switch) and the export (pipeline/export_layers.py reads
 // it through tools/version.mjs), so what he sees is what each file gets.
 
+import { perSecOf } from './clock.js';
+
 export const splitAt = (p) => {
   const at = Math.round(+p?.split?.at);
   return Number.isFinite(at) && at > 0 && at < (p?.duration || 0) ? at : null;
@@ -54,7 +56,7 @@ export function versionOf(p, v = 'verse') {
 
 /** Frames [a, b) of a project as a project of their own (the export renders the socials' ending alone this way, then
  * joins it to the first part of the full video - not the whole video twice). A clip cut at its start begins later in its
- * source (`in` moves by its own rate). */
+ * source (`in` moves by its own speed - clock.js perSecOf: rate, a sound's own pace, its row's tempo / own pace). */
 export function windowOf(p, a, b) {
   const fps = p.canvas.fps, layers = [];
   for (const l of p.layers || []) {
@@ -64,7 +66,7 @@ export function windowOf(p, a, b) {
       if (e <= a || s >= b) continue;
       const x = { ...it, from: Math.max(0, s - a), dur: Math.min(e, b) - Math.max(s, a) };
       if (s < a) {
-        if (x.in != null || ['video', 'audio', 'backdrop'].includes(l.kind)) x.in = (+it.in || 0) + ((a - s) / fps) * (+it.rate || 1);
+        if (x.in != null || ['video', 'audio', 'backdrop'].includes(l.kind)) x.in = (+it.in || 0) + ((a - s) / fps) * perSecOf(p, l, it);
         x.fade_in = 0;
       }
       if (e > b) x.fade_out = 0;

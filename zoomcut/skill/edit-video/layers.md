@@ -264,8 +264,12 @@ hear the last one after the picture moved on). Live like everything else - his d
   - **Ctrl+K** = the clip under the mouse cut there (no clip under it: the picked one at the playhead);
   - **its own speed** (the panel's top: Speed - Project 1.25× / Its own): `pace` on every clip of the group = its real
     speed whatever the project's (project 1.4×, this group 1.2×; null / absent = the project's). A video clip plays it
-    by its `rate` (= pace / project speed), a sound clip from its own pitch-kept copy (AudioTrack `tightOf` /
-    layers_audio `track` - `clock.js paceK`), so the group gets longer / shorter on the timeline: it stretches from its
+    by its `rate` (= pace / project speed), a sound clip from its own pitch-kept copy (editor: AudioTrack `tightOf`;
+    export: layers_audio `stretch_of`, read by BOTH the sound graph and the fallback mix - until 2026-11-30 the graph
+    knew only the row's tempo, so a paced clip was exported at x1 and cut in the middle of its line). Anything that moves
+    a clip's `in` counts with `clock.js perSecOf` (rate x tempo x pace / own pace) - trims, splits, the socials' part;
+    never `rate` alone. Any change to a sound's speed: run `python tools/pace_test.py` (75 s, its own temp folder, every
+    combination measured in the mix / stems / socials' part / phone test / fallback). So the group gets longer / shorter on the timeline: it stretches from its
     start and everything after it moves by the difference (another group as a whole; a stretch across it - music, a
     strip block - grows; a cut inside it keeps its place in the line; notes move with it). The clips show "1.2×". The
     project's speed changed later = such a group keeps its own (`projectSpeedOps`). Set it through the panel, or ops

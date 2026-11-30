@@ -126,6 +126,16 @@ def stretched(ep, x, t):
     return np.fromfile(dst, dtype=np.float32)
 
 
+def stretch_of(project, layer, it):
+    """How much faster a clip's source is played in the mix, pitch kept: the row's tempo, or a clip's own speed (item.pace,
+    2026-11-11) x the tempo / the project's speed - the mix is sped up by the project's speed afterwards, so it lands at
+    exactly `pace` (the editor: AudioTrack tightOf / perSec). Its source is stretched by this and its `in` read there
+    (in / this). THE one place: the sound graph (audio_render) and the older mix (track) both ask here - the graph knew
+    only the tempo, so a paced clip was exported at x1 and cut in the middle (zugiyut-2, 2026-11-30)."""
+    pace = float(it.get("pace") or 0)
+    return tempo_of(layer) * (pace / float(project.get("speed") or 1) if pace > 0 else 1.0)
+
+
 CLEAN_VARIANTS = ("off", "mild", "strong", "fft", "nn")  # the Noise switch's choices made up front: switching plays another file, at once
 
 
@@ -182,19 +192,10 @@ def track(ep, project, layer, n, sources=None):
                 a = int(it.get("in", 0) * SR)
                 z = a + int(round(it["dur"] / fps * SR))
                 sources[f"{aid}@{it['id']}"] = audio.soften(cache[aid][a:z].copy() * level.get(aid, 1.0))
-    t = tempo_of(layer)
-    raw = cache
-    if abs(t - 1) > 1e-4:  # the row's own speed: its pieces come from the source sped up, pitch kept (in / tempo there)
-        cache = {aid: stretched(ep, x, t) for aid, x in cache.items()}
-    speed = float(project.get("speed") or 1)
-    for it in items:
+    for it in items:  # (the row's tempo / a clip's own speed: its piece comes from the source sped up, pitch kept)
         aid = it.get("asset") or props.get("asset")
-        x, tt = cache[aid], t
-        pace = float(it.get("pace") or 0)
-        if pace > 0:  # a group's own speed (ui/layers/group.ts, 2026-11-11): its own pitch-kept copy, so that after the
-            # mix is sped up by the project's speed it plays at exactly `pace` (the editor: AudioTrack tightOf / perSec)
-            tt = t * pace / speed
-            x = stretched(ep, raw[aid], tt)
+        tt = stretch_of(project, layer, it)
+        x = stretched(ep, cache[aid], tt)
         a = int(it.get("in", 0) / tt * SR)
         n_out = int(round(it["dur"] / fps * SR))
         rate = float(it.get("rate", 1) if it.get("rate") is not None else 1)
@@ -235,6 +236,7 @@ def _own_pace(ep, project, own, n, sp):
     import copy
     real = copy.deepcopy(project)
     real["duration"] = max(1, int(round(project["duration"] / sp)))
+    real["speed"] = 1  # (its timeline is real time already: a clip's own speed is that speed, nothing speeds it up after)
     for l in real["layers"]:
         for it in l.get("items") or []:
             f0 = it.get("from", 0)

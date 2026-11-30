@@ -31,26 +31,34 @@ def render(ep, project, n):
         # the clip wins (2026-11-03): a clip's own cleaning plays that cleaning's source, its own speech level its own
         # gain; its own voice / clarity / fx go to the graph (layergraph.soundOf)
         row_clean = props.get("clean") or "off"
-        t = layers_audio.tempo_of(l)  # (the row's own speed: its sources sped up, pitch kept - each item's in / t there)
-        sources, levels = {}, {}
+        # a row's tempo and a clip's own speed (layers_audio.stretch_of): the source sped up by it, pitch kept - one copy
+        # of the source per speed in use, the item's `in` read there (in / its speed)
+        sources, levels, raws = {}, {}, {}
         for c in sorted({it.get("clean") or row_clean for it in items} or {row_clean}):
             srcs, lv = layers_audio.layer_sources(ep, project, l, c)
             for aid, x in srcs.items():
                 key = aid if c == row_clean else f"{aid}|{c}"
-                x = np.ascontiguousarray(layers_audio.stretched(ep, x, t), dtype=np.float32)
-                p = os.path.join(d, f"{l['id']}__{key}.{hashlib.sha1(x[::997].tobytes() + str(len(x)).encode()).hexdigest()[:10]}.f32".replace("/", "_").replace("|", "_"))
+                raws[key] = x
+                levels[key] = float(lv[aid])
+
+        def source(key, t):
+            name = f"{key}|x{t:.4f}" if abs(t - 1) > 1e-4 else key
+            if name not in sources:
+                x = np.ascontiguousarray(layers_audio.stretched(ep, raws[key], t), dtype=np.float32)
+                p = os.path.join(d, f"{l['id']}__{name}.{hashlib.sha1(x[::997].tobytes() + str(len(x)).encode()).hexdigest()[:10]}.f32".replace("/", "_").replace("|", "_"))
                 if not os.path.exists(p):
                     x.tofile(p)
-                sources[key] = p
-                levels[key] = float(lv[aid])
+                sources[name] = p
+            return name
 
         def one(it):
             aid = it.get("asset") or props.get("asset")
             c = it.get("clean") or row_clean
             key = aid if c == row_clean else f"{aid}|{c}"
+            t = layers_audio.stretch_of(project, l, it)
             speech = (it.get("level") if it.get("level") is not None else props.get("level")) == "speech"
             return {**{k: it.get(k) for k in ("from", "dur", "in", "rate", "gain", "fade_in", "fade_out", "fx", "soften", "voice", "presence")},
-                    **({"in": (it.get("in") or 0) / t} if abs(t - 1) > 1e-4 else {}), "asset": key, "lvl": levels.get(key, 1.0) if speech else 1.0}
+                    **({"in": (it.get("in") or 0) / t} if abs(t - 1) > 1e-4 else {}), "asset": source(key, t), "lvl": levels.get(key, 1.0) if speech else 1.0}
         job["layers"].append({"id": l["id"],
                               "props": {k: props.get(k) for k in ("fx", "presence", "voice")},
                               "items": [one(it) for it in items],

@@ -4,7 +4,7 @@
 import { ask } from '../ask';
 import React, { useEffect, useRef, useState } from 'react';
 import { newId } from '../../../src/layers/ops.js';
-import { tempoOf } from '../../../src/layers/clock.js';
+import { perSecOf } from '../../../src/layers/clock.js';
 import { helpFor, labelText } from './help';
 import { groupOf, splitOps as groupSplitOps, removeOps, isTakeItem, speedOps, rangeSpeedOps, paceOf, shotOf, shotOps } from '../group';
 
@@ -323,12 +323,12 @@ const db = (g: number) => (g <= 0.0001 ? '−∞ dB' : `${(20 * Math.log10(g)).t
 export const fmt = { db, pct: (v: number) => `${Math.round(v * 100)}%`, s: (v: number) => `${v.toFixed(2)} s`, x: (v: number) => `${+v.toFixed(2)}×`, px: (v: number) => `${Math.round(v)} px` };
 
 /** Split a clip at a frame: the left keeps its start, the right carries on in the source from where the cut is. */
-export function splitOps(layer: any, it: any, frame: number, fps: number) {
+export function splitOps(project: any, layer: any, it: any, frame: number, fps: number) {
   const k = Math.round(frame - it.from);
   if (k < 1 || k > it.dur - 1) return null;
   const { ref, user, ...rest } = it;
   const right: any = { ...rest, id: newId(String(it.id).split('~')[0] + '~'), from: it.from + k, dur: it.dur - k, fade_in: undefined };
-  if (it.in != null || layer.kind === 'video' || layer.kind === 'audio') right.in = +((it.in ?? 0) + (k / fps) * (it.rate ?? 1) * tempoOf(layer)).toFixed(4);
+  if (it.in != null || layer.kind === 'video' || layer.kind === 'audio') right.in = +((it.in ?? 0) + (k / fps) * perSecOf(project, layer, it)).toFixed(4);
   if (it.anim) delete right.anim;  // (an entrance plays once, on the first part)
   for (const key of Object.keys(right)) if (right[key] === undefined) delete right[key];
   return [{ op: 'item.update', layer: layer.id, id: it.id, set: { dur: k, fade_out: null } },
@@ -345,7 +345,7 @@ export function ClipTiming({ P, source, speedCtl, fades = true, children }: { P:
   const take = isTakeItem(layer, it), subs = layer.kind === 'subtitles';
   const members = groupOf(project, layer, it);
   const grouped = members.length > 0;
-  const cut = take ? splitOps(layer, it, frame, fps) : !subs && !layer.locked ? groupSplitOps(project, layer, it, Math.round(frame))?.ops || null : null;
+  const cut = take ? splitOps(project, layer, it, frame, fps) : !subs && !layer.locked ? groupSplitOps(project, layer, it, Math.round(frame))?.ops || null : null;
   const dur = it.dur / fps;
   const P0 = project.speed || 1, pace = paceOf(it), shot = shotOf(project, layer, it);
   // what the group is made of, in words: "video + background + sound + 2 subtitles"

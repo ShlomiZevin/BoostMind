@@ -41,6 +41,14 @@ export function paceK(project, layer, item) {
   return layer?.kind === 'audio' && item?.pace > 0 ? item.pace / (project?.speed || 1) : 1;
 }
 
+/** Seconds of its source a clip takes per second of the timeline: its tape speed x the row's tempo x its own speed (or a
+ *  row that keeps its own pace: / the project's speed) - the same as AudioTrack plays. Whatever moves a clip's `in` (a
+ *  trim, a split, the socials' part) counts with this, never with `rate` alone. 0 = a held frame. */
+export function perSecOf(project, layer, item) {
+  const own = layer?.kind === 'audio' && layer.props?.own_pace && !(item?.pace > 0);
+  return (item?.rate ?? 1) * tempoOf(layer) * paceK(project, layer, item) / (own ? project?.speed || 1 : 1);
+}
+
 /** Seconds into the asset that part `p` shows at frame f. */
 export function srcAt(p, f, fps) {
   return (p.in ?? 0) + ((f - p.from) / fps) * (p.rate ?? 1);
