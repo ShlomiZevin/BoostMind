@@ -965,7 +965,7 @@ const LOADERS = {
 };
 const NEED = {
   overview: ['W', 'L', 'S', 'CH', 'EV'], chats: ['W', 'S', 'CH', 'CN'], people: ['W', 'S', 'L', 'EV'],
-  requests: ['W', 'L'], ideas: ['W', 'L'], content: ['W', 'L'], videos: ['W', 'L'], publish: ['W', 'L', 'S'],
+  requests: ['W', 'L'], greetings: ['W', 'L'], comments: ['W', 'L'], ideas: ['W', 'L'], content: ['W', 'L'], videos: ['W', 'L'], publish: ['W', 'L', 'S'],
   plans: ['PL', 'SEEN'], chars: ['W', 'SEEN', 'CR'], tz: ['W'], mail: ['W'], costs: ['EV'], more: [],
 };
 const MENU = ['SEEN', 'PL', 'CRS', 'L'];   // what the menu's numbers count (badges)
@@ -1180,7 +1180,7 @@ async function boot() {
 }
 
 // ---------- the frame: sidebar (desktop), tab bar (phone) ----------
-const TABS = [['overview', 'סקירה', 'home'], ['plans', 'תוכניות', 'plan'], ['chars', 'דמויות', 'cast'], ['chats', 'שיחות', 'comment'], ['people', 'אנשים', 'people'], ['requests', 'פניות', 'inbox'], ['ideas', 'רעיונות', 'idea'], ['content', 'תוכן', 'content'], ['videos', 'סרטונים', 'video'], ['publish', 'פרסום', 'story'], ['mail', 'מיילים', 'mail'], ['tz', 'ציפציפ', 'spark'], ['costs', 'הוצאות', 'dollar']];
+const TABS = [['overview', 'סקירה', 'home'], ['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['plans', 'תוכניות', 'plan'], ['chars', 'דמויות', 'cast'], ['chats', 'שיחות', 'comment'], ['people', 'אנשים', 'people'], ['ideas', 'רעיונות', 'idea'], ['content', 'תוכן', 'content'], ['videos', 'סרטונים', 'video'], ['publish', 'פרסום', 'story'], ['mail', 'מיילים', 'mail'], ['tz', 'ציפציפ', 'spark'], ['costs', 'הוצאות', 'dollar']];
 const TITLE = { ...Object.fromEntries(TABS.map(([k, l]) => [k, l])), more: 'עוד' };   // more = the phone's menu of the rest
 // the numbers on the menu = what is NEW since he last opened that part (his ask: "can I make the mark disappear?") - opening
 // פניות / רעיונות / תוכן / סרטונים clears it; something new brings it back. Kept on the server (owner/seen), so one look clears
@@ -1235,8 +1235,9 @@ async function seenAll(k) {
 }
 // what each menu number counts (ideas / videos: from a given "seen" moment; opening the tab clears them)
 const COUNT = {
-  requests: () => newRequests().length,
-  content: () => newComments().length,
+  comments: () => newComments().length,
+  requests: () => newRequests((r) => !isGreet(r)).length,
+  greetings: () => newRequests(isGreet).length,
   ideas: (s) => (L.ideas || []).filter((x) => !x.hidden && (x.t || 0) > Math.max(s, Date.now() - 7 * 864e5)).length,
   // archive marks waiting to be brought (his ask 2026-11-17) - a resident marked a post on /archive/ since he last opened סרטונים
   videos: (s) => (L.wishes || []).filter((w) => (w.last || 0) > s).length,
@@ -1277,7 +1278,7 @@ const badges = () => ({
   // what changed still shows inside the tab (עודכן מאז שראית)
 });
 const PHONE = [['overview', 'סקירה', 'home'], ['chats', 'שיחות', 'comment'], ['plans', 'תוכניות', 'plan'], ['people', 'אנשים', 'people'], ['more', 'עוד', 'more']];
-const IN_MORE = ['chars', 'requests', 'ideas', 'content', 'videos', 'publish', 'mail', 'tz', 'costs'];
+const IN_MORE = ['comments', 'requests', 'greetings', 'chars', 'ideas', 'content', 'videos', 'publish', 'mail', 'tz', 'costs'];
 // the frame is drawn once and then patched: the active tab, the numbers, the refresh button turning
 function frame() {
   const badge = badges(), phoneTab = IN_MORE.includes(tab) ? 'more' : tab, sp = refreshing ? ' spin' : '';
@@ -1297,9 +1298,8 @@ let drawWait = '';
 function draw() {
   if (gated) return;
   // ideas have their own tab (his ask, 2026-11-05: "I need an ideas tab"); the old names open their part straight away
-  if (['comments', 'stickers'].includes(tab)) contentSeg = tab;
-  if (tab === 'greetings') { rqSeg = 'greet'; tab = 'requests'; }
-  if (!TITLE[tab]) tab = { comments: 'content', stickers: 'content', story: 'publish', video: 'publish', stats: 'overview', data: 'overview' }[tab] || 'overview';
+  if (tab === 'stickers') contentSeg = tab;
+  if (!TITLE[tab]) tab = { stickers: 'content', story: 'publish', video: 'publish', stats: 'overview', data: 'overview' }[tab] || 'overview';
   const miss = (NEED[tab] || []).filter((k) => !HAVE.has(k));
   if (!miss.length && ['ideas', 'videos'].includes(tab)) markSeen(tab);   // פניות / תוכן: each item by itself (watchSeen)
   frame();
@@ -1311,7 +1311,7 @@ function draw() {
     if (todo.length && drawWait !== t) { drawWait = t; const done = () => { if (drawWait === t) drawWait = ''; if (tab === t) draw(); }; need(todo).then(done, done); }
     return;
   }
-  ({ overview, plans, chars, chats, people, requests, ideas, content, videos, publish, mail: mails, tz, costs, more })[tab]();
+  ({ overview, plans, chars, chats, people, comments, requests, greetings: requests, ideas, content, videos, publish, mail: mails, tz, costs, more })[tab]();
   // the tab is on screen: now the menu's numbers (what's new in each part), quietly
   if (MENU.some((k) => !HAVE.has(k))) need(MENU).then(frame, frame);
 }
@@ -1320,7 +1320,7 @@ const isPhone = () => matchMedia('(max-width: 900px)').matches;
 // the phone's "עוד": what doesn't fit in five tabs
 function more() {
   const b = badges();
-  paint(`<div class="menu-list">${[['chars', 'דמויות: פרופיל, מה מצחיק, משפטי מחץ', 'cast'], ['tz', 'ציפציפ · ח24: הציוצים, הדיווחים, המתגים', 'spark'], ['requests', 'פניות', 'inbox'], ['ideas', 'רעיונות: הקיר של הצופים', 'idea'], ['content', 'תוכן: תגובות, סטיקרים', 'content'], ['videos', 'סרטונים: כל הסרטונים, להסתיר / להחזיר', 'video'], ['publish', 'פרסום: סטורי, סרטון חדש', 'story'], ['mail', 'מיילים: מה נשלח ומה יישלח', 'mail'], ['costs', 'הוצאות: כמה עולה ה-AI', 'dollar']].map(([k, l, i]) =>
+  paint(`<div class="menu-list">${[['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['chars', 'דמויות: פרופיל, מה מצחיק, משפטי מחץ', 'cast'], ['tz', 'ציפציפ · ח24: הציוצים, הדיווחים, המתגים', 'spark'], ['ideas', 'רעיונות: הקיר של הצופים', 'idea'], ['content', 'תוכן: הכל יחד, סטיקרים', 'content'], ['videos', 'סרטונים: כל הסרטונים, להסתיר / להחזיר', 'video'], ['publish', 'פרסום: סטורי, סרטון חדש', 'story'], ['mail', 'מיילים: מה נשלח ומה יישלח', 'mail'], ['costs', 'הוצאות: כמה עולה ה-AI', 'dollar']].map(([k, l, i]) =>
     `<button data-tab="${k}">${IC[i]}<span>${l}</span>${b[k] ? `<em>${b[k]}</em>` : ''}</button>`).join('')}
     <a class="btn" href="/all/" target="_blank" style="justify-content:center">${IC.globe}כל הדפים שלי</a></div>`);
 }
@@ -2071,20 +2071,13 @@ function totalsBand() {
     <div class="tb-row">${t('people', 'people', 'רשומים', all.length)}${t('people', 'join', 'אזרחים', all.filter((p) => p.citizen).length)}${t('chars', 'cast', 'תושבים', res.length)}</div></div>`;
 }
 const isGreet = (r) => r.kind === 'personal';
-// the new comments, first thing on the home until he saw them in תגובות (his ask 2026-11-30)
-function newCommentsCard() {
-  pushCheck();
-  const list = newComments(), push = pushRow();
-  if (!list.length) return push;
-  return `<div class="card bsn-card" data-k="newcomments"><div class="card-h"><h2>${list.length === 1 ? 'תגובה חדשה' : `${fmt(list.length)} תגובות חדשות`}</h2><button data-tab="comments">לתגובות ${IC.back}</button></div>
-    <div class="rows">${list.slice(0, 5).map((c) => `<button class="row" data-k="nc${esc(c.id)}" data-tab="comments" style="width:100%;text-align:start">${fanFace(c)}<div class="body"><div class="l1"><b>${esc(c.nick || '')}</b></div><div class="l2" style="color:var(--text)">${esc(c.text)}</div><div class="l2">${esc(onWhat(c.videoId))}</div></div><time>${ago(c.t)}</time></button>`).join('')}</div>${push}</div>`;
-}
 function overview() {
+  pushCheck();
   const list = period(), msgs = mval('chat_message', list);
   const open = L.requests.filter((r) => !r.done).sort((a, b) => (b.t || 0) - (a.t || 0));
   const attn = [
     ...open.slice(0, 3).map((r) => ({ k: 'rq' + r.id, t: r.t, face: ini(whoOf(r)), h: `${(RQ[r.kind] || RQ.contact)[0]} · ${esc(whoOf(r))}`, p: esc(r.text || r.choice || ''), go: isGreet(r) ? 'greetings' : 'requests' })),
-    ...L.comments.filter((c) => c.unchecked && !c.hidden).slice(0, 2).map((c) => ({ k: 'cu' + c.id, t: c.t, face: fanFace(c), h: `תגובה לבדיקה · ${esc(c.nick)}`, p: `"${esc(c.text)}"`, go: 'content' })),
+    ...L.comments.filter((c) => c.unchecked && !c.hidden).slice(0, 2).map((c) => ({ k: 'cu' + c.id, t: c.t, face: fanFace(c), h: `תגובה לבדיקה · ${esc(c.nick)}`, p: `"${esc(c.text)}"`, go: 'comments' })),
     ...(L.ideas || []).filter((x) => !x.hidden && x.t && Date.now() - x.t < 3 * 864e5).slice(0, 2).map((x) => ({ t: x.t, face: (x.chars || []).length ? face(x.chars[0]) : fanFace(x), h: `רעיון חדש · ${esc(x.nick || '')}`, p: esc(x.text), go: 'ideas', k: 'id' + x.id })),
   ].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 4);
   // what's happening now: the newest conversations, sign-ups, comments
@@ -2093,13 +2086,12 @@ function overview() {
       ? { k: 'th' + th.key, t: th.last, face: face('syncs'), h: `${esc(syVisitor(th) || 'מישהו')} בישיבה ב-Syncs`, p: esc(syTitle(th)), chat: th.key }
       : { k: 'th' + th.key, t: th.last, face: face(th.mode), h: `${th.person ? esc(personName(th.person)) : 'מישהו'} מדבר/ת עם ${esc(cname(th.mode))}`, p: `"${esc(th.items[0].q)}"`, chat: th.key })),
     ...accounts().filter((p) => p.created && Date.now() - p.created < 2 * 864e5).map((p) => ({ k: 'pp' + p.uid, t: p.created, face: personFace(p), h: `נרשם/ה: ${esc(personName(p))}`, p: `<bdi dir="ltr">${esc(p.email || '')}</bdi>`, person: p.uid })),
-    ...L.comments.filter((c) => !c.hidden && !c.char).slice(0, 4).map((c) => ({ k: 'cm' + c.id, t: c.t, face: fanFace(c), h: `תגובה · ${esc(c.nick)}`, p: `"${esc(c.text)}"`, go: 'content' })),
+    ...L.comments.filter((c) => !c.hidden && !c.char).slice(0, 4).map((c) => ({ k: 'cm' + c.id, t: c.t, face: fanFace(c), h: `תגובה · ${esc(c.nick)}`, p: `"${esc(c.text)}"`, go: 'comments' })),
   ].filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, 6);
   const row = (x) => `<button class="row" data-k="${esc(x.k || "")}" ${x.chat ? `data-chat="${esc(x.chat)}"` : x.person ? `data-person="${x.person}"` : `data-tab="${x.go}"`} style="width:100%;text-align:start">${x.face}<div class="body"><div class="l1"><b>${x.h}</b></div><div class="l2">${x.p}</div></div><time>${ago(x.t)}</time></button>`;
   const n = range, chartList = since ? days(dayGap(since.day, dayIL()) + 8) : days(Math.max(n, 7)), sel = drillDay && chartList.find((d) => d.d === drillDay);
   const ALL = ['visitors', 'joined', 'cz_start', 'cz_done', 'chat_message', 'video', 'download', 'game_start', 'sign_in', 'tz_view', 'ch_view', 'syncs_meet'];
   paint(`
-    ${newCommentsCard()}
     ${totalsBand()}
     <div class="top"><div><h1>${hi()}, שלומי</h1><p>${since ? `מאז ${dm(since.day)} ${hhmm(since.from)} · כל מספר מול אותן שעות ב-7 הימים שלפני` : `מה קורה בשלומיוורס${range === 1 ? ' היום' : range === 0 ? ' אתמול' : ` ב-${range} הימים האחרונים`}`}</p>
       ${since ? `<button class="since-pill" data-sinceoff title="חזרה לתקופות הרגילות">${IC.x}<span>מאז: ${esc(since.title)}</span></button>` : ''}</div>
@@ -2990,7 +2982,6 @@ function contactPills(c) {
 // ---------- requests (the inbox) ----------
 // two parts (his ask 2026-11-30): פניות = חדשות, then what still waits, then טופלו (closed); ברכות אישיות = by the date of the event.
 // "new" = not seen yet on any device (ITEMS above), never "since this device was here"
-let rqSeg = 'in';
 const daysTo = (d) => Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(dayIL() + 'T12:00:00Z')) / 864e5);
 const inDays = (n) => (n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'מחרתיים' : n === -1 ? 'אתמול' : n > 0 ? `בעוד ${n} ימים` : `לפני ${-n} ימים`);
 const dateBox = (d) => { if (!d) return '<span class="bsn-date none"><b>?</b><small>בלי תאריך</small></span>';
@@ -3026,7 +3017,7 @@ function requests() {
   const mail = L.requests.filter((r) => !isGreet(r)).sort(newest), greet = L.requests.filter(isGreet);
   const nIn = newRequests((r) => !isGreet(r)).length, nGr = newRequests(isGreet).length;
   let body = '', chips = '';
-  if (rqSeg === 'in') {
+  if (tab === 'requests') {
     const kinds = Object.entries(RQ).filter(([k]) => k !== 'personal' && mail.some((r) => r.kind === k));
     if (rqKind !== 'all' && !kinds.some(([k]) => k === rqKind)) rqKind = 'all';
     const open = (k) => mail.filter((r) => !r.done && (k === 'all' || r.kind === k)).length;
@@ -3041,20 +3032,20 @@ function requests() {
       + rqSec('gn', 'בלי תאריך', open.filter((r) => !r.date).sort(newest), greetCard) + rqSec('gl', 'התאריך עבר, עוד לא טופלו', at(-1e6, -1).reverse(), greetCard, 'late')
       + rqDone('gd', list.filter((r) => r.done).sort((a, b) => (b.date || '').localeCompare(a.date || '') || newest(a, b)), greetCard);
   }
-  const seg = (k, l, open, n) => `<button data-rqs="${k}" class="${rqSeg === k ? 'on' : ''}">${l} <bdi>${open}</bdi>${n ? `<em class="bsn-n">${n}</em>` : ''}</button>`;
+  const seg = (k, l, open, n) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l} <bdi>${open}</bdi>${n ? `<em class="bsn-n">${n}</em>` : ''}</button>`;
   paint(`
-    <div class="top"><div><h1>פניות</h1><p>${rqSeg === 'in' ? 'החדשות קודם. פנייה נשארת חדשה עד שראית אותה, מכל מכשיר.' : 'לפי תאריך האירוע, הקרוב קודם.'}</p></div>
+    <div class="top"><div><h1>${TITLE[tab]}</h1><p>${tab === 'requests' ? 'החדשות קודם. פנייה נשארת חדשה עד שראית אותה, מכל מכשיר.' : 'לפי תאריך האירוע, הקרוב קודם.'}</p></div>
       <label class="bs-search">${IC.search}<input id="rq-q" placeholder="חיפוש בפניות" value="${esc(rqQuery)}"></label></div>
-    <div class="bsn-bar"><div class="seg">${seg('in', 'פניות', mail.filter((r) => !r.done).length, nIn)}${seg('greet', 'ברכות אישיות', greet.filter((r) => !r.done).length, nGr)}</div>${nIn + nGr ? '<button class="pill" data-seenall="requests">ראיתי הכול</button>' : ''}</div>
+    <div class="bsn-bar"><div class="seg">${seg('requests', 'פניות', mail.filter((r) => !r.done).length, nIn)}${seg('greetings', 'ברכות אישיות', greet.filter((r) => !r.done).length, nGr)}</div>${nIn + nGr ? '<button class="pill" data-seenall="requests">ראיתי הכול</button>' : ''}</div>
     ${chips}<div class="bsn-secs">${body || '<div class="empty">אין כאן כלום.</div>'}</div>`);
   const inp = $('#rq-q');
   inp.oninput = () => { rqQuery = inp.value; requests(); };
 }
 
 // תוכן: comments, ideas and stickers in one place; פרסום: a character's story, a new video
-const contentSegHtml = () => `<div class="seg">${[['all', 'הכל'], ['comments', 'תגובות'], ['stickers', 'סטיקרים']].map(([k, l]) => `<button data-cseg="${k}" class="${contentSeg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const contentSegHtml = () => `<div class="seg">${[['all', 'הכל'], ['stickers', 'סטיקרים']].map(([k, l]) => `<button data-cseg="${k}" class="${contentSeg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const publishSegHtml = () => `<div class="seg">${[['story', 'סטוריז'], ['video', 'סרטון חדש']].map(([k, l]) => `<button data-pseg="${k}" class="${publishSeg === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-function content() { ({ all: allContent, comments, stickers })[contentSeg](); }
+function content() { ({ all: allContent, stickers })[contentSeg](); }
 // the residents' own comments (their automatic answers and debut comments, c.char) stay out of the list (his ask 2026-11-22: "dont show the residents auto comments")
 const fanComments = () => L.comments.filter((c) => !c.char);
 const commentRow = (c) => `<div class="item ${c.hidden ? 'off' : ''} ${!c.official && !c.hidden && showNew('comments', c) ? 'bsn' : ''}" data-k="c${esc(c.id)}" ${c.official || c.hidden ? '' : seenAttr('comments', c)}>${c.char ? face(c.char) : fanFace(c)}
@@ -3121,7 +3112,7 @@ const hideBtn = (kind, x) => `<button class="btn" data-hide="${kind}" data-id="$
 // ---------- comments / stickers ----------
 function comments() {
   pushCheck();
-  paint(`${contentSegHtml()}<div class="top"><div><h1>תגובות</h1><p>כל התגובות, החדשות קודם. תגובה שמסתירים נעלמת מהאתר.</p></div>${newComments().length ? '<button class="pill" data-seenall="comments">ראיתי הכול</button>' : ''}</div>${pushRow()}
+  paint(`<div class="top"><div><h1>תגובות</h1><p>כל התגובות, החדשות קודם. תגובה שמסתירים נעלמת מהאתר.</p></div>${newComments().length ? '<button class="pill" data-seenall="comments">ראיתי הכול</button>' : ''}</div>${pushRow()}
     <div>${fanComments().map(commentRow).join('') || '<div class="empty">עוד אין תגובות.</div>'}</div>`);
 }
 function stickers() {
@@ -3630,7 +3621,6 @@ document.addEventListener('click', async (e) => {
   else if (b.dataset.mrun !== undefined) mlRun(b);
   else if (b.dataset.mtest !== undefined) mlTest(b);
   else if (b.dataset.rqk) { rqKind = b.dataset.rqk; requests(); }
-  else if (b.dataset.rqs) { HERE.clear(); rqSeg = b.dataset.rqs; requests(); scrollTo(0, 0); }
   else if (b.dataset.seenall) { b.disabled = true; await seenAll(b.dataset.seenall).catch(() => {}); b.disabled = false; }
   else if (b.dataset.pushon !== undefined) { b.disabled = true; pushOn = await pushSub(true).catch(() => false); b.disabled = false; if (!pushOn) b.textContent = 'לא הצליח, לנסות שוב'; draw(); }
   else if (b.dataset.pick) { pick = b.dataset.pick; document.querySelectorAll('[data-pick]').forEach((x) => x.classList.toggle('on', x === b)); window._stPrev?.(); }
