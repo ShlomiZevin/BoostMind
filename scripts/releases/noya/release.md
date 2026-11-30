@@ -59,3 +59,5 @@ Verse https://shlomiverse.com/v/zugiyut-2 (full, drop 78.97 s) - IG https://www.
 X https://x.com/ShlomiZevin/status/2127375918033141991 - TikTok in his Inbox - Facebook: he shares by hand. The exact files he approved (sha1 full 5e1ebc31, socials b05c87e2; copies in _assets/zugiyut/z2/approved).
 Checked signed out on a phone before the socials: home's first screen shows it (the live strip), /videos opens on it, the signal drops after "מה היא אמרה לי".
 The pace bug: fixed by Studio Dialoug, commit 99915737 (naomi-1 / naomi-1-tight have one paced sound exported before the fix).
+
+**Instagram story, video + app (2026-11-30, his ask):** `story/noya-video-app-story.jpg` (all GPT, story/both.txt + pad.txt) - in his Telegram, he posts it by hand.
