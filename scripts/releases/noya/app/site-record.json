@@ -1,0 +1,11 @@
+{
+ "url": "https://shlomiverse.com/hanoya/app/",
+ "title": "הנויה",
+ "about": "האפליקציה של נויה שנקר: התובנה היומית, הוויז׳ן שלי, הפרקים, התובנות שלי והמשחק זה מדויק לי",
+ "tagline": "תבדקי מי בתוכך רוצה את זה.",
+ "img": "https://shlomiverse.com/hanoya/app/img/share.jpg",
+ "host": "shlomiverse.com/hanoya/app",
+ "whose": ["noya-shenkar"],
+ "topic": "app",
+ "order": 10
+}

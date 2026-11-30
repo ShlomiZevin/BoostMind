@@ -93,6 +93,10 @@ never duplicates.
 **A site / a new page:** deploy the page (`bash scripts/deploy.sh`), then build.py + push.cjs (it reads the page's
 title / picture), then /all/ (CLAUDE.md).
 
+**A resident's app** (2026-11-30, first Noya's): the app page deployed, then `content.mjs put site <id> --file r.json` with `topic: "app"`,
+`whose: ["<resident>"]`, url, title, tagline, about, img (1200x630), host, no `in`. Its card shows on the resident's page above the games, the chat
+knows it as a site, /sites leaves it out. No code. Example: scripts/releases/noya/app/site-record.json.
+
 **A sponsored banner ("ממומן" - a sponsor from his videos, first עיגוליות, 2026-11-09):** one record in Firestore `ads/<id>`
 (techietech-api/ads.js, the site's verse/ads.js). Write `scripts/verse/ads/<id>.json` (sponsor, href, places: `home` /
 `c/<character>`, a wide 4:1 picture + a ~2:1 phone card, optional coupon with its code - the code reaches citizens only),

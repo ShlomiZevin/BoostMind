@@ -586,7 +586,7 @@ const filterChips = (active, base) => `<div class="chips">
 // ---------- the characters' own sites (W.site_list, built by scripts/wiki/build.py: every site once; a game inside a
 // site carries `in` = that site's id). The bio link points here since 2026-11-01, so this is where people find them all.
 // Designed with GPT Image (scripts/v2-design/sites-panel.mjs): a swipe row on the home, a page grouped by world.
-const sitesTop = () => (W.site_list || []).filter((s) => !s.in);
+const sitesTop = () => (W.site_list || []).filter((s) => !s.in && s.topic !== 'app');
 // ---------- games: build.py games() - every live game, newest first, each with its characters (his ask 2026-11-03: games
 // per character are part of the infrastructure; designs scripts/v2-design/games.mjs G-home / G-page / G-char). A game
 // can have a site of its own too (Hani's playhouse) or live only here (Yaniv's) - either way it opens inside the verse.
@@ -604,6 +604,13 @@ const gfeat = (g) => { const o = gOwner(g); return `<a class="gfeat" href="/play
 // a character's games on their page: the newest wide with "play", the rest a swipeable row
 const charGamesSec = (c) => { const g = gamesOf(c.id); return g.length ? `<section class="sec gsec"><div class="sec-h"><div><h2>${esc(GT.of(c.name))}</h2><p class="sec-sub">${GT.count(g.length)}</p></div></div>
   ${gfeat(g[0])}${g.length > 1 ? `<div class="grow">${g.slice(1).map((x) => gcard(x, false)).join('')}</div>` : ''}</section>` : ''; };
+// a resident's apps on their page (his ask 2026-11-30, first Noya's; general): an app = a site record with topic "app" and the
+// resident in `whose` (content.mjs put site <id>) - the chat knows it as a site, the sites page leaves it out. The games' look.
+const appsOf = (id) => (W.site_list || []).filter((s) => s.topic === 'app' && (s.whose || []).includes(id));
+const appPic = (s) => `<span class="g-pic">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy">` : ''}</span><span class="g-body"><b>${esc(s.title)}</b>${s.tagline ? `<small>${esc(s.tagline)}</small>` : ''}`;
+const appAt = (s) => `href="${esc(s.url.replace(/^https:\/\/shlomiverse\.com/, ''))}" data-site-out="${s.id}"`;
+const charAppsSec = (c) => { const a = appsOf(c.id); return a.length ? `<section class="sec gsec"><div class="sec-h"><div><h2>${a.length === 1 ? 'האפליקציה' : 'האפליקציות'} של ${esc(c.name)}</h2></div></div>
+  <a class="gfeat" ${appAt(a[0])}>${appPic(a[0])}<span class="g-play">לאפליקציה</span></span></a>${a.length > 1 ? `<div class="grow">${a.slice(1).map((s) => `<a class="gcard" ${appAt(s)}>${appPic(s)}</span></a>`).join('')}</div>` : ''}</section>` : ''; };
 // a group heading on the games page: the character's games site's own name when there is one ("המשחקייה של חני")
 const gGroupTitle = (id, list) => { const site = (W.site_list || []).find((s) => !s.in && s.id === list[0].site && (s.whose || []).includes(id)); return site ? site.title : GT.of(C[id].name); };
 const siteGames = (s) => (W.site_list || []).filter((g) => g.in === s.id);
@@ -809,6 +816,7 @@ const pages = {
       <div class="wrap" style="--c:${color(c)}">
         ${HOOK.adSlot ? HOOK.adSlot('c/' + id) : ''}
         ${c.quotes.length ? `<section class="sec"><div class="sec-h"><h2>משפטים מוכרים</h2></div><div class="bubbles">${c.quotes.map((x) => `<div class="bubble">${esc(x.replace(/^[״"]|[״"]$/g, ''))}</div>`).join('')}</div></section>` : ''}
+        ${charAppsSec(c)}
         ${charGamesSec(c)}
         <section class="sec"><div class="sec-h"><h2>סרטונים</h2></div>
           ${c.videos.length ? `<div class="vgrid">${c.videos.map((v) => vcard(V[v])).join('')}</div>` : `<div class="empty">עוד אין כאן סרטונים, אבל אפשר כבר לדבר עם ${esc(c.name)}.</div>`}</section>

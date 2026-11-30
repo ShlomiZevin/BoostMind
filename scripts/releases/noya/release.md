@@ -63,3 +63,5 @@ The pace bug: fixed by Studio Dialoug, commit 99915737 (naomi-1 / naomi-1-tight 
 **Instagram story, video + app (2026-11-30, his ask):** `story/noya-video-app-story.jpg` (all GPT, story/both.txt + pad.txt) - in his Telegram, he posts it by hand.
 
 **Home strip for the app (2026-11-30, his ask):** ads record `hanoya-app` (scripts/verse/ads/hanoya-app.json, pictures in `strip/`), first of the thin strips on the home, opens /hanoya/app/. LIVE. Down: `node scripts/verse/ads.cjs off hanoya-app`. Checked WebKit 390/360, Chrome 390/1280, the tap and back.
+
+**The app on her page (2026-11-30, his ask, general):** any resident can have apps - a site record with topic "app" (shlomiverse-content). Noya's = `hanoya-app` (app/site-record.json); wiki page `charAppsSec`.
