@@ -219,6 +219,13 @@ async function push(uids, payload) {
   }
   return sent;
 }
+// one message to his own devices (Backstage -> the notifications button); dead subscriptions are dropped
+async function pushOwner(payload) {
+  if (!pushReady()) return;
+  const subs = await db.collection('ownerPush').get();
+  await Promise.all(subs.docs.map((d) => webpush.sendNotification(d.data().sub, JSON.stringify(payload), { TTL: 86400, urgency: 'high' })
+    .catch((e) => (e.statusCode === 404 || e.statusCode === 410 ? d.ref.delete() : console.error('owner push failed', e.statusCode)))));
+}
 // everyone who follows any of these characters
 async function followersOf(chars) {
   const uids = new Set();
@@ -979,6 +986,10 @@ exports.verseOnComment = onDocumentCreated({ document: 'comments/{id}', region: 
   const video = videos[c.videoId], game = games && games[c.videoId];
   const url = `/${game ? 'play' : 'v'}/${c.videoId}?c=${c.parentId || id}`;
 
+  // he hears about every comment a person writes (his ask 2026-11-30: "super important for me") - on his devices, from Backstage
+  if (!c.official) await pushOwner({ title: `תגובה חדשה מ${c.nick || 'מישהו'}`, body: `"${String(c.text || '').slice(0, 140)}"${video?.title || game?.title ? ' · ' + (video?.title || game?.title) : ''}`,
+    icon: c.photo || ICON, tag: 'bs_comment_' + id, go: 'comments' }).catch((e) => console.error('owner push', e.message));
+
   // a fan replied to someone: that someone hears about it
   if (c.parentId) {
     const target = c.replyTo ? (await db.collection('comments').doc(c.replyTo).get()).data() : (await db.collection('comments').doc(c.parentId).get()).data();
@@ -1183,7 +1194,8 @@ const OWNER_READS = new Set(['pulse', 'list', 'stats', 'chats', 'meetings', 'sta
 function pulseArea(op) {
   op = String(op || '');
   if (!op || OWNER_READS.has(op)) return null;
-  if (op === 'seen') return 'seen';
+  if (op === 'seen' || op === 'seenItems') return 'seen';
+  if (op === 'pushKey' || op === 'pushSub') return null;   // his device's notifications - nothing Backstage shows
   if (op === 'star' || op === 'storyPick') return 'stars';
   if (op === 'catalogHide') return 'catalog';
   if (op === 'wishOpen' || op === 'wishFound') return 'wishes';
@@ -1526,11 +1538,30 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
     // שיחות: his comments on conversations (chatnotes.js)
     if (/^(chatNote|chatThread|chatMark)/.test(String(op))) { const r = await require('./chatnotes').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
     // only the marks of what he already saw (owner/seen) - the tabs that need nothing else from 'list' (דמויות, תוכניות)
-    if (op === 'seenMap') { const d = await db.collection('owner').doc('seen').get(); return res.json({ seen: d.exists ? d.data() : {} }); }
+    if (op === 'seenMap') { const [d, i] = await Promise.all([db.collection('owner').doc('seen').get(), db.collection('owner').doc('seenItems').get()]); return res.json({ seen: d.exists ? d.data() : {}, seenItems: i.exists ? i.data() : null }); }
+    // each request / comment he really had on his screen, on any device (his ask 2026-11-30) - owner/seenItems: base = everything up
+    // to that moment was seen ("ראיתי הכול"), and one mark per item since
+    if (op === 'seenItems') {
+      const k = String(b.k || '');
+      if (!['requests', 'comments'].includes(k)) return res.status(400).json({ error: 'k' });
+      const base = Math.min(Date.now(), Math.floor(Number(b.base) || 0)), ids = (Array.isArray(b.ids) ? b.ids : []).filter((x) => idOk(x)).slice(0, 200);
+      if (!base && !ids.length) return res.status(400).json({ error: 'ids' });
+      await db.collection('owner').doc('seenItems').set({ ...(base ? { base: { [k]: base } } : {}), ...(ids.length ? { [k]: Object.fromEntries(ids.map((x) => [x, Date.now()])) } : {}) }, { merge: true });
+      return res.json({ ok: true });
+    }
+    // his devices that get a notification on every comment (the button in Backstage; verseOnComment sends)
+    if (op === 'pushKey') return res.json({ vapid: vapidPublic() });
+    if (op === 'pushSub') {
+      const sub = b.sub, kOk = (v) => typeof v === 'string' && /^[\w+/=-]{10,200}$/.test(v);
+      if (!sub || !pushEndpointOk(sub.endpoint) || !kOk(sub.keys?.p256dh) || !kOk(sub.keys?.auth)) return res.status(400).json({ error: 'sub' });
+      await db.collection('ownerPush').doc(crypto.createHash('sha256').update(sub.endpoint).digest('hex').slice(0, 40))
+        .set({ sub: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } }, t: FieldValue.serverTimestamp() });
+      return res.json({ ok: true });
+    }
     if (op === 'list') {
       const week = Timestamp.fromMillis(Date.now() - 7 * 864e5);
-      const [comments, stickers, requests, stories, announced, fans, ideas, fansWeek, auto, seen, wishes] = await Promise.all([
-        db.collection('comments').orderBy('t', 'desc').limit(120).get(),
+      const [comments, stickers, requests, stories, announced, fans, ideas, fansWeek, auto, seen, wishes, openReq, seenItems] = await Promise.all([
+        db.collection('comments').orderBy('t', 'desc').limit(300).get(),   // 300: the residents' own answers are among them and pushed people's out
         db.collection('stickers').where('status', '==', 'live').orderBy('t', 'desc').limit(60).get(),
         db.collection('requests').orderBy('t', 'desc').limit(60).get(),
         db.collection('stories').orderBy('t', 'desc').limit(60).get(),
@@ -1541,6 +1572,8 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
         db.collection('verseMeta').doc('autoAnnounce').get(),
         db.collection('owner').doc('seen').get(),
         db.collection('wishes').where('done', '==', false).select('n', 'last').get(),   // archive marks - the menu's number on סרטונים
+        db.collection('requests').where('done', '==', false).get(),   // every open one, also past the newest 60 (a greeting asked long ahead)
+        db.collection('owner').doc('seenItems').get(),
       ]);
       // how many follow each character (the new story window says how many a story reaches)
       // (kept 10 minutes - Backstage asks every minute since it refreshes by itself, and this reads every resident)
@@ -1551,9 +1584,9 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
       }
       const followers = followCache.f;
       const rows = (s) => s.docs.map((d) => ({ id: d.id, ...d.data(), t: d.data().t?.toMillis?.() || null }));
-      return res.json({ comments: rows(comments), stickers: rows(stickers), requests: rows(requests), stories: rows(stories),
+      return res.json({ comments: rows(comments), stickers: rows(stickers), requests: [...new Map([...rows(requests), ...rows(openReq)].map((r) => [r.id, r])).values()], stories: rows(stories),
         announced: Object.fromEntries(announced.docs.map((d) => [d.id, d.data().t?.toMillis?.() || 1])), fans: fans.data().count, ideas: rows(ideas),
-        fansWeek: fansWeek.data().count, autoSince: auto.exists ? auto.data().since?.toMillis?.() || null : null, followers, seen: seen.exists ? seen.data() : {},
+        fansWeek: fansWeek.data().count, autoSince: auto.exists ? auto.data().since?.toMillis?.() || null : null, followers, seen: seen.exists ? seen.data() : {}, seenItems: seenItems.exists ? seenItems.data() : null,
         wishes: wishes.docs.map((d) => ({ ig: d.id, n: d.data().n || 0, last: d.data().last?.toMillis?.() || null })).filter((w) => w.n > 0) });
     }
     // everyone with an account (his ask, 2026-11-01): the verse's fans and whoever signed in on a character's site to

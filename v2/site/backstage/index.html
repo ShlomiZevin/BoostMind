@@ -791,6 +791,21 @@
   .cp{max-height:85svh}.cp.on{transform:translateY(0)}
 }
 @media (max-width:700px){.cn-h .pill span{display:none}.cthink{margin-inline-start:0}.tk{grid-template-columns:1fr;gap:1px}.cv-acts{padding:2px 12px 10px;gap:6px}.cv-h{padding:10px 12px 8px;gap:8px}}
+/* new items + פניות by state / ברכות by date (2026-11-30). Prefix bsn- : verse.css shares this page */
+.tag.bsn-tag{background:#ff6a1f;color:#fff;border-color:transparent}.bsn-tags{display:inline-flex;gap:6px;align-items:center}
+.msg.bsn,.item.bsn{border-color:rgba(255,106,31,.6);background:color-mix(in srgb,#ff6a1f 8%,var(--card))}
+.bsn-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bsn-bar .seg{margin:0}
+.bsn-n{font-style:normal;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:6px;border-radius:99px;background:#ff6a1f;color:#fff;font-size:.74rem;font-weight:800}
+.bsn-secs{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}.bsn-sec h2,.bsn-done summary{font-size:1.12rem;font-weight:900;margin-bottom:10px}.bsn-sec h2 small,.bsn-done summary small{color:var(--faint);font-weight:700;margin-inline-start:4px}
+.bsn-sec.hot h2{color:#ff8c4d}.bsn-sec.late h2{color:#ff8a8a}.bsn-done>summary{cursor:pointer;color:var(--dim);min-height:44px}
+.bsn-date{flex:none;width:62px;min-height:74px;align-self:flex-start;border-radius:16px;background:var(--card2);border:1px solid var(--line2);display:grid;place-content:center;justify-items:center;line-height:1.15;padding:6px 2px;text-align:center}
+.bsn-date b{font-size:1.5rem;font-weight:900}.bsn-date small{font-size:.74rem;color:var(--dim)}
+.bsn-date.now{background:#ff6a1f;border-color:transparent}.bsn-date.now small{color:#fff}.bsn-date.soon{border-color:#ff6a1f}.bsn-date.late b{color:#ff8a8a}
+.bsn-greet details{margin-top:6px}.bsn-greet summary{cursor:pointer;color:#ff9a5c;font-weight:700;font-size:.9rem;padding:8px 0}
+.bsn-greet .pills{gap:6px}.bsn-greet .pill{padding-inline:10px;font-size:.84rem;gap:4px}
+.bsn-card{margin-bottom:16px;border-color:rgba(255,106,31,.6)}
+.bsn-push{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:18px;background:var(--card2);border:1px solid var(--line2)}.bsn-push p{font-size:.92rem;color:var(--dim)}.bsn-push .btn{flex:none}.bsn-card .bsn-push{margin:8px 0 0}
+@media (max-width:900px){.msg.bsn-greet .body{flex:1 1 calc(100% - 80px)}}
 </style>
 </head>
 <body>
@@ -926,12 +941,12 @@ const mergeSeen = (s) => { const m = { ...SEEN }; for (const [k, v] of Object.en
 const loadChatMeta = () => Promise.all([api('stars').then((r) => { stars = new Set(r.stars); }).catch(() => {}), api('storyPicks').then((r) => { picks = new Map(r.picks.map((p) => [p.key, p])); }).catch(() => {})]);
 const LOADERS = {
   W: () => fetch(DATA, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('wiki ' + r.status); return r.json(); }).then(setW),
-  L: () => api('list').then((r) => { L = r; mergeSeen(r.seen); }),
+  L: () => api('list').then((r) => { L = r; mergeSeen(r.seen); mergeItems(r.seenItems); }),
   S: () => api('stats&days=45').then((r) => { S = r; }),
   EV: () => api('events').then((r) => { EVS = r.events || []; }).catch(() => {}),   // never holds a tab up: no events = no markers
   PL: () => api('plans').then((r) => { PL = r; }),
   CH: () => Promise.all([loadChats(chRange), loadChatMeta()]),
-  SEEN: () => api('seenMap').then((r) => mergeSeen(r.seen)),
+  SEEN: () => api('seenMap').then((r) => { mergeSeen(r.seen); mergeItems(r.seenItems); }),
   CR: () => api('charList', {}).then((r) => { CR = r; }),
   CRS: () => api('charList', { slim: true }).then((r) => { CRS = r; }),
   CN: () => api('chatNotes', {}).then((r) => { CN = r; }),
@@ -1084,6 +1099,7 @@ function paint(html) {
     if (hit && hit !== pane && pane.contains(hit)) { chain = []; for (let n = hit; n && n !== pane; n = n.parentElement) chain.push([n, n.getBoundingClientRect().top]); }
   }
   patch(pane, html);
+  watchSeen();
   if (!chain) return;
   for (const [n, top] of chain) {
     if (!n.isConnected || !pane.contains(n)) continue;
@@ -1114,7 +1130,7 @@ const redraw = () => { if (busy()) { dirty = true; frame(); } else draw(); };
 
 // ---------- the device's copy (IndexedDB): open at once with the last data, then patch to the fresh one ----------
 const CACHED = {
-  W: [() => W, setW], L: [() => L, (v) => { L = v; mergeSeen(v.seen); }], S: [() => S, (v) => { S = v; }], EV: [() => EVS, (v) => { EVS = v; }],
+  W: [() => W, setW], L: [() => L, (v) => { L = v; mergeSeen(v.seen); mergeItems(v.seenItems); }], S: [() => S, (v) => { S = v; }], EV: [() => EVS, (v) => { EVS = v; }],
   PL: [() => PL, (v) => { PL = v; }], SEEN: [() => SEEN, mergeSeen], CRS: [() => CRS, (v) => { CRS = v; }], CN: [() => CN, (v) => { CN = v; }],
   CH: [() => (chRange === 'today' ? { CH, MT, stars: [...stars], picks: [...picks.values()], day: chDay } : undefined),
     (v) => { CH = v.CH; MT = v.MT || []; stars = new Set(v.stars); picks = new Map(v.picks.map((p) => [p.key, p])); chDay = v.day; chRange = 'today'; priceAvg(); }],
@@ -1169,23 +1185,89 @@ const TITLE = { ...Object.fromEntries(TABS.map(([k, l]) => [k, l])), more: 'עו
 // the numbers on the menu = what is NEW since he last opened that part (his ask: "can I make the mark disappear?") - opening
 // פניות / רעיונות / תוכן / סרטונים clears it; something new brings it back. Kept on the server (owner/seen), so one look clears
 // the mark on the phone, the computer and the home-screen app (the pulse tells the others), and on this device too.
-const seenHere = (k) => { try { return +localStorage.getItem('bs-seen-' + k) || 0; } catch (e) { return 0; } };
-let SEEN = {};   // owner/seen - what he already looked at, on every device
-const seen = (k) => Math.max(seenHere(k), SEEN[k] || 0);
-// what each opened-to-clear number counts, from a given "seen" moment
+let SEEN = {};   // owner/seen - what he already looked at, on every device (the server's only: nothing is kept per device, his ask 2026-11-30)
+const seen = (k) => SEEN[k] || 0;
+// פניות + תגובות: every one is new until it was really on his screen, on ANY device (his ask 2026-11-30: "I can't understand what's
+// new, what I didn't see... managed per viewing the backstage, no matter from where"). owner/seenItems: base = everything up to
+// here was seen, and the ids he saw since. HERE = seen in this visit: they keep their חדש (and their place) until he leaves the tab.
+let ITEMS = { base: {}, requests: {}, comments: {} };
+const HERE = new Set();
+const mergeItems = (m) => { if (!m) return; for (const k of ['requests', 'comments']) { ITEMS[k] = { ...ITEMS[k], ...(m[k] || {}) }; ITEMS.base[k] = Math.max(ITEMS.base[k] || 0, +m.base?.[k] || 0); } };
+const isNew = (k, x) => (x.t || 0) > (ITEMS.base[k] || 0) && !ITEMS[k][x.id];
+const showNew = (k, x) => isNew(k, x) || HERE.has(k + ':' + x.id);
+const seenAttr = (k, x) => (isNew(k, x) ? `data-seen="${k}:${esc(x.id)}"` : '');
+const newTag = (k, x) => (showNew(k, x) ? '<span class="tag bsn-tag">חדש</span>' : '');
+const onWhat = (id) => V[id]?.title || (W.games || []).find((g) => g.id === id)?.title || GAME[id] || id;   // what a comment is on: a video or a game
+const newComments = () => L.comments.filter((c) => !c.char && !c.official && !c.hidden && isNew('comments', c)).sort((a, b) => (b.t || 0) - (a.t || 0));
+const newRequests = (f = () => true) => L.requests.filter((r) => !r.done && isNew('requests', r) && f(r));
+// on screen for a moment (half of it, 1.2 s, nothing open above it) = seen
+const seenT = new Map(), seenOn = new Set();
+let seenQ = new Set(), seenQT = 0;
+function seenFire(el) {
+  seenT.delete(el);
+  if (!seenOn.has(el) || !el.isConnected || !el.dataset.seen) return;
+  if (document.hidden || busy()) { seenT.set(el, setTimeout(() => seenFire(el), 1200)); return; }
+  seenQ.add(el.dataset.seen);
+  if (!seenQT) seenQT = setTimeout(seenFlush, 600);
+}
+function seenFlush() {
+  seenQT = 0;
+  const all = [...seenQ], by = {}; seenQ = new Set();
+  for (const x of all) { const [k, id] = x.split(':'); HERE.add(x); ITEMS[k] = { ...ITEMS[k], [id]: Date.now() }; (by[k] ||= []).push(id); }
+  frame();
+  // not saved = still new: it must not vanish here and stay new everywhere else
+  for (const [k, ids] of Object.entries(by)) api('seenItems', { k, ids }).catch(() => { for (const id of ids) delete ITEMS[k][id]; frame(); });
+}
+const seenIO = new IntersectionObserver((es) => es.forEach((e) => {
+  const on = e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height > innerHeight * 0.4);
+  if (on && !seenOn.has(e.target)) { seenOn.add(e.target); seenT.set(e.target, setTimeout(() => seenFire(e.target), 1200)); }
+  else if (!on) { seenOn.delete(e.target); clearTimeout(seenT.get(e.target)); seenT.delete(e.target); }
+}), { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+const watched = new Map();
+function watchSeen() {
+  for (const [el, k] of watched) if (!el.isConnected || el.dataset.seen !== k) { seenIO.unobserve(el); seenOn.delete(el); clearTimeout(seenT.get(el)); seenT.delete(el); watched.delete(el); }
+  document.querySelectorAll('#pane [data-seen]').forEach((el) => { if (!watched.has(el)) { watched.set(el, el.dataset.seen); seenIO.observe(el); } });
+}
+async function seenAll(k) {
+  const at = Math.max(0, ...L[k].map((x) => x.t || 0));   // up to the newest one HERE: one that came meanwhile stays new
+  await api('seenItems', { k, base: at });
+  ITEMS.base[k] = Math.max(ITEMS.base[k] || 0, at); HERE.clear(); draw();
+}
+// what each menu number counts (ideas / videos: from a given "seen" moment; opening the tab clears them)
 const COUNT = {
-  requests: (s) => L.requests.filter((r) => !r.done && (r.t || 0) > s).length,
-  content: (s) => L.comments.filter((c) => c.unchecked && !c.hidden && (c.t || 0) > s).length,
+  requests: () => newRequests().length,
+  content: () => newComments().length,
   ideas: (s) => (L.ideas || []).filter((x) => !x.hidden && (x.t || 0) > Math.max(s, Date.now() - 7 * 864e5)).length,
   // archive marks waiting to be brought (his ask 2026-11-17) - a resident marked a post on /archive/ since he last opened סרטונים
   videos: (s) => (L.wishes || []).filter((w) => (w.last || 0) > s).length,
 };
-const markSeen = (k) => {
-  const now = Date.now();
-  try { localStorage.setItem('bs-seen-' + k, String(now)); } catch (e) {}
-  // the server's mark moves whenever something here would still count on his other devices
-  if (L && COUNT[k](SEEN[k] || 0) > 0) { SEEN = { ...SEEN, [k]: now }; api('seen', { k }).catch(() => {}); }
-};
+const markSeen = (k) => { if (L && COUNT[k](seen(k)) > 0) { SEEN = { ...SEEN, [k]: Date.now() }; api('seen', { k }).catch(() => {}); } };
+// ---------- a notification on this device for every comment (his ask 2026-11-30: "super important for me") ----------
+const PUSH_CAN = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let pushOn = null;   // null = not checked yet
+async function pushSub(ask) {
+  if (ask && (await Notification.requestPermission()) !== 'granted') return false;   // first, inside his tap (Safari refuses it later)
+  if (Notification.permission !== 'granted') return false;
+  const reg = await navigator.serviceWorker.register('/backstage/sw.js', { scope: '/backstage/' });
+  for (let i = 0; i < 50 && !reg.active; i++) await new Promise((r) => setTimeout(r, 100));
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    if (!ask) return false;
+    const { vapid } = await api('pushKey');
+    const raw = atob(vapid.replace(/-/g, '+').replace(/_/g, '/'));
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, (c) => c.charCodeAt(0)) });
+  }
+  await api('pushSub', { sub: sub.toJSON() });   // again on every open: a subscription the server lost comes back
+  return true;
+}
+const pushCheck = () => { if (PUSH_CAN && pushOn === null) { pushOn = false; pushSub(false).then((v) => { pushOn = v; if (v) later(); }, () => {}); } };
+function pushRow() {
+  if (pushOn) return '';
+  if (!PUSH_CAN) return '<div class="bsn-push"><p>כדי לקבל התראה על כל תגובה באייפון: שיתוף, "הוספה למסך הבית", ולפתוח את מאחורי הקלעים משם.</p></div>';
+  if (Notification.permission === 'denied') return '<div class="bsn-push"><p>ההתראות חסומות במכשיר הזה. פותחים אותן בהגדרות הדפדפן.</p></div>';
+  return '<div class="bsn-push"><p>לקבל במכשיר הזה התראה על כל תגובה חדשה</p><button class="btn pri" data-pushon>להפעיל</button></div>';
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.go && !gated) { go(e.data.go); pulse(); } });
 const badges = () => ({
   ...(L ? Object.fromEntries(Object.entries(COUNT).map(([k, f]) => [k, f(seen(k))])) : {}),
   // plans waiting for his OK that he hasn't opened in their latest version - reading one clears it (his ask, 2026-11-07)
@@ -1216,9 +1298,10 @@ function draw() {
   if (gated) return;
   // ideas have their own tab (his ask, 2026-11-05: "I need an ideas tab"); the old names open their part straight away
   if (['comments', 'stickers'].includes(tab)) contentSeg = tab;
+  if (tab === 'greetings') { rqSeg = 'greet'; tab = 'requests'; }
   if (!TITLE[tab]) tab = { comments: 'content', stickers: 'content', story: 'publish', video: 'publish', stats: 'overview', data: 'overview' }[tab] || 'overview';
   const miss = (NEED[tab] || []).filter((k) => !HAVE.has(k));
-  if (!miss.length && COUNT[tab]) markSeen(tab);
+  if (!miss.length && ['ideas', 'videos'].includes(tab)) markSeen(tab);   // פניות / תוכן: each item by itself (watchSeen)
   frame();
   history.replaceState(null, '', '#' + tab);
   if (miss.length) {
@@ -1232,7 +1315,7 @@ function draw() {
   // the tab is on screen: now the menu's numbers (what's new in each part), quietly
   if (MENU.some((k) => !HAVE.has(k))) need(MENU).then(frame, frame);
 }
-const go = (t) => { if (t === 'plans') { planId = null; PLAN = null; window.onmessage = null; } if (t === 'chars') { crId = null; } document.querySelector('.new-pill')?.remove(); tab = t; scrollTo(0, 0); draw(); scrollTo(0, 0); };   // to the top BEFORE the short tab replaces a long one: an iPhone left the fixed tab bar half-way up the screen (his screenshot 2026-11-20)   // the תוכניות tab always opens the list (his note 2026-11-07)
+const go = (t) => { HERE.clear(); if (t === 'plans') { planId = null; PLAN = null; window.onmessage = null; } if (t === 'chars') { crId = null; } document.querySelector('.new-pill')?.remove(); tab = t; scrollTo(0, 0); draw(); scrollTo(0, 0); };   // to the top BEFORE the short tab replaces a long one: an iPhone left the fixed tab bar half-way up the screen (his screenshot 2026-11-20)   // the תוכניות tab always opens the list (his note 2026-11-07)
 const isPhone = () => matchMedia('(max-width: 900px)').matches;
 // the phone's "עוד": what doesn't fit in five tabs
 function more() {
@@ -1987,11 +2070,20 @@ function totalsBand() {
   return `<div class="tot-band"><div class="tb-h"><b>השלומיוורס עד היום</b><small>סה״כ מההתחלה · לא לפי התקופה</small></div>
     <div class="tb-row">${t('people', 'people', 'רשומים', all.length)}${t('people', 'join', 'אזרחים', all.filter((p) => p.citizen).length)}${t('chars', 'cast', 'תושבים', res.length)}</div></div>`;
 }
+const isGreet = (r) => r.kind === 'personal';
+// the new comments, first thing on the home until he saw them in תגובות (his ask 2026-11-30)
+function newCommentsCard() {
+  pushCheck();
+  const list = newComments(), push = pushRow();
+  if (!list.length) return push;
+  return `<div class="card bsn-card" data-k="newcomments"><div class="card-h"><h2>${list.length === 1 ? 'תגובה חדשה' : `${fmt(list.length)} תגובות חדשות`}</h2><button data-tab="comments">לתגובות ${IC.back}</button></div>
+    <div class="rows">${list.slice(0, 5).map((c) => `<button class="row" data-k="nc${esc(c.id)}" data-tab="comments" style="width:100%;text-align:start">${fanFace(c)}<div class="body"><div class="l1"><b>${esc(c.nick || '')}</b></div><div class="l2" style="color:var(--text)">${esc(c.text)}</div><div class="l2">${esc(onWhat(c.videoId))}</div></div><time>${ago(c.t)}</time></button>`).join('')}</div>${push}</div>`;
+}
 function overview() {
   const list = period(), msgs = mval('chat_message', list);
   const open = L.requests.filter((r) => !r.done).sort((a, b) => (b.t || 0) - (a.t || 0));
   const attn = [
-    ...open.slice(0, 3).map((r) => ({ k: 'rq' + r.id, t: r.t, face: ini(whoOf(r)), h: `${(RQ[r.kind] || RQ.contact)[0]} · ${esc(whoOf(r))}`, p: esc(r.text || r.choice || ''), go: 'requests' })),
+    ...open.slice(0, 3).map((r) => ({ k: 'rq' + r.id, t: r.t, face: ini(whoOf(r)), h: `${(RQ[r.kind] || RQ.contact)[0]} · ${esc(whoOf(r))}`, p: esc(r.text || r.choice || ''), go: isGreet(r) ? 'greetings' : 'requests' })),
     ...L.comments.filter((c) => c.unchecked && !c.hidden).slice(0, 2).map((c) => ({ k: 'cu' + c.id, t: c.t, face: fanFace(c), h: `תגובה לבדיקה · ${esc(c.nick)}`, p: `"${esc(c.text)}"`, go: 'content' })),
     ...(L.ideas || []).filter((x) => !x.hidden && x.t && Date.now() - x.t < 3 * 864e5).slice(0, 2).map((x) => ({ t: x.t, face: (x.chars || []).length ? face(x.chars[0]) : fanFace(x), h: `רעיון חדש · ${esc(x.nick || '')}`, p: esc(x.text), go: 'ideas', k: 'id' + x.id })),
   ].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 4);
@@ -2007,6 +2099,7 @@ function overview() {
   const n = range, chartList = since ? days(dayGap(since.day, dayIL()) + 8) : days(Math.max(n, 7)), sel = drillDay && chartList.find((d) => d.d === drillDay);
   const ALL = ['visitors', 'joined', 'cz_start', 'cz_done', 'chat_message', 'video', 'download', 'game_start', 'sign_in', 'tz_view', 'ch_view', 'syncs_meet'];
   paint(`
+    ${newCommentsCard()}
     ${totalsBand()}
     <div class="top"><div><h1>${hi()}, שלומי</h1><p>${since ? `מאז ${dm(since.day)} ${hhmm(since.from)} · כל מספר מול אותן שעות ב-7 הימים שלפני` : `מה קורה בשלומיוורס${range === 1 ? ' היום' : range === 0 ? ' אתמול' : ` ב-${range} הימים האחרונים`}`}</p>
       ${since ? `<button class="since-pill" data-sinceoff title="חזרה לתקופות הרגילות">${IC.x}<span>מאז: ${esc(since.title)}</span></button>` : ''}</div>
@@ -2895,25 +2988,65 @@ function contactPills(c) {
   return `<span class="pill">${esc(c)}</span>`;
 }
 // ---------- requests (the inbox) ----------
-function requests() {
-  const all = L.requests.slice().sort((a, b) => (a.done - b.done) || ((b.t || 0) - (a.t || 0)));
-  const count = (k) => all.filter((r) => !r.done && (k === 'all' || r.kind === k)).length;
-  const q = rqQuery.trim().toLowerCase();
-  const list = all.filter((r) => (rqKind === 'all' || r.kind === rqKind) && (!q || [r.text, r.name, r.company, r.contact, r.nick, r.siteName, r.choice, r.email, r.forWho, r.event, r.char].join(' ').toLowerCase().includes(q)));
-  paint(`
-    <div class="top"><div><h1>פניות</h1><p>כל מה שהגיע אליך, לפי סוג. הפתוחות קודם.</p></div>
-      <label class="bs-search">${IC.search}<input id="rq-q" placeholder="חיפוש בפניות" value="${esc(rqQuery)}"></label></div>
-    <div class="chips">${[['all', 'הכל'], ...Object.entries(RQ).map(([k, [l]]) => [k, l])].map(([k, l]) => `<button data-rqk="${k}" class="${k === rqKind ? 'on' : ''}">${l}${count(k) ? `<small>${count(k)}</small>` : ''}</button>`).join('')}</div>
-    <div class="msgs">${list.map((r) => { const [l, cls, color] = RQ[r.kind] || RQ.contact; return `<div class="msg ${r.done ? 'done' : ''}" data-k="rq${esc(r.id)}" style="--k:${color}">${ini(whoOf(r))}
-      <div class="body"><div class="l1"><div class="who"><b>${esc(whoOf(r))}</b><small>${ago(r.t)}${r.kind === 'site' ? ` · ${esc(r.siteName || SITES[r.site] || r.site)}` : r.from === 'community' ? ' · מעמוד הקהילה' : r.from === 'chat' ? ' · מהצ׳אט' : r.kind === 'business' ? ' · מעמוד העסקים' : ''}</small></div><span class="tag ${cls}">${l}</span></div>
+// two parts (his ask 2026-11-30): פניות = חדשות, then what still waits, then טופלו (closed); ברכות אישיות = by the date of the event.
+// "new" = not seen yet on any device (ITEMS above), never "since this device was here"
+let rqSeg = 'in';
+const daysTo = (d) => Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(dayIL() + 'T12:00:00Z')) / 864e5);
+const inDays = (n) => (n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'מחרתיים' : n === -1 ? 'אתמול' : n > 0 ? `בעוד ${n} ימים` : `לפני ${-n} ימים`);
+const dateBox = (d) => { if (!d) return '<span class="bsn-date none"><b>?</b><small>בלי תאריך</small></span>';
+  const n = daysTo(d), x = new Date(d + 'T12:00:00Z');
+  return `<span class="bsn-date ${n < 0 ? 'late' : n <= 1 ? 'now' : n <= 7 ? 'soon' : ''}"><small>${x.toLocaleDateString('he-IL', { weekday: 'short', timeZone: 'UTC' })}</small><b>${x.getUTCDate()}</b><small>${x.toLocaleDateString('he-IL', { month: 'short', timeZone: 'UTC' })}</small>${x.getUTCFullYear() !== +dayIL().slice(0, 4) ? `<small>${x.getUTCFullYear()}</small>` : ''}</span>`; };
+const doneBtn = (r) => `<button class="check" data-done="${r.id}" data-on="${r.done ? 0 : 1}"><span>${IC.check}</span>${r.done ? 'טופל' : 'לסמן טופל'}</button>`;
+const rqPills = (r) => { const x = [...new Set([r.phone, r.email, r.contact].filter(Boolean))].map(contactPills).join(''); return x ? `<div class="pills">${x}</div>` : ''; };
+function requestCard(r) {
+  const [l, cls, color] = RQ[r.kind] || RQ.contact;
+  return `<div class="msg ${r.done ? 'done' : ''} ${!r.done && showNew('requests', r) ? 'bsn' : ''}" data-k="rq${esc(r.id)}" style="--k:${color}" ${r.done ? '' : seenAttr('requests', r)}>${ini(whoOf(r))}
+      <div class="body"><div class="l1"><div class="who"><b>${esc(whoOf(r))}</b><small>${stamp(r.t)} · ${ago(r.t)}${r.kind === 'site' ? ` · ${esc(r.siteName || SITES[r.site] || r.site)}` : r.from === 'community' ? ' · מעמוד הקהילה' : r.from === 'chat' ? ' · מהצ׳אט' : r.kind === 'business' ? ' · מעמוד העסקים' : ''}</small></div><span class="bsn-tags">${r.done ? '' : newTag('requests', r)}<span class="tag ${cls}">${l}</span></span></div>
         ${r.kind === 'business' && (r.company || r.topic) ? `<div class="co">${esc(r.company || '')}${r.topic ? ` · ${esc(r.topic)}` : ''}</div>` : ''}
-        ${r.kind === 'personal' ? `<div class="co">${esc(r.event || 'אירוע')}${r.forWho ? ` ל${esc(r.forWho)}` : ''}${r.char ? ` · ${esc(r.char)}` : ''}${r.date ? ` · ${esc(r.date.split('-').reverse().join('.'))}` : ''}</div>` : ''}
         ${r.kind === 'site' && (r.choice || r.when) ? `<div class="co">${esc(r.choice || '')}${r.when ? ` · ${esc(r.when)}` : ''}</div>` : ''}
-        ${r.text ? `<p class="txt">${esc(r.text)}</p>` : ''}${r.phone ? `<div class="pills">${contactPills(r.phone)}</div>` : ''}${r.email && r.email !== r.contact ? `<div class="pills">${contactPills(r.email)}</div>` : ''}
+        ${r.text ? `<p class="txt">${esc(r.text)}</p>` : ''}
         ${r.kind === 'bug' ? `<div class="tech">${r.page ? `<a href="${esc(r.page)}" target="_blank">${esc(r.page)}</a><br>` : ''}${esc(r.screen || '')} · ${esc(r.ua || '')}${(r.errors || []).length ? `<br>${r.errors.map(esc).join(' | ')}` : ''}</div>` : ''}
-        ${r.contact ? `<div class="pills">${contactPills(r.contact)}</div>` : ''}</div>
+        ${rqPills(r)}</div>
       ${r.kind === 'video' ? (r.videoId ? `<a class="check" href="/v/${esc(r.videoId)}" target="_blank"><span>${IC.check}</span>נמצא: ${esc(r.videoId)}</a>` : `<button class="check" data-found="${r.id}"><span>${IC.check}</span>נמצא ← להודיע לו</button>`) : ''}
-      <button class="check" data-done="${r.id}" data-on="${r.done ? 0 : 1}"><span>${IC.check}</span>${r.done ? 'טופל' : 'לסמן טופל'}</button></div>`; }).join('') || '<div class="empty">אין כאן כלום.</div>'}</div>`);
+      ${doneBtn(r)}</div>`;
+}
+function greetCard(r) {
+  return `<div class="msg bsn-greet ${r.done ? 'done' : ''} ${!r.done && showNew('requests', r) ? 'bsn' : ''}" data-k="rq${esc(r.id)}" style="--k:${RQ.personal[2]}" ${r.done ? '' : seenAttr('requests', r)}>${dateBox(r.date)}
+      <div class="body"><div class="l1"><div class="who"><b>${esc(r.event || 'אירוע')}${r.forWho ? ` · ${esc(r.forWho)}` : ''}</b><small>${r.date ? `${inDays(daysTo(r.date))} · ` : ''}${esc(r.char || 'בלי תושב')}</small></div>${r.done ? '' : newTag('requests', r)}</div>
+        <div class="co">ביקשו: ${esc(whoOf(r))} · ${stamp(r.t)}</div>
+        ${r.text ? `<details data-k="gt${esc(r.id)}"><summary>מה סיפרו</summary><p class="txt">${esc(r.text)}</p></details>` : ''}
+        ${rqPills(r)}</div>
+      ${doneBtn(r)}</div>`;
+}
+const rqSec = (k, title, list, card, cls = '') => (list.length ? `<section class="bsn-sec ${cls}" data-k="sec-${k}"><h2>${title} <small>${list.length}</small></h2><div class="msgs">${list.map(card).join('')}</div></section>` : '');
+const rqDone = (k, list, card) => (list.length ? `<details class="bsn-sec bsn-done" data-k="sec-${k}"><summary>טופלו <small>${list.length}</small></summary><div class="msgs">${list.map(card).join('')}</div></details>` : '');
+function requests() {
+  const q = rqQuery.trim().toLowerCase(), newest = (a, b) => (b.t || 0) - (a.t || 0);
+  const hit = (r) => !q || [r.text, r.name, r.company, r.contact, r.nick, r.siteName, r.choice, r.email, r.forWho, r.event, r.char].join(' ').toLowerCase().includes(q);
+  const mail = L.requests.filter((r) => !isGreet(r)).sort(newest), greet = L.requests.filter(isGreet);
+  const nIn = newRequests((r) => !isGreet(r)).length, nGr = newRequests(isGreet).length;
+  let body = '', chips = '';
+  if (rqSeg === 'in') {
+    const kinds = Object.entries(RQ).filter(([k]) => k !== 'personal' && mail.some((r) => r.kind === k));
+    if (rqKind !== 'all' && !kinds.some(([k]) => k === rqKind)) rqKind = 'all';
+    const open = (k) => mail.filter((r) => !r.done && (k === 'all' || r.kind === k)).length;
+    chips = `<div class="chips">${[['all', 'הכל'], ...kinds.map(([k, [l]]) => [k, l])].map(([k, l]) => `<button data-rqk="${k}" class="${k === rqKind ? 'on' : ''}">${l}${open(k) ? `<small>${open(k)}</small>` : ''}</button>`).join('')}</div>`;
+    const list = mail.filter((r) => (rqKind === 'all' || r.kind === rqKind) && hit(r));
+    body = rqSec('new', 'חדשות', list.filter((r) => !r.done && showNew('requests', r)), requestCard, 'hot')
+      + rqSec('wait', 'עוד לא טופלו', list.filter((r) => !r.done && !showNew('requests', r)), requestCard) + rqDone('done', list.filter((r) => r.done), requestCard);
+  } else {
+    const list = greet.filter(hit), open = list.filter((r) => !r.done);
+    const dated = open.filter((r) => r.date).sort((a, b) => a.date.localeCompare(b.date) || newest(a, b)), at = (lo, hi) => dated.filter((r) => { const n = daysTo(r.date); return n >= lo && n <= hi; });
+    body = rqSec('g0', 'היום ומחר', at(0, 1), greetCard, 'hot') + rqSec('g7', 'ב-7 הימים הקרובים', at(2, 7), greetCard) + rqSec('g30', 'בחודש הקרוב', at(8, 31), greetCard) + rqSec('gx', 'בהמשך', at(32, 1e6), greetCard)
+      + rqSec('gn', 'בלי תאריך', open.filter((r) => !r.date).sort(newest), greetCard) + rqSec('gl', 'התאריך עבר, עוד לא טופלו', at(-1e6, -1).reverse(), greetCard, 'late')
+      + rqDone('gd', list.filter((r) => r.done).sort((a, b) => (b.date || '').localeCompare(a.date || '') || newest(a, b)), greetCard);
+  }
+  const seg = (k, l, open, n) => `<button data-rqs="${k}" class="${rqSeg === k ? 'on' : ''}">${l} <bdi>${open}</bdi>${n ? `<em class="bsn-n">${n}</em>` : ''}</button>`;
+  paint(`
+    <div class="top"><div><h1>פניות</h1><p>${rqSeg === 'in' ? 'החדשות קודם. פנייה נשארת חדשה עד שראית אותה, מכל מכשיר.' : 'לפי תאריך האירוע, הקרוב קודם.'}</p></div>
+      <label class="bs-search">${IC.search}<input id="rq-q" placeholder="חיפוש בפניות" value="${esc(rqQuery)}"></label></div>
+    <div class="bsn-bar"><div class="seg">${seg('in', 'פניות', mail.filter((r) => !r.done).length, nIn)}${seg('greet', 'ברכות אישיות', greet.filter((r) => !r.done).length, nGr)}</div>${nIn + nGr ? '<button class="pill" data-seenall="requests">ראיתי הכול</button>' : ''}</div>
+    ${chips}<div class="bsn-secs">${body || '<div class="empty">אין כאן כלום.</div>'}</div>`);
   const inp = $('#rq-q');
   inp.oninput = () => { rqQuery = inp.value; requests(); };
 }
@@ -2924,9 +3057,9 @@ const publishSegHtml = () => `<div class="seg">${[['story', 'סטוריז'], ['v
 function content() { ({ all: allContent, comments, stickers })[contentSeg](); }
 // the residents' own comments (their automatic answers and debut comments, c.char) stay out of the list (his ask 2026-11-22: "dont show the residents auto comments")
 const fanComments = () => L.comments.filter((c) => !c.char);
-const commentRow = (c) => `<div class="item ${c.hidden ? 'off' : ''}" data-k="c${esc(c.id)}">${c.char ? face(c.char) : fanFace(c)}
-      <div class="body"><b>${esc(c.nick)}</b> ${c.char ? '<span class="tag or">דמות</span>' : ''}${c.unchecked ? ' <span class="tag red">לא נבדק</span>' : ''}${c.removedBy === 'fan' ? ' <span class="tag">נמחק ע״י המגיב</span>' : ''}
-        <small> · ${ago(c.t)} · <a href="/v/${c.videoId}?c=${c.parentId || c.id}" target="_blank" style="color:#ff9a5c">${esc(V[c.videoId]?.title || c.videoId)}</a></small><p>${esc(c.text)}</p></div>${hideBtn('comment', c)}</div>`;
+const commentRow = (c) => `<div class="item ${c.hidden ? 'off' : ''} ${!c.official && !c.hidden && showNew('comments', c) ? 'bsn' : ''}" data-k="c${esc(c.id)}" ${c.official || c.hidden ? '' : seenAttr('comments', c)}>${c.char ? face(c.char) : fanFace(c)}
+      <div class="body"><b>${esc(c.nick)}</b> ${c.official || c.hidden ? '' : newTag('comments', c)}${c.char ? '<span class="tag or">דמות</span>' : ''}${c.unchecked ? ' <span class="tag red">לא נבדק</span>' : ''}${c.removedBy === 'fan' ? ' <span class="tag">נמחק ע״י המגיב</span>' : ''}
+        <small> · ${ago(c.t)} · <a href="/v/${c.videoId}?c=${c.parentId || c.id}" target="_blank" style="color:#ff9a5c">${esc(onWhat(c.videoId))}</a></small><p>${esc(c.text)}</p></div>${hideBtn('comment', c)}</div>`;
 const stickerRow = (x) => `<div class="item ${x.hidden ? 'off' : ''}" data-k="s${esc(x.id)}"><img class="st" src="${esc(x.img)}" alt="">
       <div class="body"><b>${esc(x.text)}</b><p><span class="votes">${LOGO_LIKE}${x.stampCount || 0}</span> · ${esc(x.nick || '')} · ${ago(x.t)} · <a href="/v/${x.videoId}?sticker=${x.id}" target="_blank" style="color:#ff9a5c">${esc(V[x.videoId]?.title || x.videoId)}</a></p></div>${hideBtn('sticker', x)}</div>`;
 // תוכן opens on everything at once, newest first (his ask, 2026-11-05: the parts behind the buttons were easy to miss)
@@ -2987,7 +3120,8 @@ const hideBtn = (kind, x) => `<button class="btn" data-hide="${kind}" data-id="$
 
 // ---------- comments / stickers ----------
 function comments() {
-  paint(`${contentSegHtml()}<div class="top"><div><h1>תגובות</h1><p>כל התגובות, החדשות קודם. תגובה שמסתירים נעלמת מהאתר.</p></div></div>
+  pushCheck();
+  paint(`${contentSegHtml()}<div class="top"><div><h1>תגובות</h1><p>כל התגובות, החדשות קודם. תגובה שמסתירים נעלמת מהאתר.</p></div>${newComments().length ? '<button class="pill" data-seenall="comments">ראיתי הכול</button>' : ''}</div>${pushRow()}
     <div>${fanComments().map(commentRow).join('') || '<div class="empty">עוד אין תגובות.</div>'}</div>`);
 }
 function stickers() {
@@ -3496,6 +3630,9 @@ document.addEventListener('click', async (e) => {
   else if (b.dataset.mrun !== undefined) mlRun(b);
   else if (b.dataset.mtest !== undefined) mlTest(b);
   else if (b.dataset.rqk) { rqKind = b.dataset.rqk; requests(); }
+  else if (b.dataset.rqs) { HERE.clear(); rqSeg = b.dataset.rqs; requests(); scrollTo(0, 0); }
+  else if (b.dataset.seenall) { b.disabled = true; await seenAll(b.dataset.seenall).catch(() => {}); b.disabled = false; }
+  else if (b.dataset.pushon !== undefined) { b.disabled = true; pushOn = await pushSub(true).catch(() => false); b.disabled = false; if (!pushOn) b.textContent = 'לא הצליח, לנסות שוב'; draw(); }
   else if (b.dataset.pick) { pick = b.dataset.pick; document.querySelectorAll('[data-pick]').forEach((x) => x.classList.toggle('on', x === b)); window._stPrev?.(); }
   else if (b.dataset.staud) { stAud = b.dataset.staud; window._stPrev?.(); }
   else if (b.dataset.storyNew !== undefined) newStory();
