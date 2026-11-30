@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<title>חוזה לקריאה ולחתימה · שלומיוורס</title>
-<meta name="description" content="קוראים, חותמים ויוצאים לדרך.">
+<title>הצעת עבודה · שלומיוורס</title>
+<meta name="description" content="שלומיוורס">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="שלומיוורס">
 <meta property="og:locale" content="he_IL">
-<meta property="og:title" content="חוזה לקריאה ולחתימה | שלומיוורס">
-<meta property="og:description" content="קוראים, חותמים ויוצאים לדרך.">
+<meta property="og:title" content="הצעת עבודה | שלומיוורס">
+<meta property="og:description" content="שלומיוורס">
 <meta property="og:image" content="https://shlomiverse.com/contract/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -161,7 +161,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // a sum or a "14-day" number never breaks in two
 const T = (s) => esc(s).replace(/\d[\d,]*\s?₪( \+ מע״מ)?|ה-AI|ב-AI|\+ מע״מ|מ-\d+ ימים/g, (m) => `<span class="num">${m}</span>`);
 const ic = (n) => `<svg viewBox="0 0 24 24"><use href="#${n}"/></svg>`;
-const id = (location.pathname.toLowerCase().match(/^\/contract\/([a-z0-9][a-z0-9-]{1,40})\/?$/) || [])[1];
+const id = (location.pathname.toLowerCase().match(/^\/(?:offer|contract)\/([a-z0-9][a-z0-9-]{1,40})\/?$/) || [])[1];
 const mine = location.hash === '#shlomi';
 let C = null, token = '';
 async function api(op, data = {}) {
@@ -295,9 +295,9 @@ function wireMine() {
 }
 (async () => {
   const say = (t, s) => { $('#msg').innerHTML = `<img src="/collab/img/logo.png" width="130" alt="שלומיוורס"><b>${t}</b><p>${s}</p>`; };
-  if (!id) return say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.');
+  if (!id) return say('אין כאן הצעה', 'כדאי לבדוק שהלינק הועתק במלואו.');
   if (mine) { const s = document.createElement('script'); s.src = '/verse/site-signin.js'; document.head.append(s); }
-  try { C = await api('get', { mine }); render(); } catch (e) { e.message === 'missing' ? say('אין כאן הסכם', 'כדאי לבדוק שהלינק הועתק במלואו.') : (console.error(e), say('משהו השתבש', 'נסו לרענן את הדף.')); }
+  try { C = await api('get', { mine }); render(); } catch (e) { e.message === 'missing' ? say('אין כאן הצעה', 'כדאי לבדוק שהלינק הועתק במלואו.') : (console.error(e), say('משהו השתבש', 'נסו לרענן את הדף.')); }
 })();
 </script>
 </body>

@@ -109,6 +109,20 @@
         }
       },
       {
+        "source": "/offer/*",
+        "function": {
+          "functionId": "verseContract",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/offer/*/share.jpg",
+        "function": {
+          "functionId": "verseContract",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/contract/*",
         "function": {
           "functionId": "verseContract",

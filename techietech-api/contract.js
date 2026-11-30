@@ -1,4 +1,4 @@
-// Agreements signed online (his ask, 2026-11-30): https://shlomiverse.com/contract/<id> - a simple address per brand
+// Agreements signed online (his ask, 2026-11-30): https://shlomiverse.com/offer/<id> - a simple address per brand
 // (/contract/midrag - his call 2026-11-30: "a simple URL, no thousand securities, it is someone I talk to on WhatsApp").
 // The text and the price live in Firestore `contracts/<id>` (no client rule = nobody reads it but this function) - never in git,
 // the repo is public. A session writes it with contract.cjs (the private boostart repo); he decides when it opens for signing.
@@ -28,7 +28,7 @@ class Stop extends Error { constructor(code, status = 400) { super(code); this.s
 
 // the fingerprint of exactly what the signer sees
 const printOf = (c) => sha(JSON.stringify([c.version, c.brand, c.docJson]));
-const links = (id) => ({ page: `${SITE}/contract/${id}`, mine: `${SITE}/contract/${id}#shlomi` });
+const links = (id) => ({ page: `${SITE}/offer/${id}`, mine: `${SITE}/offer/${id}#shlomi` });
 
 async function telegram(text) {
   try {
@@ -168,7 +168,7 @@ async function pageOf(req, res) {
     const p = JSON.parse(c.docJson).preview || {}, e = guard.esc, set = (re, v) => { html = html.replace(re, (m, a, z) => a + e(v) + z); };
     set(/(<title>)[^<]*(<\/title>)/, p.title); set(/(<meta property="og:title" content=")[^"]*(")/, p.title);
     set(/(<meta name="description" content=")[^"]*(")/, p.text); set(/(<meta property="og:description" content=")[^"]*(")/, p.text);
-    set(/(<meta property="og:image" content=")[^"]*(")/, `${SITE}/contract/${id}/share.jpg?v=${c.shareV || 1}`);
+    set(/(<meta property="og:image" content=")[^"]*(")/, `${SITE}/offer/${id}/share.jpg?v=${c.shareV || 1}`);
   }
   res.set('Content-Type', 'text/html; charset=utf-8'); res.set('Cache-Control', 'no-cache');
   return res.status(c ? 200 : 404).send(html);
@@ -177,7 +177,7 @@ async function pageOf(req, res) {
 const OPS = { get, sign, countersign };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
-  if (req.method === 'GET' && /^\/contract\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }
+  if (req.method === 'GET' && /^\/(offer|contract)\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const b = req.body && typeof req.body === 'object' ? req.body : {};
   try {
