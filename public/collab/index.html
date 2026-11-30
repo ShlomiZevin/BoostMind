@@ -8,241 +8,232 @@
 <meta name="description" content="איך אני עובד, מה מקבלים ומה קנה המידה.">
 <meta property="og:title" content="בואו נעשה פרסומת שאנשים ירצו ממנה עוד">
 <meta property="og:description" content="שיתופי פעולה | שלומיוורס">
-<meta property="og:image" content="https://shlomiverse.com/collab/img/og.jpg?v=5">
+<meta property="og:image" content="https://shlomiverse.com/collab/img/og.jpg?v=6">
 <meta property="og:url" content="https://shlomiverse.com/collab/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/collab/img/favicon-48.png">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b0e;--card:#141419;--line:rgba(255,255,255,.11);--dim:rgba(255,255,255,.66);--acc:#ff6a1f;--r:24px}
+:root{--bg:#070404;--dim:rgba(255,255,255,.7);--acc:#ff6a1f;--line:rgba(255,132,54,.32)}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{background:var(--bg);color:#fff;font:400 1.06rem/1.6 Heebo,Arial,sans-serif;overflow-x:hidden}
+body{background:var(--bg);color:#fff;font:400 1.06rem/1.6 Heebo,Arial,sans-serif;overflow-x:hidden;text-align:center}
+main{overflow:hidden}
 .w{max-width:1080px;margin:0 auto;padding:0 20px}
-h1{font-weight:900;font-size:clamp(2.3rem,10.4vw,3.7rem);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
-h2{font-weight:900;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.15;letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance}
-section{padding:52px 0 0}
-p,.st span,.fit li span,.wolt span{text-wrap:pretty}
-.nw{white-space:nowrap}
-.eb{display:flex;align-items:center;gap:calc(4*var(--u));font-weight:700;font-size:calc(4.5*var(--u));line-height:1;color:rgba(255,255,255,.88)}
-.eb::before,.eb::after{content:"";width:calc(17*var(--u));height:1px;background:linear-gradient(to left,var(--acc),transparent)}
-.eb::after{transform:scaleX(-1)}
-.hero{overflow:hidden;--u:min(1vw,5.6px)}
-.scene{position:relative;width:calc(100*var(--u));height:calc(146*var(--u));margin:0 auto}
-.hero .art{position:absolute;inset:calc(3*var(--u)) 0 auto;height:calc(150*var(--u));background:url(/collab/img/hero-m.jpg?v=6) 0 0/100% 100%}
-.top{position:absolute;inset:calc(1*var(--u)) 0 auto;display:grid;justify-items:center}
-.top .lg{width:calc(27*var(--u));display:block;margin-bottom:calc(1.4*var(--u))}
-.hero h1{font-size:calc(8.7*var(--u));line-height:1.12;letter-spacing:-.025em;text-align:center;margin-top:calc(3.4*var(--u))}
-.hero h1 span{display:block;white-space:nowrap}
-.hero h1 .or{display:inline}
+section{padding-top:88px;position:relative;isolation:isolate}
+p{text-wrap:pretty}
 .or{color:var(--acc)}
-.dim{color:var(--dim)}
-/* hero */
-.hero{position:relative}
-.hero .ld{position:relative;margin-top:calc(1*var(--u))}
-.hero .key{font-weight:800;color:#fff;margin-top:14px;line-height:1.45;padding-inline-start:16px;border-inline-start:4px solid var(--acc);text-wrap:balance}
-.hero p b{color:#fff;font-weight:800;display:block;font-size:1.14em;line-height:1.35;margin-bottom:6px;text-wrap:balance}
-.hero p{font-size:1.16rem;color:rgba(255,255,255,.82);max-width:34em}
-/* quotes */
-.says{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 8px;scroll-padding:0 20px;scrollbar-width:none}
-.says::-webkit-scrollbar{display:none}
-.says div{flex:0 0 min(78%,340px);scroll-snap-align:start;min-height:190px;border-radius:26px;padding:24px 24px 20px;display:flex;flex-direction:column}
-.says svg{width:40px;height:32px;fill:currentColor;stroke:none;opacity:.9;flex:none}
-.says p{font-weight:800;font-size:1.44rem;line-height:1.26;letter-spacing:-.01em;margin:16px 0 0;text-wrap:balance}
-.says small{margin-top:auto;padding-top:18px;font-size:.95rem;font-weight:500;opacity:.85}
-.says .a small{opacity:1}
-.says .a{background:linear-gradient(155deg,#ff8136,#e2560b)}
-.says .b{background:#fff3e8;color:#1c130d}
-.says .c{background:linear-gradient(155deg,#2b1a11,#17110e);box-shadow:inset 0 0 0 1px rgba(255,106,31,.4)}
-.says .b svg,.says .c svg{color:var(--acc);opacity:1}
-/* brands */
-.br{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.br div{height:88px;border-radius:18px;background:#fff;display:grid;place-items:center;padding:14px 18px}
-.br img{max-width:100%;max-height:56px;object-fit:contain}
-.br img[src$=".svg"]{height:56px;width:100%}
-.br img[src*="buyme"]{height:78px;max-height:78px;margin:-11px 0}
-.br .t{color:#00a5d8;font-weight:900;font-size:1.9rem;letter-spacing:-.03em}
-.br .more{grid-column:1/-1;height:76px;background:none;border:2px dashed rgba(255,106,31,.6);font-weight:800;font-size:1.2rem}
-.wolt{display:flex;align-items:center;gap:18px;margin-top:12px;padding:20px;border-radius:var(--r);background:linear-gradient(120deg,rgba(255,106,31,.2),rgba(255,106,31,.05));border:1px solid rgba(255,106,31,.32)}
-.wolt b{font-weight:900;font-size:2.7rem;line-height:1;color:var(--acc);direction:ltr;flex:none}
-.wolt span{line-height:1.4}
-/* faces */
-.res{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px;scrollbar-width:none}
-.res::-webkit-scrollbar{display:none}
-.res a{flex:0 0 min(41%,178px);scroll-snap-align:start;color:#fff;text-decoration:none}
-.res img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block;background:#222;border:1px solid rgba(255,255,255,.12)}
-.res b{display:block;font-weight:800;font-size:1.1rem;line-height:1.25;margin-top:10px}
-.res span{display:block;color:var(--dim);font-size:.95rem;line-height:1.35;margin-top:2px;text-wrap:balance}
-.go{text-align:center;margin-top:20px}
-.go a{color:var(--acc);font-weight:700;text-underline-offset:5px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px;text-align:center}
-.nums b{display:block;font-weight:900;font-size:1.9rem;line-height:1.1}
-.nums span{color:var(--dim);font-size:.95rem}
-/* fit */
-.fit{display:grid;gap:12px}
-.fit>div{border-radius:var(--r);border:1px solid var(--line);background:var(--card);padding:22px}
-.fit .yes{border-color:rgba(255,106,31,.5)}
-.fit h3{font-weight:800;font-size:1.22rem;margin-bottom:10px}
-.fit .yes h3,.yes svg{color:var(--acc)}
-.fit .no h3,.fit .no li{color:var(--dim)}
-.fit ul{list-style:none;padding:0;display:grid;gap:10px}
-.fit li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
-.fit svg{width:20px;height:20px;flex:none;margin-top:3px}
-.pick{font-size:1.16rem;line-height:1.5;color:rgba(255,255,255,.86);margin:-8px 0 20px;text-wrap:balance}
-.why{margin-top:14px;color:var(--dim)}
-.why b{color:#fff}
-/* what you get */
-.get{display:grid;gap:12px}
-.get>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto 1fr;gap:0 16px}
-.get i{width:48px;height:48px;border-radius:15px;background:rgba(255,106,31,.14);color:var(--acc);display:grid;place-items:center;grid-row:span 2}
 svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.get svg{width:25px;height:25px}
-.get h3{font-weight:800;font-size:1.16rem;line-height:1.3}
-.get p{color:var(--dim);line-height:1.5;grid-column:2;margin-top:2px}
-.get .big{background:linear-gradient(150deg,#ee6212,#c9470a);border:0}
-.get .big i{background:rgba(255,255,255,.2);color:#fff}
-.get .big p{color:#fff}
-.get .big h3{font-size:1.4rem}
+h2{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900;font-size:clamp(1.8rem,7.2vw,2.8rem);line-height:1.15;letter-spacing:-.015em;margin-bottom:30px}
+h2 span{flex:none}
+h2::before,h2::after,.more::before,.more::after{content:"";flex:0 1 110px;min-width:8px;height:2px;border-radius:2px;background:linear-gradient(to right,var(--acc),transparent)}
+h2::after,.more::after{transform:scaleX(-1)}
+/* hero */
+.hero{--u:min(1vw,5.6px);position:relative;overflow:hidden}
+.scene{position:relative;width:calc(100*var(--u));height:calc(143*var(--u));margin:0 auto}
+.art{position:absolute;inset:calc(-1.5*var(--u)) 0 auto;height:calc(150*var(--u));background:url(/collab/img/hero-m.jpg?v=8) 0 0/100% 100%;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+.top{position:absolute;inset:calc(1*var(--u)) 0 auto;display:grid;justify-items:center}
+.lg{width:calc(27*var(--u));display:block;margin-bottom:calc(1.6*var(--u))}
+.eb{display:flex;align-items:center;gap:calc(4*var(--u));font-weight:700;font-size:calc(4.4*var(--u));line-height:1}
+.eb::before,.eb::after{content:"";width:calc(16*var(--u));height:2px;background:linear-gradient(to right,var(--acc),transparent)}
+.eb::after{transform:scaleX(-1)}
+h1{font-weight:900;font-size:calc(8.7*var(--u));line-height:1.12;letter-spacing:-.025em;margin-top:calc(4*var(--u))}
+h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
+.ld{position:relative;max-width:640px;margin:0 auto;padding:0 24px}
+.ld b{color:#fff;display:block;font-weight:900;font-size:1.7rem;line-height:1.2;margin-bottom:12px}
+.ld p{font-size:1.16rem;line-height:1.55;color:rgba(255,255,255,.84);text-wrap:balance}
+.ld .key{font-weight:800;color:#fff;font-size:1.24rem;line-height:1.4;margin-top:18px}
+/* the quotes: each one inside the logo's ring */
+.q{display:grid;gap:22px;max-width:520px;margin:0 auto}
+.q div{position:relative;display:grid;place-items:center;min-height:214px;padding:30px 40px 50px}
+.q .rg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,120,30,.9)) drop-shadow(0 0 22px rgba(255,90,10,.55))}
+.q p{position:relative;font-weight:800;font-size:clamp(1.44rem,6.5vw,1.8rem);line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.q .qm{position:absolute;width:38px;height:30px;top:-34px;right:-16px;fill:url(#gq);stroke:none;filter:drop-shadow(0 0 10px rgba(255,110,20,.8))}
+.by{color:var(--dim);font-size:1rem;margin-top:30px}
+/* brands */
+.br{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.br div{height:96px;border-radius:24px;background:#fff;display:grid;place-items:center;padding:14px 18px;box-shadow:0 0 0 1.5px #ff9a52,0 0 22px rgba(255,106,31,.5)}
+.br img{max-width:100%;max-height:58px;object-fit:contain}
+.br img[src$=".svg"]{height:58px;width:100%}
+.br img[src*="buyme"]{height:82px;max-height:82px;margin:-11px 0}
+.br .t{color:#00a5d8;font-weight:900;font-size:2rem;letter-spacing:-.03em}
+.more span{flex:none}
+.more{font-weight:800;font-size:clamp(1.14rem,5.2vw,1.4rem);margin-top:34px;display:flex;align-items:center;justify-content:center;gap:14px}
+/* a planet with words inside its dome */
+.dome{position:relative;--w:min(150vw,900px);padding-top:calc(var(--w)*.3);margin-top:calc(var(--w)*-.12)}
+.dome::before{content:"";position:absolute;z-index:-1;top:0;left:50%;width:var(--w);height:calc(var(--w)*.6667);margin-left:calc(var(--w)/-2);background:url(/collab/img/planet.webp?v=1) 0 0/100% 100%;-webkit-mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 14%,#000 68%,transparent 94%);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 14%,#000 68%,transparent 94%);mask-composite:intersect;pointer-events:none}
+.big{font-weight:900;font-size:clamp(4.4rem,22vw,7.4rem);line-height:1;letter-spacing:-.03em;direction:ltr;background:linear-gradient(#ffb04d,#ff5f0f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dome .t2{font-weight:700;font-size:1.26rem;line-height:1.4;margin-top:10px}
+/* residents */
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 12px}
+.res a{color:#fff;text-decoration:none;min-width:0}
+.res img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block;background:#222;box-shadow:0 0 0 1px rgba(255,140,60,.45),0 0 18px rgba(255,106,31,.22)}
+.res b{display:block;font-weight:800;font-size:1rem;line-height:1.2;margin-top:10px}
+.res span{display:block;color:var(--dim);font-size:.88rem;line-height:1.3;margin-top:3px;text-wrap:balance}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:36px}
+.nums b{display:block;font-weight:900;font-size:2.5rem;line-height:1.05}
+.nums span{color:var(--dim)}
+.go{margin-top:24px}
+.go a{display:inline-flex;align-items:center;min-height:50px;padding:0 28px;border-radius:99px;border:1.5px solid var(--acc);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 0 16px rgba(255,106,31,.28)}
+/* fit */
+.pick{font-weight:800;font-size:1.3rem;line-height:1.4;margin:-6px auto 26px;max-width:24em;text-wrap:balance}
+.fit{display:grid;gap:18px;text-align:start}
+.pan{border-radius:30px;padding:26px 24px;background:radial-gradient(130% 110% at 50% 0,rgba(255,106,31,.16),rgba(255,106,31,.02) 65%);box-shadow:inset 0 0 0 1.5px #ff8c3f,0 0 26px rgba(255,106,31,.32)}
+.pan.no{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.fit h3{font-weight:900;font-size:1.4rem;line-height:1.2;margin-bottom:14px}
+.yes h3,.yes svg{color:#ff8c3f}
+.no h3,.no li{color:rgba(255,255,255,.74)}
+.fit ul{list-style:none;padding:0;display:grid;gap:12px}
+.fit li span{text-wrap:balance}
+.fit li{display:flex;gap:12px;align-items:flex-start;line-height:1.4;font-size:1.1rem;font-weight:500}
+.fit li svg{width:21px;height:21px;flex:none;margin-top:4px}
+.why{margin-top:22px;color:var(--dim);text-wrap:balance}.why b{color:#fff}
+/* what you get */
+.pill{border-radius:60px;padding:38px 26px 40px;background:radial-gradient(90% 130% at 50% 0,rgba(255,106,31,.28),#0b0504 70%);box-shadow:inset 0 0 0 2px #ff9a4d,inset 0 -14px 34px -14px rgba(255,120,30,.75),0 0 30px rgba(255,106,31,.5)}
+.pill h3{font-weight:900;font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.18;letter-spacing:-.01em}
+.pill p{font-size:1.16rem;line-height:1.45;color:rgba(255,255,255,.86);margin-top:10px;text-wrap:balance}
+.get{display:grid;grid-template-columns:1fr 1fr;gap:34px 16px;margin-top:44px}
+.orb{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 14px;border-radius:50%;color:#ff9a4d;background:radial-gradient(circle at 50% 115%,rgba(255,120,30,.75),rgba(255,90,10,.1) 46%,rgba(255,90,10,.04) 70%);box-shadow:inset 0 -2px 0 #ff9a4d,inset 0 0 0 1px rgba(255,130,50,.3),0 8px 22px -8px rgba(255,106,31,.8)}
+.orb svg{width:30px;height:30px}
+.get h3{font-weight:800;font-size:1.14rem;line-height:1.25}
+.get p{color:var(--dim);font-size:1rem;line-height:1.4;margin-top:4px;text-wrap:balance}
 /* steps */
-.st{list-style:none;padding:0;display:grid}
-.st li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding-bottom:24px;position:relative}
-.st li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:21px;top:48px;bottom:4px;width:2px;background:var(--line)}
-.st .n{width:44px;height:44px;border-radius:50%;background:var(--acc);font-weight:900;font-size:1.2rem;display:grid;place-items:center}
-.st b{font-weight:800;font-size:1.14rem;display:block;line-height:1.3;padding-top:8px}
-.st span{color:var(--dim)}
+.st{list-style:none;padding:0;display:grid;gap:34px}
+.st .orb{font-weight:900;font-size:1.7rem;color:#fff;margin-bottom:12px}
+.st b{display:block;font-weight:800;font-size:1.3rem;line-height:1.25}
+.st span{display:block;color:var(--dim);line-height:1.45;max-width:21em;margin:4px auto 0;text-wrap:balance}
 /* price */
-.price{border-radius:30px;border:1px solid rgba(255,106,31,.45);background:radial-gradient(120% 130% at 100% 0,rgba(255,106,31,.22),transparent 60%),var(--card);padding:30px 24px}
-.price .l{font-weight:700;color:rgba(255,255,255,.86)}
-.price .p{font-weight:900;font-size:clamp(2.5rem,11.4vw,4.2rem);line-height:1.1;letter-spacing:-.02em;margin:4px 0;white-space:nowrap}
-.price .p small{font-size:.38em;font-weight:700;color:var(--dim);letter-spacing:0}
-.price hr{border:0;border-top:1px solid var(--line);margin:22px 0}
-.price h3{font-weight:800;font-size:1.22rem;margin-bottom:6px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.tags span{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:99px;padding:6px 14px;font-weight:500;font-size:.98rem}
+.dome.price{margin-top:calc(var(--w)*-.2)}
+.price .l{font-weight:700;font-size:1.16rem}
+.price .p{font-weight:900;font-size:clamp(3.6rem,17.5vw,6.4rem);line-height:1.05;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 34px rgba(255,120,40,.45)}
+.price .v{color:#ff8c3f;font-weight:800;font-size:1.4rem;line-height:1.2}
+.price .d{margin-top:12px;font-weight:500}
+.else{max-width:600px;margin:44px auto 0}
+.else h3{font-weight:900;font-size:1.5rem;line-height:1.25;margin-bottom:8px}
+.else p{color:rgba(255,255,255,.84);text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:18px}
+.tags span{border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:500;font-size:1rem}
 /* end */
-.end{display:grid;gap:16px;justify-items:center;text-align:center;padding:60px 0 calc(64px + env(safe-area-inset-bottom))}
-.end img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}
-.end .q{font-weight:800;font-size:clamp(1.4rem,5.4vw,2.1rem);line-height:1.3;max-width:22em;text-wrap:balance}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:60px;padding:0 30px;margin-top:14px;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;font-size:1.22rem;text-decoration:none;white-space:nowrap}
-.ml{color:#fff;font-weight:700;font-size:1.14rem;direction:ltr;user-select:all;text-decoration:none;padding:6px}
+.end{display:grid;justify-items:center;margin-top:84px;padding:0 20px calc(90px + env(safe-area-inset-bottom));background:radial-gradient(70% 46px at 50% calc(100% - 50px),rgba(255,106,31,.5),transparent),radial-gradient(60% 2px at 50% calc(100% - 50px),#ff9a4d,transparent)}
+.end img{width:124px;height:124px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #ff9a4d,0 0 30px rgba(255,106,31,.75)}
+.end .s{margin-top:22px;color:var(--dim)}
+.end .ql{font-weight:800;font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.28;max-width:20em;margin-top:8px;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;width:min(100%,400px);height:72px;margin-top:30px;border-radius:99px;color:#fff;font-weight:900;font-size:1.36rem;text-decoration:none;background:radial-gradient(120% 140% at 50% 0,#d94f06,#ff6a1f 60%,#e2560b);box-shadow:inset 0 0 0 2px #ffa25c,0 0 34px rgba(255,106,31,.6)}
+.ml{color:#fff;font-weight:700;font-size:1.2rem;direction:ltr;user-select:all;text-decoration:none;padding:14px}
+@media(min-width:561px){
+ .get{grid-template-columns:repeat(3,1fr)}
+ .fit{grid-template-columns:1fr 1fr}
+ .st{grid-template-columns:repeat(2,1fr)}
+ .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
+ .res b{font-size:1.12rem}.res span{font-size:.98rem}
+}
 @media(min-width:561px) and (max-width:1179px){
- .hero .art{-webkit-mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent)}
- .hero .ld{text-align:center}
- .hero .ld p{margin-inline:auto}
- .hero .key{border:0;padding:0}
+ .art{-webkit-mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);mask-composite:intersect}
 }
 @media(min-width:1180px){
- section{padding-top:84px}
- .hero{position:relative;height:640px}
- .top{inset:56px calc(50% - 520px) auto auto;justify-items:start}
- .top .lg{width:150px;margin-bottom:18px}
- .eb{font-size:1.1rem;gap:14px}
- .eb::before{display:none}
- .eb::after{width:120px}
+ section{padding-top:120px}
+ h2{margin-bottom:44px}
+ /* desktop: the phones live in the left half, the words in the right half - they never meet */
+ .hero{height:780px;text-align:start}
  .scene{position:static;width:auto;height:auto}
- .hero .art{inset:0 auto 0 calc(50% - 630px);width:760px;height:auto;background:url(/collab/img/hero-m.jpg?v=6) 0 -395px/760px auto;-webkit-mask:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 86%,transparent);mask-composite:intersect}
- .hero h1{font-size:2.5rem;text-align:start;margin-top:18px}
- .hero .ld p{font-size:1.06rem;line-height:1.5}
- .hero .ld{position:absolute;inset:360px calc(50% - 520px) auto auto;width:400px;padding:0;margin:0}
- .says{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0;padding:0;overflow:visible}
- .says div{min-height:210px;padding:30px}
- .says p{font-size:1.65rem}
- .br{grid-template-columns:repeat(3,1fr)}
- .br div{height:112px}
- .br .more{height:88px;font-size:1.35rem}
- .nums b{font-size:2.6rem}
- .res{display:grid;grid-template-columns:repeat(6,1fr);row-gap:26px;margin:0;padding:0;overflow:visible}
- .fit{grid-template-columns:1fr 1fr}
- .get{grid-template-columns:1fr 1fr 1fr}
- .get .big{grid-column:1/-1}
- .st{grid-template-columns:repeat(4,1fr);gap:20px}
- .st li{display:block;padding:0}
- .st b{padding-top:14px}
- .st li:not(:last-child)::after{inset:21px 58px auto -6px;width:auto;height:2px}
- .price{padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
- .price hr{display:none}
+ .art{inset:-28px auto auto calc(50% - 650px);width:1240px;height:827px;background-image:url(/collab/img/hero-d.jpg?v=1);-webkit-mask:linear-gradient(to right,transparent,#000 7%,#000 82%,transparent),linear-gradient(#000 86%,transparent 98%);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 7%,#000 82%,transparent),linear-gradient(#000 86%,transparent 98%);mask-composite:intersect}
+ .top{inset:84px calc(50% - 540px) auto auto;justify-items:start}
+ .lg{width:168px;margin:0 -10px 20px 0}
+ .eb{font-size:1.16rem;gap:16px}.eb::before{display:none}.eb::after{width:130px}
+ h1{font-size:2.55rem;margin-top:22px}
+ .ld{position:absolute;inset:404px calc(50% - 540px) auto auto;width:400px;padding:0;margin:0}
+ .ld b{font-size:1.4rem;margin-bottom:6px}
+ .ld p{font-size:1.1rem;text-wrap:pretty}.ld .key{font-size:1.16rem;margin-top:12px}
+ .q{grid-template-columns:repeat(3,1fr);max-width:none;gap:22px}
+ .q div{min-height:236px;padding:30px 44px 54px}
+ .q p{font-size:1.5rem}
+ .br{grid-template-columns:repeat(3,1fr);gap:18px}
+ .br div{height:124px}
+ .res{grid-template-columns:repeat(6,1fr)}
+ .nums{max-width:760px;margin-inline:auto;margin-top:48px}.nums b{font-size:3.2rem}
+ .st{grid-template-columns:repeat(4,1fr);gap:24px}
+ .pan{padding:36px 38px}
+ .pill{border-radius:90px;padding:54px 40px 58px}
 }
 </style>
 </head>
 <body>
-
 <div class="hero">
   <div class="scene"><div class="art"></div>
   <div class="top"><img class="lg" src="/collab/img/logo.png" alt="שלומיוורס"><div class="eb">שיתופי פעולה</div>
   <h1><span>בואו נעשה פרסומת</span> <span>שאנשים ירצו <span class="or">ממנה עוד</span></span></h1></div></div>
-  <div class="w ld"><p><b>כיף שהגעתם.</b> אני עושה מעט שיתופי פעולה, ובוחר אותם בקפידה. הרעיון הוא לא להכניס פרסומת לסרטון, אלא ליצור סרטון שהמותג הוא חלק טבעי ממנו.</p>
+  <div class="ld"><p><b>כיף שהגעתם.</b> אני עושה מעט שיתופי פעולה, ובוחר אותם בקפידה. הרעיון הוא לא להכניס פרסומת לסרטון, אלא ליצור סרטון שהמותג הוא חלק טבעי ממנו.</p>
   <p class="key">כזה שהצופים היו נהנים ממנו גם אם אף אחד לא היה משלם לי לעשות אותו.</p></div>
 </div>
 
-<div class="w">
-<section><h2>לא אני אמרתי.</h2>
-  <div class="says">
-    <div class="a"><svg viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg><p>סוף סוף פרסומת שאני לא רוצה לדלג עליה</p><small>תגובה לשיתוף פעולה</small></div>
-    <div class="b"><svg viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg><p>לא אכפת לי בכלל שזאת פרסומת, אני סתם רוצה לראות עוד</p><small>תגובה לשיתוף פעולה</small></div>
-    <div class="c"><svg viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg><p>תמשיכו עם הסדרה הזאת בבקשה, אני מכור</p><small>תגובה לשיתוף פעולה</small></div>
+<main><div class="w">
+<section><h2><span>לא אני אמרתי.</span></h2>
+  <div class="q">
+    <div><svg class="rg" viewBox="0 0 350 204" preserveAspectRatio="none"><path d="M344 60C358 114 264 172 150 187.500C46 201 -5 177 5 144C9 131 22 119 44 108C25 120 13 131 10.500 144C6 172 50 195.500 150 184.500C260 170 353 114 344 60Z" fill="url(#gr)" stroke="none"/></svg><p><svg class="qm" viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg>סוף סוף פרסומת שאני לא רוצה לדלג עליה</p></div>
+    <div><svg class="rg" viewBox="0 0 350 204" preserveAspectRatio="none"><path d="M344 60C358 114 264 172 150 187.500C46 201 -5 177 5 144C9 131 22 119 44 108C25 120 13 131 10.500 144C6 172 50 195.500 150 184.500C260 170 353 114 344 60Z" fill="url(#gr)" stroke="none"/></svg><p><svg class="qm" viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg>לא אכפת לי בכלל שזאת פרסומת, אני סתם רוצה לראות עוד</p></div>
+    <div><svg class="rg" viewBox="0 0 350 204" preserveAspectRatio="none"><path d="M344 60C358 114 264 172 150 187.500C46 201 -5 177 5 144C9 131 22 119 44 108C25 120 13 131 10.500 144C6 172 50 195.500 150 184.500C260 170 353 114 344 60Z" fill="url(#gr)" stroke="none"/></svg><p><svg class="qm" viewBox="0 0 40 32"><path d="M0 32V18C0 7 6 1 16 0v7c-5 1-7 4-7 8h7v17zM23 32V18C23 7 29 1 39 0v7c-5 1-7 4-7 8h7v17z"/></svg>תמשיכו עם הסדרה הזאת בבקשה, אני מכור</p></div>
   </div>
+  <p class="by">מתוך התגובות לשיתופי הפעולה</p>
 </section>
 
-<section><h2>כבר נכנסו לשלומיוורס.</h2>
-  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div><div class="more">ועוד, ואולי בקרוב גם אתם</div></div>
-  <div class="wolt"><b>500K+</b><span>צפיות אורגניות לקמפיין של Wolt. שלושה סרטונים, בלי תקציב מדיה.</span></div>
+<section><h2><span>כבר נכנסו לשלומיוורס.</span></h2>
+  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div></div>
+  <div class="more"><span>ועוד, ואולי בקרוב גם אתם</span></div>
+  <div class="dome"><div class="big">500K+</div><div class="t2">צפיות אורגניות לקמפיין של Wolt.<br>שלושה סרטונים, בלי תקציב מדיה.</div></div>
 </section>
 
-<section><h2>מי גר כאן</h2>
+<section><h2><span>מי גר כאן</span></h2>
   <div class="res" id="res"></div>
   <div class="nums"><div><b>94</b><span>תושבים</span></div><div><b>337</b><span>סרטונים</span></div><div><b>21</b><span>משחקים</span></div></div>
   <p class="go"><a href="/" target="_blank">להסתובב קצת בשלומיוורס</a></p>
 </section>
 
-<section><h2>למי זה מתאים</h2>
+<section><h2><span>למי זה מתאים</span></h2>
   <p class="pick">אם זה לא עובד כתוכן, זה לא עובד גם כשיתוף פעולה.</p>
   <div class="fit">
-    <div class="yes"><h3>מתאים</h3><ul data-i="v"><li>סיפור שהקהל רוצה לדעת איך הוא ממשיך</li><li>מותג שמשתלב טבעי בחיים של התושבים</li><li>חופש יצירתי בהומור</li></ul></div>
-    <div class="no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון בודד</li><li>תסריט מוכן שרק צריך לצלם</li><li>ברטר</li></ul></div>
+    <div class="pan yes"><h3>מתאים</h3><ul data-i="v"><li>סיפור שהקהל רוצה לדעת איך הוא ממשיך</li><li>מותג שמשתלב טבעי בחיים של התושבים</li><li>חופש יצירתי בהומור</li></ul></div>
+    <div class="pan no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון בודד</li><li>תסריט מוכן שרק צריך לצלם</li><li>ברטר</li></ul></div>
   </div>
   <p class="why"><b>למה שלושה סרטונים?</b> סרטון אחד הוא הימור על האלגוריתם. שלושה כבר בונים סיפור.</p>
 </section>
 
-<section><h2>מה מקבלים</h2>
+<section><h2><span>מה מקבלים</span></h2>
+  <div class="pill"><h3>קמפיין של 3 סרטונים<br>עם התושבים</h3><p>סיפור אחד שנבנה סביב המותג, עם תושבים שהקהל כבר מכיר.</p></div>
   <div class="get">
-    <div class="big"><i><svg><use href="#film"/></svg></i><h3>קמפיין של 3 סרטונים עם התושבים</h3><p>סיפור אחד שנבנה סביב המותג, עם תושבים שהקהל כבר מכיר.</p></div>
-    <div><i><svg><use href="#all"/></svg></i><h3>הכל כלול</h3><p>כתיבה, צילום, עריכה, סאונד, תמונות, כתוביות וסבבי תיקונים.</p></div>
-    <div><i><svg><use href="#net"/></svg></i><h3>כל הרשתות</h3><p>כל סרטון עולה לטיקטוק, אינסטגרם, פייסבוק ועוד.</p></div>
-    <div><i><svg><use href="#story"/></svg></i><h3>סטוריז ותוספות</h3><p>סטוריז, ולפעמים סרטונים קצרים בין העלילות, כשזה בא טבעי. בלי תוספת.</p></div>
-    <div><i><svg><use href="#mega"/></svg></i><h3>מודעות ממומנות</h3><p>אפשר להריץ את הסרטונים גם כממומן אצלכם.</p></div>
-    <div><i><svg><use href="#ban"/></svg></i><h3>באנר בשלומיוורס</h3><p>לאורך כל הקמפיין, עם לינק ייעודי אליכם.</p></div>
-    <div><i><svg><use href="#bar"/></svg></i><h3>דוח באנר</h3><p>כמה ראו אותו, וכמה הקליקו.</p></div>
+    <div><div class="orb"><svg><use href="#all"/></svg></div><h3>הכל כלול</h3><p>כתיבה, צילום, עריכה, סאונד, תמונות, כתוביות וסבבי תיקונים.</p></div>
+    <div><div class="orb"><svg><use href="#net"/></svg></div><h3>כל הרשתות</h3><p>כל סרטון עולה לטיקטוק, אינסטגרם, פייסבוק ועוד.</p></div>
+    <div><div class="orb"><svg><use href="#story"/></svg></div><h3>סטוריז ותוספות</h3><p>סטוריז, ולפעמים סרטונים קצרים בין העלילות, כשזה בא טבעי. בלי תוספת.</p></div>
+    <div><div class="orb"><svg><use href="#mega"/></svg></div><h3>מודעות ממומנות</h3><p>אפשר להריץ את הסרטונים גם כממומן אצלכם.</p></div>
+    <div><div class="orb"><svg><use href="#ban"/></svg></div><h3>באנר בשלומיוורס</h3><p>לאורך כל הקמפיין, עם לינק ייעודי אליכם.</p></div>
+    <div><div class="orb"><svg><use href="#bar"/></svg></div><h3>דוח באנר</h3><p>כמה ראו אותו, וכמה הקליקו.</p></div>
   </div>
 </section>
 
-<section><h2>איך זה עובד</h2>
+<section><h2><span>איך זה עובד</span></h2>
   <ol class="st">
-    <li><div class="n">1</div><div><b>היכרות</b><span>ספרו לי על המותג ומה חשבתם.</span></div></li>
-    <li><div class="n">2</div><div><b>תסריט</b><span>לכל סרטון תקבלו קודם תסריט. אתם מגיבים, אני מדייק.</span></div></li>
-    <li><div class="n">3</div><div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. אני עובד מהר ומסודר.</span></div></li>
-    <li><div class="n">4</div><div><b>עולים לאוויר</b><span>בכל הרשתות ובשלומיוורס.</span></div></li>
+    <li><div class="orb">1</div><b>היכרות</b><span>ספרו לי על המותג ומה חשבתם.</span></li>
+    <li><div class="orb">2</div><b>תסריט</b><span>לכל סרטון תקבלו קודם תסריט. אתם מגיבים, אני מדייק.</span></li>
+    <li><div class="orb">3</div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. אני עובד מהר ומסודר.</span></li>
+    <li><div class="orb">4</div><b>עולים לאוויר</b><span>בכל הרשתות ובשלומיוורס.</span></li>
   </ol>
 </section>
 
-<section><h2>קנה המידה</h2>
-  <div class="price">
-    <div><div class="l">קמפיין של 3 סרטונים, הכל כלול</div>
-      <div class="p">45,000 ₪ <small>+ מע"מ</small></div>
-      <div class="dim">30% בחתימה, והשאר עם עליית הסרטונים.</div></div>
-    <hr>
-    <div><h3>יש לכם משהו אחר בראש?</h3>
-      <p>אני פתוח לרעיונות, וכל דבר נסגר לגופו. זה סדר הגודל שבו אני עובד. אם תכננתם משהו רחוק מזה, כנראה שלא נתאים, ונישאר ידידים.</p>
-      <div class="tags"><span>משחק ממותג</span><span>קמפיין ארוך יותר</span><span>נוכחות קבועה בשלומיוורס</span><span>הרעיון שלכם</span></div></div>
-  </div>
+<section><h2><span>קנה המידה</span></h2>
+  <div class="dome price"><div class="l">קמפיין של 3 סרטונים, הכל כלול</div>
+    <div class="p">45,000 ₪</div><div class="v">+ מע"מ</div>
+    <div class="d">30% בחתימה, והשאר עם עליית הסרטונים.</div></div>
+  <div class="else"><h3>יש לכם משהו אחר בראש?</h3>
+    <p>אני פתוח לרעיונות, וכל דבר נסגר לגופו. זה סדר הגודל שבו אני עובד. אם תכננתם משהו רחוק מזה, כנראה שלא נתאים, ונישאר ידידים.</p>
+    <div class="tags"><span>משחק ממותג</span><span>קמפיין ארוך יותר</span><span>נוכחות קבועה בשלומיוורס</span><span>הרעיון שלכם</span></div></div>
 </section>
+</div></main>
 
 <div class="end">
   <img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/amir.jpg" alt="אמיר">
-  <div class="dim">נשמע לכם מתאים? אז כמו שאמיר אומר בזומים:</div>
-  <div class="q">״בואו נייצר פה התקדמות שלא מייצרת מחויבות, אבל כן מייצרת מומנטום.״</div>
+  <div class="s">נשמע לכם מתאים? אז כמו שאמיר אומר בזומים:</div>
+  <div class="ql">״בואו נייצר פה התקדמות שלא מייצרת מחויבות, אבל כן מייצרת מומנטום.״</div>
   <a class="btn" href="mailto:shlomi@boostart.io?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9E%D7%99%D7%95%D7%95%D7%A8%D7%A1">בואו נכתוב משהו מצחיק</a>
   <a class="ml" href="mailto:shlomi@boostart.io?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9E%D7%99%D7%95%D7%95%D7%A8%D7%A1">shlomi@boostart.io</a>
-</div>
 </div>
 
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -255,6 +246,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 <symbol id="bar" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20V10"/></symbol>
 <symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.6" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.4" d="M7 7l10 10M17 7 7 17"/></symbol>
+<linearGradient id="gr" x1="0" y1=".9" x2="1" y2=".1"><stop offset="0" stop-color="#ffc37a"/><stop offset=".35" stop-color="#ff7a22"/><stop offset=".8" stop-color="#ff6a1f" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1f" stop-opacity=".1"/></linearGradient>
+<linearGradient id="gq" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb45a"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient>
 </defs></svg>
 <script>window.__ck = 1;/* no cookie notice over a business page */</script>
 <script src="/t.js" data-site="collab" defer></script>
