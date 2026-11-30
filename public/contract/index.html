@@ -41,58 +41,53 @@ header{text-align:center}
 .lgs{direction:rtl;display:flex;align-items:center;justify-content:center;gap:16px;font-size:1.7rem;line-height:1;color:var(--dim)}
 .lgs img{width:92px;height:92px;border-radius:21px;object-fit:cover;display:block}
 .lgs b{color:var(--ink)}
-.eb{font-weight:700;font-size:1.06rem;margin-top:20px;color:var(--acc)}
-h1{font-weight:900;font-size:clamp(1.9rem,8.6vw,2.7rem);line-height:1.12;letter-spacing:-.025em;margin:4px 0 10px;text-wrap:balance}
+.eb{font-weight:800;font-size:1.16rem;line-height:1.3;color:var(--acc);margin-bottom:12px}
+h1{font-weight:900;font-size:clamp(1.9rem,8.6vw,2.7rem);line-height:1.12;letter-spacing:-.025em;margin:20px 0 4px;text-wrap:balance}
 h1 span{font-weight:400;color:var(--dim)}
 .ld{font-size:1.1rem;line-height:1.5;max-width:27em;margin:0 auto;text-wrap:balance}
 .gl{margin-top:26px;border-top:2.5px solid var(--acc)}
 .gl div{display:grid;grid-template-columns:7.5em 1fr;gap:8px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--hair)}
-.gl dt{font-weight:900;font-size:1.2rem;line-height:1.25;white-space:nowrap}
-.gl dd{color:var(--dim);line-height:1.4}
+.gl dt{color:var(--dim);line-height:1.3}
+.gl dd{font-weight:900;font-size:1.3rem;line-height:1.25}
 section,#me{padding-top:46px}
 h2{font-weight:900;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em;margin-bottom:6px;text-wrap:balance}
-.sub{line-height:1.55}
 /* the way of work */
 .pr{list-style:none;padding:0;margin-top:8px}
-.pr>li{display:grid;grid-template-columns:34px 1fr;padding:16px 0;border-bottom:1px solid var(--hair)}
-.pr>li>i{font-style:normal;font-weight:900;font-size:1.3rem;line-height:1.3;color:var(--acc)}
+.pr>li{display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-bottom:1px solid var(--hair)}
+.pr>li>i{font-style:normal;font-weight:900;font-size:1.3rem;line-height:1.22;color:var(--acc);font-variant-numeric:tabular-nums}
 .pr b{font-weight:800}
 .pr>li>div>b{display:block;font-size:1.18rem;line-height:1.35}
 .ui{margin-top:13px;border-radius:14px;background:#fff;border:1px solid var(--hair);overflow:hidden;font-size:1rem;line-height:1.45}
 .ui .hd{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--hair);font-weight:700;color:var(--dim)}
 .ui .hd svg{width:18px;height:18px;color:var(--acc)}
+.ui u{display:block;height:9px;margin:5px 0;border-radius:9px;background:#d8cdc1;text-decoration:none}.ui .hd u{margin:0;background:#bfb2a5}.ui .on u,.cmt u{background:#f0b48e}.cmt.me u{background:#c9c3bc}.cmt.me{display:flex;align-items:center;gap:10px}.cmt .dot{display:block;width:34px;height:9px;margin:5px 0;border-radius:9px;background:var(--acc)}
+.ui .hd{min-height:38px}
 .ui .ln{padding:7px 14px}.ui .ln i{font-style:normal;font-weight:800}
 .ui .ln.on{background:#ffe9d8;border-right:3px solid var(--acc)}
 .cmt{margin:8px 14px;border-radius:0 12px 12px 12px;background:#fff1e4;padding:7px 12px}
 .cmt.me{margin:8px 30px 8px 14px;border-radius:12px 12px 0 12px;background:#f1efec}
 .cmt .ok{color:#167a43;font-weight:700;display:inline-flex;gap:4px;align-items:center;white-space:nowrap}.cmt .ok svg{width:16px;height:16px;stroke-width:2.8}
-.lock{display:inline-flex;align-items:center;gap:9px;margin-top:11px;border-radius:99px;padding:5px 16px;font-weight:800;color:var(--acc);border:1.5px solid var(--acc)}
-.lock svg{width:18px;height:18px}
 .vd{display:grid;grid-template-columns:104px 1fr}
 .vd .im{position:relative;min-height:186px;background:url(/collab/img/h/2.jpg?v=2) 50% 30%/cover}
 .vd .im::after{content:"";position:absolute;bottom:10px;left:calc(50% - 17px);width:34px;height:34px;border-radius:50%;background:rgba(226,86,11,.96) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8 5.200c0-1 1.100-1.600 2-1.100l10 6.800c.8.5.8 1.700 0 2.200l-10 6.800c-.9.5-2-.1-2-1.100z'/%3E%3C/svg%3E") 52% 50%/17px no-repeat}
 .vd .cs{padding:4px 0}
-.vd .cmt u{text-decoration:none;color:var(--acc);font-weight:800}
 .tl{direction:ltr;position:relative;height:28px;border-top:1px solid var(--hair)}
 .tl::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:3px;border-radius:3px;background:linear-gradient(to right,var(--acc) 40%,#d9cfc4 40%)}
 .tl i{position:absolute;top:8px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
 /* money */
-.py{margin-top:12px;border-top:1px solid var(--hair)}
-.py div{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:8px;padding:13px 0;border-bottom:1px solid var(--hair)}
-.py i{font-style:normal;font-weight:900;font-size:1.3rem;color:var(--acc)}
-.py p{line-height:1.3}.py b{display:block;font-weight:800}
-.py span{color:var(--dim)}
-.py strong{font-weight:900;font-size:1.3rem;white-space:nowrap}
-.ft{color:var(--dim);margin-top:12px;line-height:1.5}
+.tx p{margin-top:10px;line-height:1.6}
+.tot{font-weight:900;font-size:1.5rem;line-height:1.2;color:var(--acc)}
+.py{width:100%;border-collapse:collapse;margin:14px 0 18px;text-align:start}
+.py th{font-weight:700;font-size:1rem;line-height:1.3;color:var(--dim);text-align:start;padding:0 0 8px 8px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+.py td{padding:13px 0 13px 8px;border-bottom:1px solid var(--hair);line-height:1.35}
+.py td:nth-child(2){font-weight:900;color:var(--acc)}.py td:nth-child(3){font-weight:900;font-size:1.18rem;white-space:nowrap}
+.py th:last-child,.py td:last-child{text-align:end;padding-left:0}
+.nt h3{font-weight:800;font-size:1.18rem;line-height:1.3}
+.nt>div{padding:16px 0;border-bottom:1px solid var(--hair)}.nt>div p{margin-top:5px}
+.ppl{list-style:none;padding:0;margin-top:12px}.ppl li{padding:8px 0;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}.ppl bdi{white-space:normal}
 .inc{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
 .inc li{display:flex;gap:10px;line-height:1.45}
 .inc svg{width:20px;height:20px;color:var(--acc);stroke-width:2.8;margin-top:3px}
-/* the agreement itself */
-.tm h3{font-weight:800;font-size:1.18rem;line-height:1.3;margin:26px 0 8px;padding-top:18px;border-top:1px solid var(--hair);display:flex;gap:8px}
-.tm h3 i{font-style:normal;color:var(--acc)}
-.tm ol{list-style:none;padding:0;display:grid;gap:9px}
-.tm li{display:grid;grid-template-columns:2.6em 1fr;line-height:1.58}
-.tm li i{font-style:normal;direction:ltr;text-align:right;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
 /* filling and signing */
 .fm{display:grid;gap:15px;margin-top:16px}
 .fm label{display:block;font-weight:700;line-height:1.3}
@@ -100,9 +95,8 @@ h2{font-weight:900;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em;margin
 .fm input:focus{outline:0;border-color:var(--acc)!important;box-shadow:0 0 0 3px rgba(226,86,11,.18)}
 .fm input.bad{border-color:#c62020!important}
 .fm input[type=email],.fm input[inputmode=numeric]{direction:ltr;text-align:right}
-.per{border-radius:16px;padding:10px 14px 16px;border:1px solid var(--hair);display:grid;gap:10px}
-.per .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:900;color:var(--acc);font-size:1.2rem}
-.per .ph label{display:flex;gap:9px;align-items:center;cursor:pointer;min-height:44px;color:var(--ink);font-size:1.06rem}
+.per{border-radius:16px;padding:14px 14px 8px;border:1px solid var(--hair);display:grid;gap:10px}
+.fm .fin{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 .fm input[type=radio]{accent-color:var(--acc);width:22px;height:22px;flex:none;margin:0}
 .add{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:50px;line-height:48px;border-radius:99px;font-weight:800;padding:0 26px;border:1.5px solid var(--acc);color:var(--acc)}
 .add:focus-visible,.pad button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -129,23 +123,21 @@ h2{font-weight:900;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em;margin
 .sg bdi{white-space:normal}
 .stamp{display:block;width:112px;height:112px;margin:18px auto 0;color:var(--acc);opacity:.92;mix-blend-mode:multiply}
 .stamp text{fill:var(--acc);stroke:none;font:900 30px Heebo,Arial,sans-serif}
-.pl{margin-top:24px}
-.seal{color:var(--dim);margin-top:6px;font-size:.94rem;line-height:1.5;overflow-wrap:anywhere}.seal bdi{white-space:normal}
+.af{line-height:1.5;text-wrap:balance;text-align:center}
 .pdf{text-align:center;margin-top:26px}.pdf .add{display:inline-block}
 .msg{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:12px}
 .msg b{font-weight:900;font-size:1.6rem;line-height:1.25}
 @media(min-width:620px){.sheet{padding:46px 60px 54px}}
-@media(max-width:359px){.sheet{padding-inline:18px}.gl div{grid-template-columns:7.4em 1fr;gap:8px}}
+@media(max-width:359px){.sheet{padding-inline:18px}.gl div{grid-template-columns:6.8em 1fr;gap:4px}.gl dd{font-size:1.12rem}}
 @media print{
  @page{margin:15mm}
  html,body,main,.sheet{background:#fff!important;color:#000}
  body{font-size:10.5pt}main{padding:0;overflow:visible}
- .bar,.sky,.noprint,#sgn{display:none!important}
+ .bar,.sky,.noprint,.ui{display:none!important}
  .sheet{max-width:none;padding:0;border-radius:0}
  .lgs img{width:64px;height:64px;border-radius:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  section{padding-top:20px}h1{font-size:24pt}h2{font-size:15pt}
- .gl{margin-top:14px}.gl div,.py div{padding:6px 0;break-inside:avoid}
- .tm h3{margin:12px 0 4px;padding-top:8px;break-after:avoid}.tm ol{gap:3px}.tm li{break-inside:avoid}
+ .gl{margin-top:14px}.gl div,.pr>li,.nt>div{padding:6px 0;break-inside:avoid}.py td{padding-block:5px}.tx p{margin-top:5px}
  .inc{grid-template-columns:1fr 1fr;gap:2px 18px}.sg{break-inside:avoid}
 }
 </style>
@@ -179,55 +171,51 @@ async function api(op, data = {}) {
   return j;
 }
 const when = (t) => (t ? new Date(t).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
-const SHOW = {   // what the links look like, small
-  script: `<div class="ui noprint" aria-hidden="true"><div class="hd">${ic('dc')}תסריט · סרטון 1</div><div class="ln"><i>אסנת:</i> יותם, היי, זה זמן טוב לדבר?</div><div class="ln on"><i>יותם:</i> אני בדיוק מחכה למעלית, אבל זה בסדר.</div><div class="cmt"><b>אתם:</b> אפשר לקצר קצת?</div><div class="cmt me"><b>שלומי:</b> קיצרתי. <span class="ok">${ic('v')}טופל</span></div><div class="ln"><i>יותם:</i> זה נשמע בסדר.</div></div>`,
-  lock: `<div class="lock noprint">${ic('lk')}התסריט ננעל</div>`,
-  video: `<div class="ui noprint" aria-hidden="true"><div class="vd"><div class="im"></div><div class="cs"><div class="cmt"><b>אתם</b> <u>0:42</u><br>הכתובית פה יורדת מהר מדי</div><div class="cmt me"><b>שלומי:</b> נשארת עוד שנייה. <span class="ok">${ic('v')}טופל</span></div></div></div><div class="tl"><i style="left:24%"></i><i style="left:40%"></i><i style="left:71%"></i></div></div>`,
+const ln = (...w) => w.map((x) => `<u style="width:${x}%"></u>`).join('');
+const SHOW = {   // what the links look like - pictures, no words: the text of the page is only his
+  script: `<div class="ui" aria-hidden="true"><div class="hd">${ic('dc')}${ln(30)}</div><div class="ln">${ln(72)}</div><div class="ln on">${ln(88, 46)}</div><div class="cmt">${ln(58)}</div><div class="cmt me">${ln(34)}<span class="ok">${ic('v')}</span></div><div class="ln">${ln(54)}</div><div class="ln">${ln(80)}</div></div>`,
+  video: `<div class="ui" aria-hidden="true"><div class="vd"><div class="im"></div><div class="cs"><div class="cmt"><b class="dot"></b>${ln(86, 60)}</div><div class="cmt me">${ln(48)}<span class="ok">${ic('v')}</span></div><div class="cmt"><b class="dot"></b>${ln(74)}</div></div></div><div class="tl"><i style="left:24%"></i><i style="left:40%"></i><i style="left:71%"></i></div></div>`,
 };
-const sigCard = (title, s, wait) => `<div${s ? '' : ' class="no"'}><div class="im">${s ? (s.img ? `<img src="${s.img}" alt="חתימה">` : '') : esc(wait)}</div><h3>${esc(title)}</h3>${s ? `<p><b>${esc(s.name)}</b>${s.role ? `, ${esc(s.role)}` : ''}${s.company ? `<br>${esc(s.company)}` : ''}${s.companyId ? `<br>${s.company ? 'ח.פ / ע.מ' : 'עוסק'} <bdi>${esc(s.companyId)}</bdi>` : ''}${s.address ? `<br>${esc(s.address)}` : ''}</p><small>נחתם ב-${esc(when(s.at))}${s.email ? `<br><bdi>${esc(s.email)}</bdi>` : ''}</small>` : '<small>עוד לא נחתם</small>'}</div>`;
+const sigCard = (title, s, wait) => `<div${s ? '' : ' class="no"'}><div class="im">${s ? (s.img ? `<img src="${s.img}" alt="חתימה">` : '') : esc(wait)}</div><h3>${esc(title)}</h3>${s ? `<p><b>${esc(s.name)}</b>${s.role ? `, ${esc(s.role)}` : ''}${s.company ? `<br>${esc(s.company)}` : ''}${s.companyId ? `<br>${s.company ? 'ח.פ / ע.מ' : 'עוסק'} <bdi>${esc(s.companyId)}</bdi>` : ''}${s.address ? `<br>${esc(s.address)}` : ''}</p><small>נחתם ב-${esc(when(s.at))}${s.email ? `<br><bdi>${esc(s.email)}</bdi>` : ''}</small>` : ''}</div>`;
 
 // the stamp on an agreement both sides signed
 const stamp = () => `<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="48" stroke-width="1.2"/><circle cx="60" cy="60" r="29" stroke-width="2.4"/><g transform="rotate(-14 60 60)"><rect x="-2" y="43" width="124" height="34" fill="#fffaf3" stroke="none"/><path d="M4 43h112M4 77h112" stroke-width="2"/><text x="60" y="70" text-anchor="middle">נחתם</text></g></svg>`;
+const paras = (list) => list.map((t) => `<p>${T(t)}</p>`).join('');
 function render() {
-  const d = C.doc, st = C.status, [a, b] = d.title.split(' × '), kind = d.kind || 'הסכם שיתוף פעולה';
-  const bar = { draft: ['', 'טיוטה. עדיין אי אפשר לחתום.'], signed: ['ok', `${d.sign.done_title}. ${d.sign.done_text}`], done: ['ok', `${d.sign.both_title}. ${d.sign.both_text}`] }[st];
-  const live = st === 'open' || st === 'draft';
+  const d = C.doc, st = C.status, [a, b] = d.title.split(' × '), live = st === 'open' || st === 'draft';
+  const bar = { draft: ['', 'טיוטה'], signed: ['ok', d.sign.after], done: ['ok', 'ההסכם נחתם'] }[st];
   $('#app').innerHTML = `${bar ? `<div class="bar ${bar[0]}">${esc(bar[1])}</div>` : ''}
 <div class="sky" aria-hidden="true"></div>
 <article class="sheet">
 <header><div class="lgs">${C.logo ? `<img src="${C.logo}" alt="${esc(a)}">` : `<b>${esc(a)}</b>`}<span>×</span><img src="/contract/img/verse.png" alt="שלומיוורס"></div>
-<div class="eb">${esc(kind)}</div><h1>${esc(a)} <span>×</span> ${esc(b || '')}</h1><p class="ld">${T(d.lead)}</p></header>
-<dl class="gl">${d.glance.map((g) => `<div><dt>${esc(g.big)}</dt><dd>${T(g.text)}</dd></div>`).join('')}</dl>
-<section class="noprint"><h2>${esc(d.process.title)}</h2><p class="sub">${T(d.process.intro)}</p>
-<ol class="pr">${d.process.steps.map((s, i) => `<li><i>${i + 1}</i><div><b>${esc(s.name)}</b><p>${T(s.text)}</p>${SHOW[s.show] || ''}</div></li>`).join('')}</ol></section>
-<section class="noprint"><h2>${esc(d.month.title)}</h2><p class="sub">${T(d.month.text)}</p></section>
-<section><h2>${esc(d.pay.title)}</h2><p class="sub">${T(d.pay.intro)}</p>
-<div class="py">${d.pay.steps.map((s) => `<div><i>${esc(s.pct)}</i><p><b>${esc(s.when)}</b><span>${esc(s.note)}</span></p><strong>${esc(s.sum)}</strong></div>`).join('')}</div><p class="ft">${T(d.pay.foot)}</p></section>
-<section><h2>${esc(d.includes.title)}</h2><ul class="inc">${d.includes.items.map((x) => `<li>${ic('v')}<span>${T(x)}</span></li>`).join('')}</ul></section>
-<section class="tm"><h2>${esc(d.terms_title)}</h2><p class="sub">${T(d.terms_intro)}</p>
-${d.terms.map((t, i) => `<h3><i>${i + 1}.</i><span>${esc(t.title)}</span></h3><ol>${t.clauses.map((c, j) => `<li><i>${i + 1}.${j + 1}</i><span>${T(c)}</span></li>`).join('')}</ol>`).join('')}</section>
-${live ? form(d) : `<section id="sigs"><h2>חתימות</h2><div class="sg">${sigCard(a, C.client, '')}${sigCard('שלומיוורס', C.owner, 'מחכה לחתימה של שלומי')}</div>${st === 'done' ? stamp() : ''}
-<p class="pl"><b>מעירים ומאשרים:</b> ${C.people.map((p) => `${esc(p.name)}${p.final ? ' (מאשר סופי)' : ''}`).join(', ')}</p>
-<p class="seal">גרסה ${C.version} של ההסכם. טביעת האצבע של הטקסט שנחתם: <bdi>${esc(C.print.slice(0, 32))}</bdi></p>
+<h1>${esc(a)} <span>×</span> ${esc(b || '')}</h1><div class="eb">${esc(d.kind)}</div><p class="ld">${T(d.lead)}</p></header>
+<dl class="gl">${d.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${T(v)}</dd></div>`).join('')}</dl>
+<section><h2>${esc(d.scope.title)}</h2><ul class="inc">${d.scope.items.map((x) => `<li>${ic('v')}<span>${T(x)}</span></li>`).join('')}</ul></section>
+<section><h2>${esc(d.process.title)}</h2>
+<ol class="pr">${d.process.steps.map((s) => `<li><i>${esc(s.n)}</i><div><b>${esc(s.name)}</b><p>${T(s.text)}</p>${SHOW[s.show] || ''}</div></li>`).join('')}</ol></section>
+<section class="tx"><h2>${esc(d.time.title)}</h2>${paras(d.time.text)}</section>
+<section class="tx"><h2>${esc(d.pay.title)}</h2><div class="tot">${T(d.pay.total)}</div>
+<table class="py"><thead><tr>${d.pay.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.pay.rows.map((r) => `<tr><td>${T(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>${paras(d.pay.text)}</section>
+<section class="tx nt"><h2>${esc(d.notes.title)}</h2>${d.notes.items.map((n) => `<div><h3>${esc(n.name)}</h3>${paras(n.text)}</div>`).join('')}</section>
+${live ? form(d) : `<section class="tx"><h2>${esc(d.people.title)}</h2>${paras(d.people.text)}<ul class="ppl">${C.people.map((p) => `<li><b>${esc(p.name)}</b> <bdi>${esc(p.email)}</bdi>${p.final ? ' (אישור סופי)' : ''}</li>`).join('')}</ul></section>
+<section id="sigs"><h2>${esc(d.sign.title)}</h2><div class="sg">${sigCard(a, C.client, '')}${sigCard('שלומיוורס', C.owner, '')}</div>${st === 'done' ? stamp() : ''}
 ${st === 'signed' && mine ? mineForm() : ''}<p class="noprint pdf"><button class="add" onclick="print()">לשמור כ-PDF</button></p></section>`}
 </article>`;
-  document.title = `${d.title} · ${kind}`;
+  document.title = d.title;
   $('#msg').hidden = true; $('#app').hidden = false;
   if (live) wireForm(); else if (st === 'signed' && mine) wireMine();
 }
-const person = (i) => `<div class="per" data-p="${i}"${i ? ' hidden' : ''}><div class="ph"><span>${i + 1}</span><label><input type="radio" name="final" value="${i}"${i ? '' : ' checked'}>המאשר הסופי</label></div><label>שם<input name="pn${i}" autocomplete="off" maxlength="80"></label><label>מייל<input name="pe${i}" type="email" autocomplete="off" maxlength="254"></label></div>`;
-const padHtml = `<div class="pad"><canvas></canvas><div class="ph">חותמים כאן</div><button type="button">ניקוי</button></div>`;
+const person = (i) => `<div class="per" data-p="${i}"${i ? ' hidden' : ''}><label>שם<input name="pn${i}" autocomplete="off" maxlength="80"></label><label>מייל<input name="pe${i}" type="email" autocomplete="off" maxlength="254"></label><label class="fin"><input type="radio" name="final" value="${i}"${i ? '' : ' checked'}>אישור סופי</label></div>`;
+const padHtml = `<div class="pad"><canvas></canvas><div class="ph"></div><button type="button">ניקוי</button></div>`;
 function form(d) {
-  return `<form id="sgn" class="noprint" novalidate><section id="people"><h2>${esc(d.people.title)}</h2><p class="sub">${T(d.people.text)}</p>
-<div class="fm">${[0, 1, 2].map(person).join('')}<button type="button" class="add">להוסיף עוד אדם</button></div></section>
-<section id="sign"><h2>${esc(d.sign.title)}</h2><p class="sub">${T(d.sign.text)}</p>
-<div class="fm"><label>שם החברה<input name="company" autocomplete="organization" maxlength="120"></label><label>ח.פ / ע.מ<input name="companyId" inputmode="numeric" maxlength="12"></label>
-<label>שם החותם<input name="name" autocomplete="name" maxlength="80"></label><label>תפקיד<input name="role" autocomplete="organization-title" maxlength="80"></label>
-<label>מייל של איש הקשר<input name="email" type="email" autocomplete="email" maxlength="254"></label>
-<label>מייל לחשבוניות<input name="invoiceEmail" type="email" maxlength="254"></label>
-<div><label>חתימה</label>${padHtml}</div>
+  return `<form id="sgn" novalidate><section id="people" class="tx"><h2>${esc(d.people.title)}</h2>${paras(d.people.text)}
+<div class="fm noprint">${[0, 1, 2].map(person).join('')}<button type="button" class="add">להוסיף איש קשר</button></div></section>
+<section id="sign" class="noprint"><h2>${esc(d.sign.title)}</h2>
+<div class="fm"><label>שם החברה<input name="company" autocomplete="organization" maxlength="120"></label><label>ח.פ / ע.מ<input name="companyId" inputmode="numeric" maxlength="12"></label><label>מייל לחשבוניות<input name="invoiceEmail" type="email" maxlength="254"></label>
+<label>שם החותם<input name="name" autocomplete="name" maxlength="80"></label><label>תפקיד<input name="role" autocomplete="organization-title" maxlength="80"></label><label>מייל של איש הקשר<input name="email" type="email" autocomplete="email" maxlength="254"></label>
 <label class="ck"><input type="checkbox" name="consent"><span>${T(d.sign.consent)}</span></label>
-<button class="btn" type="submit"${C.status === 'draft' ? ' disabled' : ''}>${esc(C.status === 'draft' ? 'טיוטה, עוד אי אפשר לחתום' : d.sign.button)}</button><p class="er" role="alert"></p></div></section></form>`;
+<div><label>חתימה</label>${padHtml}</div>
+<button class="btn" type="submit"${C.status === 'draft' ? ' disabled' : ''}>${esc(d.sign.button)}</button><p class="er" role="alert"></p><p class="af">${T(d.sign.after)}</p></div></section></form>`;
 }
 const mineForm = () => `<form id="me" class="noprint" novalidate><h2>החתימה שלך</h2><div class="fm"><label>שם<input name="name" autocomplete="name"></label><label>מספר עוסק<input name="companyId" inputmode="numeric" maxlength="12"></label><label>כתובת<input name="address"></label>${padHtml}<button class="btn" type="submit">לחתום</button><p class="er" role="alert"></p></div></form>`;
 
@@ -257,7 +245,7 @@ function pad(box) {
   const len = () => strokes.reduce((n, s) => n + s.reduce((m, p, i) => m + (i ? Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : 0), 0), 0);
   return { ok: () => len() > 60, png: () => { draw(); return cv.toDataURL('image/png'); } };
 }
-const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'צריך שם ומייל לכל מי שמעיר, ומאשר סופי אחד.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
+const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'חסרים שם או מייל של איש קשר.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
 const mailOk = (s) => /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(s.trim());
 function wireForm() {
   const f = $('#sgn'), v = (n) => f.elements[n].value.trim(), er = $('.er', f), p = pad($('.pad', f));
