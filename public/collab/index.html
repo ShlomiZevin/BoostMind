@@ -65,11 +65,12 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 .big{font-weight:900;font-size:clamp(4.4rem,22vw,7.4rem);line-height:1;letter-spacing:-.03em;direction:ltr;background:linear-gradient(#ffb04d,#ff5f0f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dome .t2{font-weight:700;font-size:1.26rem;line-height:1.4;margin-top:10px}
 /* residents */
-.res{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 12px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
 .res a{color:#fff;text-decoration:none;min-width:0}
-.res img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;display:block;background:#222;box-shadow:0 0 0 1px rgba(255,140,60,.45),0 0 18px rgba(255,106,31,.22)}
-.res b{display:block;font-weight:800;font-size:1rem;line-height:1.2;margin-top:10px}
-.res span{display:block;color:var(--dim);font-size:.88rem;line-height:1.3;margin-top:3px;text-wrap:balance}
+.res img{width:100%;aspect-ratio:9/14;object-fit:cover;object-position:50% 35%;border-radius:24px;display:block;background:#1a0f08;box-shadow:0 0 0 1.5px rgba(255,140,60,.75),0 0 22px rgba(255,106,31,.34)}
+.res b{display:block;font-weight:900;font-size:clamp(1.06rem,4.8vw,1.2rem);white-space:nowrap;line-height:1.2;margin-top:12px}
+.res span{display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.82);font-size:1rem;line-height:1.3;margin-top:4px;font-weight:500}
+.res span svg{width:17px;height:17px;color:var(--acc);flex:none}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:36px}
 .nums b{display:block;font-weight:900;font-size:2.5rem;line-height:1.05}
 .nums span{color:var(--dim)}
@@ -125,7 +126,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .fit{grid-template-columns:1fr 1fr}
  .st{grid-template-columns:repeat(2,1fr)}
  .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
- .res b{font-size:1.12rem}.res span{font-size:.98rem}
+ .res b{font-size:1.16rem}
 }
 @media(min-width:561px) and (max-width:1179px){
  .art{-webkit-mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);mask-composite:intersect}
@@ -149,7 +150,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .q p{font-size:1.5rem}
  .br{grid-template-columns:repeat(3,1fr);gap:18px}
  .br div{height:124px}
- .res{grid-template-columns:repeat(6,1fr)}
+ .res{gap:36px 22px}
  .nums{max-width:760px;margin-inline:auto;margin-top:48px}.nums b{font-size:3.2rem}
  .st{grid-template-columns:repeat(4,1fr);gap:24px}
  .pan{padding:36px 38px}
@@ -244,6 +245,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 <symbol id="mega" viewBox="0 0 24 24"><path d="M4 10v4h3.500l9.500 4.500v-13L7.500 10zM8 14.200l1.300 5.300H12l-1.200-4M20 9.800a3.500 3.500 0 0 1 0 4.400"/></symbol>
 <symbol id="ban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M3 9.500h18M11 13.500h6M13 16.500h4"/></symbol>
 <symbol id="bar" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20V10"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.500S3.500 15.600 3.500 9.400A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500z"/></symbol>
 <symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.6" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.4" d="M7 7l10 10M17 7 7 17"/></symbol>
 <linearGradient id="gr" x1="0" y1=".9" x2="1" y2=".1"><stop offset="0" stop-color="#ffc37a"/><stop offset=".35" stop-color="#ff7a22"/><stop offset=".8" stop-color="#ff6a1f" stop-opacity=".45"/><stop offset="1" stop-color="#ff6a1f" stop-opacity=".1"/></linearGradient>
@@ -252,12 +254,10 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 <script>window.__ck = 1;/* no cookie notice over a business page */</script>
 <script src="/t.js" data-site="collab" defer></script>
 <script>
-// the residents as the Shlomiverse shows them: portrait, name, their own line
-document.getElementById('res').innerHTML = [['hani', 'חני פרידמן', 'Backend, ברכות וסייעתא דשמיא'], ['avram', 'אברם', 'הכול בסדר, לא צריך מים'], ['yotam', 'יותם', 'ה-System Architect של החיים'],
-  ['yudit', 'יודית', 'הכול מאהבה, דרך הנכד'], ['demokratovich', 'הרב דמוקרטוביץ', 'פוסק בדמוקרטיה ושלטון החוק'], ['osnat', 'אסנת', 'אתה עמוד השדרה שלה'],
-  ['amir', 'אמיר', 'מייצר מומנטום בלי מחויבות'], ['nahor', 'נהור (ציון) מינוף', 'מזהה היום את העלייה מאתמול'], ['ayelet', 'איילת השחר', 'התודעה כבר בחרה בך'],
-  ['daniel', 'דניאל', 'רק תנו לו לסיים'], ['miriam', 'מרים', 'זוהרה, רגע, זה לא נותן'], ['dorit', 'דורית מרקורי', 'השמיים כבר החליטו']]
-  .map(([i, n, t]) => `<a href="/c/${i}" target="_blank"><img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/${i}.jpg" alt=""><b>${n}</b><span>${t}</span></a>`).join('');
+// who people watch: a real frame of a video everybody knows; the likes = all their videos on Instagram, 2026-11-30
+document.getElementById('res').innerHTML = [['hani', 'חני', 'haredit-1', '36K'], ['zoom', 'ישיבות הזום', 'the-consultant', '15K'], ['yotam', 'יותם', 'ig-18097331743968131', '93K'], ['rosenblum', 'המורה רוזנבלום', 'rosenblum-2', '102K'],
+  ['osnat', 'אסנת', 'ig-18101515034506084', '27K'], ['vova', 'וובה', 'vova-hr-1', '18K'], ['yaniv', 'יניב', 'security-1', '10K'], ['naomi', 'ד״ר נעמי', 'naomi-1-tight', '6K']]
+  .map(([i, n, v, l]) => `<a href="/v/${v}" target="_blank"><img src="/collab/img/w/${i}.jpg" alt=""><b>${n}</b><span><svg><use href="#heart"/></svg><bdi dir="ltr">${l}+</bdi> לייקים</span></a>`).join('');
 document.querySelectorAll('ul[data-i] li').forEach((l) => { l.innerHTML = `<svg><use href="#${l.parentNode.dataset.i}"/></svg><span>${l.innerHTML}</span>`; });
 </script>
 </body>
