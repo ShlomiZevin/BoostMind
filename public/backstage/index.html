@@ -1275,7 +1275,7 @@ const badges = () => ({
   // = exactly the "מחכה לך" list (his note 2026-11-08: the tab said 3, the list 2 - a replaced plan he never opened was counted)
   plans: (PL.plans || []).filter((p) => !planOld(p)).length,
   // דמויות: no number on the menu (his ask 2026-11-22: "annoying - I know they are there, I update them from time to time");
-  // what changed still shows inside the tab (עודכן מאז שראית)
+  // and no "עודכן מאז שראית" tag or filter on the list (his ask 2026-12-01); a character he opens still marks its changed parts in green
 });
 const PHONE = [['overview', 'סקירה', 'home'], ['chats', 'שיחות', 'comment'], ['plans', 'תוכניות', 'plan'], ['people', 'אנשים', 'people'], ['more', 'עוד', 'more']];
 const IN_MORE = ['comments', 'requests', 'greetings', 'chars', 'ideas', 'content', 'videos', 'publish', 'mail', 'tz', 'costs'];
@@ -1349,13 +1349,6 @@ const crHasSheet = (c) => !!(c.sheet && c.sheet.person);
 const crX = () => CR || CRS;   // the tab's full list once loaded, else the slim one (the menu's number)
 const crNotesOf = (id) => (crX()?.notes || []).filter((n) => n.char === id);
 const crOpen = (id) => crNotesOf(id).filter((n) => n.by === 'shlomi' && !n.done).length;
-// the last time something in the character changed for him: the sheet / life / love, or a session's answer to his note
-const crLast = (c) => Math.max(0, ...['sheet', 'life', 'love', 'viral'].map((f) => crX()?.changed?.[c.id]?.[f] || 0), ...crNotesOf(c.id).filter((n) => n.by === 'claude').map((n) => n.t || 0));
-// the starting line (his note 2026-11-11: "all are new" - the 85 sheets and first scores went in at once): what changed before
-// it is nobody's news; after it, a change counts once he has seen the character, a session's answer to his note always
-const CR_SINCE = 1794409057234;   // 2026-11-11, the deploy that wrote the 85 sheets + first scores
-const crNew = (c) => { const seen = Math.max(crSeen(c.id), CR_SINCE); return seen > 0 ? crLast(c) > seen : crNotesOf(c.id).some((n) => n.by === 'claude'); };
-const crBadge = () => crX() ? crX().chars.filter((c) => (!c.hidden || c.id === CR_GUIDE) && crNew(c)).length : 0;
 // drafts: what he typed and didn't send yet, per box, kept on this device (his note: the text vanished on another tap)
 const crDraftKey = (id, anchor) => `cr-draft:${id}:${anchor}`;
 const crDraft = (id, anchor) => { try { return localStorage.getItem(crDraftKey(id, anchor)) || ''; } catch (e) { return ''; } };
@@ -1367,20 +1360,20 @@ function chars() {
   // the guide is found by any of these (his ask 2026-11-17: "המדריך, העולם, היקום, the verse, Shlomiverse - Hebrew, English")
   const GUIDE_WORDS = 'המדריך מדריך המיתולוגיה מיתולוגיה העולם עולם היקום יקום השלומיוורס שלומיוורס הוורס ורס האגדה אגדה המייסדים guide the guide mythology world universe verse the verse shlomiverse legend founders';
   const hay = (c) => [c.id === CR_GUIDE ? GUIDE_WORDS : '', c.name, c.name_en, c.world, c.role, c.tagline, ...Object.values(c.sheet || {}).flat(), ...(c.life || []).map((x) => x.e)].join(' ').toLowerCase();
-  const seg = { all: () => true, news: crNew, open: (c) => crOpen(c.id) }[crSeg] || (() => true);
+  const seg = { all: () => true, open: (c) => crOpen(c.id) }[crSeg] || (() => true);
   const by = { love: (a, b) => (b.love || 0) - (a.love || 0), viral: (a, b) => (b.viral || 0) - (a.viral || 0), name: (a, b) => String(a.name).localeCompare(String(b.name), 'he') }[crSort];
   const list = all.filter((c) => seg(c) && words.every((w) => hay(c).includes(w))).sort(by);
   const n = (f) => all.filter(f).length;
   paint(`<div class="top"><div><h1>דמויות</h1><p>כל דמות כבן אדם: מי זה, איך מדבר, מה מצחיק, והחיים שלו. כותבים הערה אחת על הדמות, בבלגן - סשן מסדר אותה לדף ועונה מתחת, והשינוי מסומן בירוק בפעם הבאה שפותחים.</p></div></div>
     <div class="ch-bar"><input class="vc-q" placeholder="חיפוש - שם, עולם, כל מילה" value="${esc(crQ)}" data-cr-q>
-      <div class="seg sm">${[['all', 'הכול', all.length], ['news', 'עודכן מאז שראית', n(crNew)], ['open', 'הערות פתוחות', n((c) => crOpen(c.id))]].map(([k, l, c]) =>
+      <div class="seg sm">${[['all', 'הכול', all.length], ['open', 'הערות פתוחות', n((c) => crOpen(c.id))]].map(([k, l, c]) =>
         `<button data-crseg="${k}" class="${crSeg === k ? 'on' : ''}">${l} · ${c}</button>`).join('')}</div>
       <div class="seg sm">${[['love', 'לפי אהוב'], ['viral', 'לפי ויראלי'], ['name', 'לפי שם']].map(([k, l]) => `<button data-crsort="${k}" class="${crSort === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="ch-list">${(() => { const g = CR.chars.find((c) => c.id === CR_GUIDE); if (!g || !seg(g) || !words.every((w) => hay(g).includes(w))) return ''; const open = crOpen(g.id);
       return `<button class="item" data-cropen="${g.id}">${crFace(g)}<div class="body"><b>המדריך והמיתולוגיה</b><p>מי המדריך, איך הוא מדבר, והאגדות של השלומיוורס</p>
-        <div class="ch-tags">${crNew(g) ? '<span class="tag ok">עודכן מאז שראית</span>' : ''}${open ? `<span class="tag or">${open === 1 ? 'הערה פתוחה' : open + ' הערות פתוחות'}</span>` : ''}</div></div></button>`; })()}${list.map((c) => { const open = crOpen(c.id);
+        <div class="ch-tags">${open ? `<span class="tag or">${open === 1 ? 'הערה פתוחה' : open + ' הערות פתוחות'}</span>` : ''}</div></div></button>`; })()}${list.map((c) => { const open = crOpen(c.id);
       return `<button class="item" data-cropen="${c.id}">${crFace(c)}<div class="body"><b>${esc(c.name)}</b><p>${esc(c.world || '')}${c.tagline ? ' · ' + esc(c.tagline) : ''}</p>
-        <div class="ch-tags">${c.love ? `<span class="tag">אהוב ${c.love}</span>` : ''}${c.viral ? `<span class="tag">ויראלי ${c.viral}</span>` : ''}${crNew(c) ? '<span class="tag ok">עודכן מאז שראית</span>' : ''}${open ? `<span class="tag or">${open === 1 ? 'הערה פתוחה' : open + ' הערות פתוחות'}</span>` : ''}${crHasSheet(c) ? '' : '<span class="tag red">בלי דף</span>'}</div></div></button>`; }).join('') || '<div class="empty">אין דמות כזאת.</div>'}</div>`);
+        <div class="ch-tags">${c.love ? `<span class="tag">אהוב ${c.love}</span>` : ''}${c.viral ? `<span class="tag">ויראלי ${c.viral}</span>` : ''}${open ? `<span class="tag or">${open === 1 ? 'הערה פתוחה' : open + ' הערות פתוחות'}</span>` : ''}${crHasSheet(c) ? '' : '<span class="tag red">בלי דף</span>'}</div></div></button>`; }).join('') || '<div class="empty">אין דמות כזאת.</div>'}</div>`);
   const inp = $('[data-cr-q]'); if (inp) inp.oninput = (e) => { crQ = e.target.value; chars(); };   // patched in place: the box keeps its focus and its text
 }
 // the notes on one box (his, with their answers under them) + the box to write one; the text is a draft until sent
