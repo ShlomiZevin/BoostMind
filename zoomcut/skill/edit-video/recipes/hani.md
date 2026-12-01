@@ -540,3 +540,13 @@ call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop
     the overlaps scaled to his new speed, then the strip compared old / new in take seconds - only the noted clips may differ.
   - When the mother answers, we see her only from her first word, and at once when Hani stops.
   - It pours outside = thunder now and then (`h7/thunder/`, free ElevenLabs sounds) + a soft flash layer, not a constant rain.
+
+### haredit-7, third review (2026-12-01): "perfect ×3" + the subtitles of a complex scene
+He wants them "tidy and beautiful - people will watch it 3-4 times to try to understand". Every Hani video with Yiddish:
+- **Yiddish = a card**: the Yiddish line on top, a thin divider, **"תרגום: ..."** right under it, one dark strip with the speaker's colour
+  bar, always in the same place (y 1268, 152 high), at least ~46 frames (it may stay above the next line; never on a face).
+- **Several people at once = layers**: a strip per person in a fixed slot (1160 / 1298 / 1436), their colour bar, and a small
+  heading that says what they do: "פערל (שרה):", "רב יצחק (דאווענען מנחה):" (the Yiddish word on purpose - it's funny), "חני (בזום):",
+  "האחות (לחני):". The heading is its own text row, so the subtitle (= the transcript) stays clean words.
+- Rows: `strips.bg` + `strips.bar` (shapes) and `strips.who` (text) under the subtitle rows. Code: `episodes/_assets/haredit/h7/r4.py`.
+- "Pull the sound" of a cut word = only the voice item's `dur` (until the word's tail is under -50 dB or the next voice), nothing else moves.
