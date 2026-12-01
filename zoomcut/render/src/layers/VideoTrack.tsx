@@ -82,31 +82,43 @@ const PRE = 8;        // frames before its cut a waiting copy starts playing (hi
 // what's left of it never closes
 const DEAD = 2, JUMP = 0.5, CATCH = 0.25;
 // A seek that never ends (2026-11-10, rosenblum-1-v3: a seek to 179.43 s of the take's VP9-alpha cut-out never fired
-// 'seeked' in Chrome, and every later seek of that element hung too - copy #1 froze in every other piece): after
-// STUCK_MS the element is reloaded and sent a little past that spot, and the spot is remembered for the file, so no
-// copy seeks into it again (it lands just after it instead)
+// 'seeked' in Chrome, and every later seek of that element hung too - copy #1 froze in every other piece): the element is
+// reloaded and sent there again; hung there a second time, the spot is remembered for the file and every copy lands just
+// after it instead. SLOW IS NOT STUCK (2026-12-01, haredit-7: 46 copies seek at once when the project opens, each took
+// over 0.6 s, 89-242 were "stuck", reloaded - which made the others slower - and their spots skipped for the whole page:
+// the picture ran up to 1 s ahead of the sound and jumped back). So a seek's time counts only while few others seek or
+// load, never before the file's metadata, and a first hang never skips anything.
 const STUCK_MS = 600, SKIP = 0.25;  // (a good seek of a take here: ~30 ms)
+const STUCK_MAX = 6000;             // (whatever else goes on: this long and it is looked at anyway)
+const BUSY = 4;                     // copies seeking / loading at once: above this nobody is called stuck, and waiting copies queue
 const AVOID = new Map<string, [number, number][]>();  // file -> spots a seek hangs in, [from, to] seconds
-const seekStart = new WeakMap<HTMLVideoElement, number>();
+const HUNG = new Map<string, number>();               // "file@second" -> how many times a seek there hung
+const VIDEOS = new Set<HTMLVideoElement>();           // every copy of every row
+const seeks = new WeakMap<HTMLVideoElement, { t: number; began: number; at: number; alone: number }>();
+const busyNow = (but?: HTMLVideoElement) => { let n = 0; for (const v of VIDEOS) if (v !== but && (v.seeking || (v.readyState < 1 && v.networkState === 2))) n++; return n; };
 const clear = (src: string, t: number) => {  // (past every spot it falls in - one spot's end can be inside another)
   for (let moved = true; moved;) { moved = false; for (const [a, b] of AVOID.get(src) || []) if (t >= a && t < b) { t = b; moved = true; } }
   return t;
 };
 const seekTo = (el: HTMLVideoElement, t: number) => { el.currentTime = clear(el.currentSrc || el.src, t); };
 const unstick = (el: HTMLVideoElement) => {  // true = it was stuck and is loading again
-  if (!el.seeking) { seekStart.delete(el); return false; }
-  const t0 = seekStart.get(el), now = performance.now();
-  if (t0 == null) { seekStart.set(el, now); return false; }
-  if (now - t0 < STUCK_MS) return false;
-  const src = el.currentSrc || el.src, t = el.currentTime;
-  AVOID.set(src, [...(AVOID.get(src) || []), [t - 0.1, t + SKIP]]);
+  if (!el.seeking || el.readyState < 1) { seeks.delete(el); return false; }
+  const now = performance.now(), s = seeks.get(el);
+  if (!s || Math.abs(s.t - el.currentTime) > 0.001) { seeks.set(el, { t: el.currentTime, began: now, at: now, alone: 0 }); return false; }
+  if (busyNow(el) < BUSY) s.alone += Math.min(now - s.at, 450);  // (a page that was held up is not time the seek had)
+  s.at = now;
+  if (s.alone < STUCK_MS && now - s.began < STUCK_MAX) return false;
+  const src = el.currentSrc || el.src, t = el.currentTime, key = `${src}@${t.toFixed(1)}`, times = (HUNG.get(key) || 0) + 1;
+  HUNG.set(key, times);
+  if (times > 1) AVOID.set(src, [...(AVOID.get(src) || []), [t - 0.1, t + SKIP]]);
   const rate = el.playbackRate;
   el.removeAttribute('src'); el.load(); el.src = src; el.playbackRate = rate;
   seekTo(el, t);
-  seekStart.delete(el);
-  console.warn(`[VideoTrack] a seek to ${t.toFixed(2)} s never ended - reloaded, skipping to ${clear(src, t).toFixed(2)} s`);
+  seeks.delete(el);
+  console.warn(`[VideoTrack] a seek to ${t.toFixed(2)} s never ended - reloaded${times > 1 ? `, skipping to ${clear(src, t).toFixed(2)} s` : ''}`);
   return true;
 };
+let queued = false;  // (a waiting copy of some row didn't seek because others were: every row looks again when one ends)
 
 // lag: drawn that many frames back (the Ghost trail effect lays such a copy over the picture - its own copies)
 export const VideoTrack: React.FC<{ p: LayersProps; layer: any; backdrop: any; lag?: number }> = ({ p, layer, backdrop, lag = 0 }) => {
@@ -158,7 +170,8 @@ export const VideoTrack: React.FC<{ p: LayersProps; layer: any; backdrop: any; l
     const waits = nextUses(parts, f);
     const held = last.current;  // (what this row showed last, kept a moment for a row still waiting - below)
     const keep = (copy: string) => !!held.copies[copy] && f >= held.f && f - held.f < HOLD_MAX;
-    for (const ek of Object.keys(els.current)) {
+    const next = (ek: string) => { const c = ek.split('~')[0]; return act[c] ? -1 : waits[c]?.from ?? Infinity; };
+    for (const ek of Object.keys(els.current).sort((a, b) => next(a) - next(b))) {
       const el = els.current[ek];
       const copy = ek.split('~')[0];  // (a keep-desk twin plays exactly as its copy)
       if (!el || !(copy in copies)) continue;
@@ -197,7 +210,8 @@ export const VideoTrack: React.FC<{ p: LayersProps; layer: any; backdrop: any; l
         if (!el.paused) el.pause();  // (an old copy freezes on its last frame - never plays on past its cut)
         if (keep(copy)) continue;  // (it may still be shown for a row that is waiting - no seek away yet)
         const at = n ? clear(file, n.in ?? 0) : 0;  // (where it waits for its next piece)
-        if (n && !el.seeking && Math.abs(el.currentTime - at) > 0.04) seekTo(el, at);
+        // (a waiting copy seeks only when few others do - all at once each took seconds; what is on screen never waits)
+        if (n && !el.seeking && Math.abs(el.currentTime - at) > 0.04) { if (busyNow() < BUSY || lead < 1) seekTo(el, at); else queued = true; }
       }
     }
     // on screen: an active copy once its frame is there (one already lit stays lit while it seeks); while a new one is
@@ -235,14 +249,20 @@ export const VideoTrack: React.FC<{ p: LayersProps; layer: any; backdrop: any; l
   useEffect(() => { const w = () => syncRef.current(); WAKE.add(w); return () => { WAKE.delete(w); setWaiting(layer.id, false); }; }, [layer.id]);
   // (paused, nothing draws a new frame: a seek that never ends is still looked at, so it is caught - unstick())
   useEffect(() => {
-    const t = setInterval(() => { if (Object.values(els.current).some((el) => el?.seeking)) syncRef.current(); }, 400);
+    const t = setInterval(() => { if (queued || Object.values(els.current).some((el) => el?.seeking)) syncRef.current(); }, 400);
     return () => clearInterval(t);
   }, []);
   const refEl = (copy: string) => (refFns.current[copy] ??= (el) => {
     if (el && !hooked.current.has(el)) {
       hooked.current.add(el);
-      for (const ev of ['loadeddata', 'seeked', 'canplay']) el.addEventListener(ev, () => syncRef.current());
+      for (const ev of ['loadeddata', 'seeked', 'canplay']) el.addEventListener(ev, () => {
+        syncRef.current();
+        if (queued) { queued = false; for (const w of WAKE) w(); }
+      });
     }
+    const old = els.current[copy];
+    if (old && old !== el) VIDEOS.delete(old);
+    if (el) VIDEOS.add(el);
     els.current[copy] = el;
   });
 

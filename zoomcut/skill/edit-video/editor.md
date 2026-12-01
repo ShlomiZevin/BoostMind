@@ -306,9 +306,14 @@ end must show at once, with the real footage there.
   preview `<video>`, so sound, subtitles and the film look follow it unchanged; while an edge is dragged it `peek`s.
 - **A seek that never ends is recovered** (`render/src/layers/VideoTrack.tsx` `unstick`, 2026-11-10, rosenblum-1-v3: the
   cut-out webm had stray keyframes after tiny frames - a seek decoding from one never fired 'seeked' and that copy froze
-  in every other piece): a copy seeking > 0.6 s is reloaded and sent ~0.25 s past the spot, which is remembered per file
-  (no copy seeks into it again). Console: `[VideoTrack] a seek to N s never ended`. The cause is the file - remake the
-  proxy; this only keeps the editor playing.
+  in every other piece): a copy seeking > 0.6 s is reloaded and sent there again; hung there a second time, it lands
+  ~0.25 s past the spot, which is remembered per file (no copy seeks into it again). Console: `[VideoTrack] a seek to N s
+  never ended`. The cause is the file - remake the proxy; this only keeps the editor playing.
+  **Slow is not stuck** (2026-12-01, haredit-7, 46 copies): the 0.6 s counts only while fewer than 4 other copies seek or
+  load, never before the file's metadata (6 s at most, whatever else goes on). And waiting copies queue, at most 4 seeking
+  at once, the nearest first; what is on screen never waits. Before, all 46 seeking at load were called stuck (89-242
+  times) and skipped ahead for the whole page: 37% of the frames played were off, up to 1 s; after: 0. A project whose
+  takes aren't on this computer loads no video at all: it is no test of playback.
 - **Cut changes = `lesson.py --replan`** (~1.5 s: plan + subtitles + overlay / fx timing + sound stems). Sounds moved
   = `--stems`. Layout, look, voice, music, keep desk, cut-out on/off, eye switch, text, filters are drawn live and saved.
 - **Sounds and music are layers like the video:** drag to move, drag ends (`trim_in`, `len`); music `start` / `end` /
