@@ -2653,7 +2653,7 @@ body:not([data-page="home"]) > footer { display: none !important; }
 .t10-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-width: 0; }
 .top10 .sec-h > a { padding-top: 8px; white-space: nowrap; }
 .t10-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card, #141418); border: 1px solid var(--line); }
-.t10-tabs button { height: 34px; padding: 0 16px; border-radius: 999px; font: inherit; font-weight: 700; font-size: .9rem; color: var(--dim); background: none; border: 0; cursor: pointer; transition: background .15s, color .15s; }
+.t10-tabs button { height: 34px; padding: 0 16px; white-space: nowrap; border-radius: 999px; font: inherit; font-weight: 700; font-size: .9rem; color: var(--dim); background: none; border: 0; cursor: pointer; transition: background .15s, color .15s; }
 .t10-tabs button:hover { color: var(--text); }
 .t10-tabs button.on { background: var(--vx-accent); color: #111; }
 .t10-row { grid-auto-columns: 214px; }
@@ -2672,6 +2672,7 @@ body:not([data-page="home"]) > footer { display: none !important; }
   .t10:nth-child(10) .t10-n { width: 72px; }
   .t10-tabs button { padding: 0 14px; }
 }
+@media (max-width: 350px) { .t10-tabs button { padding: 0 10px; } }
 
 /* ---------- הארכיון /archive (his ask 2026-11-10, mockups scripts/v2-design/archive.mjs A1 / A3 / A4): newest first, month
    headers pinned while scrolling, a timeline (a column on the right on a computer, two rows on a phone), the caption on every post ---------- */
