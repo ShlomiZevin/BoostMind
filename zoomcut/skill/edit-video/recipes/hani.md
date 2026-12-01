@@ -190,6 +190,9 @@ He uploads through the Drop (iPhone; random file names). Several takes of a pass
   export (he picks the song on each platform, rights); the song sits hidden in the project for checking. 2.75 s a word is too short.
   **Final: 1:30 for the socials** (`v5/build7.py`): no Yiddish translations that the video itself already carries (only פרענקים stays),
   all the other words stay and go fast (3-5 s, the time by the text, cuts on beats 1 / 3) - "whoever missed a word will go back to it".
+  **His review of it (`v5/build8.py`): every entry EXACTLY the same time** ("different times confuse the eye and the brain" - 7 beats = 3.5 s)
+  and **a real transition, never word on word / picture on picture**: a blank page (`v5/turn.png`, image row `turn`, anim x) passes over
+  the screen in 18 frames, left to right like a Hebrew book; the words swap under it, on the beat. The page sound peaks at -19.5 dB (-14 was too loud).
 - **A family-news story = the family WhatsApp group itself** (2026-11-15, his "מושלם!!!!" - her father in the orthopaedic ward):
   a 1080x1920 screenshot built in HTML (puppeteer, Heebo; green bar with the group "משפחת ברגר" = HER PARENTS' family, her
   message green on the LEFT, others white on the right, blue ticks) - every word set by code. Hani's photo = a real phone
