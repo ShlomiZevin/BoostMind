@@ -516,3 +516,11 @@ call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop
   (`rain_match.py`) -> `<set>-rain.jpg`; the doorway set has no window. The crop of each set was moved so its window is in
   the frame - a rain set whose window is cropped out is wasted. Sound: row `rain` (`rain-a.wav`, muffled behind the window, 22 s loop;
   `rain-b` in Media = closer to the glass), never over the beeps. The free ElevenLabs rain clips are 0.5-2 s - no use as a bed.
+- **The cut from his takes (2026-12-01)** - Drop folder "חני אורתופודית" (files keep landing while he films: list it again before
+  every build, and again before handing over). `h7/plan.py` (words fixed per take, the fast_cut plan) + `h7/post.py` (run after it:
+  the parallel parts, strip, voices from part 6, rings, nurse, davening, subtitles). **Acting while the other talks = one `whole`
+  clip with a negative / large `over`**, never cut: the hand that mutes lands on the other's word (7716, 1533, 48AE, 9EAA).
+  fast_cut's cross-character subtitle push is wrong where two talk at once - post.py lays them again, Perel higher.
+  **Eyelines: both were filmed looking to the same side, so exactly one is mirrored** - Hani (box, sticker), not Perel.
+  A laptop in front of her: keep_objects with points on its far corners and edge (4-6 points), perfect in every take.
+  **A prop that must be READ picks the take for that sentence**, even when the last take is the rule (4C20 inside F821).
