@@ -181,6 +181,9 @@ He uploads through the Drop (iPhone; random file names). Several takes of a pass
   New here: MEDIUM pictures are enough; father (רב יצחק, `tree/saba-berger.jpg`) presents his own line; `balanced()` breaks every text
   into even lines by itself (no lone word, the box fits); a long entry stays up to 4 s; a cut-out is checked for an arm touching the
   picture's side (it looks sawn off) and for a faint halo in its alpha. "תביא לי כווידאו" = the project in the editor, not an export.
+  His review (2026-12-01): "ממש טוב", and the whoosh = "נוראי ממש ממש" - never again; now a real page turn (free ElevenLabs page,
+  `v5/sfx/page-turn.wav`) at project speed 1 (at speed 2 every sound is stretched). With no music the export's -14 LUFS gain lifts
+  a lone effect ~10 dB: bring the file's sound back to the editor's level. Also ניחא ליה (was skipped because of ניחא - a fuller form is a new word).
 - **A family-news story = the family WhatsApp group itself** (2026-11-15, his "מושלם!!!!" - her father in the orthopaedic ward):
   a 1080x1920 screenshot built in HTML (puppeteer, Heebo; green bar with the group "משפחת ברגר" = HER PARENTS' family, her
   message green on the LEFT, others white on the right, blue ticks) - every word set by code. Hani's photo = a real phone
