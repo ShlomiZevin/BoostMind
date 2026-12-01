@@ -524,3 +524,12 @@ call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop
   **Eyelines: both were filmed looking to the same side, so exactly one is mirrored** - Hani (box, sticker), not Perel.
   A laptop in front of her: keep_objects with points on its far corners and edge (4-6 points), perfect in every take.
   **A prop that must be READ picks the take for that sentence**, even when the last take is the rule (4C20 inside F821).
+- **His review of the first cut (2026-12-01)** - rules for every Hani video:
+  - "When you see Hani in the Zoom and hear her mother in the background, that is the funniest": **every long line of the mother
+    shows Hani waiting** - the same take's silent seconds just before her answer, so the shot runs straight into it.
+  - **Whoever is heard but not seen is lower** (his general note): voice clips split at the strip's cuts, gain .5 off screen.
+  - She answers **over** the other one (over the song, over the nurse), right after the request - never after they finish.
+  - Subtitles: whisper puts the first word after a pause ~0.4 s EARLY - `plan.py` moves every word onto the measured voice
+    before fast_cut (the turns' overlaps depend on it too: that was the dead air). Phrases written by hand (`post.py` TX).
+  - The last take he filmed is the one, even if a prop reads less well (F821 came back); the video ends on the last word.
+  - A prayer in the background: loud enough to follow, verse after verse, with subtitles.
