@@ -184,6 +184,10 @@ He uploads through the Drop (iPhone; random file names). Several takes of a pass
   His review (2026-12-01): "ממש טוב", and the whoosh = "נוראי ממש ממש" - never again; now a real page turn (free ElevenLabs page,
   `v5/sfx/page-turn.wav`) at project speed 1 (at speed 2 every sound is stretched). With no music the export's -14 LUFS gain lifts
   a lone effect ~10 dB: bring the file's sound back to the editor's level. Also ניחא ליה (was skipped because of ניחא - a fuller form is a new word).
+  **Then: "there is no time to read it ... put it on the beat"** = the final form, `v5/build6.py`: time from the text (14-16 Hebrew
+  characters a second), every change a hard cut on a bar's first beat of his song (Adir = 120.00 BPM, bar = 60 frames, first beat at
+  1.04 s - `beat.py` / `grid.py`), the word + explanation first and the example + second pose together 1-3 bars later. No sound in the
+  export (he picks the song on each platform, rights); the song sits hidden in the project for checking. 2.75 s a word is too short.
 - **A family-news story = the family WhatsApp group itself** (2026-11-15, his "מושלם!!!!" - her father in the orthopaedic ward):
   a 1080x1920 screenshot built in HTML (puppeteer, Heebo; green bar with the group "משפחת ברגר" = HER PARENTS' family, her
   message green on the LEFT, others white on the right, blue ticks) - every word set by code. Hani's photo = a real phone
