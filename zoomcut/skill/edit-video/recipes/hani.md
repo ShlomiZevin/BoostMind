@@ -188,6 +188,8 @@ He uploads through the Drop (iPhone; random file names). Several takes of a pass
   characters a second), every change a hard cut on a bar's first beat of his song (Adir = 120.00 BPM, bar = 60 frames, first beat at
   1.04 s - `beat.py` / `grid.py`), the word + explanation first and the example + second pose together 1-3 bars later. No sound in the
   export (he picks the song on each platform, rights); the song sits hidden in the project for checking. 2.75 s a word is too short.
+  **Final: 1:30 for the socials** (`v5/build7.py`): no Yiddish translations that the video itself already carries (only פרענקים stays),
+  all the other words stay and go fast (3-5 s, the time by the text, cuts on beats 1 / 3) - "whoever missed a word will go back to it".
 - **A family-news story = the family WhatsApp group itself** (2026-11-15, his "מושלם!!!!" - her father in the orthopaedic ward):
   a 1080x1920 screenshot built in HTML (puppeteer, Heebo; green bar with the group "משפחת ברגר" = HER PARENTS' family, her
   message green on the LEFT, others white on the right, blue ticks) - every word set by code. Hani's photo = a real phone
