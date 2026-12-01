@@ -550,3 +550,9 @@ He wants them "tidy and beautiful - people will watch it 3-4 times to try to und
   "האחות (לחני):". The heading is its own text row, so the subtitle (= the transcript) stays clean words.
 - Rows: `strips.bg` + `strips.bar` (shapes) and `strips.who` (text) under the subtitle rows. Code: `episodes/_assets/haredit/h7/r4.py`.
 - "Pull the sound" of a cut word = only the voice item's `dur` (until the word's tail is under -50 dB or the next voice), nothing else moves.
+- **The final model of the strips (his decision, same day): who we see is on top, but nothing ever jumps** ("it's hard to read when the
+  translation jumps"). One fixed place per person for the whole crowded part - Hani 1134 (126 high), Perel 1268 (150), Reb Yitzchak 1426
+  (118, always last - never seen) - and from the start of that part to its end EVERY line is in the strips, never back to 1430 between.
+  One long strip item per person (no blink), only the heading changes. The translation is a row INSIDE Perel's strip (40 px, y +97), so
+  the strip below never moves. Code: `episodes/_assets/haredit/h7/r5.py` (on top of r4.py).
+- **The Name is not written in a prayer's subtitle**: three dots ("אשרי העם שככה לו, אשרי העם..."). "הקדוש ברוך הוא" is fine.
