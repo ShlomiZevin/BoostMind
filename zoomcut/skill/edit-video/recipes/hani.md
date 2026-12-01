@@ -175,6 +175,12 @@ He uploads through the Drop (iPhone; random file names). Several takes of a pass
   cloud copy). The video = project `hani-milon-2`,
   hani-milon's timing exactly (his final there: speed 2 -> cover 113 frames, a word every 165 with 8-frame crossfades, the
   freilach loop points, a whoosh 2 frames before each word) = 76 s. ~$1.95 of pictures.
+- **מילון חנה–עברי כרך ה'** (2026-12-01, project `hani-milon-5`, part 7's words, 33 + a cover, 99 s, no music on his word): the same
+  method, the whole kit is in `dict/v5/` (`words5.py` the words, `img5.py` the pictures, `build5.py` the layers) + `dict/t/fonts/`.
+  His ask: "don't repeat words" - check the words of ALL earlier volumes (1 + 31-33, ב' incl. what ד' left out, ד') before the list.
+  New here: MEDIUM pictures are enough; father (רב יצחק, `tree/saba-berger.jpg`) presents his own line; `balanced()` breaks every text
+  into even lines by itself (no lone word, the box fits); a long entry stays up to 4 s; a cut-out is checked for an arm touching the
+  picture's side (it looks sawn off) and for a faint halo in its alpha. "תביא לי כווידאו" = the project in the editor, not an export.
 - **A family-news story = the family WhatsApp group itself** (2026-11-15, his "מושלם!!!!" - her father in the orthopaedic ward):
   a 1080x1920 screenshot built in HTML (puppeteer, Heebo; green bar with the group "משפחת ברגר" = HER PARENTS' family, her
   message green on the LEFT, others white on the right, blue ticks) - every word set by code. Hani's photo = a real phone
