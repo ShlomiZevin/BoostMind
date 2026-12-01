@@ -527,9 +527,16 @@ call: no picture rows, Hani on screen listening; row `voice.yotam`, setup Laptop
 - **His review of the first cut (2026-12-01)** - rules for every Hani video:
   - "When you see Hani in the Zoom and hear her mother in the background, that is the funniest": **every long line of the mother
     shows Hani waiting** - the same take's silent seconds just before her answer, so the shot runs straight into it.
-  - **Whoever is heard but not seen is lower** (his general note): voice clips split at the strip's cuts, gain .5 off screen.
+  - **Heard but not seen = lower ONLY when two really sound at once** (he corrected it the same day - the first pass lowered every
+    line's tail and the punch word was not heard): she sings / talks behind someone who is talking -> gain .5. **A dialogue's J / L
+    overlaps keep their full level.** The mother alone over a waiting Hani = .8.
   - She answers **over** the other one (over the song, over the nurse), right after the request - never after they finish.
   - Subtitles: whisper puts the first word after a pause ~0.4 s EARLY - `plan.py` moves every word onto the measured voice
     before fast_cut (the turns' overlaps depend on it too: that was the dead air). Phrases written by hand (`post.py` TX).
   - The last take he filmed is the one, even if a prop reads less well (F821 came back); the video ends on the last word.
   - A prayer in the background: loud enough to follow, verse after verse, with subtitles.
+  - **He called this edit "excellent" x5**: what it was = waits shown on the listener, answers over the other's line, a silence at
+    every join cut, the phone's two calls tight. Changes after that were made only where a note was: the plan rebuilt with
+    the overlaps scaled to his new speed, then the strip compared old / new in take seconds - only the noted clips may differ.
+  - When the mother answers, we see her only from her first word, and at once when Hani stops.
+  - It pours outside = thunder now and then (`h7/thunder/`, free ElevenLabs sounds) + a soft flash layer, not a constant rain.

@@ -101,6 +101,10 @@ them below stay as reference for when he asks.
    says who is seen when, so he makes the J / L cuts himself by dragging a line - nothing rebuilds, nothing pushes.
    Build it that way from the first cut (fill the strip by the rules above); an older one-row cut becomes a dialogue
    copy with `tools/to_dialogue.py`.
+   **Levels in a dialogue** (his rule, haredit-7, 2026-12-01: "in dialogues, where we do the effect that the talk runs on, keep
+   the sound level; when someone talks WHILE someone else does - mum sings - it should be heard in the background"): a J / L
+   cut never changes a voice's level, even when its speaker is off screen. Lower a voice (gain ~.5, the clip split there)
+   only when two really sound at the same time and one is the background (singing, praying, a tv, a call behind).
 4b. **EVERY CUT BETWEEN TWO CLIPS - his method, in every video** (taught on haredit-6, 2026-11-15; he called the result
    "perfect" and asked for it in this skill: "the drag before and after the sound between cuts works perfectly - that was
    the magic"):
