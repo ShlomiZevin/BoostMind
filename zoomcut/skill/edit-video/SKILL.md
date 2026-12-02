@@ -884,8 +884,11 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
   - **20 s of the final video, whatever the speed** - after he changes the project speed (he does, 1.15 -> 1.17),
     re-set `dur` = 20 x speed x 30 before any export. (A "stay 20 s at any speed" flag on a text clip is tool work he
     asked for - not built yet.)
-  - **The same words everywhere the video goes**: the caption's first line = the פוב exactly, then the hashtags (no
-    "tag a friend" / extra call to action - he took one out); the YouTube title = the פוב; X text = the פוב (no hashtags);
+  - **The caption is NEVER the פוב** (his rule, 2026-12-02: "I don't like it when the caption is the same as the פוב - it
+    should be a general rule"): the caption's line is one more line of the sketch in the character's voice (vova-tokens:
+    פוב "העובד הוותיק הזה שמבזבז יותר זמן..." / caption "הצעה לסדנה הבאה: איך לצאת מסדנאות."), then the hashtags (no
+    "tag a friend" / extra call to action - he took one out); X text = that caption line (no hashtags); the YouTube
+    title = the פוב, his exact words;
     on the Shlomiverse (the video's record) the פוב is the video's line too - check `content.mjs get video <id>` after
     the site job and that the verse shows his words, not a rewrite (words.md -> "פוב").
 - **Finishing vova-hr-1 (2026-11-25) - what cost the rounds, so the next video doesn't:**

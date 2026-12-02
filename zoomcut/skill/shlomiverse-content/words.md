@@ -32,8 +32,9 @@ app for now (his call).
 
 ## פוב - a video's hook line (his rule, 2026-11-27)
 A video's hook (the text on the video) is HIS line, letter for letter - "פוב: ..." (Hebrew, never "POV"), "אף אחד: ...",
-"הבחור הזה ש...". Wherever the verse shows that video's line - its page, its card, a story about it, the caption, the
-title - it is his exact words, never a rewrite or a "fixed" spelling ("האיש הזיה הזה" stays "הזיה"). The look and place
+"הבחור הזה ש...". Wherever the verse shows that video's line - its page, its card, a story about it, the
+title - it is his exact words, never a rewrite or a "fixed" spelling ("האיש הזיה הזה" stays "הזיה"). The CAPTION is never the פוב (his rule, 2026-12-02) - its own line in the
+character's voice. The look and place
 on the video: edit-video SKILL.md -> "HOW A פוב IS WRITTEN AND PLACED".
 
 ## Before shipping copy

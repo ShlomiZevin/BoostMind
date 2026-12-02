@@ -63,7 +63,8 @@ Connected = its keys in zoomcut/.env (`GET /api/publish/platforms` says which).
 ## Writing the post
 - **Hebrew**, in the character's world - the caption is one more line of the sketch, not a description of it. Read
   the character's profile (how they talk - `node scripts/verse/content.mjs profile <id> --out p.md`) first. Never "parody", never Shlomi's name in a character's voice.
-- **A hook in the first line** (it's what shows before "more"): the joke's premise or a POV line, short. Then at most
+- **A hook in the first line** (it's what shows before "more"): the joke's premise, short - NEVER the video's פוב
+  repeated (his rule, 2026-12-02: "I don't like it when the caption is the same as the פוב"); X text the same line. Then at most
   one more line. No emoji walls - one or two at most.
 - **Hashtags at the end, 3-5 (never more than 5)**: the character / series (e.g. #טקיטק, #איילתהשחר, #דמוקרטוביץ), the topic of THIS
   video, one or two broad ones (#קומדיה, #סאטירה, #הומור). No #fyp spam, no 20-tag blocks.
