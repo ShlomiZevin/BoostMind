@@ -189,3 +189,12 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
 - **Quick exchanges** ("נטישה של מי?" / "של המאזינים." / "הסינתטיים?!"): voices still overlap; a shot under 1 s becomes an
   L/J-cut on the strip (the short one stays on screen into the next line, or comes in a little early) - only where even
   that can't reach 1 s, a 0.5 s beat.
+- **SIDE BY SIDE + MICS (his ask on geeks-2, 2026-12-02: "add mic to both, make them side by side, Yotam has to be mirrored to
+  read the shirt text")** - the series layout from now on: both on screen all the time in ONE room (`geeks-set-yotam` - the
+  neon sign left, the poster right; row `room`, cover box x -104 w 1288), Yotam left (`mirror: true` on his video row - the
+  selfie flips "GEEK & PROMPTY"), Ido right and drawn above him (box ~ {x -180 / 540, y 700, w 760}); no strip, no per-side
+  sets. Each one's row is filled end to end: every moment the other talks = his own LISTENING footage (silent clips from the
+  pauses he leaves in his takes, never a take's first 2.8 s, the same stretch not twice within 25 s). Mics: the podcast
+  pair from `_assets/naomi/guest/low` (`mic2.png` head up-left for Yotam, `mic3.png` head up-right for Ido), both standing
+  in the CENTRE (w 300, y ~1235) pointing out at each mouth - their stands also hide the straight edge of Ido's selfie frame
+  over Yotam (mics on the outer sides covered Ido's mouth). Subtitles above the heads (y 650 / 790), not on the mics or the shirt.
