@@ -194,7 +194,10 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   neon sign left, the poster right; row `room`, cover box x -104 w 1288), Yotam left (`mirror: true` on his video row - the
   selfie flips "GEEK & PROMPTY"), Ido right and drawn above him (box ~ {x -180 / 540, y 700, w 760}); no strip, no per-side
   sets. Each one's row is filled end to end: every moment the other talks = his own LISTENING footage (silent clips from the
-  pauses he leaves in his takes, never a take's first 2.8 s, the same stretch not twice within 25 s). Mics: the podcast
-  pair from `_assets/naomi/guest/low` (`mic2.png` head up-left for Yotam, `mic3.png` head up-right for Ido), both standing
-  in the CENTRE (w 300, y ~1235) pointing out at each mouth - their stands also hide the straight edge of Ido's selfie frame
-  over Yotam (mics on the outer sides covered Ido's mouth). Subtitles above the heads (y 650 / 790), not on the mics or the shirt.
+  pauses he leaves in his takes, never a take's first 2.8 s, the same stretch not twice within 25 s). Mics - LOGICAL PLACEMENT (his correction, same day: "שים לב שהמיקרופון ממוקם בצורה הגיונית - it's completely opposite; ask the image
+  model to imagine how it should look"): my centre mics pointed AWAY from the mouths. Each man's mic hangs on a boom arm from HIS OWN
+  outer top edge (Yotam's from the left, Ido's from the right), sits beside / below his chin, the foam head pointing at his mouth;
+  the arm runs off the screen. Made as Naomi's was: GPT Image edits a real frame (mics added "the way a real podcast studio
+  places them", LOW) -> one mic recreated from that crop on white (LOW) -> cut out full-frame + mirrored = `media/geeks-mic-right.png`
+  / `geeks-mic-left.png` (rows `ido.mic` box ~{x 862, y 970, w 440}, `yotam.mic` ~{x -262, y 945, w 440}). When a placement is
+  spatial, mock it with the image model FIRST, then match it. Subtitles above the heads (y 650 / 790), not on the mics or the shirt.
