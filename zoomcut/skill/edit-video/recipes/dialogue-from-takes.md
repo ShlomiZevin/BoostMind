@@ -163,3 +163,11 @@ recogniser's word times are up to 0.5 s EARLY ("אז" 16.50 -> the voice 16.84),
 - A prop sound that is her melody (the keys): a row of keys-only stretches from her own takes under the other's lines.
 - An AI set: look at it full size for impossible objects before using it (a door with its handle on the hinge side), and
   never mirror a picture with a clock or writing.
+
+## Series: בין שני גיקים (Yotam + Ido's podcast, Between Two Geeks) - geeks-2, 2026-12-02
+His own look from episode 1 (`Downloads\between-two-geeks.mp4`, June 2026 - made outside the studio): every character has
+his OWN side of the room (library tag `between-two-geeks`: `geeks-set-yotam` = the English neon sign; `geeks-set-ido` = the
+big Hebrew poster + the yellow-shirt cartoon), zoomed ~1.4 from the top so the signs sit above the heads. The intro (his
+ask: "we need an intro"): the Geek & Prompty cartoon (`geeks-intro-prompty.mp4`, 5 s, its own sound) -> a 2.5 s title
+card on `geeks-set-studio` with text layers "בין שני גיקים" / "הפודקאסט של יותם ועידו" / the episode's line (ep 1's card had
+it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal Lab Loop (his Suno track).
