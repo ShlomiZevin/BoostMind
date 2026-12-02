@@ -76,6 +76,23 @@ Connected = its keys in zoomcut/.env (`GET /api/publish/platforms` says which).
   hook / the caption's words, NO hashtags (2026-11-26); YouTube gets a title (the hook, ≤100) and the caption as its description.
 - Show him the caption before saving it when it's the first post of a series; afterwards follow what he approved.
 
+## HOW TO BUILD THE CAPTION LINE - the method he called "perfect" (vova-tokens, 2026-12-02)
+פוב on the video: "פוב: העובד הוותיק הזה שכל יוזמה להתייעלות עם קלוד רק מבזבזת לו יותר זמן". The caption he loved:
+**"הצעה לסדנה הבאה: איך לצאת מסדנאות."** Why it works - build every caption this way:
+1. **The character's NEXT line, after the video ends** - not a description, not a summary, not the פוב, not the punchline
+   repeated. The video is the scene; the caption is what he says one beat later, deadpan, in his voice.
+2. **One more step of the video's own logic, pushed to the absurd.** The video ends on "we need a workshop on being
+   efficient at talking about being efficient"; the caption answers inside that logic - the next workshop, on escaping
+   workshops. Find the video's mechanism (here: the cure is more of the disease) and apply it once more.
+3. **Shaped like a real thing from his world** - a label, a colon, the twist: "הצעה לסדנה הבאה:", like an item on the
+   agenda he is sick of. Other shapes of the same kind: "סדר יום לישיבה הבאה: ...", "פידבק לסדנה: ...", "תזכורת: ...",
+   "עדכון סטטוס: ...", "שאלה לפולואפ: ..." - pick the document / message his world really produces.
+4. **Short: one line, under ~10 words, a full stop at the end.** No emoji, no "tag a friend", no question to the
+   audience, no explanation of the joke, no names of the company / the character (the video says them).
+5. **Never a word for word line of the script** - the viewer just heard it. New words, same voice.
+Write 3-5 candidates the same way, pick the one that is funniest on its own (read it without the video - it should still
+land), then the hashtags under it. X text = that line, no hashtags.
+
 ## A backlog of videos (2026-10-24: his first 16 Shorts)
 `node zoomcut/tools/shorts_backlog.mjs [--dry]` - uploads each finished video PRIVATE with a scheduled `publishAt`
 (one a day, 19:00 Israel - YouTube itself releases them, nothing looks like a burst). A new Google app gets ~6

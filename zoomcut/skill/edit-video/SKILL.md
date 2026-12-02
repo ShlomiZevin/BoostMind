@@ -884,6 +884,7 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
   - **20 s of the final video, whatever the speed** - after he changes the project speed (he does, 1.15 -> 1.17),
     re-set `dur` = 20 x speed x 30 before any export. (A "stay 20 s at any speed" flag on a text clip is tool work he
     asked for - not built yet.)
+  - **How to write the caption: `publishing.md` -> "HOW TO BUILD THE CAPTION LINE"** (the method he called perfect).
   - **The caption is NEVER the פוב** (his rule, 2026-12-02: "I don't like it when the caption is the same as the פוב - it
     should be a general rule"): the caption's line is one more line of the sketch in the character's voice (vova-tokens:
     פוב "העובד הוותיק הזה שמבזבז יותר זמן..." / caption "הצעה לסדנה הבאה: איך לצאת מסדנאות."), then the hashtags (no
