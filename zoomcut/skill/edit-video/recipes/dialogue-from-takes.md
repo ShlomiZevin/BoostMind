@@ -197,6 +197,13 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   exactly from טוב, not before": plan `start 0`, line a = the loudness onset) and its subtitle shows from frame 0 with that word
   (the recogniser dropped "טוב"). **Turns: 0.2 s measured overlap was too much** ("sometimes you ran over and we don't get to
   hear the other, even near the end") - aim for touching to ~0.1 s (measured -0.02..-0.13), the scripted cut-in ("—") small too.
+- **A CHARACTER'S OWN SPEED vs THE PROJECT'S (geeks-2 round 3, "everything is broken - Yotam doesn't finish sentences and Ido starts")**:
+  he had set the PROJECT speed to 1.2 in the editor to try it, then asked "Yotam 1.2, Ido normal"; I added Yotam `pace` 1.2 on top
+  and built the clips for 1.2 at project speed 1 - his voice played at pace/speed = 1 inside clips cut for 1.2, every sentence lost
+  its end and Ido came in over him. Before any speed work: READ the project's `speed` (and the history log for his own changes)
+  and set it to what the note means (a per-character speed = project 1 + that character's `pace`). The check that would have
+  caught it: render each character's voice rows the way the export does (`layers_audio.track` per row) and transcribe every line -
+  a line whose last words are missing = clips shorter than the voice. Run it after every speed / timing change.
 - **ONE SPEAKER ON SCREEN AT A TIME, FULL SCREEN** (his correction, geeks-2 2026-12-02: "why did you put them side by side? only one
   talking, that's it - I only wanted you to sometimes show Yotam when Ido speaks long ... they take almost the whole screen, the
   subtitles are down"). I had read a passing "side by side" as a new layout and rebuilt the whole edit - wrong: a vague word never
