@@ -44,6 +44,9 @@ the resident's own voice setting from earlier projects. Keep it short - a greeti
   a greeting is a talk to the lens (his ask, 2026-11-19: "we need to fix the eyes - we didn't do it for the last few ones").
 - **The resident's place, as in their videos**: Hani = haredit-6's rows (set-wall-a + the kids' drawing + the family photo,
   mirrored, voice pitch 0.5); Yotam = `seat-yotam` + his voice from haredit-5-dialogue.
+- **Yotam's bed = "Portal Lab Loop"** (his pick, greet-oded 2026-12-02: his Suno track from the Between Two Geeks podcast,
+  library `music/portal-lab-loop.mp3`): a `sound.music` row under the voice, gain 0.3, `own_pace`, `pin: span`, fade_out 1.5 -
+  he called it "perfect". Other residents: as below.
 - **No music from us - he adds the bed himself** (greet-maya, 2026-11-19: "I really don't want her bg music"). A song that
   played in his room while he filmed = **her voice clean with no background**: `vocal-split\.venv\Scripts\python.exe -m demucs
   --two-stems=vocals -n htdemucs -o <out> <take.wav>` (~30 s), the `vocals.wav` added as an asset, every voice clip's `asset`
