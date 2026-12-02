@@ -171,3 +171,21 @@ big Hebrew poster + the yellow-shirt cartoon), zoomed ~1.4 from the top so the s
 ask: "we need an intro"): the Geek & Prompty cartoon (`geeks-intro-prompty.mp4`, 5 s, its own sound) -> a 2.5 s title
 card on `geeks-set-studio` with text layers "בין שני גיקים" / "הפודקאסט של יותם ועידו" / the episode's line (ep 1's card had
 it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal Lab Loop (his Suno track).
+**Episode 2's takes (geeks-2, 2026-12-02)** - what the first cut needed:
+- **The cut-out: `quality`, not hybrid.** His room has a black acoustic panel right behind the wig; hybrid's "head kept"
+  kept a black spike over Yotam's head (and Ido's). Set the hidden copy's `matte_engine: "quality"` before Analyze.
+- **Framing**: Yotam's picture lowered (`box y 230`, plan `characters.yotam.box`) so his neon sign sits ABOVE his head, as in
+  ep 1; Ido's default framing already leaves his poster's words clear.
+- **His reactions**: he records Yotam's lines with long listening stretches where Ido talks, and reacts in them ("הממ",
+  "אוקיי", a head-scratch into "זה... חדשני", an improvised "אני קצת מבולבל") - his ask: "use them whenever, doesn't have to
+  be much". Lay 3-4 of them as cut-aways over Ido's long speeches (every ~8-10 s), Yotam's voice under at 0.8-0.9, a subtitle
+  only for words; one silent look straight into the line that cuts in ("רגע..." = the same take run earlier, one shot).
+- **Retakes**: a speech he restarts in the next file = the later file ("if I started a sentence in the next clip, it will be
+  the better one"); a line he re-recorded alone at the end ("the best one, isolated, the last one") wins over the same line
+  inside a long take.
+- **The intro inside a fast_cut**: build with no gap, then open the gap after the opening line in the ops (everything from
+  the next line's first voice frame moves; the opening's last shot runs on to the cartoon; no strip item under the intro);
+  the bed starts at the title card.
+- **Quick exchanges** ("נטישה של מי?" / "של המאזינים." / "הסינתטיים?!"): voices still overlap; a shot under 1 s becomes an
+  L/J-cut on the strip (the short one stays on screen into the next line, or comes in a little early) - only where even
+  that can't reach 1 s, a 0.5 s beat.
