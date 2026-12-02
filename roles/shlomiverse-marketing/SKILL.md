@@ -98,11 +98,12 @@ copy is Hebrew. When you learn a new rule from his feedback, add it HERE (high l
      - one track from frame 0. No "שלומיוורס מציגים" intro in a hook video.
   3. **The poster** = a real product-launch ad DESIGNED BY THE IMAGE MODEL, never hand-built in HTML (his note 22 Nov:
      "use image models, don't create it yourself"; my 3 HTML posters were "terrible" / "crowded" / "doesn't show the
-     product"). GPT image (sunburst + flare, `--quality high`, 1024x1536) on /edits with refs = the REAL app
-     screenshots + the product icon + the company logo PNG; the prompt says what it is (a real big-company launch ad,
+     product"). GPT image on /edits at the PICTURE COSTS rules (openai-leonardo skill, 2026-12-02): the options round
+     = ONE LOW labelled sheet, only the picked one again at MEDIUM 864x1536, never HIGH; refs shrunk (app screens /
+     faces 768 px wide, logo / icon 512). Refs = the REAL app screenshots + the product icon + the company logo PNG; the prompt says what it is (a real big-company launch ad,
      the app is the hero on 1-2 phones with exactly the attached screens) and the EXACT words (logo + "מציגה", the
-     name, the product video's headline, "עכשיו בשלומיוורס"). Both came out right first try, Hebrew spelled right -
-     check every letter anyway. Then fit to 1080x1920 by extending its own blurred background (no stretch). Prompt:
+     name, the product video's headline, "עכשיו בשלומיוורס"). (Syncs, 22 Nov, made at HIGH before the rule: both came out right first try, Hebrew spelled right -
+     check every letter anyway.) Then fit to 1080x1920 by extending its own blurred background (no stretch). Prompt:
      scripts/techytech-games/syncs-promo/gen/p1.txt.
   A first "social cut" that told the joke through in-app notifications (v1-v4) was not what he wanted: the comedy is
   the hook + the closure + what the real app shows, the launch in between stays straight.
