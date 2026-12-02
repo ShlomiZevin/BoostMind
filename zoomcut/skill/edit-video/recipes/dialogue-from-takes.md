@@ -189,6 +189,14 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
 - **Quick exchanges** ("נטישה של מי?" / "של המאזינים." / "הסינתטיים?!"): voices still overlap; a shot under 1 s becomes an
   L/J-cut on the strip (the short one stays on screen into the next line, or comes in a little early) - only where even
   that can't reach 1 s, a 0.5 s beat.
+- **His round of notes on geeks-2 (2026-12-02)**: Yotam at 1.2 speed, Ido at 1 (`pace` 1.2 on all of Yotam's clips - picture also
+  `rate` 1.2, voices pitch-kept; built after fast_cut: each of his lines shrinks around its first word, everything after moves
+  up by what his last word gained, so every turn keeps its measured timing). Voices: `voice {preset: "podcast", denoise: false}`
+  ("did you use a noise filter? if not, good" - no noise filter; podcast EQ yes); Ido's phone sound is muffled at the source
+  (almost nothing above 3 kHz, iPhone 64 kb/s) - `presence 4.5, box -3` on his rows. The video starts ON the first word ("start
+  exactly from טוב, not before": plan `start 0`, line a = the loudness onset) and its subtitle shows from frame 0 with that word
+  (the recogniser dropped "טוב"). **Turns: 0.2 s measured overlap was too much** ("sometimes you ran over and we don't get to
+  hear the other, even near the end") - aim for touching to ~0.1 s (measured -0.02..-0.13), the scripted cut-in ("—") small too.
 - **ONE SPEAKER ON SCREEN AT A TIME, FULL SCREEN** (his correction, geeks-2 2026-12-02: "why did you put them side by side? only one
   talking, that's it - I only wanted you to sometimes show Yotam when Ido speaks long ... they take almost the whole screen, the
   subtitles are down"). I had read a passing "side by side" as a new layout and rebuilt the whole edit - wrong: a vague word never
