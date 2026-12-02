@@ -69,6 +69,11 @@ writes it from Secret Manager). Read it from that file inside your script; never
   takes real faces, ~5x cheaper than Leonardo). Other tools call the same API with their own key (`scripts/piko/client.mjs`).
 - Already wired: `openai.js` - the OpenAI helper, any model (the openai-leonardo skill, in `zoomcut/skill/openai-leonardo`; a computer installs it once with `node zoomcut/skill/openai-leonardo/install.mjs`; inside this folder it always takes the design key), `oai-image.js` (stories, games),
   `clean-words.mjs`, `build.py`, `reel.py` and the design scripts under `scripts/`.
+- **Pictures cost half - his rule, 2026-12-02** ("super important to cut in half - lots of impact on my expenses"; still good
+  quality): before ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS". LOW for anything blurred / small / an
+  options round / a mockup; MEDIUM only for the final piece seen sharp (a face, words); never HIGH; references shrunk (512 px
+  for a place / style, 768 for a face); a video set = `zoomcut/tools/leonardo.mjs set` (~$0.023). **No more Leonardo** -
+  pictures on OpenAI direct, videos = Seedance through Piko.
 - **A function never binds `studio-keys` (`secrets: [...]`)** - read it at the moment it's needed, version `latest` (as
   `techietech-api/page.js` `studioKeys()` does). A bound secret pins the version live at deploy, and the Studio replaces
   `studio-keys` and destroys the old versions on every key change (`zoomcut/render/cloud/keys.mjs`: any edit to `zoomcut/.env`,
@@ -85,7 +90,7 @@ git, the repo is public). He says "put it in Backstage" -> you publish it.
 A plan, brief, draft or set of mockups for something new in the Shlomiverse goes to **Backstage → תוכניות**, not to
 a loose file: he reads it there, comments on any part (a heading, a mockup, a table row) and approves or asks for changes.
 A plan = a folder with `index.html` (mockups as `<img src="img/NAME">`) + `img/` - **start from `scripts/plans/template/`**
-(mobile first: he reads it on his phone; check it at 360px, no sideways scroll). Mockups by GPT Image (his rule).
+(mobile first: he reads it on his phone; check it at 360px, no sideways scroll). Mockups by GPT Image (his rule), at LOW quality (drafts - "PICTURE COSTS" above).
 `node scripts/plans/plan.mjs publish <folder> --id <plan-id> --title-file t.txt --summary-file s.txt`
 (Hebrew through files), `... comments <plan-id> --out c.md` (read it before building), `... reply <plan-id> --file r.txt --to <comment id>`.
 Re-publishing the same id = a new version, back to "waiting for him". Private: Firestore `plans` + the private bucket

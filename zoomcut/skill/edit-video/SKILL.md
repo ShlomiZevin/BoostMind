@@ -5,6 +5,13 @@ argument-hint: "[footage folder in Downloads or the Drop] [what the sketch is]"
 ---
 
 # /edit-video - Shlomiverse Studio
+
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
 (Was "Sketch Studio" until 2026-11-06 - renamed at his ask: everything is on the Shlomiverse, from production to live to backstage. Same folder, same address: zoomcut/, localhost:4747.)
 
 Shlomi runs a 40K-follower Hebrew comedy TikTok. He records every character himself (wigs, face filters) and wants a
@@ -373,8 +380,13 @@ effects and - only when he asks - the music. Never marketing, never speech. What
 cents (just do it, say the total); music = dollars (find a ready one; ASK before generating or buying).
 
 **Sets (backgrounds).** Library first (`library/index.json` / `GET /api/lib` - skip anything marked REJECTED; the
-character's ONE studio, e.g. Rosenblum = `bg-class3`). New = `tools/leonardo.mjs image ... flare MEDIUM 1024x1536`
-(~$0.03). ALWAYS empty of people (a frozen person behind a moving one makes no sense). From HIS camera: he films CLOSE,
+character's ONE studio, e.g. Rosenblum = `bg-class3`). New = **`tools/leonardo.mjs set <ref.jpg|-> <prompt.txt> <out.jpg>`**
+(his call, 2026-12-02: "cheap yet good enough - I want good quality videos"): 768x1152 LOW, the reference (the
+character's room from an earlier video, for the same place from a new angle) shrunk to 512 px wide, a "no people" line
+built in - ~$0.023, half of `image`/`portrait` at 1024x1536 MEDIUM with a full reference ($0.048), and good enough
+under the set's blur (measured on vova-tokens). Never `portrait` for a set: its face-keeping line PUTS A PERSON in the
+room (all 3 of vova-tokens' first sets had a man in them). Sharp pictures (portraits, posters, end cards, stickers,
+logos) stay MEDIUM. ALWAYS empty of people (a frozen person behind a moving one makes no sense). From HIS camera: he films CLOSE,
 a phone held low looking up - ceiling, lights, the top of the walls / board; present-day places. Put it on as the set
 image layer (`pin: "span"`, the set props blur 2.2 / brightness 0.82 / saturate 0.75 like rosenblum-1) + episode.json
 `background`.
@@ -1015,7 +1027,7 @@ too short to loop.
   (300) and look at a still from the end card before sending. End card = HTML + `_assets/dorit/tarot/shoot.mjs`, like
   the posters (`_assets/haredit/ads/booklet.html`). Telegram: an English caption (a Hebrew one in curl -F failed, 400).
 - **A shop / brand from a video gets a site** when he asks (שפע עד, `public/shefa-ad/`): the same look as its ads,
-  בס״ד at the top (a Haredi brand - his note), a photo for EVERY product (Leonardo packshots on white, MEDIUM, one
+  בס״ד at the top (a Haredi brand - his note), a photo for EVERY product (GPT Image packshots on white, LOW unless shown big, one
   per call - never text-only cards), jokes from the video's world in the copy, phone-width check. Then every list
   (wiki.md -> "A NEW site") and a deploy only after checking nothing else unfinished rides along (compare each
   changed page under public/ with the live one).
@@ -1291,8 +1303,9 @@ He said "I don't think you are utilizing all of its power with annotation". What
   to Hani's ear; only the phone ringing on the desk (in the room, no filter) keeps its level.
 
 ## Pictures - every picture we make (sets, portraits, logos, stickers, posters' art)
-`node zoomcut/tools/leonardo.mjs image <prompt.txt> <out.jpg> <flare|sunburst> MEDIUM 1024x1024` and
-`... portrait <his-frame.jpg> <prompt.txt> <out.jpg> flare MEDIUM 0.6 1024x1024` (repaints from a reference: his face,
+**Costs first: openai-leonardo skill -> "PICTURE COSTS"** (his rule, 2026-12-02 - halve them; quality by how it is seen).
+`node zoomcut/tools/leonardo.mjs image <prompt.txt> <out.jpg> <flare|sunburst> LOW|MEDIUM <WxH>` and
+`... portrait <his-frame.jpg> <prompt.txt> <out.jpg> flare LOW|MEDIUM 0.6 1024x1024`; a set = `... set <ref|-> <prompt> <out>` (repaints from a reference: his face,
 wig, beard kept; 0.5 when the scene changes a lot).
 **Since 2026-10-30 the same commands call OpenAI directly** (pictures) and **ElevenLabs directly** (`sfx` / `loop`) -
 the very models Leonardo resells, 30-67% cheaper for pictures, ~4x for sound, same quality (measured side by side,
@@ -1305,7 +1318,9 @@ result line says which side made it and what it cost. **Key: his official Leonar
   Leonardo's fallback still has only 2.5). A newer version on the key = `GET /v1/models` with the design key, then move:
   `flare` = `openai/gpt-image-2.6-flare` - photoreal people, portraits from his frames, sets, event photos;
   `sunburst` = `openai/gpt-image-2.6-sunburst` - logos / emblems, products, die-cut stickers, flat graphics.
-- **Cheap (his rule):** MEDIUM and the smallest size that works - 1024x1024, 1536x1024 for a wide one. Never HIGH /
+- **Cheap (his rule, 2026-12-02: halve it):** LOW unless it is seen sharp (a face, words, an end card = MEDIUM); the smallest size sharp where it lands. A blurred set /
+  background = the `set` command (768x1152 LOW, ~$0.023 - Sets above). Output tokens fall slower than pixels (768x1152
+  MEDIUM = -19% only); LOW and a small reference are the real savings (a 1024x1536 reference alone = 1536 input tokens). Never HIGH /
   HD / 2x unless he asks. Direct on OpenAI (2026-10-30): 1024x1024 MEDIUM $0.013, 1024x1536 $0.010, a portrait from
   a reference $0.019 (Leonardo charged $0.021 / $0.030 / $0.033).
 - Run several at once (`&` + `wait`), look at every result before using it; batches of ~8 (Leonardo, the fallback,

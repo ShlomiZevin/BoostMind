@@ -6,6 +6,13 @@ argument-hint: "[character] [what happens]"
 
 # verse-story - a character's story on the Shlomiverse
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 Most stories on shlomiverse.com are posted by Claude sessions, not by him in /backstage/ (his words, 2026-11-04: "most of
 the time the one who will build the stories will be a Claude session, so the skill matters more than the tool").
 Reply in English; Hebrew only in the story.

@@ -1,5 +1,5 @@
 // pictures straight from OpenAI (gpt-image-2.6 flare / sunburst (2.5 until 2026-11-17)) - Shlomi's rule from 30 Oct 2026, no Leonardo.
-//   node tools/oai-image.js --prompt-file p.txt --out art/x.png [--model flare|sunburst] [--size 1536x1024] [--quality medium] [--ref a.jpg --ref b.png] [--mask m.png] [--transparent]
+//   node tools/oai-image.js --prompt-file p.txt --out art/x.png [--model flare|sunburst] [--size 1536x1024] [--quality low|medium (default medium; LOW for options / drafts / blurred / small - openai-leonardo skill "Picture costs")] [--ref a.jpg --ref b.png] [--mask m.png] [--transparent]
 // with --ref the pictures go to /v1/images/edits as references (style, the same character); without - /v1/images/generations.
 // --mask = a PNG the size of the FIRST --ref, transparent where it may repaint (a head, a hand); the rest keeps its pixels.
 const fs = require('fs'), path = require('path');
@@ -31,5 +31,7 @@ if (!prompt || !out) { console.error('need --prompt/--prompt-file and --out'); p
   if (!r.ok) { console.error('FAILED', r.status, JSON.stringify(j.error || j).slice(0, 400)); process.exit(1); }
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, Buffer.from(j.data[0].b64_json, 'base64'));
-  console.log('saved', out, model, size, quality, j.usage ? JSON.stringify(j.usage) : '');
+  const u = j.usage || {}, d = u.input_tokens_details || {};  // GPT Image 2.6 list price $/1M: text 5, image in 8, out 30 - costs rules: openai-leonardo skill
+  const usd = ((d.text_tokens || 0) * 5 + (d.image_tokens || 0) * 8 + (u.output_tokens || 0) * 30) / 1e6;
+  console.log('saved', out, model, size, quality, '$' + usd.toFixed(4), j.usage ? JSON.stringify(j.usage) : '');
 })().catch((e) => { console.error('FAILED', e.message); process.exit(1); });

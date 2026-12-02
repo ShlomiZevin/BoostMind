@@ -5,6 +5,13 @@ description: How content gets onto the Shlomiverse (shlomiverse.com - the wiki, 
 
 # Shlomiverse content - one database, one door, two computers
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 **Words:** every line a visitor reads uses one vocabulary - תושבים (never דמויות), המייסדים (never "לשלומי"), a real world
 (never parody / episode / fans). Read `words.md` (this folder) before writing any copy.
 

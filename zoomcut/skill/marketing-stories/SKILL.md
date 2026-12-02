@@ -5,6 +5,13 @@ description: Make the launch marketing for a new game / product of Shlomi's (Han
 
 # marketing-stories - launch marketing from real people + real product art
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 Born on "יוסף מוקיר שבת" (Hani's playhouse, 2026-10-30). He: "now you are doing super great - remember how you did it".
 **Talk to him short, in his language, and ask with clickable options.** He sits in front of the computer: show results
 on screen (open the file / give the full path), don't push them to Telegram unless he asks.

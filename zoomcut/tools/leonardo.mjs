@@ -1,11 +1,14 @@
-// Sketch pictures and sounds: backgrounds, portraits from a reference photo, sound effects, looping beds, AI video.
+// Studio pictures and sounds, DIRECT: OpenAI GPT Image (backgrounds, portraits from a reference photo) and ElevenLabs (sound
+// effects, looping beds). The name is historical - no Leonardo since 2026-12-02 (music / video stop with a pointer).
+// PICTURE COSTS (his rule, 2026-12-02 - halve them): zoomcut/skill/openai-leonardo/SKILL.md -> "Picture costs".
 // Pictures go to OpenAI and sounds to ElevenLabs DIRECTLY - GPT Image 2.6 flare / sunburst on OpenAI (since 2026-11-17; Leonardo resells 2.5 flare /
 // sunburst; ElevenLabs sound effects), 30-67% cheaper for pictures and ~4x for sound (measured 2026-10-30, his ask:
 // "move Shlomiverse Studio off Leonardo"). Leonardo only when the direct call refuses or fails, or its key is missing, and
 // for `video` (seedance - neither OpenAI nor ElevenLabs makes video). The file keeps its name so every command still works.
 //   node tools/leonardo.mjs balance                                     (Leonardo's tokens)
-//   node tools/leonardo.mjs portrait <ref.png> <prompt.txt> <out.jpg> [flare|sunburst] [HIGH|MEDIUM] [refStrength] [WxH]
-//   node tools/leonardo.mjs image <prompt.txt> <out.jpg> [flare|sunburst] [HIGH|MEDIUM] [WxH]
+//   node tools/leonardo.mjs portrait <ref.png> <prompt.txt> <out.jpg> [flare|sunburst] [LOW|MEDIUM] [refStrength] [WxH]
+//   node tools/leonardo.mjs image <prompt.txt> <out.jpg> [flare|sunburst] [LOW|MEDIUM] [WxH]
+//   node tools/leonardo.mjs set <ref.jpg|-> <prompt.txt> <out.jpg> [flare] [LOW] [768x1152]   (an empty place for a background - cheap, no people)
 //   node tools/leonardo.mjs loop <prompt.txt> <out.mp3> <seconds>
 //   node tools/leonardo.mjs sfx  <prompt.txt> <out.mp3> <seconds>     one-shot effect (phone ring, a voice off-screen)
 //   node tools/leonardo.mjs music <prompt.txt> <out.mp3> [minutes]    instrumental bed on Leonardo's Music v1 (Eleven Music
@@ -18,6 +21,7 @@
 import fs from 'node:fs';
 import { addToLibrary, report, labelFlags } from './library_lib.mjs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const API = 'https://cloud.leonardo.ai/api/rest';
 // the studio's own keys only (zoomcut/.env). Never another project's: each project runs on its own keys (his ask,
@@ -131,10 +135,12 @@ async function elevenSfx({ prompt, secs, loop, out }) {
   return { bytes: buf.length, credits, usd: credits * 22 / 121000 };
 }
 // the direct call first; on a refusal / error / missing key: say why, then Leonardo
+// NO MORE LEONARDO (his rule, 2026-12-02: "no more Leonardo - we are working directly with OpenAI or Seedance (see
+// our Piko tool)"): a refusal / error / missing key stops here with the reason - fix the brief or the key, never a
+// Leonardo fallback. Videos: Piko (scripts/piko/client.mjs - Seedance on EvoLink).
 async function direct(label, have, fn) {
-  if (process.argv.includes('--leonardo')) return null;
-  if (!have) { console.log(`(no ${label} key in zoomcut/.env - Leonardo)`); return null; }
-  try { return await fn(); } catch (e) { console.log(`${label} refused or failed: ${String(e.message).slice(0, 300)} - trying Leonardo`); return null; }
+  if (!have) { console.error(`no ${label} key in zoomcut/.env (node render/cloud/keys.mjs pull) - stopped (no Leonardo fallback)`); process.exit(1); }
+  try { return await fn(); } catch (e) { console.error(`${label} refused or failed: ${String(e.message).slice(0, 300)} - stopped (no Leonardo fallback: fix the brief)`); process.exit(1); }
 }
 
 const IMG = /^https?:\/\/\S+\.(png|jpe?g|webp)(\?\S*)?$/i;
@@ -152,14 +158,28 @@ if (cmd === 'balance') {
   needLeonardo();
   const me = (await (await fetch(`${API}/v1/me`, { headers: headers() })).json()).user_details?.[0] || {};
   console.log(`paid tokens: ${me.apiPaidTokens ?? '?'}  subscription tokens: ${me.apiSubscriptionTokens ?? '?'}`);
-} else if (cmd === 'portrait' || cmd === 'image') {
-  const ref = cmd === 'portrait' ? a.shift() : null;
-  const [promptFile, out, model = 'flare', quality = 'MEDIUM'] = a;  // his rule: never HIGH unless he asks
-  const strength = ref ? (a[4] || 'HIGH') : null;
-  const dims = ((ref ? a[5] : a[4]) || '1024x1536').split('x').map(Number);
-  const prompt = fs.readFileSync(promptFile, 'utf8').trim();
-  const refs = ref ? ref.split(',') : [];
-  const d = await direct('OpenAI', OPENAI, () => openaiImage({ prompt: refs.length ? `${prompt}\n\n${HOLD(strength)}` : prompt,
+} else if (cmd === 'portrait' || cmd === 'image' || cmd === 'set') {
+  // set = an EMPTY place for a background (always blurred under a cut-out): small, LOW, no people; an optional
+  // reference picture of the place (its look only), shrunk to 512 px wide first - measured 2026-12-02 (vova-tokens):
+  // $0.048 (1024x1536 MEDIUM, full ref) -> $0.024 (768x1152 LOW, 512x768 ref), good enough under the blur.
+  const isSet = cmd === 'set';
+  let ref = cmd === 'portrait' || isSet ? a.shift() : null;
+  if (ref === '-') ref = null;
+  const [promptFile, out, model = 'flare', quality = isSet ? 'LOW' : 'MEDIUM'] = a;  // his rule: never HIGH unless he asks
+  const strength = ref && !isSet ? (a[4] || 'HIGH') : null;
+  const dims = ((cmd === 'portrait' ? a[5] : a[4]) || (isSet ? '768x1152' : '1024x1536')).split('x').map(Number);
+  let prompt = fs.readFileSync(promptFile, 'utf8').trim();
+  let refs = ref ? ref.split(',') : [];
+  if (isSet) {
+    prompt = 'An EMPTY place - a background plate for a video, a person is composited in later. NO people anywhere: no face, no body, no hands, no selfie.'
+      + (refs.length ? ' Use the reference picture only for the look and style of the place.' : '') + '\n\n' + prompt;
+    const os = await import('os');
+    refs = refs.map((r, i) => {
+      const small = path.join(os.tmpdir(), `zc-setref-${process.pid}-${i}.jpg`);
+      try { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', r, '-vf', "scale='min(512,iw)':-2", '-q:v', '3', small]); return small; } catch { return r; }
+    });
+  }
+  const d = await direct('OpenAI', OPENAI, () => openaiImage({ prompt: refs.length && !isSet ? `${prompt}\n\n${HOLD(strength)}` : prompt,
     model: MODEL[model] ? model : String(model).replace(/^.*gpt-image-2\.\d-/, ''), w: dims[0], h: dims[1], quality, refs, out }));
   if (d) { console.log(`OK -> ${out}  ${(d.bytes / 1024).toFixed(0)} kB  $${d.usd.toFixed(4)}  (OpenAI direct)`); await toLibrary(out, promptFile); process.exit(0); }
   needLeonardo();
@@ -182,6 +202,7 @@ if (cmd === 'balance') {
   console.log(`OK -> ${out}  ${(r.bytes / 1024).toFixed(0)} kB  $${q.usd}`);
   await toLibrary(out, promptFile, 'sound');
 } else if (cmd === 'music') {
+  console.error('No more Leonardo (his rule, 2026-12-02): music = tools/elevenlabs_music.mjs (ElevenLabs direct) or the library - ask him before paying.'); process.exit(1);
   needLeonardo();
   const [promptFile, out, mins = '2'] = a;
   const q = await queue({ model: 'music-v1', public: false, parameters: { prompt: fs.readFileSync(promptFile, 'utf8').trim(),
@@ -191,6 +212,7 @@ if (cmd === 'balance') {
   console.log(`OK -> ${out}  ${(r.bytes / 1024).toFixed(0)} kB  $${q.usd}  (Leonardo Music v1)`);
   await toLibrary(out, promptFile, 'music');
 } else if (cmd === 'video') {
+  console.error('No more Leonardo (his rule, 2026-12-02): videos = Piko (scripts/piko/client.mjs, Seedance on EvoLink - techietech-api/piko-api.md).'); process.exit(1);
   needLeonardo();
   // node tools/leonardo.mjs video <prompt.txt> <out.mp4> [model] [seconds] [WxH] [start.jpg|-] [end.jpg|-] [ref.jpg|-]
   // cheapest: seedance-2.0-mini, low resolution, no audio

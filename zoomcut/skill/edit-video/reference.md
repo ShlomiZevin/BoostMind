@@ -141,9 +141,9 @@
   `script` (Reader id), `intro_video` / `intro_sound`, `media`, `_todo` (notes for the next session - ignored).
 
 ## Tools
-- Images: GPT Image 2.6 flare / sunburst only, on OpenAI directly, Leonardo as the fallback (SKILL.md → "Pictures" for which model when): `node
-  zoomcut/tools/leonardo.mjs image prompt.txt out.jpg flare MEDIUM 1024x1024`; `portrait <ref> <prompt> <out> flare MEDIUM 0.6 1024x1024`
-  re-lights / re-does a photo from a reference (the lit store from the dark one). **Work cheap (his rule):** MEDIUM
+- Images: GPT Image 2.6 flare / sunburst only, on OpenAI directly, NO Leonardo (2026-12-02) - costs: openai-leonardo "PICTURE COSTS": `node
+  zoomcut/tools/leonardo.mjs image prompt.txt out.jpg flare LOW|MEDIUM 1024x1024`; `portrait <ref> <prompt> <out> flare LOW|MEDIUM 0.6 1024x1024`
+  re-lights / re-does a photo from a reference (the lit store from the dark one). **Work cheap (his rule, halve it 2026-12-02):** LOW unless seen sharp
   and the smallest size that does the job - HIGH / HD / 2x only when he asks (HIGH was $0.076 square, $0.11 wide).
 - AI talking footage (measured 2026-10-23 on Leonardo, two-person English dialogue, 8 s 720p 16:9, sound on, same
   start frame): every model said the lines exactly, in the right mouth and voice. Leonardo charged per clip: **Veo 3.1

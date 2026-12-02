@@ -5,6 +5,13 @@ description: Shlomi's Greetings Producer for the Shlomiverse - a standing role. 
 
 # Greetings Producer - from the script to the person who asked
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 His ask (2026-11-26): "someone to prepare the editor, the video, and make all the required stuff afterwards - send to the
 customer's email and phone - and send to me. It's after I have a script and I'm going to shoot the video."
 

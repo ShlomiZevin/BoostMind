@@ -5,6 +5,13 @@ description: Bring Shlomi's OLD Instagram reels into the Shlomiverse wiki (shlom
 
 # Instagram reels -> the Shlomiverse
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 He has ~1,300 reels on Instagram (@shlomizevin) from 2023 on; the wiki only had the editor's videos. This fills in the
 history. **Read [[wiki.md]] in the edit-video skill too** (the wiki, the fan copy, the chat, the push).
 
@@ -85,7 +92,7 @@ op `wish`, the 2.0 session's backend: `wishes/<ig>`). Marks are open to every re
    face, no stubble". Ignore the reel's face filter (say so; for a googly-eyes filter say "normal human eyes").
    The script that made 24 at once: scripts/insta/portraits.py (STYLE text + one English description per character,
    ref = a clean frame crop above the burned-in text, 4 in parallel):
-   `node zoomcut/tools/leonardo.mjs portrait <frame>[,<frame2>] <prompt.txt> <out.jpg> flare MEDIUM 0.6 1024x1024`
+   `node zoomcut/tools/leonardo.mjs portrait <frame>[,<frame2>] <prompt.txt> <out.jpg> flare LOW 0.6 1024x1024`
    (~$0.021 each). Keep the frame as `frame.jpg` next to `portrait.jpg`. A fix he asks for ("black hair", "an old polo")
    = the generated picture as the ref at 0.85 + "the same photo, unchanged, except ...".
    **Check `scripts/wiki/portraits/<id>.jpg` first** - it wins over the character folder on the wiki; some characters

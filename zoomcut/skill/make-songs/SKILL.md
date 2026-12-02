@@ -5,6 +5,13 @@ description: Make a song or a music clip in Shlomiverse Studio (c:\workspace\Boo
 
 # make-songs - his words on a song, as a clip in the editor
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 Born on "זוט חני" (2026-10-29, project `zot-hani-karaoke`): the chorus of a real song, his new words, 8 phone takes
 (girls and boys), Hani's purple poster, a Techy-Tech credit. He called the editor "a powerful tool" - this skill is
 how to use it for songs. **Reply in English; Hebrew only inside the video.** Everything goes into the editor as

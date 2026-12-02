@@ -1,11 +1,11 @@
 ---
 name: openai-leonardo
-description: The OpenAI helper - ask Terra (GPT-6.1 Terra - the only model he uses) for wording, Hebrew copy, naming, positioning or a second opinion, and generate real images with Leonardo AI. Use whenever the user says "ask Terra", "consult Terra", "תתייעץ עם טרה" (an old "consult SOL" / "שאל את סול" also means Terra now), asks for a second opinion from OpenAI/GPT, wants Hebrew copy or naming polished, or asks for images, illustrations, artwork, backgrounds, hero shots, posters, icons or slide visuals to be generated — including for a deck, a brochure, a landing page or a React project. Also use before writing marketing or presentation copy in Hebrew.
+description: The OpenAI helper - ask Terra (GPT-6.1 Terra - the only model he uses) for wording, Hebrew copy, naming, positioning or a second opinion, and generate images DIRECTLY on OpenAI GPT Image (no Leonardo since 2026-12-02; videos = Seedance through Piko) - and the PICTURE COSTS rules every session follows before making any picture. Use whenever the user says "ask Terra", "consult Terra", "תתייעץ עם טרה" (an old "consult SOL" / "שאל את סול" also means Terra now), asks for a second opinion from OpenAI/GPT, wants Hebrew copy or naming polished, or asks for images, illustrations, artwork, backgrounds, hero shots, posters, icons or slide visuals to be generated — including for a deck, a brochure, a landing page or a React project. Also use before writing marketing or presentation copy in Hebrew.
 ---
 
 # OpenAI + Leonardo (was "SOL + Leonardo" / sol.js until 2026-11-06)
 
-Two external services, one workflow: **Terra writes the words and the art brief, Leonardo renders the picture.** `openai.js` is the OpenAI helper - any model, picked with `--model` (the old `sol.js` still works and runs the same thing). The OpenAI key: **inside `C:\workspace\BoostMind` (the Shlomiverse) `openai.js` always takes its design key, `scripts\design.env`** (Backstage → הוצאות counts it; missing → `node scripts/design-env.mjs`; 2026-11-06) - don't pass `--env` there. Elsewhere (aspect) it lives in `C:\workspace\aspect\aspect-agent-server\.env` (`OPENAI_API_KEY`). **The Leonardo key is his official account's, in `C:\workspace\BoostMind\zoomcut\.env` (`LEONARDO_API_KEY`, 2026-10-26) - `leo.js` picks the key by project: inside `C:\workspace\BoostMind` only that key; anywhere else (aspect) that project's own `.env`, then aspect-agent-server's. The two projects never share a Leonardo key (his ask, 2026-10-27).** The scripts find both automatically.
+**NO MORE LEONARDO** (his rule, 2026-12-02: "no more Leonardo - we are working directly with OpenAI or Seedance (see our Piko tool)"): pictures = OpenAI GPT Image 2.6 direct, videos = Seedance through Piko (`scripts/piko/client.mjs`, `techietech-api/piko-api.md`). Terra writes the words and the art brief, GPT Image renders it. `openai.js` is the OpenAI helper - any model, picked with `--model` (the old `sol.js` still works and runs the same thing). The OpenAI key: **inside `C:\workspace\BoostMind` (the Shlomiverse) `openai.js` always takes its design key, `scripts\design.env`** (Backstage → הוצאות counts it; missing → `node scripts/design-env.mjs`; 2026-11-06) - don't pass `--env` there. Elsewhere (aspect) it lives in `C:\workspace\aspect\aspect-agent-server\.env` (`OPENAI_API_KEY`). **The Leonardo key is his official account's, in `C:\workspace\BoostMind\zoomcut\.env` (`LEONARDO_API_KEY`, 2026-10-26) - `leo.js` picks the key by project: inside `C:\workspace\BoostMind` only that key; anywhere else (aspect) that project's own `.env`, then aspect-agent-server's. The two projects never share a Leonardo key (his ask, 2026-10-27).** The scripts find both automatically.
 
 Scripts are at `~/.claude/skills/openai-leonardo/scripts/` (the skill lives in the repo, `c:/workspace/BoostMind/zoomcut/skill/openai-leonardo`; a computer gets it with `node zoomcut/skill/openai-leonardo/install.mjs`). Both are standalone Node — no install, no project dependency.
 
@@ -17,6 +17,44 @@ An image, icon, sound or music made for one of his videos (anything that ends up
 `--about "<what it is, for which video>" --tags "<mood, place, use, character, style>" --project <id>` - it goes into
 the editor's asset library (the studio's Assets page) at once. A file made another way: `node tools/library_add.mjs
 <file> --about ... --tags ...`. Decks, landing pages and other projects' images stay as they are.
+
+## PICTURE COSTS - READ BEFORE MAKING ANY PICTURE (his rule, 2026-12-02)
+His words: "it's super important to cut in half - it has lots of impact on my expenses" - and in the same breath "I want
+good quality videos". So: the cheapest picture that is good enough WHERE IT IS SEEN. Every session, every role.
+
+**How OpenAI bills GPT Image 2.6** (flare and sunburst alike, list price per 1M tokens): text in $5, image in (your
+references) $8, **output $30**. Measured 2026-12-02 on one set from one reference (vova-tokens):
+| what | output tok | ref tok | $ |
+|---|---|---|---|
+| 1024x1536 MEDIUM, 1024x1536 reference | 1132 | 1536 | 0.048 |
+| 768x1152 MEDIUM, same reference | 915 | 1536 | 0.042 (44% fewer pixels = only 13% cheaper) |
+| 768x1152 LOW, same reference | 534 | 1536 | 0.030 |
+| **768x1152 LOW, reference shrunk to 512x768** | 534 | 704 | **0.023 - half, and good enough under a blur** |
+So the levers, biggest first: **quality** (LOW = ~58% of MEDIUM's output), **the reference's size** (a 1024x1536 reference
+alone = $0.012 on every call), then pixels. A text-only LOW picture is ~$0.005 (Piko's default).
+
+**The rules:**
+1. **Quality by how it is SEEN.** LOW for anything blurred, small, behind something or still being chosen: video sets /
+   backgrounds, an options round, concept sketches, plan mockups for Backstage, thumbnails, icons and game tiles shown
+   small, mood pictures. MEDIUM only for the final piece seen sharp, where a face or letters must hold: a portrait / face
+   seen big, a poster / story with words, an end card, a logo. **Never HIGH** unless he asks.
+2. **Shrink references before sending.** A place / style / colour reference: 512 px wide. A face to keep: 768 px wide
+   (lower is untested for faces - test before going smaller). Never send a 2K phone photo as is.
+3. **The smallest size that is sharp where it lands** (multiples of 16): a blurred video set 768x1152; a phone story /
+   poster 864x1536 (Piko's `story`); 1024+ only when it is shown big AND sharp.
+4. **Options: one round, LOW, one labelled sheet** (A, B, C - his rule); only the picked one is made again at MEDIUM, and
+   only if it is seen sharp.
+5. **No paying for luck.** A wrong result = fix the brief, then make it again - never re-roll the same brief. (A
+   reference command with a "keep the person" line put a man into all 3 empty rooms - $0.14 thrown away; the studio's
+   `set` command now has the "no people" line built in.)
+6. **Report the cost** - the tools print $ per picture; the hand-over gives the total.
+7. **Seedance video (Piko):** `mini` 480p unless faces must be kept exactly (`fast`, ~3x); the shortest duration that
+   works; 720p only when he asks.
+
+**Which tool:** a video's set = `zoomcut/tools/leonardo.mjs set <ref|-> <prompt.txt> <out.jpg>` (768x1152 LOW, the
+reference shrunk, no people, ~$0.023; the name is historical - it is OpenAI direct); other studio pictures = its
+`image` / `portrait` with `LOW` and a size per rule 3; stories / games / posters = `oai-image.js` (`--quality low` per
+rule 1; it prints the $); his own app / other tools = Piko (`scripts/piko/client.mjs`, LOW + `story` by default).
 
 ## The one rule that breaks everything: never put Hebrew through the console
 
@@ -66,7 +104,10 @@ Terra is a consultant, not an authority. Disagree in the report when its pick is
 
 ---
 
-## Leonardo — generating images
+## Leonardo — RETIRED (his rule, 2026-12-02: no more Leonardo)
+
+**Not used any more** - pictures go to OpenAI direct ("Picture costs" above), videos to Piko. `leo.js` stays only as
+history; what follows is kept for its prompting lessons (style spine, the shipping test, text in images), not its tools.
 
 ```bash
 node ~/.claude/skills/openai-leonardo/scripts/leo.js --balance

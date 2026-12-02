@@ -6,6 +6,13 @@ argument-hint: "[character] [idea, or 'you decide']"
 
 # make-verse-game - games for the Shlomiverse
 
+> **PICTURES COST HALF - his rule, 2026-12-02** ("super important to cut in half - it has lots of impact on my expenses";
+> still "good quality videos"). Before making ANY picture read the `openai-leonardo` skill -> "PICTURE COSTS": LOW for
+> anything blurred / small / behind something / an options round / a mockup or concept; MEDIUM only for the final piece
+> seen sharp (a face, words, an end card); never HIGH; references shrunk (512 px wide for a place / style, 768 for a face);
+> the smallest size sharp where it lands; options = one LOW labelled sheet. **No Leonardo** - OpenAI GPT Image direct;
+> videos = Seedance through Piko. Report the $ the tools print.
+
 **Who runs this:** the **Game Creator** role (`roles/shlomiverse-game-creator` - a dedicated session he opens). This skill is
 the craft; the role is the position. In a video release the Video Release Manager (VRM) gives the brief
 (`scripts/releases/<slug>/game-brief.md`) and coordinates the release - nothing public before the video.
@@ -31,7 +38,7 @@ Never skip a step. The quality bar is "as good as Plaxzy Create" - the rules bel
   `origin/main`; `git fetch` first - other sessions push all day. Commit only your own files, and only when he asks.
 - **Shlomiverse Studio's tools = this skill's makers** (`zoomcut/tools/`, keys in `zoomcut/.env`, the studio's own - never
   borrow another project's key, never print one):
-  - pictures: `node tools/leonardo.mjs image <prompt.txt> <out.jpg> [flare|sunburst] [HIGH|MEDIUM] [WxH]`;
+  - pictures: `node tools/leonardo.mjs image <prompt.txt> <out.jpg> [flare|sunburst] [LOW|MEDIUM] [WxH]`;
     a character from their portrait: `node tools/leonardo.mjs portrait <ref.png> <prompt.txt> <out.jpg> sunburst HIGH`
     (both call OpenAI GPT Image 2.6 directly). Several references at once (a character + a style + a layout):
     `zoomcut/skill/marketing-stories/tools/oai-image.js --ref a --ref b ...` (it takes the design key,
@@ -128,7 +135,7 @@ Read before any idea - the game must be something THIS character would be in:
   something to READ before acting.
 - "A game like X" = it looks AND plays like X (its real numbers, screens and feel, from videos and its wiki, not from
   memory) - only the names, characters and world are ours.
-- **Show a concept picture before building** - one picture of the finished game screen (`leonardo.mjs image`, MEDIUM,
+- **Show a concept picture before building** - one picture of the finished game screen (`leonardo.mjs image`, LOW - a concept is a draft,
   with the character's portrait as a reference when they are in it). He approves the look from a picture, not words.
 - Write the decisions to the game's `idea.md` (his words first, then the decisions, then the tutorial steps).
 
@@ -200,7 +207,8 @@ Read `rules.md` in this folder - all of it - before writing the game. The short 
 4. **Painted, not drawn**: what the player looks at is painted (character poses, scenes, props, the cover); effects,
    shadows and UI in code. **Prompt the WHAT, never the HOW** - say what the thing is and what the picture is for,
    let the painter design it; a character the player sees all game is painted from their portrait, approved, then
-   posed from their own picture. HIGH quality for characters, cover and title art; MEDIUM for the rest.
+   posed from their own picture. MEDIUM for characters, cover and title art (seen sharp); LOW for the rest - tiles, props, backgrounds shown small or
+   behind (his cost rule, 2026-12-02: halve picture costs, never HIGH unless he asks - openai-leonardo "PICTURE COSTS").
 5. **The character must be perfect** ("Hani's figure has to be perfect, that's the whole point"): same face, same
    clothes in every pose, hands and fingers never cut by the frame, no blush on cheeks.
 6. **Sounds**: real recorded / generated sounds, several variants for anything repeated, never the same one twice in a
