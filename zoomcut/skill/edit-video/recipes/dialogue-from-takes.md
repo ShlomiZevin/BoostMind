@@ -189,15 +189,15 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
 - **Quick exchanges** ("נטישה של מי?" / "של המאזינים." / "הסינתטיים?!"): voices still overlap; a shot under 1 s becomes an
   L/J-cut on the strip (the short one stays on screen into the next line, or comes in a little early) - only where even
   that can't reach 1 s, a 0.5 s beat.
-- **SIDE BY SIDE + MICS (his ask on geeks-2, 2026-12-02: "add mic to both, make them side by side, Yotam has to be mirrored to
-  read the shirt text")** - the series layout from now on: both on screen all the time in ONE room (`geeks-set-yotam` - the
-  neon sign left, the poster right; row `room`, cover box x -104 w 1288), Yotam left (`mirror: true` on his video row - the
-  selfie flips "GEEK & PROMPTY"), Ido right and drawn above him (box ~ {x -180 / 540, y 700, w 760}); no strip, no per-side
-  sets. Each one's row is filled end to end: every moment the other talks = his own LISTENING footage (silent clips from the
-  pauses he leaves in his takes, never a take's first 2.8 s, the same stretch not twice within 25 s). Mics - LOGICAL PLACEMENT (his correction, same day: "שים לב שהמיקרופון ממוקם בצורה הגיונית - it's completely opposite; ask the image
+- **ONE SPEAKER ON SCREEN AT A TIME, FULL SCREEN** (his correction, geeks-2 2026-12-02: "why did you put them side by side? only one
+  talking, that's it - I only wanted you to sometimes show Yotam when Ido speaks long ... they take almost the whole screen, the
+  subtitles are down"). I had read a passing "side by side" as a new layout and rebuilt the whole edit - wrong: a vague word never
+  overturns the approved structure; ask or mock first. The layout: each on his own set, full frame (Yotam `box y 230` so his sign
+  shows, `mirror: true` so "GEEK & PROMPTY" reads), the strip, Yotam's reactions as cut-aways; subtitles low (y 1400 / 1520).
+  The intro starts on the frame his last word ends (loudness edge, not whisper's time). Mics - LOGICAL PLACEMENT (his correction, same day: "שים לב שהמיקרופון ממוקם בצורה הגיונית - it's completely opposite; ask the image
   model to imagine how it should look"): my centre mics pointed AWAY from the mouths. Each man's mic hangs on a boom arm from HIS OWN
   outer top edge (Yotam's from the left, Ido's from the right), sits beside / below his chin, the foam head pointing at his mouth;
   the arm runs off the screen. Made as Naomi's was: GPT Image edits a real frame (mics added "the way a real podcast studio
   places them", LOW) -> one mic recreated from that crop on white (LOW) -> cut out full-frame + mirrored = `media/geeks-mic-right.png`
-  / `geeks-mic-left.png` (rows `ido.mic` box ~{x 862, y 970, w 440}, `yotam.mic` ~{x -262, y 945, w 440}). When a placement is
+  / `geeks-mic-left.png` (full-frame rows `ido.mic` box ~{x 560, y 500, w 650}, `yotam.mic` ~{x -165, y 730, w 650} - in each one's group, right above his picture). When a placement is
   spatial, mock it with the image model FIRST, then match it. Subtitles above the heads (y 650 / 790), not on the mics or the shirt.
