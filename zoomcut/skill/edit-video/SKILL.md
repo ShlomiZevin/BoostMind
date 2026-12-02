@@ -578,6 +578,12 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
   the sound - the way I film it is great, not on me and not on Omer" / "put all the sounds as they are originally, I
   think you only did damage"): voice rows `voice: false, clean: off, level: off`, no item gains, no lift of whispers, no
   voice chain - not even a chain he approved on an earlier video. Timing fixes (the start_time offset) are fine.
+**One-shot monologue, his retakes (vova-tokens, 2026-12-02 - "sometimes the last sentence is the first sentence of the next
+one, take it from the next one, usually the next clip is the better one"):** he restarts a passage without stopping: a short
+"נו." (whisper also hears "נו במטה" / "במה אתה" - the reset + the record tap) sits between the two attempts. Keep the LATER
+attempt of every repeated sentence, cut the reset words, keep a "נו," that the script itself opens a line with. Write the plan
+by hand from the word list (fast_cut's auto-retakes guessed wrong on a tongue-twister ending) with `--keep-retakes`. "קצבי"
+(he types it "Kitsby") = rhythmic: speed ~1.2, no pauses, the beds of the character's last video.
 **Markers for the next shoots** (his idea): say "אקשן" before a take and "קאט" after it, or clap - the tool cuts at
 the spoken markers (`--markers אקשן,קאט`) and lists claps as boundaries; without markers it falls back to restarts + words.
 
