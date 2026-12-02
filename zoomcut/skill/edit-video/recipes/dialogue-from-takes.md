@@ -148,6 +148,10 @@ file = a retake, the later one. Keys and fingers: the `quality` cut-out (hybrid 
 through HIS real door (left of the frame): mirror the set so its door is on the same side (bg-esther-door-A-left, box x 0).
 The Drop keeps files in the cloud until `POST /api/drop/pull {folder}` - an empty local folder is not "no footage".
 
+> **2026-12-02 (geeks-2): the overlap is now A FEW MILLISECONDS** - "one after another, then pull each next clip a little under the earlier
+> one". 0.25 s (below) was "still very much on top of each other". Measure each line ALONE on its rendered voice clips, soft sound
+> counted (> -45 dB), and aim the turn at -0.01..-0.05 s; then transcribe every rendered line to be sure no ending was cut.
+
 ## THE TURNS ALWAYS OVERLAP - and it is MEASURED (esther-1, 2026-11-29: "every new video I have to ask for it again")
 His words: "how to make a dialogue: the second one always starts talking over the first. Whether we see the first or the second
 meanwhile is less critical, but the speech must overlap a little." "These are quick replicas - one starts before the other ends."
