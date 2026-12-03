@@ -574,3 +574,11 @@ He wants them "tidy and beautiful - people will watch it 3-4 times to try to und
   One long strip item per person (no blink), only the heading changes. The translation is a row INSIDE Perel's strip (40 px, y +97), so
   the strip below never moves. Code: `episodes/_assets/haredit/h7/r5.py` (on top of r4.py).
 - **The Name is not written in a prayer's subtitle**: three dots ("אשרי העם שככה לו, אשרי העם..."). "הקדוש ברוך הוא" is fine.
+
+## haredit-8 - prepared before the footage (2026-12-03): "חנה – הדלקת נרות במשרד"
+Script `haredit-8` (חנה / אוסנת - he now writes her name חנה; Osnat's "חני! אה, חנה!" plays on it), Drop folder `haredit-8`,
+project from haredit-6, 1.2x, rough timeline `_assets/haredit/h8/fill.py`. His brief: "simple - we only see her at her station
+and Osnat at the door; her station exists already". So nothing generated: Hani = the cubicle exactly as haredit-6 (set-wall-a +
+kids + family-framed, same boxes), Osnat at the door = `h5/door-up.jpg` (the doorway from a seated phone, looking up; option b in
+Media: `h6/tt-openspace.jpg`). Dasi is never seen (she talks to her, as in haredit-6). Osnat not mirrored, Hani mirrored (one only).
+Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leaves - an acted beat, not a silence. Bed = the freilach.
