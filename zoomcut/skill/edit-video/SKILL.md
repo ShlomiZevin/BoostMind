@@ -109,7 +109,10 @@ them below stay as reference for when he asks.
    vova-tokens note below). fast_cut finds retakes by itself - check its report against this rule.
 4. **A real conversation.** Normal turns: lines land on each other, no dead air (he called this "perfect"). **Cut-offs:
    the one cutting in starts while the other is still clearly talking** (0.5-1 s of both voices), the cut-off voice
-   keeps going underneath, then stops. A line said over someone ("זה סדר הגודל" over "תקשיב ×3") plays in full on top,
+   keeps going underneath, then stops. **The cutting-in voice enters on a WORD BOUNDARY - the cut-off person finishes
+   the word he is on** (security-deck 2026-12-03: "let him finish להיצמד, then start Amir", "let him finish the word אני
+   אחכה"): the interrupter's first word starts ~0.03 s before the end of the cut-off one's last scripted word, and
+   only his NEXT words run underneath. Entering mid-word was heard as "started too early". A line said over someone ("זה סדר הגודל" over "תקשיב ×3") plays in full on top,
    and the view switches between them. Start each line on its first word (no breath, no tail of the line before) and
    end on its last word (no gasp after).
    **Film / series editing of dialogue** (his words, 2026-11-08, haredit-5): the picture cut and the sound cut are not at the
@@ -303,6 +306,11 @@ after every build (no strip frame without a clip, no overlap on a row, ≥1 s sh
   RENDERED voices with the soft sound counted (each line rendered alone from its own voice clips, `layers_audio.track`, 10 ms, > -45 dB -
   breaths and word tails included): next line's first sound - the last sound before it = -0.01..-0.05 s. A loud-only meter (-27 dB) hid
   up to 1 s of real overlap. The older rule below (0.25 s) is replaced.
+  **Refined 2026-12-03 (security-deck, Zoom grid): count word TAILS, never breaths / room noise.** A noise-relative soft meter (floor
+  +8 dB) took the breath before each line as its start: every turn measured -0.03 and every turn was HEARD late ("Ofer must start
+  earlier, by our rule that one goes over the other" / "you didn't work by the rule that the next starts a few ms over the previous").
+  What fixed it: the next line's first WORD (> -30 dB in takes peaking ~-10) starts 0.05 s before the previous line's last loud word
+  ends (> -30 dB). Check both meters: the soft one for hidden overlaps (geeks-2), the word one for late entries (security-deck).
 - (replaced 2026-12-02) THE OVERLAP - SINCE 2026-11-29: 0.25 s, word edges MEASURED on the voice, every turn measured again after the build
   (recipes/dialogue-from-takes.md "THE TURNS ALWAYS OVERLAP" - he had to ask for it in every new video). Before that:
   100 ms, word to word, at playback speed. Every dialogue, every kind of video (decided by ear,

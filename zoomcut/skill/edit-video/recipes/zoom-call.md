@@ -83,6 +83,13 @@ any number of people (5 = one big tile + 4 thumbnails, a 2x2 gallery after a rem
   region. The recogniser drops short / English words ("רגע", "נכון", "RAG") - trust the audio.
 - **Tiles never jump:** a listening tile keeps running the person's own take; if positions differ, a 6-frame dissolve
   while small.
+  **He films the waiting time** (security-deck 2026-12-03: "I don't mind jumps in the Zoom characters, but I made sure to film
+  them waiting the time needed"): each take runs roughly in real time with the call, so a listening tile = that take's own
+  continuous stretch. Never a pooled piece from another take or a take's END (its framing differs: "Daniel is close, then
+  far - no jumps like that, surely not at the start"). After every build list each tile's pieces: a piece from another take /
+  the last ~10 s of a take between two pieces of one take = extend the neighbour over it by op (and drop its `fade_in`).
+  Deleting a builder item by op is remembered (`layer.removed`) - it never comes back, so the neighbour MUST be extended or
+  the tile goes blank; re-check after each rebuild.
 - **The removal beat** (he loved it, wants it in EVERY episode): the victim starts ~1 s before the last line ends, the
   view goes to him, his tile flashes red "הוסר מהפגישה", he's cut off ~85% into his sentence with the leave sound, big
   notice under the POV, then 1-2 s and the end. No unscripted last try in his take → point at one of his protests:
@@ -229,3 +236,10 @@ image layer: live in the editor, covering everything in the export. Any preset t
   phone feed, newest first); a link they can tap (the caption, stories) = the exact video, `shlomiverse.com/v/<id>`, his extra line under the words: "השידור ממשיך שם עכשיו. / ברצינות, פשוט
   תיכנסו." (+37 frames on the card so it reads), and the caption ends "השיחה נקטעה באמצע. ההמשך בשלומיוורס:
   shlomiverse.com/v/<id>" + the hashtags.
+- **A drop mid-sentence lands right after the last CLEAR word** (security-deck 2026-12-03: "cut the socials where Ofer finishes
+  saying רק בוא ניזהר - from there it's already hard to hear, which is good"): the glitches run over the last word, so a small
+  word after it ("פה") is swallowed anyway - put `split.at` at the end of the key word (find it by transcribing crops that end
+  a few hundredths apart), split the subtitle there too, move every `ending.*` item by the same delta.
+- **Hand ops are the LAST step** (security-deck): every rebuild after them brought back duplicates (the hook at its old size
+  next to his, a subtitle split twice) or left gaps where a deleted builder item never returns. Order: corrections + rebuild
+  until the timing measures right, then picture fixes / subtitles / split by op, then list rows for duplicates and gaps.
