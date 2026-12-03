@@ -580,6 +580,20 @@ Script `haredit-8` (חנה / אוסנת - he now writes her name חנה; Osnat's
 project from haredit-6, 1.2x, rough timeline `_assets/haredit/h8/fill.py`. His brief: "simple - we only see her at her station
 and Osnat at the door; her station exists already". So nothing generated: Hani = the cubicle exactly as haredit-6 (set-wall-a +
 kids + family-framed, same boxes), Osnat at the door = HER door from vova-hr-1 (his note: "there is Osnat at the door from another video" - always look
-for the character's own set in their other videos first): `_assets/vova-hr/sets/osnat-door-B1.jpg`, box x -1030 y -300 w 2048,
+for the character's own set in their other videos first): `_assets/vova-hr/sets/osnat-door-B1.jpg`, box x -1030 y -330 w 2110 (wider than vova-hr-1: its 2048 left a black strip at the right edge),
 blur 2.2, her video box y 0, no side ramp (as vova-hr-1). `h5/door-up` / `h6/tt-openspace` stay in Media as spares. Dasi is never seen (she talks to her, as in haredit-6). Osnat not mirrored, Hani mirrored (one only).
 Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leaves - an acted beat, not a silence. Bed = the freilach.
+- **The cut from his takes (2026-12-03)**: 12 Hani takes + 3 Osnat (Drop `haredit-8`, the upload order = his filming order; no
+  creation date in the files). `h8/plan.py` (links the hidden `_haredit-8-takes`, the word fixes, the fast_cut plan) + `h8/post.py`
+  (voices as part 6 / 5, kids + family per clip under her, the mail sound on her reading, the calm bed, the ad). His notes:
+  "stick to what I recorded" (his takes beat the script - the "טנטטיב" line was never filmed), Osnat = the best of three
+  (E8DA: her fake laugh at the end), and his extra shot of Hani lifting her head goes BETWEEN Osnat's knock and her line
+  (the knock is in her take: two bursts before her first word - a silent `whole` clip each, the strip does the rest).
+- **The igulyot box in every take - "very important, they often get cut out"**: keep_objects on all 12 takes (4 points on the
+  box, t 3), then a numeric check of every frame (the matte's lower-right region per frame, flag < 0.95) + green stills at
+  the low ones. The holes were his HAND over the box (the body matte drops a hand in front of it) - fixed with extra marks
+  on the hand / the patch at that moment with from / to (C46B, BCAE), re-checked to zero inside the used spans.
+- **The ending = an in-world ad** (his brief: posh chef collection, the most Bnei-Brak, all פרווה): his own 7 doughnut names
+  and lines set in CODE on GPT food pictures (no misspelled Hebrew), the narrator = ElevenLabs "HE Itamar" x1.3, one read
+  (`h8/ad/`, `compose_r2.py`, `timing-r2.json`). Bed: the scene = the freilach slowed x0.8 + softened ("calmer - not an
+  intense one"), the ad = the freilach x1.08 loud ("happy, fast, strong with the narrator"); both own_pace.
