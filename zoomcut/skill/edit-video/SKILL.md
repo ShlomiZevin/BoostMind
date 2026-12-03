@@ -93,6 +93,15 @@ them below stay as reference for when he asks.
    audit. The recogniser drops short phrases ("חד משמעית", "נכון", "מצוין", "טוב, תודה"), so a "missing" line is often
    there: measure the voice (dB per 10 ms) and transcribe that span alone before you call it missing. If a line is
    really not in his takes, **tell him**: who, the exact line, where it falls. Never patch it silently.
+3b. **A LINE THAT ENDS ONE CLIP AND OPENS THE NEXT = TAKE IT FROM THE NEXT CLIP** (his rule, security-deck 2026-12-03 -
+   "this is something which keeps returning": he films a clip, something goes wrong, he stops - so the last sentence of
+   that clip is usually the wrong one - and he starts the next clip from that same sentence). Every video, every kind
+   (Zoom, dialogue, monologue, one long recording): when the same sentence (or its start) is at the END of clip N and the
+   START of clip N+1, cut it out of clip N (end clip N on the sentence before it) and play it from clip N+1. "Almost
+   always" - the later one wins unless it is plainly broken; say so when you keep the earlier one. Order the clips by
+   recording time first (random iPhone names: the creation time / the script order), then compare each clip's last
+   sentence with the next clip's first. Inside one clip the same rule holds for a restart without stopping (the
+   vova-tokens note below). fast_cut finds retakes by itself - check its report against this rule.
 4. **A real conversation.** Normal turns: lines land on each other, no dead air (he called this "perfect"). **Cut-offs:
    the one cutting in starts while the other is still clearly talking** (0.5-1 s of both voices), the cut-off voice
    keeps going underneath, then stops. A line said over someone ("זה סדר הגודל" over "תקשיב ×3") plays in full on top,
