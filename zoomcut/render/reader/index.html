@@ -44,6 +44,11 @@ select option { background: var(--panel); color: var(--text); }
 #cdlg .cl-link { direction: ltr; font-family: ui-monospace, monospace; font-size: 13px; padding: 8px 10px; border: 1px solid var(--edge-2); border-radius: 6px; background: var(--panel-2); user-select: all; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cdlg .cl-st { color: var(--dim); font-size: 13px; }
 #cdlg .cl-row[hidden] { display: none; }
+#cdlg .cl-chips { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; }
+#cdlg .cl-chips:empty, #cdlg .cl-chips[hidden] { display: none; }
+#cdlg .cl-chips::before { content: 'Your customers:'; width: 100%; color: var(--dim); font-size: 12.5px; direction: ltr; text-align: left; }
+#cdlg .cl-chips button { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+#cdlg .cl-chips button:hover, #cdlg .cl-chips button.on { border-color: var(--accent); color: #fff; background: var(--accent); }
 #cdlg .cl-list { max-height: 46vh; overflow: auto; direction: rtl; display: grid; gap: 8px; margin-top: 8px; }
 #cdlg .cl-c { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); font-size: 14px; }
 #cdlg .cl-c q { display: block; color: var(--faint); font-size: 12px; margin-top: 3px; quotes: none; }
@@ -100,7 +105,7 @@ body.editing .editbar { display: flex; }
 .st .btn { height: 28px; }
 .btn:disabled { opacity: .4; cursor: default; }
 .btn.ed { display: inline-flex; align-items: center; gap: 6px; }
-body.editing .ln { grid-template-columns: 28px 1fr 32px; column-gap: 10px; align-items: start; margin: 0; opacity: 1; cursor: default; }
+body.editing .ln { grid-template-columns: 28px 1fr 72px; column-gap: 10px; align-items: start; margin: 0; opacity: 1; cursor: default; }
 body.editing .ln.cur { border-color: transparent; }
 body.editing .ln .t { color: var(--text); cursor: text; outline: none; border-radius: 4px; padding: 2px 6px; margin: 0 -6px; transition: background .15s, box-shadow .15s; }
 body.editing .ln .t:hover { background: var(--panel-2); }
@@ -112,6 +117,13 @@ body.editing .ln.dir .t { color: var(--dim); }
 .grip:hover { color: var(--text); background: var(--panel-3); }
 .ldel { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--faint); cursor: pointer; opacity: 0; transition: opacity .15s, background .15s; }
 .ln:hover .ldel, .ln:focus-within .ldel { opacity: 1; }
+/* the line's own buttons (2026-12-03, his ask "add / remove a line very easy"): + a line below, delete - on the line itself */
+.lact { display: flex; gap: 4px; align-items: center; }
+.ladd { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--faint); font-size: 20px; font-weight: 600; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s, background .15s; }
+.ln:hover .ladd, .ln:focus-within .ladd { opacity: 1; }
+.ladd:hover { color: #fff; background: var(--accent); }
+.ln:focus-within .ldel, .ln:focus-within .ladd { color: var(--dim); }
+.gap:not(.end) button { display: none; }  /* (the gaps stay as drop places for dragging; adding is on the line / Enter) */
 .ldel:hover { color: #fff; background: #c2453a; }
 .whob { display: inline-flex; align-items: center; gap: 5px; width: max-content; padding: 2px 6px; margin: 0 -6px; border: 0; border-radius: 4px; background: none; cursor: pointer; font-family: inherit; }
 .whob:hover { background: var(--panel-3); color: var(--text); }
@@ -131,7 +143,7 @@ body.dragging-line .gap button { opacity: 0; }
 .ln.new { border: 1px dashed var(--edge-2); }
 .ln.flash { animation: flash 1.4s ease-out; }
 @keyframes flash { from { background: rgba(255,107,87,0.28); } }
-@media (hover: none) { .gap button { opacity: .7; } .ldel { opacity: 1; } }
+@media (hover: none) { .gap button { opacity: .7; } .ldel, .ladd { opacity: 1; } }
 /* who says the line: a small list under its name */
 .whomenu { position: fixed; z-index: 70; display: none; flex-direction: column; min-width: 230px; padding: 6px; background: var(--panel); border: 1px solid var(--edge-2); border-radius: 6px; box-shadow: 0 10px 28px rgba(0,0,0,.45); direction: rtl; }
 .whomenu.on { display: flex; }
@@ -279,7 +291,7 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
 <div class="roles" id="roles"></div>
 <div class="editbar" id="editbar">
   <b>Editing the script</b>
-  <span class="eh">Click a line and type · drag <svg width="10" height="14" viewBox="0 0 14 20" fill="currentColor"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg> to move a line · <b>+</b> between lines adds one · the name changes who says it</span>
+  <span class="eh">Type in any line · <b>Enter</b> new line · <b>Backspace</b> on an empty line removes it · <b>Tab</b> who says it · <b>↑↓</b> move · <b>Ctrl+Z</b> undo</span>
   <div class="grow"></div>
   <span class="st" id="saveSt"></span>
   <button class="btn" id="undo" title="Undo the last change (Ctrl+Z)" disabled>Undo</button>
@@ -300,7 +312,8 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
 <dialog id="cdlg">
   <div style="font-weight:700;margin-bottom:4px" id="clTitle">Customer</div>
   <div class="cl-st" id="clSt"></div>
-  <div class="cl-row" id="clNew"><input id="clBrand" list="clBrands" placeholder="Customer name - e.g. the brand" dir="auto"><datalist id="clBrands"></datalist></div>
+  <div class="cl-row" id="clNew"><input id="clBrand" placeholder="Customer name - e.g. the brand" dir="auto"></div>
+  <div class="cl-chips" id="clChips"></div>
   <div class="cl-row" id="clHave" hidden><span class="cl-link" id="clLink"></span><button class="btn on" id="clCopy">Copy link</button><a class="btn" id="clOpen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Open</a></div>
   <div class="cl-list" id="clList"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
@@ -900,10 +913,10 @@ async function setEditing(on, focusI = null) {
   render();
   if (focusI != null && lines[focusI]) focusLine(focusI); else center();
 }
-function focusLine(i) {
+function focusLine(i, near = false) {
   const t = document.querySelector(`.ln[data-i="${i}"] .t`);
   if (!t) return;
-  t.scrollIntoView({ block: 'center' });
+  t.scrollIntoView({ block: near ? 'nearest' : 'center' });
   focusEnd(t);
 }
 async function fetchScript(key) {
@@ -950,13 +963,27 @@ function lineEl(l, i) {
   d.innerHTML = `<button class="grip" title="Drag to move this line">${GRIP}</button>` +
     `<div class="lb">${solo ? (l.dir ? `<div class="who">${DIR}</div>` : '') : `<button class="who whob" title="Who says it - click to change">${l.dir ? DIR : esc(l.who)}${CARET}</button>`}` +
     `<div class="t" contenteditable="plaintext-only" spellcheck="false">${esc(l.text)}</div></div>` +
-    `<button class="ldel" title="Delete this line (Undo brings it back)">${BIN}</button>`;
+    `<div class="lact"><button class="ladd" title="A new line below (or Enter at the end of a line)">+</button><button class="ldel" title="Delete this line (Undo brings it back)">${BIN}</button></div>`;
   const t = d.querySelector('.t');
   t.onfocus = () => { cur = i; };
   t.onkeydown = (e) => {
     e.stopPropagation();
-    if (e.key === 'Enter') { e.preventDefault(); t.blur(); }  // done with this line (saved)
-    if (e.key === 'Escape') { e.preventDefault(); t.textContent = lines[i].text; t.blur(); }  // back as it was
+    // like typing in a document (his ask 2026-12-03): Enter = a new line (in the middle: the rest goes to a new line),
+    // Backspace on an empty line = it goes, Tab = who says it, arrows = the next / previous line; nothing is lost - Undo
+    const at = caretAt(t), len = t.textContent.length;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = clean(t);
+      if (at > 0 && at < len && v) { const before = t.textContent.slice(0, at).trim(), after = t.textContent.slice(at).trim(); t.textContent = before; splitLine(i, before, after); return; }  // (the line shows only its part first - leaving it saves that)
+      t.blur();
+      return startAdd(at === 0 && len ? i : i + 1);  // (at the very start: the new line goes above)
+    }
+    if (e.key === 'Escape') { e.preventDefault(); t.textContent = lines[i].text; t.blur(); return; }  // back as it was
+    if (e.key === 'Backspace' && !t.textContent.trim()) { e.preventDefault(); delLine(i); return focusLine(Math.max(0, i - 1), true); }
+    if (e.key === 'Tab' && !solo) { e.preventDefault(); const v = clean(t); if (v && v !== lines[i].text) setText(i, v); setWho(i, nextWho(lines[i], e.shiftKey ? -1 : 1)); return focusLine(i, true); }
+    if (e.key === 'ArrowUp' && at === 0 && i > 0) { e.preventDefault(); t.blur(); return focusLine(i - 1, true); }
+    if (e.key === 'ArrowDown' && at === len && i < lines.length - 1) { e.preventDefault(); t.blur(); return focusLine(i + 1, true); }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && clean(t) === lines[i].text) { e.preventDefault(); t.blur(); undo(); }
   };
   t.onblur = () => {
     if (!t.isConnected || !lines[i]) return;
@@ -967,6 +994,8 @@ function lineEl(l, i) {
   const wb = d.querySelector('.whob');
   if (wb) { wb.onmousedown = (e) => e.preventDefault(); wb.onclick = () => whoMenu(wb, l.dir ? null : l.who, (w) => setWho(i, w)); }
   d.querySelector('.ldel').onclick = () => delLine(i);
+  d.querySelector('.ladd').onmousedown = (e) => e.preventDefault();
+  d.querySelector('.ladd').onclick = () => { document.activeElement?.blur?.(); startAdd(i + 1); };
   d.querySelector('.grip').onpointerdown = (e) => startDrag(e, i, d);
   return d;
 }
@@ -1003,6 +1032,8 @@ function newLineEl() {
     e.stopPropagation();
     if (e.key === 'Enter') { e.preventDefault(); finishAdd(t, 'enter'); }
     if (e.key === 'Escape') { e.preventDefault(); finishAdd(t, 'esc'); }
+    if (e.key === 'Backspace' && !t.textContent.trim()) { e.preventDefault(); const g = a.at; finishAdd(t, 'esc'); if (g > 0) focusLine(g - 1, true); }
+    if (e.key === 'Tab' && !solo && chars.length) { e.preventDefault(); const w = nextWho(a.dir ? { dir: true } : { who: a.who }, e.shiftKey ? -1 : 1); if (w == null) a.dir = true; else { a.dir = false; a.who = w; } paint(); }
   };
   t.onblur = (e) => { if (t.isConnected && !e.relatedTarget?.closest?.('#whoMenu')) finishAdd(t, 'blur'); };
   return d;
@@ -1019,6 +1050,30 @@ function finishAdd(t, how) {
   const nl = dir ? { dir: true, text } : solo || !who ? { text, solo: true } : { who, text };
   insLine(a.at, nl);
   if (how === 'enter') startAdd(a.at + 1);
+}
+
+// the caret's place in a line's text (characters from its start)
+function caretAt(t) {
+  const sel = getSelection();
+  if (!sel.rangeCount || !t.contains(sel.focusNode)) return t.textContent.length;
+  const r = document.createRange(); r.setStart(t, 0); r.setEnd(sel.focusNode, sel.focusOffset);
+  return r.toString().length;
+}
+// Tab: the next one who says it - the script's characters in turn (a stage direction only from the name's menu: never by accident)
+function nextWho(l, step) {
+  if (!chars.length) return l.dir ? null : l.who;
+  const k = l.dir ? -1 : chars.indexOf(l.who);
+  return chars[((k < 0 ? (step > 0 ? -1 : 0) : k) + step + chars.length) % chars.length];
+}
+// Enter in the middle of a line: the words before stay, the rest is a new line (the same speaker) - you type on in it
+function splitLine(i, before, after) {
+  const l = lines[i];
+  if (!before || !after) return;
+  setText(i, before);
+  insLine(i + 1, l.dir ? { dir: true, text: after } : solo || !l.who ? { text: after, solo: true } : { who: l.who, text: after });
+  render();
+  const t = document.querySelector(`.ln[data-i="${i + 1}"] .t`);
+  if (t) { t.focus(); const r = document.createRange(); r.setStart(t, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
 }
 
 // who says it: the script's characters, a stage direction, or someone new
@@ -1159,11 +1214,11 @@ function status() {
 addEventListener('beforeunload', (e) => { if (saving || failed) { e.preventDefault(); e.returnValue = ''; } });
 function clientDlg() {
   const r = review, local = !src || src.startsWith('pasted:');
-  $('clNew').hidden = !!r || local; $('clHave').hidden = !r; $('clSend').hidden = !!r || local;
+  $('clNew').hidden = !!r || local; $('clHave').hidden = !r; $('clSend').hidden = !!r || local; $('clChips').hidden = !!r || local;
   $('clTitle').textContent = r ? `Customer: ${r.brand || '-'}` : 'Customer';
   if (r) { $('clLink').textContent = r.link; $('clOpen').href = r.link; }
   $('clSt').textContent = local ? 'Save the script first (Paste → give it a name), then give it its customer.'
-    : !r ? 'From now on this script is one script with two views: here, and its page on shlomiverse.com - yours to edit (shlomiverse.com/script/ = all your customers and their scripts), the customer\'s to comment and approve. Edits on either side reach the other by themselves.'
+    : !r ? 'Pick the customer (or type a new one). The script then lives here and on shlomiverse.com/script/ - one script, edits reach both by themselves.'
     : `The same script as its page on the web - edits here reach it by themselves, and back. ${r.status === 'approved' ? `APPROVED by ${r.approvedBy.join(', ')}.` : 'Waiting for the customer.'}${r.people.length ? ` Opened by ${r.people.join(', ')}.` : ''}`;
   const list = r ? r.comments.filter((c) => c.round === r.round).reverse() : [];
   $('clList').innerHTML = list.map((c) => `<div class="cl-c"><b>${esc(c.author)}</b>${c.resolved ? ' · handled' : ''}<div>${esc(c.text)}</div><q>${esc(c.quote)}</q></div>`).join('');
@@ -1171,7 +1226,11 @@ function clientDlg() {
   $('cdlg').showModal();
   if (!r && !local) {
     $('clBrand').focus();
-    fetch('/api/customers').then((x) => x.json()).then((names) => { $('clBrands').innerHTML = names.map((n) => `<option value="${escA(n)}">`).join(''); }).catch(() => {});
+    $('clChips').innerHTML = '';
+    fetch('/api/customers').then((x) => x.json()).then((names) => {  // the customers he already has: one click picks one
+      $('clChips').innerHTML = names.map((n) => `<button type="button" data-n="${escA(n)}">${esc(n)}</button>`).join('');
+      $('clChips').querySelectorAll('button').forEach((b) => { b.onclick = () => { $('clBrand').value = b.dataset.n; $('clChips').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); $('clSend').focus(); }; });
+    }).catch(() => {});
   }
 }
 $('client').onclick = async () => { await loadReview(); clientDlg(); };

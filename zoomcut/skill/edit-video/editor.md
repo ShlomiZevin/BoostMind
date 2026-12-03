@@ -255,9 +255,13 @@ One format, one composition, one editor, one export. The format and the API: `la
   Double-click either = 0 dB. The same values as the sound panel's Volume.
 - **Reader Edit mode (2026-10-28, replaced the hidden double-click / hover-+ editing he found unintuitive):** the **Edit**
   button (or E, or double-click a line) turns the script into a document with a bar: "Editing the script · ✓ Saved ·
-  Undo · Done". Click any line and type (Enter = done with it, Esc = back as it was); **drag the ⠿ handle** to move a
-  line; **+ Add a line** between lines (Enter saves it and starts the next, "Name: text" for someone else, Esc cancels);
-  the bin deletes; the name above a line opens who-says-it (a character, Stage direction, someone new). ONE rule: every
+  Undo · Done". **Like typing in a document (2026-12-03, he found it inconvenient):** click any line and type;
+  **Enter** at the end = a new line below (the other person answers; Enter again = the next), in the middle = the rest
+  goes to a new line, at the very start = a new line above; **Backspace on an empty line** = it goes; **Tab / Shift+Tab** =
+  who says it (characters only - a stage direction only from the name's menu, never by accident); **↑/↓** at a line's
+  start / end = the previous / next line; Esc = back as it was; Ctrl+Z = undo. Each line has its own **+** (a line below)
+  and bin (visible on hover / focus, always on touch); **drag the ⠿ handle** to move a line; the gaps' "+" buttons are
+  gone (the last one stays); the name above a line opens who-says-it (a character, Stage direction, someone new). ONE rule: every
   change is written to the script file at once, Undo / Ctrl+Z takes it back (a toast offers it too). Each parsed line
   keeps its file rows (`rows`), so a change touches only that line's rows - notes (#), blank rows and layout stay.
   Entering Edit re-reads the file first (another session may have changed it).
