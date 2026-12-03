@@ -57,7 +57,7 @@ export function InlineComments({ lineId, sceneId }: Props) {
       onMouseLeave={() => highlightLine(false)}
     >
       {unresolvedComments.map(c => (
-        <div key={c.id} className="ic-item">
+        <div key={c.id} className={`ic-item ${c.author === reviewerName ? 'me' : ''}`}>
           <div className="ic-meta">
             <span className="ic-author">{c.author}</span>
             <span className="ic-time">{formatTime(c.createdAt)}</span>
@@ -65,9 +65,9 @@ export function InlineComments({ lineId, sceneId }: Props) {
           <div className="ic-text">{c.text}</div>
           <div className="ic-actions">
             {mode === 'edit' && (
-              <button onClick={() => { resolveComment(c.id); setTimeout(() => save(), 100); }}>✓ טופל</button>
+              <button onClick={() => { resolveComment(c.id); setTimeout(() => save(), 100); }}>טופל</button>
             )}
-            <button onClick={() => { deleteComment(c.id); setTimeout(() => save(), 100); }}>✕ מחק</button>
+            {(mode === 'edit' || c.author === reviewerName) && <button onClick={() => { deleteComment(c.id); setTimeout(() => save(), 100); }}>מחק</button>}
           </div>
         </div>
       ))}
@@ -82,7 +82,7 @@ export function InlineComments({ lineId, sceneId }: Props) {
               </div>
               <div className="ic-text">{c.text}</div>
               <div className="ic-actions">
-                <button onClick={() => { deleteComment(c.id); setTimeout(() => save(), 100); }}>✕ מחק</button>
+                <button onClick={() => { deleteComment(c.id); setTimeout(() => save(), 100); }}>מחק</button>
               </div>
             </div>
           ))}
@@ -126,14 +126,14 @@ export function InlineComments({ lineId, sceneId }: Props) {
             ref={inputRef}
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="תגובה... (Ctrl+Enter לשליחה)"
+            placeholder="הערה"
             rows={3}
             onKeyDown={e => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); handleSubmit(); }
             }}
           />
           <div className="ic-input-footer">
-            <span className="ic-writing-as">💬 {reviewerName}</span>
+            <span className="ic-writing-as">{reviewerName}</span>
             <button className="ic-send" onClick={handleSubmit} disabled={!input.trim()}>שלח</button>
           </div>
         </div>

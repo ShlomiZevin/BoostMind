@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StoryboardProvider, useCtx } from './context/StoryboardContext';
 import { Topbar } from './components/Topbar';
 import { SceneInfo } from './components/SceneInfo';
@@ -15,11 +15,17 @@ import { Prompter } from './components/Prompter';
 import './app.css';
 
 function StoryboardContent() {
-  const { data, loaded } = useCtx();
+  const { data, loaded, script } = useCtx();
+  const closed = !!script && script.status !== 'open';
+  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); }, [closed, script]);
+  useEffect(() => { if (script && data.title) document.title = `${data.title} · שלומיוורס`; }, [script, data.title]);
   const [prompterOpen, setPrompterOpen] = useState(false);
   const [scriptPrintMode, setScriptPrintMode] = useState<'all' | 'by-speaker'>('all');
 
-  if (!loaded) {
+  if (script?.error) {
+    return <div className="loading script-missing"><img src="/verse/logo-160.png" alt="שלומיוורס" /><b>{script.error === 'missing' ? 'הקישור הזה לא פעיל' : 'משהו השתבש - נסו לרענן'}</b></div>;
+  }
+  if (!loaded || (script && !script.round)) {
     return <div className="loading">טוען...</div>;
   }
 
@@ -48,7 +54,11 @@ function StoryboardContent() {
   );
 }
 
+// shlomiverse.com/script/<id> = a client's script from Shlomiverse Studio (through the server only - see useRemoteScript)
+const SCRIPT = /^\/script\/([a-z0-9-]{4,61})\/?$/.exec(window.location.pathname);
+
 function getIdFromUrl(): string | null {
+  if (SCRIPT) return `script:${SCRIPT[1]}`;
   const params = new URLSearchParams(window.location.search);
   return params.get('id');
 }
@@ -78,6 +88,9 @@ export default function App() {
   // Review mode without id → redirect to default board
   const params = new URLSearchParams(window.location.search);
   const isReview = params.get('review') === 'true';
+  if (window.location.pathname.startsWith('/script') && !SCRIPT) {
+    return <div className="loading script-missing"><img src="/verse/logo-160.png" alt="שלומיוורס" /><b>הקישור הזה לא פעיל</b></div>;
+  }
   if (isReview && !boardId) {
     params.set('id', 'wolt-storyboard-1');
     window.location.replace(`${window.location.pathname}?${params.toString()}`);
@@ -89,7 +102,7 @@ export default function App() {
   }
 
   return (
-    <StoryboardProvider storyboardId={boardId} onGoHome={goHome}>
+    <StoryboardProvider key={boardId} storyboardId={boardId} onGoHome={goHome}>
       <StoryboardContent />
     </StoryboardProvider>
   );

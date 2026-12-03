@@ -44,7 +44,7 @@ export function ApprovalBar() {
         <div className="ab-status">
           <span className="ab-pct">{stats.pct}%</span>
           <span className="ab-text">
-            {stats.pct === 100 ? '✅ מאושר לצילום' : `${stats.fullyApproved}/${totalScenes} סצנות מאושרות`}
+            {stats.pct === 100 ? 'מאושר לצילום' : `${stats.fullyApproved}/${totalScenes} סצנות מאושרות`}
           </span>
         </div>
         <div className="ab-approvers">
@@ -53,14 +53,14 @@ export function ApprovalBar() {
             const approvedCount = data.scenes.filter(s => (approvals[s.id] || []).includes(name)).length;
             return (
               <span key={name} className={`ab-approver ${approvedAll ? 'done' : approvedCount > 0 ? 'partial' : ''}`}>
-                {approvedAll ? '✓' : approvedCount > 0 ? `${approvedCount}/${totalScenes}` : '○'} {name}
+                {approvedAll ? '✓' : approvedCount > 0 ? `${approvedCount}/${totalScenes}` : ''} {name}
               </span>
             );
           })}
         </div>
         {isApprover && mode === 'review' && (
           <button className={`ab-approve-btn ${iApproved ? 'approved' : ''}`} onClick={handleApproveAll}>
-            {iApproved ? '↩ בטל אישור כללי' : '✓ אשר הכל'}
+            {iApproved ? 'בטל אישור כללי' : 'אשר הכל'}
           </button>
         )}
       </div>

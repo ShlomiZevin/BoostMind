@@ -60,9 +60,10 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
       )}
 
       <div
-        className={`line ${isDirection ? 'direction' : ''} ${isActive ? 'active' : ''} ${isSelected ? 'selected' : ''} ${isSilent ? 'silent' : ''}`}
+        className={`line ${isDirection ? 'direction' : ''} ${isActive ? 'active' : ''} ${isSelected ? 'selected' : ''} ${isSilent ? 'silent' : ''} ${(line as any).together ? 'tog' : ''} ${lineComments.length ? 'cm-on' : ''}`}
         data-line-id={line.id}
       >
+        {(line as any).together && index === 0 && <div className="tog-label">בו זמנית</div>}
         <div className="line-main" style={{ gridTemplateColumns: gridCols }}>
           {mode === 'edit' ? (
             <div className="line-checkbox" onClick={e => { e.stopPropagation(); toggleSelectLine(line.id); }}>
@@ -83,7 +84,7 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
                 {iApprovedLine ? (
                   <span className="lac-check">✓</span>
                 ) : isApprover ? (
-                  <span className="lac-hint">אשר</span>
+                  <span className="lac-hint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12.5l5 5 9-11"/></svg></span>
                 ) : lineApprovals.length > 0 ? (
                   <span className="lac-check others">✓</span>
                 ) : null}
@@ -120,13 +121,9 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
             />
           ))}
 
-          {/* Comment counter - always visible */}
-          {showComments && lineComments.length > 0 && (
-            <button
-              className="line-comment-badge"
-              onClick={(e) => { e.stopPropagation(); setActiveLineId(isActive ? null : line.id); }}
-            >
-              💬 {lineComments.length}
+          {showComments && (
+            <button className={`line-cm ${lineComments.length ? 'has' : ''}`} aria-label="הערה" onClick={(e) => { e.stopPropagation(); setActiveLineId(isActive ? null : line.id); }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>{lineComments.length > 0 && <b>{lineComments.length}</b>}
             </button>
           )}
 
@@ -182,7 +179,7 @@ function FieldCell({ value, placeholder, editable, isDirection, onChange }: {
   return (
     <div
       ref={ref}
-      className={`line-field ${isDirection ? 'direction-text' : ''}`}
+      data-col={placeholder} className={`line-field ${value ? '' : 'empty'} ${isDirection ? 'direction-text' : ''}`}
       contentEditable={editable}
       suppressContentEditableWarning
       data-placeholder={editable ? placeholder : ''}

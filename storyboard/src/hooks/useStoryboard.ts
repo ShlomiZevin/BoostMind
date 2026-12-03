@@ -10,7 +10,7 @@ function generateId(): string {
   return Math.random().toString(36).substring(2, 10);
 }
 
-export function useStoryboard(storyboardId: string) {
+export function useStoryboard(storyboardId: string, opts: { remote?: boolean } = {}) {
   const [data, setData] = useState<StoryboardConfig>(defaultStoryboard);
   const [comments, setComments] = useState<Comment[]>([]);
   const [versions, setVersions] = useState<Version[]>([]);
@@ -26,8 +26,9 @@ export function useStoryboard(storyboardId: string) {
   commentsRef.current = comments;
   versionsRef.current = versions;
 
-  // Load from Firestore (with timeout fallback)
+  // Load from Firestore (with timeout fallback) - a client's script (opts.remote) loads from the server instead (useRemoteScript)
   useEffect(() => {
+    if (opts.remote) return;
     let resolved = false;
     const timeout = setTimeout(() => {
       if (!resolved) {
@@ -71,8 +72,14 @@ export function useStoryboard(storyboardId: string) {
     return () => { unsub(); clearTimeout(timeout); };
   }, [storyboardId]);
 
+  // a client's script: the server's state in, the state out, saved
+  const replaceAll = useCallback((board: StoryboardConfig, list: Comment[]) => { setData(board); setComments(list); setLoaded(true); }, []);
+  const current = useCallback(() => ({ data: dataRef.current, comments: commentsRef.current }), []);
+  const markClean = useCallback(() => setDirty(false), []);
+
   // Save
   const save = useCallback(async () => {
+    if (opts.remote) return;
     setSaving(true);
     try {
       await setDoc(doc(db, COLLECTION, storyboardId), {
@@ -490,6 +497,9 @@ export function useStoryboard(storyboardId: string) {
   }, []);
 
   return {
+    replaceAll,
+    current,
+    markClean,
     data,
     comments,
     saving,

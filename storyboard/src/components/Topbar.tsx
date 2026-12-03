@@ -1,3 +1,4 @@
+import { LOGO } from '../art';
 import { useState, useRef, useEffect } from 'react';
 import { useCtx } from '../context/StoryboardContext';
 import { SelectionBar } from './SelectionBar';
@@ -72,17 +73,17 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
     <div className="topbar-inner">
       <div className="topbar-right">
         {mode === 'edit' && <button className="topbar-home" onClick={onGoHome} title="חזרה לרשימה">←</button>}
-        <h1>{data.title}</h1>
+        {mode === 'review' && <img className="tb-logo" src={LOGO} alt="שלומיוורס" />}<h1>{data.title}</h1>
         <span className="badge">{data.subtitle}</span>
         {mode === 'review' && <span className="badge review-badge">מצב תגובות</span>}
         {reviewerName ? (
           <span className="topbar-user">
-            <span onClick={startEditName} title="לחץ לשנות שם">👤 {reviewerName} ✎</span>
+            <span onClick={startEditName} title="לחץ לשנות שם">{reviewerName}</span>
             <button className="topbar-user-clear" onClick={() => setReviewerName('')} title="נתק שם">✕</button>
           </span>
         ) : mode === 'review' && (
           <button className="topbar-identify-btn" onClick={startEditName}>
-            👤 <span className="identify-full">הזדהו לתגובות ואישור</span><span className="identify-short">הזדהו</span>
+            <span className="identify-full">הזדהו לתגובות ואישור</span><span className="identify-short">הזדהו</span>
           </button>
         )}
       </div>
@@ -95,17 +96,17 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
           💬 <span className="btn-text-desktop">{showComments ? 'הסתר' : 'הצג'}</span>
         </button>
         <div className="print-dropdown btn-print">
-          <button className="btn btn-outline" onClick={() => setPrintOpen(!printOpen)}>🖨️</button>
+          <button className="btn btn-outline" onClick={() => setPrintOpen(!printOpen)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></svg></button>
           {printOpen && (
             <div className="print-dropdown-panel">
               <button onClick={() => { setPrintOpen(false); document.body.classList.remove('script-print-mode'); setTimeout(() => window.print(), 100); }}>
-                🖨️ הדפסה רגילה
+                הדפסה רגילה
               </button>
               <button onClick={() => { setPrintOpen(false); onScriptPrint?.('all'); document.body.classList.add('script-print-mode'); setTimeout(() => { window.print(); document.body.classList.remove('script-print-mode'); }, 100); }}>
-                📄 תסריט לקריאה
+                תסריט לקריאה
               </button>
               <button onClick={() => { setPrintOpen(false); onScriptPrint?.('by-speaker'); document.body.classList.add('script-print-mode'); setTimeout(() => { window.print(); document.body.classList.remove('script-print-mode'); }, 100); }}>
-                👤 תסריט לפי דובר
+                תסריט לפי דובר
               </button>
             </div>
           )}

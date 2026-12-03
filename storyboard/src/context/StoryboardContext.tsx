@@ -1,5 +1,6 @@
 import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
 import { useStoryboard } from '../hooks/useStoryboard';
+import { useRemoteScript, ScriptMeta } from '../hooks/useRemoteScript';
 import { ViewMode, StoryboardConfig, Comment, ColumnConfig, Line, Version } from '../types';
 
 interface StoryboardContextValue {
@@ -51,6 +52,8 @@ interface StoryboardContextValue {
   selectScene: (sceneId: string) => void;
   clearSelection: () => void;
   selectAll: () => void;
+  // a client's script (shlomiverse.com/script/<id>): its round and status; null = a regular board
+  script: ScriptMeta | null;
 }
 
 const Ctx = createContext<StoryboardContextValue | null>(null);
@@ -61,9 +64,14 @@ export function useCtx() {
   return ctx;
 }
 
+// (the provider is keyed by the board id, so a mount is always one kind - the hook order never changes)
 export function StoryboardProvider({ children, storyboardId, onGoHome }: { children: ReactNode; storyboardId: string; onGoHome: () => void }) {
-  const sb = useStoryboard(storyboardId);
-  const [mode, setMode] = useState<ViewMode>('edit');
+  const remote = storyboardId.startsWith('script:');
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const r = remote ? useRemoteScript(storyboardId.slice(7)) : null;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const sb = r || useStoryboard(storyboardId);
+  const [mode, setMode] = useState<ViewMode>(remote ? 'review' : 'edit');
   const [reviewerName, setReviewerNameState] = useState(() => localStorage.getItem('sb-reviewer-name') || '');
 
   function setReviewerName(name: string) {
@@ -104,10 +112,16 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
     setSelectedLines(prev => prev.size === all.size ? new Set() : all);
   }
 
+  // a client's script with no approvers named: whoever reviews may approve (the first full approval closes it)
+  const data = r && !(sb.data.approvers || []).length && reviewerName ? { ...sb.data, approvers: [reviewerName] } : sb.data;
+
+  // a client's script saves as the reviewer (the server keeps only what is theirs)
+  const save = r ? () => r.saveAs(reviewerName) : sb.save;
+
   // URL params
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('review') === 'true') setMode('review');
+    if (params.get('review') === 'true' || remote) setMode('review');
     if (params.get('name')) setReviewerName(params.get('name')!);
   }, []);
 
@@ -116,16 +130,16 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
-        sb.save();
+        save();
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [sb.save]);
+  }, [save]);
 
   return (
     <Ctx.Provider value={{
-      ...sb, mode, reviewerName, setReviewerName,
+      ...sb, data, save, mode, reviewerName, setReviewerName, script: r ? r.meta : null,
       activeLineId, setActiveLineId,
       showComments, setShowComments, onGoHome,
       timingMode, setTimingMode,

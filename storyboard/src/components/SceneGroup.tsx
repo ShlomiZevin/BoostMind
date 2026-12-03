@@ -79,7 +79,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
             )}
             {approvers.length > 0 && (
               <>
-                {sceneFullyApproved && <span className="scene-approved-badge">✅</span>}
+                {sceneFullyApproved && <span className="scene-approved-badge">מאושר</span>}
                 {!sceneFullyApproved && sceneApprovals.length > 0 && (
                   <span className="scene-partial-badge">
                     {sceneApprovals.map(n => <span key={n} className="spa-name">✓ {n}</span>)}

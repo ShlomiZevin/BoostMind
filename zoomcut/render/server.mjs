@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer as createVite } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sendEmail, sendTelegram, sizedCopy } from './share.mjs';
@@ -868,6 +868,21 @@ app.post('/api/scripts', (q, res) => {
   fs.mkdirSync(SCRIPTS, { recursive: true });
   fs.writeFileSync(path.join(SCRIPTS, id + '.txt'), `# ${name}\n${String(q.body?.text || '')}`, 'utf8');
   res.json({ id });
+});
+// the client's copy of a script (shlomiverse.com/script/<id>, his ask 2026-12-03): the SAME script the Reader shows goes to
+// the brand as a round, their comments come back here - scripts/script-review/review.mjs (verseScript, his owner key)
+const clientReview = () => import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'script-review', 'review.mjs')).href);
+app.get('/api/client-review', async (q, res) => {
+  try {
+    const m = await clientReview(), r = await m.reviewOf(String(q.query.src || ''));
+    res.json({ review: r ? await m.get(r.id) : null });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post('/api/client-review', async (q, res) => {
+  try {
+    const m = await clientReview(), b = q.body || {};
+    res.json(await m.send(String(b.src || ''), { brand: b.brand || undefined, approvers: Array.isArray(b.approvers) && b.approvers.length ? b.approvers : undefined }));
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 // a project's script: the one it links to ("script": "<id>" -> scripts/<id>.txt) or its own script.txt
 function scriptFile(id) {

@@ -102,6 +102,13 @@
         }
       },
       {
+        "source": "/script-api",
+        "function": {
+          "functionId": "verseScript",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/contract-api",
         "function": {
           "functionId": "verseContract",
@@ -321,6 +328,10 @@
       },
       {
         "source": "/storyboard/**",
+        "destination": "/storyboard/index.html"
+      },
+      {
+        "source": "/script/**",
         "destination": "/storyboard/index.html"
       },
       {

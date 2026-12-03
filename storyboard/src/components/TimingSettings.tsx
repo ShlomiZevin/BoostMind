@@ -45,12 +45,12 @@ export function TimingBar() {
         <div className="timing-totals">
           <Tooltip text="סה״כ מילים בתסריט">
             <span className="timing-total">
-              📝 <strong>{totalWords}</strong> מילים
+               <strong>{totalWords}</strong> מילים
             </span>
           </Tooltip>
           <Tooltip text="סה״כ זמן מתוכנן">
             <span className="timing-total">
-              ⏱ תכנון: <strong>{formatDuration(total)}</strong>
+               תכנון: <strong>{formatDuration(total)}</strong>
             </span>
           </Tooltip>
           {timedStats && (
@@ -70,7 +70,7 @@ export function TimingBar() {
                 className={`timing-mode-btn ${timingMode ? 'active' : ''}`}
                 onClick={() => setTimingMode(!timingMode)}
               >
-                {timingMode ? '⏹ סיום מדידה' : '⏱ מצב מדידה'}
+                {timingMode ? '⏹ סיום מדידה' : ' מצב מדידה'}
               </button>
               <button className="timing-settings-btn" onClick={() => setOpen(!open)}>
                 ⚙️

@@ -293,3 +293,5 @@ exports.costAlert = require('./costs').costAlert;
 exports.verseNetSweep = require('./net').verseNetSweep;
 // agreements brands sign online (shlomiverse.com/contract/<id>): the text is per link, from the database - see contract.js
 exports.verseContract = require('./contract').verseContract;
+// a script a brand reads, comments on and approves (shlomiverse.com/script/<id>), fed by Shlomiverse Studio - see scriptreview.js
+exports.verseScript = require('./scriptreview').verseScript;
