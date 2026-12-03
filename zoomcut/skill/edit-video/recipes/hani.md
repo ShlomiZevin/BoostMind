@@ -579,6 +579,7 @@ He wants them "tidy and beautiful - people will watch it 3-4 times to try to und
 Script `haredit-8` (חנה / אוסנת - he now writes her name חנה; Osnat's "חני! אה, חנה!" plays on it), Drop folder `haredit-8`,
 project from haredit-6, 1.2x, rough timeline `_assets/haredit/h8/fill.py`. His brief: "simple - we only see her at her station
 and Osnat at the door; her station exists already". So nothing generated: Hani = the cubicle exactly as haredit-6 (set-wall-a +
-kids + family-framed, same boxes), Osnat at the door = `h5/door-up.jpg` (the doorway from a seated phone, looking up; option b in
-Media: `h6/tt-openspace.jpg`). Dasi is never seen (she talks to her, as in haredit-6). Osnat not mirrored, Hani mirrored (one only).
+kids + family-framed, same boxes), Osnat at the door = HER door from vova-hr-1 (his note: "there is Osnat at the door from another video" - always look
+for the character's own set in their other videos first): `_assets/vova-hr/sets/osnat-door-B1.jpg`, box x -1030 y -300 w 2048,
+blur 2.2, her video box y 0, no side ramp (as vova-hr-1). `h5/door-up` / `h6/tt-openspace` stay in Media as spares. Dasi is never seen (she talks to her, as in haredit-6). Osnat not mirrored, Hani mirrored (one only).
 Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leaves - an acted beat, not a silence. Bed = the freilach.
