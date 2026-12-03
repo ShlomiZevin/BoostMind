@@ -601,3 +601,18 @@ Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leave
   that means") - a REAL Litvish Bnei-Brak one, checked online: "בהשגחת הרב לנדא" (the Edah is Jerusalem); "פרווה", never an
   invented "פרווה לכתחילה" ("don't invent nonsense"); no label on the box (a tray of mini doughnuts). "Don't create what we
   don't need" means no unasked extras - never cheap-and-wrong: a needed picture is made at the quality it needs.
+- **His round-2 notes on the cut (2026-12-03)** - fixed by re-running `h8/plan.py` + fast_cut + `h8/post.py` (fast_cut keeps every
+  row's props, so post.py no longer sets voices or the scene music's props - they are his now: clean "strong", own_pace off, 1.3x):
+  - **Every take goes into Media, used or not** ("I hate it when you don't put everything - always put everything, even what you
+    didn't use"): he had to add Osnat's 115A himself. Add ALL the Drop folder's takes as assets before the first cut.
+  - **A dialogue visit = the visitor's take continuous** (Osnat's knock -> line -> laugh as ONE clip), the listener at most once
+    over it ("when she sees her for a moment") - my knock / head lift / line chop was "bad editing". The insert = a short
+    hani clip + bg + a `view` split over the visitor's line (post.py), never a fast_cut line (that breaks her voice).
+  - **His reply starts a moment after the fake laugh starts**, the laugh runs under him (`over` on his line).
+  - **The take he shot last for the reaction wins**, through to the 2nd "תודה רבה"; then a cutaway of the visitor leaving (a
+    different take's turn-away - never the same laugh heard twice), then back on the reaction take where she leans to Dasi:
+    "the approach itself is part of the comedy" - a silent beat kept `whole`.
+  - "Don't cut here, one piece up to <words>" = `keep` over that span; "remove <word>, start at <word>" = split the line in two.
+  - A swallowed first word ("טוב") = the cut sat on its onset after a long inhale: start the line at the voiced onset
+    (loudness + zero-crossings: the inhale is -35 dB at ~5 kHz, the word -10 dB at <1 kHz) and cut the inhale out.
+  - The ad's music = "BOOM, happy" from the ad's first frame: starts AT the ad on its first beat (in 0.45 s), volume 0.55.
