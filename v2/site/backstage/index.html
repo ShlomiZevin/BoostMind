@@ -117,6 +117,54 @@
   .pl-noimg svg { width: 32px; height: 32px; }
   .pl-card b { display: block; font-size: 1.08rem; line-height: 1.3; margin: 6px 0 4px; }
   .pl-card p { color: var(--dim); font-size: .9rem; line-height: 1.45; margin: 0; }
+  /* לקוחות (2026-12-03) - prefix cu- : verse.css shares this page */
+  .cu-list { display: grid; gap: 10px; max-width: 820px; }
+  .cu-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: start; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line2); background: var(--card); }
+  .cu-card > svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .cu-card .body { flex: 1; min-width: 0; }
+  .cu-card b { display: block; font-size: 1.12rem; font-weight: 800; }
+  .cu-logo { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; flex: none; background: #fff; display: grid; place-items: center; color: #1a1a1f; font-weight: 900; font-size: 1.3rem; }
+  .cu-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 5px; color: var(--dim); font-size: .86rem; }
+  .cu-page { max-width: 820px; display: grid; gap: 14px; }
+  .cu-head { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .cu-head .cu-logo { width: 68px; height: 68px; border-radius: 18px; }
+  .cu-head h1 { font-size: 1.75rem; font-weight: 900; line-height: 1.15; }
+  .cu-kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0 2px; }
+  .cu-kv dt { color: var(--dim); }
+  .cu-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+  .cu-kv a { color: #ff9a5c; }
+  .cu-pays { display: grid; gap: 8px; margin-top: 14px; }
+  .cu-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); }
+  .cu-pay.paid { border-color: rgba(107,214,138,.35); }
+  .cu-pay .w { flex: 1 1 170px; min-width: 0; }
+  .cu-pay .w small { display: block; color: var(--dim); font-size: .82rem; margin-top: 2px; }
+  .cu-pay .s { font-weight: 900; white-space: nowrap; }
+  .cu-acts { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .cu-b { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line2); background: var(--card); color: var(--text); font-weight: 700; font-size: .86rem; text-decoration: none; }
+  .cu-b svg { width: 16px; height: 16px; }
+  .cu-b.on { background: rgba(107,214,138,.15); color: #8ee6a6; border-color: rgba(107,214,138,.35); }
+  .cu-b.warn { color: #ff8a8a; border-color: rgba(255,90,90,.35); }
+  .cu-when { color: var(--dim); font-size: .88rem; margin: -2px 0 12px; }
+  .cu-md { line-height: 1.7; font-size: 1rem; }
+  .cu-md p { margin: 0 0 12px; }
+  .cu-md h3 { font-size: 1.1rem; font-weight: 800; margin: 18px 0 8px; }
+  .cu-md ul { padding-inline-start: 20px; margin: 0 0 12px; }
+  .cu-md a { color: var(--accent); font-weight: 700; }
+  .cu-tw { overflow-x: auto; margin: 4px 0 14px; -webkit-overflow-scrolling: touch; }
+  .cu-md table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  .cu-md td, .cu-md th { border: 1px solid var(--line2); padding: 9px 11px; vertical-align: top; text-align: start; }
+  .cu-md th { background: var(--card2); font-weight: 800; }
+  .cu-md td:first-child { font-weight: 700; width: 32%; background: rgba(255,255,255,.025); }
+  .cu-in { width: 100%; height: 46px; border-radius: 14px; border: 1px solid var(--line2); background: var(--card2); color: var(--text); font: inherit; padding: 0 14px; outline: 0; }
+  .cu-form { display: grid; gap: 10px; margin-top: 8px; }
+  .cu-form .row2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .cu-pick { position: relative; overflow: hidden; }
+  .cu-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .cu-er { color: #ff8a8a; font-size: .9rem; min-height: 1.2em; }
+  .cu-gpt { color: var(--dim); font-size: .92rem; padding: 2px 4px; }
+  .cu-gpt code { direction: ltr; unicode-bidi: isolate; background: var(--card2); color: var(--text); padding: 2px 7px; border-radius: 7px; font-family: ui-monospace, Consolas, monospace; }
+  .cu-new summary { cursor: pointer; color: var(--accent); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; list-style: none; margin-top: 16px; }
+  .cu-new summary svg { width: 18px; height: 18px; }
   .pl-top { display: flex; align-items: center; gap: 8px; } .pl-top small, .pl-t small { color: var(--faint); font-size: .8rem; }
   .pl-open { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; color: #ff8c4d; font-weight: 700; font-size: .84rem; } .pl-open svg { width: 15px; height: 15px; }
   .tag.ok { background: rgba(107,214,138,.15); color: #8ee6a6; border-color: rgba(107,214,138,.35); }
@@ -828,6 +876,7 @@ const IC = {
   download: s('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'),
   plan: s('<path d="M7 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 7 20z"/><path d="M15 3.5V8h4M9.5 12.5l1.8 1.8 3.4-3.6M9.5 17h5"/>'),
   home: s('<path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1z"/>'),
+  deal: s('<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17M11 12.5v2h2v-2"/>'),
   inbox: s('<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/>'),
   idea: s('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
   comment: s('<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.3A8.5 8.5 0 1 1 20.5 12z"/>'),
@@ -945,6 +994,7 @@ const LOADERS = {
   S: () => api('stats&days=45').then((r) => { S = r; }),
   EV: () => api('events').then((r) => { EVS = r.events || []; }).catch(() => {}),   // never holds a tab up: no events = no markers
   PL: () => api('plans').then((r) => { PL = r; }),
+  CU: () => api('customerList', {}).then((r) => { CU = r; }),
   CH: () => Promise.all([loadChats(chRange), loadChatMeta()]),
   SEEN: () => api('seenMap').then((r) => { mergeSeen(r.seen); mergeItems(r.seenItems); }),
   CR: () => api('charList', {}).then((r) => { CR = r; }),
@@ -966,7 +1016,7 @@ const LOADERS = {
 const NEED = {
   overview: ['W', 'L', 'S', 'CH', 'EV'], chats: ['W', 'S', 'CH', 'CN'], people: ['W', 'S', 'L', 'EV'],
   requests: ['W', 'L'], greetings: ['W', 'L'], comments: ['W', 'L'], ideas: ['W', 'L'], content: ['W', 'L'], videos: ['W', 'L'], publish: ['W', 'L', 'S'],
-  plans: ['PL', 'SEEN'], chars: ['W', 'SEEN', 'CR'], tz: ['W'], mail: ['W'], costs: ['EV'], more: [],
+  plans: ['PL', 'SEEN'], customers: ['CU'], chars: ['W', 'SEEN', 'CR'], tz: ['W'], mail: ['W'], costs: ['EV'], more: [],
 };
 const MENU = ['SEEN', 'PL', 'CRS', 'L'];   // what the menu's numbers count (badges)
 const HAVE = new Set(), LOADING = {}, ERR = {}, AT = {}, STALE = new Set();
@@ -997,6 +1047,7 @@ async function refreshAll() {   // the refresh button: everything this page has,
   refreshing = true; frame();
   await refetch([...HAVE]);
   if (planId) PLAN = await api('plan', { id: planId }).catch(() => PLAN);
+  if (cuId) CUD = await api('customerGet', { id: cuId }).catch(() => CUD);
   refreshing = false;
   draw();
 }
@@ -1004,7 +1055,7 @@ async function refreshAll() {   // the refresh button: everything this page has,
 // ---------- the pulse: what changed on the server ----------
 // area (op pulse) -> what to read again; CH+ = only the conversations since the newest one here, CHM = stars + story marks
 const AREA = { list: ['L'], chats: ['CH+'], meetings: ['MT'], stars: ['CHM'], seen: ['SEEN'], chatnotes: ['CN'], chars: ['CR', 'CRS'], catalog: ['VC', 'W'],
-  plans: ['PL', 'PLAN'], events: ['EV'], tz: ['TZ'], mail: ['MST', 'MLG', 'MBO'], wishes: ['WS'] };
+  plans: ['PL', 'PLAN'], events: ['EV'], tz: ['TZ'], mail: ['MST', 'MLG', 'MBO'], wishes: ['WS'], customers: ['CU', 'CUD'] };
 const OLD = 5 * 60e3;   // the numbers (stats and the cards under them) change all the time: again every 5 minutes while shown
 let PV = null, pulsing = false, lastPulse = 0;
 async function pulse() {
@@ -1023,6 +1074,7 @@ async function pulse() {
       : k === 'CHM' ? (HAVE.has('CH') ? loadChatMeta() : null)
       : k === 'MT' ? (HAVE.has('CH') ? loadMeetings().then(() => cacheSave('CH')) : null)
       : k === 'PLAN' ? (planId && PLAN ? api('plan', { id: planId }).then((x) => { if (x.plan?.id === planId) PLAN = x; }) : null)
+      : k === 'CUD' ? (cuId && CUD ? api('customerGet', { id: cuId }).then((x) => { if (x.id === cuId) CUD = x; }) : null)
       : HAVE.has(k) ? refetch([k]) : null)).filter(Boolean);
     if (jobs.length) { await Promise.allSettled(jobs); later(); }
   } catch (e) {}
@@ -1041,7 +1093,7 @@ addEventListener('pageshow', back);
 // picture, an open <details>, what he typed, a frame, a chart's box) stays the very same node. Rows are matched by their key
 // (KEYS - data-k, id or the row's own id), so a new row on top doesn't rewrite the ones under it.
 // data-own = a box its own code fills (a chart, a frame, a card that loads by itself): the page's patch leaves it alone.
-const KEYS = ['data-k', 'id', 'data-chat', 'data-person', 'data-plan', 'data-cropen', 'data-story-open', 'data-mlog', 'data-cncard', 'data-evopen', 'data-msample', 'data-chchar', 'data-stchar'];
+const KEYS = ['data-k', 'id', 'data-chat', 'data-person', 'data-plan', 'data-cu', 'data-cropen', 'data-story-open', 'data-mlog', 'data-cncard', 'data-evopen', 'data-msample', 'data-chchar', 'data-stchar'];
 const keyOf = (n) => { if (n.nodeType !== 1) return null; const own = n.getAttribute('data-own'); if (own) return 'own=' + own + ':' + (n.id || ''); for (const a of KEYS) { const v = n.getAttribute(a); if (v) return a + '=' + v; } return null; };
 function patch(el, html) {
   const t = document.createElement('template');
@@ -1131,7 +1183,7 @@ const redraw = () => { if (busy()) { dirty = true; frame(); } else draw(); };
 // ---------- the device's copy (IndexedDB): open at once with the last data, then patch to the fresh one ----------
 const CACHED = {
   W: [() => W, setW], L: [() => L, (v) => { L = v; mergeSeen(v.seen); mergeItems(v.seenItems); }], S: [() => S, (v) => { S = v; }], EV: [() => EVS, (v) => { EVS = v; }],
-  PL: [() => PL, (v) => { PL = v; }], SEEN: [() => SEEN, mergeSeen], CRS: [() => CRS, (v) => { CRS = v; }], CN: [() => CN, (v) => { CN = v; }],
+  PL: [() => PL, (v) => { PL = v; }], CU: [() => CU, (v) => { CU = v; }], SEEN: [() => SEEN, mergeSeen], CRS: [() => CRS, (v) => { CRS = v; }], CN: [() => CN, (v) => { CN = v; }],
   CH: [() => (chRange === 'today' ? { CH, MT, stars: [...stars], picks: [...picks.values()], day: chDay } : undefined),
     (v) => { CH = v.CH; MT = v.MT || []; stars = new Set(v.stars); picks = new Map(v.picks.map((p) => [p.key, p])); chDay = v.day; chRange = 'today'; priceAvg(); }],
 };
@@ -1180,7 +1232,7 @@ async function boot() {
 }
 
 // ---------- the frame: sidebar (desktop), tab bar (phone) ----------
-const TABS = [['overview', 'סקירה', 'home'], ['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['plans', 'תוכניות', 'plan'], ['chars', 'דמויות', 'cast'], ['chats', 'שיחות', 'comment'], ['people', 'אנשים', 'people'], ['ideas', 'רעיונות', 'idea'], ['content', 'תוכן', 'content'], ['videos', 'סרטונים', 'video'], ['publish', 'פרסום', 'story'], ['mail', 'מיילים', 'mail'], ['tz', 'ציפציפ', 'spark'], ['costs', 'הוצאות', 'dollar']];
+const TABS = [['overview', 'סקירה', 'home'], ['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['plans', 'תוכניות', 'plan'], ['customers', 'לקוחות', 'deal'], ['chars', 'דמויות', 'cast'], ['chats', 'שיחות', 'comment'], ['people', 'אנשים', 'people'], ['ideas', 'רעיונות', 'idea'], ['content', 'תוכן', 'content'], ['videos', 'סרטונים', 'video'], ['publish', 'פרסום', 'story'], ['mail', 'מיילים', 'mail'], ['tz', 'ציפציפ', 'spark'], ['costs', 'הוצאות', 'dollar']];
 const TITLE = { ...Object.fromEntries(TABS.map(([k, l]) => [k, l])), more: 'עוד' };   // more = the phone's menu of the rest
 // the numbers on the menu = what is NEW since he last opened that part (his ask: "can I make the mark disappear?") - opening
 // פניות / רעיונות / תוכן / סרטונים clears it; something new brings it back. Kept on the server (owner/seen), so one look clears
@@ -1303,7 +1355,7 @@ function draw() {
   const miss = (NEED[tab] || []).filter((k) => !HAVE.has(k));
   if (!miss.length && ['ideas', 'videos'].includes(tab)) markSeen(tab);   // פניות / תוכן: each item by itself (watchSeen)
   frame();
-  history.replaceState(null, '', '#' + tab);
+  history.replaceState(null, '', '#' + tab + (tab === 'customers' && cuId ? '/' + cuId : ''));   // a customer has its own address
   if (miss.length) {
     const t = tab, todo = miss.filter((k) => !ERR[k]);
     paint(waitBox(miss.join(',')));
@@ -1311,20 +1363,150 @@ function draw() {
     if (todo.length && drawWait !== t) { drawWait = t; const done = () => { if (drawWait === t) drawWait = ''; if (tab === t) draw(); }; need(todo).then(done, done); }
     return;
   }
-  ({ overview, plans, chars, chats, people, comments, requests, greetings: requests, ideas, content, videos, publish, mail: mails, tz, costs, more })[tab]();
+  ({ overview, plans, customers, chars, chats, people, comments, requests, greetings: requests, ideas, content, videos, publish, mail: mails, tz, costs, more })[tab]();
   // the tab is on screen: now the menu's numbers (what's new in each part), quietly
   if (MENU.some((k) => !HAVE.has(k))) need(MENU).then(frame, frame);
 }
-const go = (t) => { HERE.clear(); if (t === 'plans') { planId = null; PLAN = null; window.onmessage = null; } if (t === 'chars') { crId = null; } document.querySelector('.new-pill')?.remove(); tab = t; scrollTo(0, 0); draw(); scrollTo(0, 0); };   // to the top BEFORE the short tab replaces a long one: an iPhone left the fixed tab bar half-way up the screen (his screenshot 2026-11-20)   // the תוכניות tab always opens the list (his note 2026-11-07)
+const go = (t) => { HERE.clear(); if (t === 'plans') { planId = null; PLAN = null; window.onmessage = null; } if (t === 'chars') { crId = null; } if (t === 'customers') { cuId = null; CUD = null; } document.querySelector('.new-pill')?.remove(); tab = t; scrollTo(0, 0); draw(); scrollTo(0, 0); };   // to the top BEFORE the short tab replaces a long one: an iPhone left the fixed tab bar half-way up the screen (his screenshot 2026-11-20)   // the תוכניות tab always opens the list (his note 2026-11-07)
 const isPhone = () => matchMedia('(max-width: 900px)').matches;
 // the phone's "עוד": what doesn't fit in five tabs
 function more() {
   const b = badges();
-  paint(`<div class="menu-list">${[['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['chars', 'דמויות: פרופיל, מה מצחיק, משפטי מחץ', 'cast'], ['tz', 'ציפציפ · ח24: הציוצים, הדיווחים, המתגים', 'spark'], ['ideas', 'רעיונות: הקיר של הצופים', 'idea'], ['content', 'תוכן: הכל יחד, סטיקרים', 'content'], ['videos', 'סרטונים: כל הסרטונים, להסתיר / להחזיר', 'video'], ['publish', 'פרסום: סטורי, סרטון חדש', 'story'], ['mail', 'מיילים: מה נשלח ומה יישלח', 'mail'], ['costs', 'הוצאות: כמה עולה ה-AI', 'dollar']].map(([k, l, i]) =>
+  paint(`<div class="menu-list">${[['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['customers', 'לקוחות: ההסכם, התשלומים, הבריף', 'deal'], ['chars', 'דמויות: פרופיל, מה מצחיק, משפטי מחץ', 'cast'], ['tz', 'ציפציפ · ח24: הציוצים, הדיווחים, המתגים', 'spark'], ['ideas', 'רעיונות: הקיר של הצופים', 'idea'], ['content', 'תוכן: הכל יחד, סטיקרים', 'content'], ['videos', 'סרטונים: כל הסרטונים, להסתיר / להחזיר', 'video'], ['publish', 'פרסום: סטורי, סרטון חדש', 'story'], ['mail', 'מיילים: מה נשלח ומה יישלח', 'mail'], ['costs', 'הוצאות: כמה עולה ה-AI', 'dollar']].map(([k, l, i]) =>
     `<button data-tab="${k}">${IC[i]}<span>${l}</span>${b[k] ? `<em>${b[k]}</em>` : ''}</button>`).join('')}
     <a class="btn" href="/all/" target="_blank" style="justify-content:center">${IC.globe}כל הדפים שלי</a></div>`);
 }
 
+
+// ---------- לקוחות (2026-12-03, his ask: "a customer page - their signed agreement and the brief they sent - in our website, our
+// MCP, our server and our data") - techietech-api/customers.js. A brand that signs an offer becomes a customer by itself; here he
+// sees the agreement, marks payments, reads and adds briefs. His ChatGPT reads the same record through the MCP (get_customer).
+let CU = { customers: [] }, CUD = null, cuErr = null, cuLoading = null;
+let cuId = (location.hash.match(/^#customers\/([a-z0-9][a-z0-9-]{1,40})/) || [])[1] || null;
+const cuNis = (n) => `${Number(n || 0).toLocaleString('he-IL')} ₪`;
+const cuDay = (t) => (t ? new Date(t).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const cuTag = (st) => ({ done: 'ok', signed: 'or', open: 'ye' }[st] || '');
+const cuLogo = (c) => (c.logo ? `<img class="cu-logo" src="${esc(c.logo)}" alt="">` : `<span class="cu-logo">${esc((c.name || '?').slice(0, 1))}</span>`);
+// a brief = their words as Markdown (headings, paragraphs, lists, tables, bold, links) - escaped first, then dressed
+function cuInline(t) {
+  return esc(t).replace(/&lt;br&gt;/g, '<br>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function cuMd(src) {
+  const L = String(src || '').replace(/\r/g, '').split('\n'), out = [], sep = /^\|[\s|:-]+\|?$/;
+  for (let i = 0; i < L.length;) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    if (/^#{1,4}\s/.test(l)) { out.push(`<h3>${cuInline(l.replace(/^#+\s*/, ''))}</h3>`); i++; continue; }
+    if (/^\|/.test(l)) {
+      const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]);
+      const cells = (r) => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, '|').trim());
+      const head = rows.length > 1 && sep.test(rows[1]) ? cells(rows[0]) : null, body = rows.filter((r, k) => !sep.test(r) && !(head && k === 0)).map(cells);
+      out.push(`<div class="cu-tw"><table>${head ? `<thead><tr>${head.map((c) => `<th>${cuInline(c)}</th>`).join('')}</tr></thead>` : ''}<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${cuInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      continue;
+    }
+    if (/^[-*]\s/.test(l)) { const it = []; while (i < L.length && /^[-*]\s/.test(L[i])) it.push(L[i++].replace(/^[-*]\s+/, '')); out.push(`<ul>${it.map((x) => `<li>${cuInline(x)}</li>`).join('')}</ul>`); continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\||[-*]\s)/.test(L[i])) p.push(L[i++]);
+    out.push(`<p>${p.map(cuInline).join('<br>')}</p>`);
+  }
+  return out.join('');
+}
+function customers() {
+  if (cuId) return customerView();
+  const list = CU.customers || [];
+  const card = (c) => `<button class="cu-card" data-cu="${esc(c.id)}">${cuLogo(c)}<div class="body"><b>${esc(c.name)}</b>
+    <div class="cu-meta"><span class="tag ${cuTag(c.status)}">${esc(c.statusText)}</span>${c.pays ? `<span>שולמו ${c.paid} מתוך ${c.pays}</span>` : ''}<span>${c.briefs ? (c.briefs === 1 ? 'בריף אחד' : `${c.briefs} בריפים`) : 'אין עדיין בריף'}</span></div></div>${IC.chev}</button>`;
+  paint(`<p class="pl-lead">המותגים שעושים איתך סרטונים. מותג שחותם על הצעה נכנס לכאן לבד. בכל לקוח: ההסכם, התשלומים והבריף. ה-ChatGPT שלך קורא את אותו הדבר דרך ה-MCP.</p>
+    <div class="cu-list">${list.map(card).join('') || '<div class="empty">עוד אין לקוחות. מותג שחותם על הצעה יופיע כאן.</div>'}</div>
+    <details class="cu-new"><summary>${IC.plus}לקוח בלי הצעה</summary><form class="cu-form card" id="cuNew" novalidate style="margin-top:10px">
+      <input class="cu-in" name="name" placeholder="השם של המותג" maxlength="80"><input class="cu-in" name="id" placeholder="כתובת באנגלית, למשל acme" dir="ltr" maxlength="40" autocapitalize="off" autocomplete="off">
+      <div class="row2"><button class="btn main" type="submit">להוסיף</button><span class="cu-er"></span></div></form></details>`);
+}
+async function openCustomer(id) {
+  if (cuId !== id) { cuId = id; CUD = null; cuErr = null; }
+  history.replaceState(null, '', '#customers/' + id);
+  if (cuErr) return paint(`<button class="pill" data-cuback>${IC.prev}כל הלקוחות</button><div class="empty">הלקוח לא נטען (${esc(cuErr)}) · <button class="ev-more" data-curetry>לנסות שוב</button></div>`);
+  paint('<div class="empty">טוען…</div>');
+  if (cuLoading === id) return;
+  cuLoading = id;
+  try { const x = await api('customerGet', { id }); if (cuId === id) CUD = x; } catch (e) { if (cuId === id) cuErr = e.status === 404 ? 'אין לקוח כזה' : e.message; }
+  cuLoading = null;
+  if (tab === 'customers' && cuId === id) customerView();
+}
+function customerView() {
+  if (!CUD || CUD.id !== cuId) return openCustomer(cuId);
+  const c = CUD;
+  const agreement = (a) => `<div class="card"><div class="card-h"><h2>ההסכם</h2><a href="${esc(a.link)}" target="_blank">${a.status === 'done' ? 'להסכם החתום' : 'להסכם'} ${IC.out}</a></div>
+    <span class="tag ${cuTag(a.status)}">${esc(a.statusText)}</span>
+    <dl class="cu-kv">${a.facts.map((f) => `<dt>${esc(String(f[0]).replace(/:$/, ''))}</dt><dd>${esc(f[1])}</dd>`).join('')}
+      ${a.client ? `<dt>חתמו</dt><dd>${esc(a.client.name)}, ${esc(a.client.role)} · ${esc(cuDay(a.client.at))}</dd>` : ''}
+      ${a.owner ? `<dt>חתמת</dt><dd>${esc(cuDay(a.owner.at))}</dd>` : ''}
+      ${a.invoiceEmail ? `<dt>חשבוניות</dt><dd><a href="mailto:${esc(a.invoiceEmail)}" dir="ltr">${esc(a.invoiceEmail)}</a></dd>` : ''}
+      ${a.people.map((p) => `<dt>${p.final ? 'אישור סופי' : 'איש קשר'}</dt><dd>${esc(p.name)} · <a href="mailto:${esc(p.email)}" dir="ltr">${esc(p.email)}</a></dd>`).join('')}</dl>
+    ${a.pays.length ? `<div class="cu-pays">${a.pays.map((p) => `<div class="cu-pay${p.paid ? ' paid' : ''}" data-k="pay${esc(a.id)}-${p.n}"><div class="w"><b>${p.n}. ${esc(p.when)}</b><small>${esc(p.share)} · ${cuNis(p.net)} + מע״מ</small></div><span class="s">${cuNis(p.sum)}</span>
+      <div class="cu-acts"><button class="cu-b${p.paid ? ' on' : ''}" data-cupaid="${esc(a.id)}:${p.n}:${p.paid ? 0 : 1}">${IC.check}${p.paid ? 'התקבל' : 'לסמן שהתקבל'}</button>
+      <a class="cu-b" href="${esc(p.link)}" target="_blank">${IC.out}דרישת תשלום</a><button class="cu-b" data-cucopy="${esc(p.link)}">להעתיק לינק</button></div></div>`).join('')}</div>
+      <p class="hint" style="margin-top:8px">הסכומים כולל מע״מ. "התקבל" מופיע מיד גם בדרישת התשלום.</p>` : ''}</div>`;
+  const brief = (b, i) => `<div class="card" data-k="brief${b.n}"><div class="card-h"><h2>${c.briefs.length > 1 ? `בריף ${i + 1}` : 'הבריף'}</h2></div>
+    <p class="cu-when">${esc(b.title)}${b.at ? ` · התקבל ב-${esc(cuDay(b.at))}` : ''}</p><div class="cu-md">${cuMd(b.md)}</div>
+    <div class="cu-acts" style="margin-top:6px">${b.hasFile ? `<button class="cu-b" data-cufile="${b.n}">להוריד את הקובץ המקורי</button>` : ''}<button class="cu-b warn" data-cudel="${b.n}">להסיר את הבריף</button></div></div>`;
+  paint(`<div class="cu-page"><button class="pill" data-cuback style="justify-self:start">${IC.prev}כל הלקוחות</button>
+    <div class="cu-head">${cuLogo(c)}<div><h1>${esc(c.name)}</h1><p class="hint">לקוח מ-${esc(cuDay(c.createdAt))}</p></div></div>
+    ${c.contracts.map(agreement).join('') || '<div class="card"><div class="card-h"><h2>ההסכם</h2></div><p class="hint">אין עדיין הסכם.</p></div>'}
+    ${c.briefs.map(brief).join('') || '<div class="card"><div class="card-h"><h2>הבריף</h2></div><p class="hint">עוד לא הגיע בריף.</p></div>'}
+    <div class="card" id="cuAdd"><div class="card-h"><h2>${c.briefs.length ? 'בריף נוסף' : 'להוסיף את הבריף'}</h2></div>
+      <p class="hint">קובץ Word כמו שהגיע, או הטקסט מוואטסאפ או מהמייל. נשמר בדיוק במילים שלהם.</p>
+      <form class="cu-form" id="cuBrief" novalidate><input class="cu-in" name="title" placeholder="כותרת (לא חובה)" maxlength="120">
+        <textarea name="md" placeholder="להדביק כאן את הטקסט של הבריף"></textarea>
+        <div class="row2"><span class="cu-b cu-pick">${IC.file}<span id="cuFileName">קובץ Word</span><input type="file" name="docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></span>
+        <button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form></div>
+    ${c.scripts.length ? `<div class="card"><div class="card-h"><h2>תסריטים</h2></div><div class="rows">${c.scripts.map((s) => `<a class="row" data-k="scr${esc(s.id)}" href="${esc(s.link)}" target="_blank"><div class="body"><div class="l1"><b>${esc(s.title)}</b><span class="tag ${s.status === 'approved' ? 'ok' : ''}">${s.status === 'approved' ? 'אושר' : `סבב ${s.round}`}</span></div></div></a>`).join('')}</div></div>` : ''}
+    <p class="cu-gpt">ה-ChatGPT שלך קורא את הבריף ואת ההסכם דרך ה-MCP של השלומיוורס: <code>get_customer ${esc(c.id)}</code></p></div>`);
+  const f = $('#cuBrief');
+  if (f) f.elements.docx.onchange = () => { const x = f.elements.docx.files[0]; $('#cuFileName').textContent = x ? x.name : 'קובץ Word'; };
+}
+const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); };
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel]');
+  if (!t || tab !== 'customers') return;
+  if (t.dataset.cu) { scrollTo(0, 0); return openCustomer(t.dataset.cu); }
+  if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; scrollTo(0, 0); return draw(); }
+  if (t.hasAttribute('data-curetry')) { cuErr = null; return openCustomer(cuId); }
+  if (t.dataset.cucopy) { navigator.clipboard.writeText(t.dataset.cucopy).then(() => { t.textContent = 'הועתק'; setTimeout(() => { t.textContent = 'להעתיק לינק'; }, 1500); }, () => {}); return; }
+  if (t.dataset.cupaid) {
+    const [contract, n, on] = t.dataset.cupaid.split(':'); t.disabled = true;
+    try { await api('customerPaid', { id: cuId, contract, n: +n, paid: on === '1' }); await cuReload(); } catch (x) { t.disabled = false; }
+    return;
+  }
+  if (t.dataset.cufile) {
+    try { const r = await api('customerBriefFile', { id: cuId, n: +t.dataset.cufile }); const a = document.createElement('a'); a.href = `data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,${r.data}`; a.download = r.name; a.click(); } catch (x) {}
+    return;
+  }
+  if (t.dataset.cudel) {   // two taps: the first asks
+    if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'בטוח? להסיר'; setTimeout(() => { if (t.isConnected) { t.dataset.sure = ''; t.textContent = 'להסיר את הבריף'; } }, 4000); return; }
+    t.disabled = true;
+    try { await api('customerBriefDel', { id: cuId, n: +t.dataset.cudel }); await cuReload(); } catch (x) { t.disabled = false; }
+  }
+});
+document.addEventListener('submit', async (e) => {
+  const f = e.target;
+  if (f.id !== 'cuBrief' && f.id !== 'cuNew') return;
+  e.preventDefault();
+  const er = f.querySelector('.cu-er'), btn = f.querySelector('button[type=submit]'), ERRS = { brief: 'הבריף ריק.', not_docx: 'זה לא נראה כמו קובץ Word (‎.docx).', name: 'חסר השם של המותג.', id: 'כתובת באנגלית: אותיות קטנות, ספרות ומקף.', missing: 'הלקוח לא נמצא.' };
+  er.textContent = ''; btn.disabled = true;
+  try {
+    if (f.id === 'cuNew') {
+      const id = f.elements.id.value.trim().toLowerCase(), r = await api('customerPut', { id, name: f.elements.name.value.trim() });
+      await refetch(['CU']); return openCustomer(r.id);
+    }
+    const file = f.elements.docx.files[0], body = { id: cuId, title: f.elements.title.value.trim() };
+    if (file) body.docx = await new Promise((ok, no) => { const rd = new FileReader(); rd.onload = () => ok(String(rd.result).split(',')[1]); rd.onerror = no; rd.readAsDataURL(file); }), body.fileName = file.name;
+    else body.md = f.elements.md.value.trim();
+    await api('customerBrief', body);
+    f.reset(); $('#cuFileName').textContent = 'קובץ Word';
+    await cuReload();
+  } catch (x) { er.textContent = ERRS[x.message] || 'משהו השתבש. נסו שוב.'; } finally { btn.disabled = false; }
+});
 
 // ---------- דמויות (2026-11-11, his ask: an ongoing place to shape the characters - "today 10, tomorrow 3 more, then back
 // to some of the 10") - techietech-api/charnotes.js ----------

@@ -13,6 +13,8 @@
     ],
     "redirects": [
       { "source": "/new{,/**}", "destination": "/", "type": 302 },
+      { "source": "/customers/:id", "destination": "/backstage/#customers/:id", "type": 302 },
+      { "source": "/customers{,/}", "destination": "/backstage/#customers", "type": 302 },
       { "source": "/c/neve-dugi{,/**}", "destination": "/c/neve-tzafoni", "type": 301 },
       { "source": "/c/neve-dromi{,/**}", "destination": "/c/neve-tzafoni", "type": 301 },
       { "source": "/meeting{,/**}", "destination": "/syncs", "type": 301 },
@@ -336,10 +338,6 @@
       {
         "source": "/storyboard/**",
         "destination": "/storyboard/index.html"
-      },
-      {
-        "source": "/customers/**",
-        "destination": "/customers/index.html"
       },
       {
         "source": "/script/**",

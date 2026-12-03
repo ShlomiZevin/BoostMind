@@ -585,7 +585,7 @@ async function run(b, name, a = {}, key = '') {
     case 'search': {
       const q = String(a.query || '').trim().toLowerCase();
       const cs = q ? (await customers.list().catch(() => [])).filter((c) => [c.id, c.name].some((x) => String(x).toLowerCase().includes(q) || q.includes(String(x).toLowerCase())))
-        .map((c) => ({ id: `customer:${c.id}`, title: `${c.name} (customer)`, url: `${SITE}/customers/${c.id}`, text: `A brand Shlomi makes videos for - the brief and the agreement. ${c.statusText}` })) : [];
+        .map((c) => ({ id: `customer:${c.id}`, title: `${c.name} (customer)`, url: c.link, text: `A brand Shlomi makes videos for - the brief and the agreement. ${c.statusText}` })) : [];
       const results = [...cs, ...search(b, a.query || '').map((h) => ({ id: `${h.kind}:${h.id}`, title: `${h.title} (${h.kind})`, url: h.url, text: h.snip }))];
       return { json: { results } };
     }
@@ -598,7 +598,7 @@ async function run(b, name, a = {}, key = '') {
       if (kind === 'video') { const v = b.vById[key] || fail(`No ${id}`); return item(v.title, videoText(b, v), `${SITE}/v/${v.id}`); }
       if (kind === 'series') { const w = findWorld(b, key) || fail(`No ${id}`); return item(w.title, worldText(b, w), `${SITE}/s/${w.id}`); }
       if (kind === 'site') { const s = (b.sites || []).find((x) => x.id === key) || fail(`No ${id}`); return item(s.title, `${s.title}\n${pub(s.url)}\n${s.about || ''}\nWhose: ${(s.whose || []).map((x) => nameOf(b, x)).join(', ')}`, pub(s.url)); }
-      if (kind === 'customer') { const c = await customers.get(key) || fail(`No ${id}`); return item(c.name, customers.text(c), `${SITE}/customers/${c.id}`); }
+      if (kind === 'customer') { const c = await customers.get(key) || fail(`No ${id}`); return item(c.name, customers.text(c), c.link); }
       if (kind === 'game') { const g = (b.games || []).find((x) => x.id === key) || fail(`No ${id}`); return item(g.title, `${g.title}\n${pub(g.url)}\n${g.tagline || ''}\nWith: ${(g.chars || []).map((x) => nameOf(b, x)).join(', ')}`, pub(g.url)); }
       return fail(`Unknown id "${id}" - ids look like character:hani or video:haredit-1`);
     }

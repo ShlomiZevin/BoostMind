@@ -11,6 +11,7 @@
 // Auto countersign (his ask, 2026-12-03: "have my signature ready, sign and send it back by itself"): `contractPay/owner` = {from: <an
 // agreement he countersigned>}. When a brand signs, his name, number, address and drawn signature from that agreement are put on this
 // one at once and both get the signed copy. He turns it on / off on #shlomi (op auto, his account only).
+// A brand that signs becomes a customer (customers.js: Backstage → לקוחות and the MCP) - its agreement, payments and briefs in one record.
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
@@ -129,6 +130,7 @@ async function sign(b, req) {
     return 'ok';
   });
   if (r !== 'ok') throw new Stop(r, r === 'closed' || r === 'changed' ? 409 : 400);
+  await customers.fromContract(b.id, c).catch((e) => console.error('contract customer', e.message));   // a brand that signed = a customer (Backstage → לקוחות)
   await bucket().file(`contracts/${b.id}/text-v${c.version}.json`).save(JSON.stringify({ version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson) }), { contentType: 'application/json', resumable: false });
   const l = links(b.id);
   // auto countersign: his saved signature goes on at once, and the signed copy goes to both (instead of "waiting for you")
@@ -236,17 +238,7 @@ async function bank(b, req) {
   return d ? { bank: d.bank, branch: d.branch, account: d.account, name: d.name } : {};
 }
 
-// his customers' pages (shlomiverse.com/customers/ - customers.js): his account only
-async function him(req) {
-  const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
-  const u = m ? await admin.auth().verifyIdToken(m[1]).catch(() => null) : null;
-  if (!process.env.CONTRACT_DRY && (!u || u.uid !== HIM)) throw new Stop('not_him', 403);
-}
-const customerOps = {
-  customers: async (b, req) => { await him(req); return { customers: await customers.list() }; },
-  customer: async (b, req) => { await him(req); const c = await customers.get(b.id); if (!c) throw new Stop('missing', 404); delete c.docs; return c; },
-};
-const OPS = { get, sign, countersign, bank, auto, ...customerOps };
+const OPS = { get, sign, countersign, bank, auto };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'GET' && /^\/(offer|contract)\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }

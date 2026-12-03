@@ -46,7 +46,7 @@ fix, unless it is a resident's words (Voice) or a video (Studio).
 - **A new URL** = `PAGES` in the wiki page + a rewrite in `firebase.json` (both, or it 404s).
 - **Work copy vs live:** edit `v2/site/...`, copy the same file to `public/...` (keep the two identical - check `diff -q`;
   another session may have changed only `public/`), then ship. Local run: `node v2/dev.mjs` (emulators, localhost:5050).
-- **His screens:** `/backstage/` (סקירה with events + "since the event", שיחות, תוכניות, אנשים, דמויות, הוצאות, מיילים...),
+- **His screens:** `/backstage/` (סקירה with events + "since the event", שיחות, תוכניות, לקוחות, אנשים, דמויות, הוצאות, מיילים...),
   `/stats/`, `/all/` (private index, built by `scripts/all/catalog.py`, served by function `stats`), `/mind/`, `/piko/`,
   `/garden/?k=`, `/studio/` `/shoot/` `/drop/`, `/archive`, `/mcp/<key>` (his ChatGPT - key never in git or text).
 - **Residents' sites** (each needs: catalogSites record, links-page strip, the resident's `site` field, `SITE_NAMES` +
@@ -68,6 +68,10 @@ fix, unless it is a resident's words (Voice) or a video (Studio).
 - **Data:** Firestore (fans, comments, stories, requests, catalog* records, analytics_days / analytics_events (90 days),
   siteEvents, plans, ads...), RTDB (online play), buckets shlomiverse-media (public files) / shlomiverse-private.
   Content changes only through the door (shlomiverse-content skill) - never write wiki.json / brain by hand.
+
+- **Customers** (2026-12-03): the brands he makes sponsored videos for - Firestore `customers/<id>` through `customers.js` (a brand that
+  signs an offer becomes one: contract.js -> fromContract). Backstage → לקוחות (`#customers/<id>`, verseOwner ops `customer*`), his ChatGPT
+  through the MCP (`list_customers` / `get_customer`), sessions `scripts/customers/customer.mjs`. One record, three views - never a page of its own.
 
 ## The plug-in checklist - every new page or module, whoever built it
 1. Phone first: WebKit at 390 and 360, no sideways scroll, safe areas, the tab bar doesn't cover it. Zoom the screenshots and

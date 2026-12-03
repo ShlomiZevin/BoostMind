@@ -1190,7 +1190,7 @@ let followCache = null;   // how many follow each character (the 'list' op)
 // its area (the page's areas: list / plans / chars / chatnotes / events / tz / mail / catalog / stars / seen / wishes)
 const OWNER_READS = new Set(['pulse', 'list', 'stats', 'chats', 'meetings', 'stars', 'storyPicks', 'seenMap', 'people', 'hours', 'visits', 'ask', 'costs', 'citizenStats',
   'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'events', 'chatNotes', 'chatThread', 'tzList', 'tzReports',
-  'tzCast', 'mailState', 'mailLog', 'mailSamples', 'mailBounces', 'mailView']);
+  'tzCast', 'mailState', 'mailLog', 'mailSamples', 'mailBounces', 'mailView', ...require('./customers').READS]);
 function pulseArea(op) {
   op = String(op || '');
   if (!op || OWNER_READS.has(op)) return null;
@@ -1199,7 +1199,7 @@ function pulseArea(op) {
   if (op === 'star' || op === 'storyPick') return 'stars';
   if (op === 'catalogHide') return 'catalog';
   if (op === 'wishOpen' || op === 'wishFound') return 'wishes';
-  for (const [p, a] of [['plan', 'plans'], ['char', 'chars'], ['event', 'events'], ['chatNote', 'chatnotes'], ['chatMark', 'chatnotes'], ['tz', 'tz'], ['mail', 'mail']]) if (op.startsWith(p)) return a;
+  for (const [p, a] of [['plan', 'plans'], ['char', 'chars'], ['event', 'events'], ['chatNote', 'chatnotes'], ['chatMark', 'chatnotes'], ['tz', 'tz'], ['mail', 'mail'], ['customer', 'customers']]) if (op.startsWith(p)) return a;
   return 'list';   // hide, done, found, ideaStatus, ideaReply, announce, autoAnnounce, story, storyEdit
 }
 // the newest stamp of each thing Backstage shows - what visitors add (requests, comments, ideas, stickers, chats, archive marks),
@@ -1531,6 +1531,8 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
     if (String(op).startsWith('tz')) return res.json(await require('./tz').owner(op, b));   // Backstage → ציפציפ: the drafts, reports, cast, switches (tz.js)
     if (op === 'aboutStats') return res.status(200).json(await require('./about').stats());   // "מה למדנו" - the residents' profiles (about.js)
     if (String(op).startsWith('plan')) { const r = await require('./plans').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
+    // לקוחות: the brands he makes videos for - their agreement, payments, briefs (customers.js; the MCP reads the same records)
+    if (String(op).startsWith('customer')) { const r = await require('./customers').owner(op, b); if (r) return res.status(r.error ? (r.error === 'missing' ? 404 : 400) : 200).json(r); }
     // דמויות: every character + his notes on any part of them, an ongoing tool (charnotes.js)
     if (String(op).startsWith('char')) { const r = await require('./charnotes').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
     // אירועים: the dated list of what happened (a release, a mail to everyone, a new game) the stats are read against (siteevents.js)
