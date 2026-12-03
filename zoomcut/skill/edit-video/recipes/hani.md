@@ -616,3 +616,9 @@ Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leave
   - A swallowed first word ("טוב") = the cut sat on its onset after a long inhale: start the line at the voiced onset
     (loudness + zero-crossings: the inhale is -35 dB at ~5 kHz, the word -10 dB at <1 kHz) and cut the inhale out.
   - The ad's music = "BOOM, happy" from the ad's first frame: starts AT the ad on its first beat (in 0.45 s), volume 0.55.
+- **Round 3 (2026-12-03)**: his order for the visit - the visitor up to her offer ("...בית יוסף") -> the listener's whole reaction
+  -> the visitor's tag line + her laugh + she goes, all one piece of her take -> back on the listener from the END of her last
+  word, "the whole move" to Dasi. A silent lead in a `whole` line: the strip switches only at the first spoken word, so set the
+  `view` edge by hand at the line's start (patch work/fastcut/ops.json, post it). **Subtitles: a dark see-through box**
+  ("hard to read") = subtitles style `zoom` + `label: false`, `bg rgba(0,0,0,0.58)`, size 60, box y 1655 - below the igulyot logo
+  (y 1430 sat right on it); never split a phrase over two subtitles ("נפקא מינא" - Aramaic spelling).
