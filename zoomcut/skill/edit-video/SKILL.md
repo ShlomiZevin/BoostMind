@@ -95,7 +95,9 @@ them below stay as reference for when he asks.
    really not in his takes, **tell him**: who, the exact line, where it falls. Never patch it silently - and **never
    complete his words at all** (his rule, security-deck 2026-12-03: "don't ever complete my words - just use whatever I
    talked"): no word or line borrowed from another take to fill a gap; the video and the subtitles carry exactly what he
-   said, the missing words are left out. Offering to fill one in is also wrong - just say they aren't there.
+   said, the missing words are left out. Offering to fill one in is also wrong - just say they aren't there. What
+   matters most to him: **a whole clip / line missing that changes the video** - always tell him that; a missed word =
+   a short mention only ("you missed this word").
 3b. **A LINE THAT ENDS ONE CLIP AND OPENS THE NEXT = TAKE IT FROM THE NEXT CLIP** (his rule, security-deck 2026-12-03 -
    "this is something which keeps returning": he films a clip, something goes wrong, he stops - so the last sentence of
    that clip is usually the wrong one - and he starts the next clip from that same sentence). Every video, every kind
