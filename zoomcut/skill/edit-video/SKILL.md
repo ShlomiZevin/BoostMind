@@ -92,7 +92,10 @@ them below stay as reference for when he asks.
 3. **Every scripted line is accounted for.** After each build read `matched X/Y · N to check · N missing` and run the
    audit. The recogniser drops short phrases ("חד משמעית", "נכון", "מצוין", "טוב, תודה"), so a "missing" line is often
    there: measure the voice (dB per 10 ms) and transcribe that span alone before you call it missing. If a line is
-   really not in his takes, **tell him**: who, the exact line, where it falls. Never patch it silently.
+   really not in his takes, **tell him**: who, the exact line, where it falls. Never patch it silently - and **never
+   complete his words at all** (his rule, security-deck 2026-12-03: "don't ever complete my words - just use whatever I
+   talked"): no word or line borrowed from another take to fill a gap; the video and the subtitles carry exactly what he
+   said, the missing words are left out. Offering to fill one in is also wrong - just say they aren't there.
 3b. **A LINE THAT ENDS ONE CLIP AND OPENS THE NEXT = TAKE IT FROM THE NEXT CLIP** (his rule, security-deck 2026-12-03 -
    "this is something which keeps returning": he films a clip, something goes wrong, he stops - so the last sentence of
    that clip is usually the wrong one - and he starts the next clip from that same sentence). Every video, every kind

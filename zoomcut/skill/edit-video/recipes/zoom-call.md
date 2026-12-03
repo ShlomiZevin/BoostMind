@@ -87,8 +87,10 @@ any number of people (5 = one big tile + 4 thumbnails, a 2x2 gallery after a rem
   view goes to him, his tile flashes red "הוסר מהפגישה", he's cut off ~85% into his sentence with the leave sound, big
   notice under the POV, then 1-2 s and the end. No unscripted last try in his take → point at one of his protests:
   `"attempts": {"daniel": {"clip": "daniel.MOV", "in": …, "out": …, "heard": "…"}}`.
-- **A line never recorded:** reuse another take of his (corrections `clip`/`in`/`cut`) and change the subtitle to what
-  is heard.
+- **A line (or a word of it) never recorded: NEVER complete it** (his rule, security-deck 2026-12-03: "don't ever complete
+  my words - just use whatever I talked"). No reusing his words from another line or take to fill it in. The video plays
+  what he said; the subtitle = what he said; the script line that isn't in his takes is skipped (`"skip": true`) or
+  trimmed to the words he did say. Tell him in one line who / which words, in case he wants to record them.
 - **POV text** TikTok-style in the top band between the Zoom bar and the tiles (the call moves down). Fonts: Assistant,
   Arimo, Abraham, Stam Ashkenaz/Sefarad (`zoomcut/fonts`).
 - Framing from the person's silhouette (works with wigs); Daniel: +45% saturation, framed higher.
