@@ -5,9 +5,9 @@
 //   draft -> open -> signed (the brand) -> done (him too). A draft shows with a "draft" bar, and nobody can sign it.
 // What was signed can't change: the text's fingerprint is checked at signing and the exact text is kept beside the signature.
 // No code by mail and no sign-in for the brand (his call); his own signature needs his Google account.
-// The payment demand (2026-12-03): once signed, the page shows the payment that is due (the first one at once) with his bank
-// details. He types those himself on #shlomi (op bank, his account only); they live in `contractPay/bank` (no client rule) and
-// are shown only to an agreement that was signed. contract.cjs due / paid moves the payments on.
+// The payment demands (2026-12-03): /offer/<id>/pay/1, /2, /3 - one link per payment, a document of its own (nothing of it on
+// the offer). His bank details: he types them on a pay link with #shlomi (op bank, his account only); they live in
+// `contractPay/bank` (no client rule). contract.cjs paid <id> <n> marks a payment received.
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
@@ -67,21 +67,22 @@ const img = async (id, who, s) => { try { const [b] = await bucket().file(`contr
 const VAT = 0.18;
 const bankDoc = () => db().collection('contractPay').doc(process.env.CONTRACT_DRY ? 'bank-test' : 'bank');   // a local test never touches the real one
 const bankOf = async () => { const d = await bankDoc().get(); return d.exists ? d.data() : null; };
-// each payment: its amount before VAT, the VAT, the total; due = he asked for it (the first one = at signing), paid = it arrived
+// each payment: its amount before VAT, the VAT, the total; paid = it arrived (contract.cjs paid)
 function paysOf(c) {
   const rows = (JSON.parse(c.docJson).pay || {}).rows || [];
-  return rows.map((r, i) => { const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT); return { n: i + 1, when: r[0], net, vat, sum: net + vat, due: i === 0 || !!(c.due || [])[i], paid: !!(c.paid || [])[i] }; });
+  return rows.map((r, i) => { const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT); return { n: i + 1, when: r[0], net, vat, sum: net + vat, paid: !!(c.paid || [])[i] }; });
 }
-async function view(id, c) {
+async function view(id, c, pay) {
   const one = async (who, s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', companyId: s.companyId || '', address: s.address || '', email: s.email || '', at: ms(s.at), img: await img(id, who, s) } : null);
   const [client, owner] = await Promise.all([one('client', c.client), one('owner', c.owner)]);
   return { id, status: c.status, version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson), logo: c.logo || null, client, owner,
     people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })),
-    ...(c.client ? { pays: paysOf(c), bank: await bankOf(), invoiceEmail: c.client.invoiceEmail || '' } : {}) };
+    ...(pay && c.status !== 'draft' ? { pays: paysOf(c), bank: await bankOf(), to: (c.client && c.client.company) || c.brand, invoiceEmail: (c.client && c.client.invoiceEmail) || '' } : {}) };
 }
 
 async function get(b, req) {
   const { ref, c } = await load(b.id);
+  if (b.pay) return view(b.id, c, true);   // /offer/<id>/pay/<n> - one payment's demand, a link he sends himself
   if (c.status === 'open' && !b.mine && !c.seenAt) {
     const first = await db().runTransaction(async (t) => { const d = (await t.get(ref)).data(); if (d.seenAt) return false; t.update(ref, { seenAt: FieldValue.serverTimestamp() }); return true; });
     if (first && !c.test) await telegram(`ההסכם עם ${c.brand} נפתח בפעם הראשונה.`);
@@ -164,10 +165,11 @@ async function countersign(b, req) {
 // logos, made by contract.cjs, in the private bucket). Only the names show there, never the text or the price.
 let page = { t: 0, html: '' };
 async function pageOf(req, res) {
-  const [, , id = '', file = ''] = req.path.split('/');
+  const [, , id = '', file = '', nth = ''] = req.path.split('/');
   const d = idOk(id) ? await db().collection('contracts').doc(id).get() : null, c = d && d.exists && !d.data().off ? d.data() : null;
   if (!c && await guard.limit(`contract:miss:${guard.ip(req)}`, 60, guard.HOUR)) return res.status(429).send('');
-  if (file) {
+  const pay = file === 'pay' && /^[1-3]$/.test(nth);   // /offer/<id>/pay/<n>: payment n alone, the same page with its own preview
+  if (file && !pay) {
     if (file !== 'share.jpg' || !c) return res.status(404).send('');
     const [b] = await bucket().file(`contracts/${id}/share.jpg`).download().catch(() => [null]);
     if (!b) return res.redirect(302, `${SITE}/contract/img/share.jpg`);
@@ -177,7 +179,7 @@ async function pageOf(req, res) {
   if (Date.now() - page.t > 60e3) { const r = await fetch(`${SITE}/contract/index.html`); if (!r.ok) throw new Error('page ' + r.status); page = { t: Date.now(), html: await r.text() }; }
   let html = page.html;
   if (c) {
-    const p = JSON.parse(c.docJson).preview || {}, e = guard.esc, set = (re, v) => { html = html.replace(re, (m, a, z) => a + e(v) + z); };
+    const p = pay ? { title: `דרישת תשלום ${nth} | ${c.brand} × שלומיוורס`, text: `${c.brand} × שלומיוורס` } : JSON.parse(c.docJson).preview || {}, e = guard.esc, set = (re, v) => { html = html.replace(re, (m, a, z) => a + e(v) + z); };
     set(/(<title>)[^<]*(<\/title>)/, p.title); set(/(<meta property="og:title" content=")[^"]*(")/, p.title);
     set(/(<meta name="description" content=")[^"]*(")/, p.text); set(/(<meta property="og:description" content=")[^"]*(")/, p.text);
     set(/(<meta property="og:image" content=")[^"]*(")/, `${SITE}/offer/${id}/share.jpg?v=${c.shareV || 1}`);

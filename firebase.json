@@ -123,6 +123,13 @@
         }
       },
       {
+        "source": "/offer/*/pay/*",
+        "function": {
+          "functionId": "verseContract",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/offer/*/share.jpg",
         "function": {
           "functionId": "verseContract",
