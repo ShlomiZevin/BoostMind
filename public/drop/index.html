@@ -79,6 +79,18 @@ a.btn-dl { text-decoration: none; }
 .it input { height: 38px; font-size: 15px; }
 .empty { color: var(--faint); font-size: 14px; padding: 10px 2px; }
 .key { display: none; } .key.on { display: block; }
+/* playing a file right here: what was just uploaded (from the phone itself) or what is in the project (from the Drop) */
+.it-th { cursor: pointer; }
+.it .play, .f-play { color: var(--text); }
+.f-play { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--edge-2); background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; flex: none; }
+.pl { position: fixed; inset: 0; z-index: 50; background: #000; display: none; flex-direction: column; }
+.pl.on { display: flex; }
+.pl-top { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
+.pl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
+.pl-x { width: 44px; height: 40px; border-radius: 8px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); font-size: 18px; cursor: pointer; }
+.pl-box { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
+.pl-box video, .pl-box img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.pl-wait { position: absolute; color: var(--dim); font-size: 14px; pointer-events: none; }
 /* the desktop: every project on the left, the picked one on the right */
 .side { display: none; }
 @media (min-width: 900px) {
@@ -139,6 +151,8 @@ a.btn-dl { text-decoration: none; }
     <button class="btn" id="rmdir" style="margin-top:14px;display:none">Delete this project</button>
   </section>
 </main>
+<div class="pl" id="pl"><div class="pl-top"><span class="pl-name" id="plName" dir="auto"></span><button class="pl-x" id="plX" title="Close">✕</button></div>
+  <div class="pl-box"><span class="pl-wait" id="plWait">Loading…</span><video id="plV" controls playsinline></video><img id="plI" alt=""></div></div>
 <script>
 const $ = (id) => document.getElementById(id);
 const store = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -204,7 +218,7 @@ function drawFiles() {
   $('filesBox').innerHTML = files.map((x) => `<div class="it" data-n="${esc(x.name)}">
       <img class="it-th" alt="" src="${thumbCache[`${cur}/${x.name}`] || ''}">
       <div class="it-n"><div class="it-name" dir="auto">${esc(x.name)}</div><div class="it-meta">${gb(x.size)} · ${when(x.updated)}${x.type ? ' · ' + esc(x.type) : ''}</div></div>
-      <button data-a="open" title="Open">⬇</button><button data-a="del" title="Delete">🗑</button></div>`).join('')
+      ${/^(video|audio|image)\//.test(x.type || '') || /\.(mov|mp4|m4v|m4a|mp3|wav|webm|jpe?g|png|heic)$/i.test(x.name) ? '<button data-a="play" class="play" title="Play">▶</button>' : ''}<button data-a="open" title="Open">⬇</button><button data-a="del" title="Delete">🗑</button></div>`).join('')
     || `<div class="empty">${cur ? 'Nothing here yet. Files stay in the Drop until you delete them - on the PC, Download here brings them to that computer.' : 'Make a project to start.'}</div>`;
   $('rmdir').style.display = f ? '' : 'none';
   for (const x of files.filter((y) => y.thumb && !thumbCache[`${cur}/${y.name}`])) {  // (the pictures kept in the Drop)
@@ -233,9 +247,44 @@ async function missingThumbs(f, files) {
   }
   drawingThumbs = false;
 }
+// the player: a file plays right on the page (his ask, 2026-12-03 - see what went up). A file just uploaded plays from
+// the phone itself (no download); one in the project plays from the Drop (it streams - it starts before it is all here)
+const isImg = (type, name) => /^image\//.test(type || '') || /\.(jpe?g|png|heic|webp|gif)$/i.test(name);
+function play(src, name, type, poster) {
+  const v = $('plV'), im = $('plI'), img = isImg(type, name);
+  $('plName').textContent = name;
+  $('plWait').style.display = '';
+  v.style.display = img ? 'none' : ''; im.style.display = img ? '' : 'none';
+  if (!src) { v.pause(); v.removeAttribute('src'); v.poster = poster || ''; }  // (the Drop's link is on its way)
+  else if (img) { im.onload = () => { $('plWait').style.display = 'none'; }; im.src = src; }
+  else {
+    v.poster = poster || '';
+    v.onloadeddata = v.onplaying = () => { $('plWait').style.display = 'none'; };
+    v.onerror = () => { $('plWait').textContent = 'This phone can\'t play it here - ⬇ opens it.'; };
+    v.src = src; v.play().catch(() => {});
+  }
+  $('plWait').textContent = 'Loading…';
+  $('pl').classList.add('on');
+}
+function closePlayer() {
+  const v = $('plV');
+  v.pause(); v.removeAttribute('src'); v.load(); $('plI').removeAttribute('src');
+  $('pl').classList.remove('on');
+}
+$('plX').onclick = closePlayer;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('pl').classList.contains('on')) closePlayer(); });
+async function playFromDrop(name) {
+  const x = curFolder()?.files.find((f) => f.name === name);
+  play('', name, x?.type, thumbCache[`${cur}/${name}`] || rowOf(name)?.querySelector('.it-th')?.src || '');
+  try { const u = await get(`${cur}/${name}`); if ($('plName').textContent === name && $('pl').classList.contains('on')) play(u, name, x?.type, $('plV').poster); }
+  catch (err) { $('plWait').textContent = err.message; }
+}
 $('filesBox').onclick = async (e) => {
+  const th = e.target.closest('.it-th');
+  if (th) { const n = th.closest('.it').dataset.n; if (rowOf(n)?.querySelector('.play')) playFromDrop(n); return; }
   const b = e.target.closest('button'); if (!b || !b.dataset.a) return;
   const row = b.closest('.it'), name = row.dataset.n;
+  if (b.dataset.a === 'play') return playFromDrop(name);
   if (b.dataset.a === 'open') {  // (a tab opened at the tap, filled once the link is there - the phone allows that)
     const w = window.open('', '_blank');
     try { const u = await get(`${cur}/${name}`); if (w) w.location = u; else location.href = u; } catch (err) { w?.close(); alert(err.message); }
@@ -425,8 +474,11 @@ let busy = false, wake = null;
 function row1(name, file) {
   const d = document.createElement('div');
   d.className = 'f';
-  d.innerHTML = `<div class="f-top"><span class="f-name" dir="auto">${esc(name)}</span><span class="f-st">waiting</span></div>
+  const media = /^(video|image)\//.test(file.type || '') || /\.(mov|mp4|m4v|jpe?g|png|heic)$/i.test(name);  // (a voice take has its own player)
+  d.innerHTML = `<div class="f-top"><span class="f-name" dir="auto">${esc(name)}</span><span class="f-st">waiting</span>${media ? '<button class="f-play" title="Play it">▶ Play</button>' : ''}</div>
     <div class="bar"><div></div></div><div class="f-line">${gb(file.size)}</div>`;
+  let url = '';
+  if (media) d.querySelector('.f-play').onclick = () => play(url ||= URL.createObjectURL(file), name, file.type);
   $('list').prepend(d);
   return d;
 }
