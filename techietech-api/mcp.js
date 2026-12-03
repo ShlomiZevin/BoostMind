@@ -24,6 +24,7 @@ const admin = require('firebase-admin');
 const { FieldValue } = require('firebase-admin/firestore');
 const content = require('./content');
 const craft = require('./scriptcraft');
+const customers = require('./customers');   // his customers: the brands he makes videos for, their briefs and agreements (2026-12-03)
 
 if (!admin.apps.length) admin.initializeApp();
 const BY = 'mcp (ChatGPT)';
@@ -180,9 +181,9 @@ const S = (props, req = []) => ({ type: 'object', properties: props, required: r
 const str = (d) => ({ type: 'string', description: d });
 const RO = { readOnlyHint: true, openWorldHint: false, destructiveHint: false };
 const TOOLS = [
-  { name: 'search', title: 'Search the Shlomiverse', description: 'Search characters, videos (titles, what happens, full transcripts), series, sites and games by words - Hebrew or English. Returns ids to pass to fetch.',
+  { name: 'search', title: 'Search the Shlomiverse', description: 'Search characters, videos (titles, what happens, full transcripts), series, sites, games and customers (brands) by words - Hebrew or English. Returns ids to pass to fetch.',
     inputSchema: S({ query: str('Words to search for, e.g. "חנה פרידמן", "מנגל", "Techy-Tech", "a wedding"') }, ['query']) },
-  { name: 'fetch', title: 'Read one item in full', description: 'Read one search result in full by its id: "character:<id>", "video:<id>", "series:<id>", "site:<id>", "game:<id>", or "about".',
+  { name: 'fetch', title: 'Read one item in full', description: 'Read one search result in full by its id: "character:<id>", "video:<id>", "series:<id>", "site:<id>", "game:<id>", "customer:<id>", or "about".',
     inputSchema: S({ id: str('An id from search, e.g. "character:hani" or "video:haredit-1"') }, ['id']) },
   { name: 'about', title: 'About the Shlomiverse', description: 'What the Shlomiverse is, its series and how to use these tools. Start here.', inputSchema: S({}) },
   { name: 'get_writing_guide', title: 'How we write scripts', description: 'The Shlomiverse\'s script-writing guide: how we craft a script (realism and day-to-day nuance, each character\'s parody and catchphrases, copying the mechanics of scripts that worked, the format) plus the lessons learned in earlier writing sessions. Read it before writing any script, and follow it.', inputSchema: S({}) },
@@ -198,6 +199,9 @@ const TOOLS = [
   { name: 'sites_and_games', title: 'Sites and games', description: 'The characters\' own sites (shops, companies, services) and their games.', inputSchema: S({}) },
   { name: 'get_personal_requests', title: 'Personal video requests', description: 'The requests for a personal video (a greeting from a resident - birthday, anniversary...) exactly as they arrived to the verse: for whom, the occasion and its date, which resident they asked for, and everything they wrote. Open ones by default, oldest event first. To discuss with Shlomi how to make each greeting.',
     inputSchema: S({ all: { type: 'boolean', description: 'Also the ones already handled (done)' } }) },
+  { name: 'list_customers', title: 'Customers (brands)', description: 'The brands Shlomi makes sponsored videos for (his customers): id, name, the status of the agreement and how many briefs. Then get_customer for the brief and the agreement.', inputSchema: S({}) },
+  { name: 'get_customer', title: 'A customer: brief + agreement', description: 'A customer (brand) in full: the brief they sent (what to promote, what they never want said, the audience, which fields to show or never show), the signed agreement (scope, number of videos, process, schedule, payments, their contacts) and their scripts. Read it in full before writing any script for that brand, and follow it.',
+    inputSchema: S({ customer: str('Customer id or name, as list_customers shows it') }, ['customer']) },
 ].map((t) => ({ ...t, annotations: RO }));
 // the writes (his ask, 2026-11-17) - only when Shlomi asks for them; show him exactly what will change first
 const W = { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: false };
@@ -571,13 +575,18 @@ async function run(b, name, a = {}, key = '') {
     }
     case 'get_video': return videoText(b, b.vById[a.id] || b.videos.find((v) => v.id.toLowerCase() === String(a.id || '').toLowerCase()) || fail(`No video "${a.id}" - try search`));
     case 'get_personal_requests': return personalRequests(!!a.all);
+    case 'list_customers': return customers.listText(await customers.list());
+    case 'get_customer': { const c = await customers.get(a.customer) || fail(`No customer "${a.customer}" - see list_customers`); return customers.text(c); }
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
     case 'undo_greeting_voice': return greetVoice(b, a, 'undo');
     case 'sites_and_games':
       return `## Sites\n${(b.sites || []).map((s) => `- ${s.title} | ${pub(s.url)} | ${s.about || ''} | whose: ${(s.whose || []).join(', ')}`).join('\n')}\n\n## Games\n${(b.games || []).map((g) => `- ${g.title} | ${pub(g.url)} | ${g.tagline || ''} | with: ${(g.chars || []).map((id) => nameOf(b, id)).join(', ')}`).join('\n')}`;
     case 'search': {
-      const results = search(b, a.query || '').map((h) => ({ id: `${h.kind}:${h.id}`, title: `${h.title} (${h.kind})`, url: h.url, text: h.snip }));
+      const q = String(a.query || '').trim().toLowerCase();
+      const cs = q ? (await customers.list().catch(() => [])).filter((c) => [c.id, c.name].some((x) => String(x).toLowerCase().includes(q) || q.includes(String(x).toLowerCase())))
+        .map((c) => ({ id: `customer:${c.id}`, title: `${c.name} (customer)`, url: `${SITE}/customers/${c.id}`, text: `A brand Shlomi makes videos for - the brief and the agreement. ${c.statusText}` })) : [];
+      const results = [...cs, ...search(b, a.query || '').map((h) => ({ id: `${h.kind}:${h.id}`, title: `${h.title} (${h.kind})`, url: h.url, text: h.snip }))];
       return { json: { results } };
     }
     case 'fetch': {
@@ -589,6 +598,7 @@ async function run(b, name, a = {}, key = '') {
       if (kind === 'video') { const v = b.vById[key] || fail(`No ${id}`); return item(v.title, videoText(b, v), `${SITE}/v/${v.id}`); }
       if (kind === 'series') { const w = findWorld(b, key) || fail(`No ${id}`); return item(w.title, worldText(b, w), `${SITE}/s/${w.id}`); }
       if (kind === 'site') { const s = (b.sites || []).find((x) => x.id === key) || fail(`No ${id}`); return item(s.title, `${s.title}\n${pub(s.url)}\n${s.about || ''}\nWhose: ${(s.whose || []).map((x) => nameOf(b, x)).join(', ')}`, pub(s.url)); }
+      if (kind === 'customer') { const c = await customers.get(key) || fail(`No ${id}`); return item(c.name, customers.text(c), `${SITE}/customers/${c.id}`); }
       if (kind === 'game') { const g = (b.games || []).find((x) => x.id === key) || fail(`No ${id}`); return item(g.title, `${g.title}\n${pub(g.url)}\n${g.tagline || ''}\nWith: ${(g.chars || []).map((x) => nameOf(b, x)).join(', ')}`, pub(g.url)); }
       return fail(`Unknown id "${id}" - ids look like character:hani or video:haredit-1`);
     }
@@ -598,7 +608,7 @@ async function run(b, name, a = {}, key = '') {
 
 // ---- MCP over HTTP (stateless JSON-RPC) ----
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const INSTRUCTIONS = 'The Shlomiverse - Shlomi Zevin\'s Hebrew comedy universe. Before writing a script, read get_writing_guide (how we write scripts here - follow it), then each character\'s sheet with get_character (who they are, how they talk, what is funny, catchphrases, their life) and the transcripts of their videos with get_video. Content is in Hebrew. Writes only when Shlomi asks: what was learned about a character -> update_character_sheet; about how we write -> update_writing_guide; a new character -> read get_new_character_guide, then create_character and set_character_picture. Personal videos (greetings people asked for): get_personal_requests, and how each resident blesses in get_greeting_voice - a separate layer for personal videos only, NOT part of the character design: it never goes to the chat and NEVER goes into a character sheet - write it only with update_greeting_voice (when Shlomi asks), never with update_character_sheet.';
+const INSTRUCTIONS = 'The Shlomiverse - Shlomi Zevin\'s Hebrew comedy universe. Before writing a script, read get_writing_guide (how we write scripts here - follow it), then each character\'s sheet with get_character (who they are, how they talk, what is funny, catchphrases, their life) and the transcripts of their videos with get_video. Content is in Hebrew. Writes only when Shlomi asks: what was learned about a character -> update_character_sheet; about how we write -> update_writing_guide; a new character -> read get_new_character_guide, then create_character and set_character_picture. Personal videos (greetings people asked for): get_personal_requests, and how each resident blesses in get_greeting_voice - a separate layer for personal videos only, NOT part of the character design: it never goes to the chat and NEVER goes into a character sheet - write it only with update_greeting_voice (when Shlomi asks), never with update_character_sheet. Sponsored videos for a brand (his customers): list_customers, then get_customer - their brief (what to promote, what they never want said) and the signed agreement; read it in full before writing a script for that brand.';
 async function answer(msg, key = '') {
   const { id, method, params = {} } = msg || {};
   const ok = (result) => ({ jsonrpc: '2.0', id, result });

@@ -17,6 +17,7 @@ const { FieldValue, Timestamp } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const guard = require('./guard');
 const mailer = require('./mailer');
+const customers = require('./customers');
 
 if (!admin.apps.length) admin.initializeApp();
 const db = () => admin.firestore();
@@ -235,7 +236,17 @@ async function bank(b, req) {
   return d ? { bank: d.bank, branch: d.branch, account: d.account, name: d.name } : {};
 }
 
-const OPS = { get, sign, countersign, bank, auto };
+// his customers' pages (shlomiverse.com/customers/ - customers.js): his account only
+async function him(req) {
+  const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
+  const u = m ? await admin.auth().verifyIdToken(m[1]).catch(() => null) : null;
+  if (!process.env.CONTRACT_DRY && (!u || u.uid !== HIM)) throw new Stop('not_him', 403);
+}
+const customerOps = {
+  customers: async (b, req) => { await him(req); return { customers: await customers.list() }; },
+  customer: async (b, req) => { await him(req); const c = await customers.get(b.id); if (!c) throw new Stop('missing', 404); delete c.docs; return c; },
+};
+const OPS = { get, sign, countersign, bank, auto, ...customerOps };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'GET' && /^\/(offer|contract)\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }

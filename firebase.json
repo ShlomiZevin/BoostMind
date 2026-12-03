@@ -338,6 +338,10 @@
         "destination": "/storyboard/index.html"
       },
       {
+        "source": "/customers/**",
+        "destination": "/customers/index.html"
+      },
+      {
         "source": "/script/**",
         "destination": "/storyboard/index.html"
       },
