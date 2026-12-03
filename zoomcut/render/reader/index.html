@@ -43,9 +43,7 @@ select option { background: var(--panel); color: var(--text); }
 #cdlg input { flex: 1; }
 #cdlg .cl-link { direction: ltr; font-family: ui-monospace, monospace; font-size: 13px; padding: 8px 10px; border: 1px solid var(--edge-2); border-radius: 6px; background: var(--panel-2); user-select: all; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cdlg .cl-st { color: var(--dim); font-size: 13px; }
-#cdlg .cl-chg { margin: 6px 0 10px; padding: 8px 10px; border-radius: 6px; background: rgba(233,115,22,.12); color: #E97316; font-size: 13px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-#cdlg .cl-chg[hidden], #cdlg .cl-row[hidden] { display: none; }
-#cdlg .cl-chg .btn { white-space: nowrap; }
+#cdlg .cl-row[hidden] { display: none; }
 #cdlg .cl-list { max-height: 46vh; overflow: auto; direction: rtl; display: grid; gap: 8px; margin-top: 8px; }
 #cdlg .cl-c { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); font-size: 14px; }
 #cdlg .cl-c q { display: block; color: var(--faint); font-size: 12px; margin-top: 3px; quotes: none; }
@@ -263,7 +261,7 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
   <select id="ep" title="Project" data-picker="project" data-label="Project"></select>
   <button class="btn" id="paste" title="Paste a script">Paste</button>
   <button class="btn" id="copy" title="Copy the whole script (names and lines, as written)">Copy</button>
-  <button class="btn" id="client" title="Customer link: this script as a page on shlomiverse.com for the customer - they read it, comment on any line and approve; their comments show here under the lines">Customer link</button>
+  <button class="btn" id="client" title="Customer: give this script a customer - from then on it is ONE script with two views: here, and its page on shlomiverse.com (yours to edit, the customer's to comment and approve). Edits on either side reach the other by themselves.">Customer</button>
   <button class="btn" id="print" title="Print the script: the whole script, or each character on its own pages in its colour (big, to hang up while filming)">Print</button>
   <button class="btn ed" id="edit" title="Edit the script: type in any line, drag lines to another place, add or delete lines (E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</button>
   <div class="grow"></div>
@@ -300,14 +298,13 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
 <div class="toast" id="toast"></div>
 
 <dialog id="cdlg">
-  <div style="font-weight:700;margin-bottom:4px">Customer link</div>
+  <div style="font-weight:700;margin-bottom:4px" id="clTitle">Customer</div>
   <div class="cl-st" id="clSt"></div>
-  <div class="cl-row" id="clNew"><input id="clBrand" placeholder="Customer name - e.g. the brand (shown on their page)" dir="auto"></div>
+  <div class="cl-row" id="clNew"><input id="clBrand" list="clBrands" placeholder="Customer name - e.g. the brand" dir="auto"><datalist id="clBrands"></datalist></div>
   <div class="cl-row" id="clHave" hidden><span class="cl-link" id="clLink"></span><button class="btn on" id="clCopy">Copy link</button><a class="btn" id="clOpen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Open</a></div>
-  <div class="cl-chg" id="clChg" hidden>You changed the script after making the link - the customer still sees the old text. <button class="btn" id="clUpd">Update their page</button></div>
   <div class="cl-list" id="clList"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
-    <button class="btn" id="clX">Close</button><button class="btn on" id="clSend">Make the link</button>
+    <button class="btn" id="clX">Close</button><button class="btn on" id="clSend">Link to this customer</button>
   </div>
 </dialog>
 <dialog id="dlg">
@@ -367,12 +364,14 @@ async function loadReview() {
     const j = await (await fetch('/api/client-review?src=' + encodeURIComponent(key))).json();
     if (key !== src || j.error) return;
     const was = JSON.stringify(review); review = j.review || null; showClient();
+    // ONE script: an edit made on the web (his view) arrives here by itself - never under his hands (editing / saving)
+    if (j.text != null && norm(j.text) !== norm(raw) && !editing && !saving && !failed) { load(j.text, src); toast('Updated from the web'); return; }
     if (JSON.stringify(review) !== was) render();  // (only when something changed - never moves the page under him for nothing)
   } catch {}
 }
 function showClient() {
   const n = review ? review.comments.filter((c) => c.round === review.round && !c.resolved).length : 0;
-  $('client').innerHTML = review ? `Customer link${review.status === 'approved' ? ' ✓' : n ? `<b>${n}</b>` : ''}` : 'Customer link';
+  $('client').innerHTML = review ? `${esc(review.brand || 'Customer')}${review.status === 'approved' ? ' ✓' : n ? `<b>${n}</b>` : ''}` : 'Customer';
   $('client').classList.toggle('on', !!review);
 }
 const commentsOn = (l) => (review ? review.comments.filter((c) => c.round === review.round && !c.resolved && norm(c.quote) === norm(l.text).slice(0, 300)) : []);
@@ -908,7 +907,8 @@ function focusLine(i) {
   focusEnd(t);
 }
 async function fetchScript(key) {
-  const u = key.startsWith('script:') ? `/api/scripts/${encodeURIComponent(key.slice(7))}` : key && !key.startsWith('pasted:') ? `/api/ep/${key}/script` : null;
+  const u = key.startsWith('script:') ? `/api/scripts/${encodeURIComponent(key.slice(7))}` : key.startsWith('customer:') ? `/api/customer-script/${encodeURIComponent(key.slice(9))}`
+    : key && !key.startsWith('pasted:') ? `/api/ep/${key}/script` : null;
   if (!u) return null;
   try { const r = await fetch(u, { cache: 'no-store' }); return r.ok ? await r.text() : null; } catch { return null; }
 }
@@ -1158,43 +1158,39 @@ function status() {
 }
 addEventListener('beforeunload', (e) => { if (saving || failed) { e.preventDefault(); e.returnValue = ''; } });
 function clientDlg() {
-  const r = review, fmt = (t) => (t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-  const local = !src || src.startsWith('pasted:');
-  $('clNew').hidden = !!r || local; $('clHave').hidden = !r;
+  const r = review, local = !src || src.startsWith('pasted:');
+  $('clNew').hidden = !!r || local; $('clHave').hidden = !r; $('clSend').hidden = !!r || local;
+  $('clTitle').textContent = r ? `Customer: ${r.brand || '-'}` : 'Customer';
   if (r) { $('clLink').textContent = r.link; $('clOpen').href = r.link; }
-  $('clChg').hidden = !r || norm(r.text) === norm(raw);
-  $('clSt').textContent = local ? 'Save the script first (Paste → give it a name), then make its link.'
-    : !r ? 'A page on shlomiverse.com with this script: send the link to the customer - they read it, comment on any line and approve. Their comments come back here under the lines (and to your Telegram).'
-    : `${r.brand ? `For ${r.brand} · ` : ''}${r.status === 'approved' ? `APPROVED by ${r.approvedBy.join(', ')}` : 'waiting for them'}${r.people.length ? ` · opened by ${r.people.join(', ')}` : ''} · updated ${fmt(r.sentAt)}`;
-  const list = r ? r.comments.slice().reverse() : [];
-  $('clList').innerHTML = list.map((c) => `<div class="cl-c"><b>${esc(c.author)}</b>${c.round !== r.round ? ' · on the old text' : ''}${c.resolved ? ' · handled' : ''}<div>${esc(c.text)}</div><q>${esc(c.quote)}</q></div>`).join('');
-  $('clSend').hidden = !!r || local;
-  $('clSend').disabled = false; $('clSend').textContent = 'Make the link';
+  $('clSt').textContent = local ? 'Save the script first (Paste → give it a name), then give it its customer.'
+    : !r ? 'From now on this script is one script with two views: here, and its page on shlomiverse.com - yours to edit (shlomiverse.com/script/ = all your customers and their scripts), the customer\'s to comment and approve. Edits on either side reach the other by themselves.'
+    : `The same script as its page on the web - edits here reach it by themselves, and back. ${r.status === 'approved' ? `APPROVED by ${r.approvedBy.join(', ')}.` : 'Waiting for the customer.'}${r.people.length ? ` Opened by ${r.people.join(', ')}.` : ''}`;
+  const list = r ? r.comments.filter((c) => c.round === r.round).reverse() : [];
+  $('clList').innerHTML = list.map((c) => `<div class="cl-c"><b>${esc(c.author)}</b>${c.resolved ? ' · handled' : ''}<div>${esc(c.text)}</div><q>${esc(c.quote)}</q></div>`).join('');
+  $('clSend').disabled = false; $('clSend').textContent = 'Link to this customer';
   $('cdlg').showModal();
-  if (!r && !local) $('clBrand').focus();
+  if (!r && !local) {
+    $('clBrand').focus();
+    fetch('/api/customers').then((x) => x.json()).then((names) => { $('clBrands').innerHTML = names.map((n) => `<option value="${escA(n)}">`).join(''); }).catch(() => {});
+  }
 }
 $('client').onclick = async () => { await loadReview(); clientDlg(); };
 $('clX').onclick = () => $('cdlg').close();
 $('clCopy').onclick = async () => { try { await navigator.clipboard.writeText(review.link); $('clCopy').textContent = '✓ Copied'; setTimeout(() => ($('clCopy').textContent = 'Copy link'), 1500); } catch {} };
-async function sendClient(btn, label) {
-  btn.disabled = true; btn.textContent = 'Working…';
+$('clSend').onclick = async () => {
+  const brand = $('clBrand').value.trim();
+  if (!brand) { $('clBrand').focus(); $('clSt').textContent = 'Write the customer\'s name first.'; return; }
+  $('clSend').disabled = true; $('clSend').textContent = 'Linking…';
   try {
-    const j = await (await fetch('/api/client-review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, brand: $('clBrand').value.trim() || undefined }) })).json();
+    const j = await (await fetch('/api/client-review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, brand }) })).json();
     if (j.error) throw new Error(j.error);
+    if (j.src && j.src !== src) { store.set('reader-src', j.src); src = j.src; if (!known.includes(j.src)) known.push(j.src); }
     await loadReview(); clientDlg();
-    try { await navigator.clipboard.writeText(j.link); toast('The link is copied - send it to the customer'); } catch { toast('Done'); }
-  } catch (e) { $('clSt').textContent = 'Did not work: ' + e.message; btn.disabled = false; btn.textContent = label; }
-}
-$('clSend').onclick = () => {
-  if (!$('clBrand').value.trim()) { $('clBrand').focus(); $('clSt').textContent = 'Write the customer\'s name first (it shows on their page).'; return; }
-  sendClient($('clSend'), 'Make the link');
+    try { await navigator.clipboard.writeText(j.link); toast('Linked - the customer\'s link is copied'); } catch { toast('Linked'); }
+  } catch (e) { $('clSt').textContent = 'Did not work: ' + e.message; $('clSend').disabled = false; $('clSend').textContent = 'Link to this customer'; }
 };
 $('clBrand').onkeydown = (e) => { if (e.key === 'Enter') $('clSend').click(); };
-$('clUpd').onclick = () => {
-  if (review.status === 'approved' && !confirm('They already approved the old text. Update their page and ask them to approve again?')) return;
-  sendClient($('clUpd'), 'Update their page');
-};
-setInterval(() => { if (document.visibilityState === 'visible' && review && !editing) loadReview(); }, 60000);
+setInterval(() => { if (document.visibilityState === 'visible' && review && !editing) loadReview(); }, 8000);  // (a customer script: the web's edits arrive within seconds)
 function toast(msg) {
   const t = $('toast');
   t.innerHTML = `<span>${esc(msg)}</span>` + (undos.length ? '<button class="btn" id="toastU">Undo</button>' : '');
@@ -1211,6 +1207,8 @@ async function writeScript(next) {
   try {
     if (src.startsWith('script:'))
       return (await fetch(`/api/scripts/${encodeURIComponent(src.slice(7))}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next }) })).ok;
+    if (src.startsWith('customer:'))
+      return (await fetch(`/api/customer-script/${encodeURIComponent(src.slice(9))}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next }) })).ok;
     if (src.startsWith('pasted:')) {
       const key = 'pasted:' + hash(next);  // the pasted script's state (character, place, pace) moves with it
       store.set('reader-' + key, store.get('reader-' + src) || '{}');
@@ -1227,7 +1225,8 @@ let known = [];
 async function fillPicker() {  // episodes (their script.txt) and saved scripts (prompter texts, pasted dialogues)
   const eps = await fetch('/api/episodes').then((r) => r.json()).catch(() => []);
   const scripts = await fetch('/api/scripts').then((r) => r.json()).catch(() => []);
-  known = [...eps.filter((e) => !e.id.endsWith('-test')).map((e) => e.id), ...scripts.map((x) => 'script:' + x.id)];
+  const custs = await fetch('/api/customer-scripts').then((r) => r.json()).catch(() => []);
+  known = [...eps.filter((e) => !e.id.endsWith('-test')).map((e) => e.id), ...scripts.map((x) => 'script:' + x.id), ...custs.map((x) => 'customer:' + x)];
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const day = (ms) => (ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
   $('ep').innerHTML = '<option value="">—</option>' +   // the same projects as the video editor (studio/bar.js): one project, every tool
@@ -1238,6 +1237,7 @@ async function fillPicker() {  // episodes (their script.txt) and saved scripts 
   const last = store.get('reader-src');
   if (last === 'pasted') { const t = store.get('reader-pasted') || ''; load(t, 'pasted:' + hash(t)); }
   else if (tabEp() && known.includes(tabEp())) { $('ep').value = tabEp(); $('ep').onchange(); }  // this tab's project
+  else if (last && last.startsWith('customer:') && known.includes(last)) load((await fetchScript(last)) || '', last);  // (a saved script that has a customer)
   else if (last && known.includes(last)) { $('ep').value = last; $('ep').onchange(); }
 })();
 // the right arrow goes back in a right-to-left script, the left arrow goes forward (like turning pages)

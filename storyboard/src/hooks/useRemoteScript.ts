@@ -2,12 +2,23 @@
 // (techietech-api/scriptreview.js, fed by Shlomiverse Studio) and never from the open `storyboards` collection.
 // All of useStoryboard's logic is reused (comments, approvals); only loading and saving go to /script-api.
 // The server takes only what is this reviewer's: their new comments, deleting their own, their name in approvals.
+// ONE script, two views (2026-12-03): on HIS browser (the Backstage owner key) the same page is the script's editor - every
+// change saves by itself (op save, a new rev) and reaches the Studio's Reader; edits made in the Studio show up here.
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useStoryboard } from './useStoryboard';
 import { StoryboardConfig, Comment } from '../types';
 
 const API = '/script-api';
-export interface ScriptMeta { round: number; rounds: number; status: string; approvedAt: number | null; approvedBy: string[]; brand: string; logo: string; sentAt: number | null; error?: string }
+export interface ScriptMeta { rev?: number; round: number; rounds: number; status: string; approvedAt: number | null; approvedBy: string[]; brand: string; logo: string; sentAt: number | null; error?: string }
+
+// his owner key - the one Backstage keeps on this site (or #k=<key> once)
+export function ownerKey(): string | null {
+  try {
+    const m = /[#&]k=([^&]+)/.exec(location.hash);
+    if (m) { localStorage.setItem('owner-key', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }
+    return localStorage.getItem('owner-key');
+  } catch { return null; }
+}
 
 const KEYS = 'sb-script-keys';
 const keysGet = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(KEYS) || '{}'); } catch { return {}; } };
@@ -24,10 +35,13 @@ export function useRemoteScript(id: string) {
   const sbRef = useRef(sb);
   sbRef.current = sb;
 
+  const revRef = useRef(0);
+  const [owner] = useState(() => !!ownerKey());
   const apply = useCallback((r: any) => {
-    const { comments, round, rounds, status, approvedAt, approvedBy, brand, logo, sentAt, ...board } = r;
+    const { comments, round, rounds, rev, updatedAt, status, approvedAt, approvedBy, brand, logo, sentAt, ...board } = r;
     sbRef.current.replaceAll(board as StoryboardConfig, comments as Comment[]);
-    setMeta({ round, rounds, status, approvedAt, approvedBy: approvedBy || [], brand, logo, sentAt });
+    revRef.current = rev || 1;
+    setMeta({ rev, round, rounds, status, approvedAt, approvedBy: approvedBy || [], brand, logo, sentAt });
   }, []);
 
   const fetchIt = useCallback(async () => {
@@ -36,14 +50,14 @@ export function useRemoteScript(id: string) {
       const r = await fetch(`${API}?id=${encodeURIComponent(id)}`, { cache: 'no-store' });
       if (!r.ok) { setMeta((m) => ({ ...m, error: r.status === 404 ? 'missing' : 'error' })); return; }
       const j = await r.json();
-      if (!busy.current && !sbRef.current.dirty) apply(j);
+      if (!busy.current && !sbRef.current.dirty && (j.rev !== revRef.current || !owner)) apply(j);
     } catch { /* offline - try again on the next tick */ }
     finally { setLoaded(true); }
-  }, [id, apply]);
+  }, [id, apply, owner]);
 
   useEffect(() => {
     fetchIt();
-    const t = setInterval(() => { if (document.visibilityState === 'visible') fetchIt(); }, 20000);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') fetchIt(); }, owner ? 8000 : 20000);
     const v = () => { if (document.visibilityState === 'visible') fetchIt(); };
     document.addEventListener('visibilitychange', v);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', v); };
@@ -68,5 +82,23 @@ export function useRemoteScript(id: string) {
     busy.current = false; setSaving(false);
   }, [id, apply, fetchIt]);
 
-  return { ...sb, loaded, saving, meta, saveAs };
+  // his edit (the owner key): the whole board goes up; the server writes the Studio's text from it. Someone saved first
+  // (the Studio) = the newer script is loaded, his last change is not lost silently - he is told.
+  const saveBoard = useCallback(async () => {
+    const key = ownerKey();
+    if (!key || busy.current || !sbRef.current.dirty) return;
+    busy.current = true; setSaving(true);
+    const { data } = sbRef.current.current();
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Key ${key}` },
+        body: JSON.stringify({ op: 'save', id, from: 'web', baseRev: revRef.current, title: data.title, approvers: data.approvers || [], board: { speakers: data.speakers, scenes: data.scenes, columns: data.columns } }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { revRef.current = j.rev; sbRef.current.markClean(); }
+      else if (j.error === 'changed') { sbRef.current.markClean(); busy.current = false; await fetchIt(); alert('התסריט השתנה בסטודיו בזמן שערכת - מוצגת הגרסה החדשה. השינוי האחרון שלך לא נשמר.'); }
+      else alert('לא נשמר - נסו שוב.');
+    } catch { /* offline - the next change tries again */ }
+    busy.current = false; setSaving(false);
+  }, [id, fetchIt]);
+
+  return { ...sb, loaded, saving, meta, saveAs, saveBoard, owner };
 }

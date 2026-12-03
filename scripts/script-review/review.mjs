@@ -7,7 +7,9 @@
 //   node scripts/script-review/review.mjs get <review id | script:id | project> [--out c.md]   (every comment + the line it's on)
 //   node scripts/script-review/review.mjs list
 //   node scripts/script-review/review.mjs set <review id> [--approvers "a,b"] [--off] [--on] [--reopen]
-// Sending the same script again = its next round (the client sees the new text; approvals start over). Hebrew through files.
+// ONE script, two views (2026-12-03): once a script has a customer (the Reader's "Customer" button), the record on the server IS
+// the script - the Studio keeps a copy in zoomcut/scripts/customers/<id>.txt (git-ignored) that render/server.mjs syncs both ways
+// by itself (saveText up, the record's text down). shlomiverse.com/script/ = his customers and their scripts; Hebrew through files.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -88,6 +90,13 @@ export async function send(key, o = {}) {
   const slug = o.slug || (key.startsWith('script:') ? key.slice(7) : path.basename(key, '.txt')).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30);
   return call({ op: 'send', id: had ? had.id : undefined, slug, scriptKey: key, text, board, title: o.title || title, subtitle: o.subtitle, description: o.description,
     brand: o.brand, logo: o.logo, approvers: o.approvers, test: !!o.test });
+}
+
+// the Studio's edit of a customer script: the text (+ its board) becomes the record's next rev - the web view follows
+export async function saveText(id, text) {
+  const { title, board } = boardOf(text);
+  if (!board.scenes.length) return { same: true };
+  return call({ op: 'save', id, text, board, title: title || undefined, from: 'studio' });
 }
 
 // the comments as a page to read: by round, each with the line it was written on

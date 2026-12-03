@@ -279,13 +279,16 @@ One format, one composition, one editor, one export. The format and the API: `la
 - **A click on a line while the Reader plays (or counts down) stops it AND goes to that line** - ready to play from
   there (2026-10-28, his ask).
   Paste → "Create a new project for it" makes a project + its Drop folder from a script.
-- **A brand's script for approval (2026-12-03) - the Reader's Customer link button:** a script in the Reader (a saved script or a
-  project's) goes to the brand as `https://shlomiverse.com/script/<slug>-<6 chars>`: the same text, parsed by parse.js into his
-  Storyboard (scenes = "(N – ...)" directions). They comment per line and approve; their comments show in orange under the
-  matching lines here; he gets a Telegram message. The button: first time = the customer's name -> Make the link (copied); after that = the
-  same link to copy; when the script changed since, "Update their page" (same link, the new text, approvals start over). A session:
-  `node scripts/script-review/review.mjs send script:<id> --brand <name>` (prints the link) · `get <id> --out c.md` · `list` ·
-  `set <id> --off`. Server: `techietech-api/scriptreview.js` (Firestore `scriptReviews`, private). Never a client's name in git.
+- **A customer's script - ONE script, two views (2026-12-03, his rule "the same thing, just different views"):** the Reader's
+  **Customer** button gives a script (a project's, or a saved one) its customer once. From then on the record on the server IS the
+  script: his web view `https://shlomiverse.com/script/` (customers as folders -> a script opens in edit mode, his browser only,
+  the Backstage key) and the customer's link `shlomiverse.com/script/<id>` (same page, comment + approve) read it; the Studio keeps
+  a synced copy in `zoomcut/scripts/customers/<id>.txt` (git-ignored - never a customer script in the public repo) and the project
+  points at it (`"script": "customers/<id>"`). render/server.mjs syncs both ways by itself (an edit here goes up in ~1 s, the web's
+  edits come down within 15 s, an open Reader reloads). Nothing to send or update; an edit after an approval opens it again. The
+  customer's comments show under the lines here + Telegram. A session writing a customer's script: write it into the project as
+  usual, then press Customer (or POST /api/client-review {src, brand}); never `review.mjs send` on a linked one. Comments:
+  `node scripts/script-review/review.mjs get <id> --out c.md`.
 - **The Reader (his teleprompter while recording):** a pace (wpm) for the script and one per character (the box beside
   each name). **⏱ beside a character** = measure his pace: it picks a fair line of his (closest to ~18 words), Start when
   he starts saying it, Stop when he finishes → "<name>: N wpm" → **Save / Measure again / Cancel** (Save = that

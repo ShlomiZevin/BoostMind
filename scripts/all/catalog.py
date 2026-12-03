@@ -43,6 +43,7 @@ FOLDER = {
 PROPOSAL = re.compile(r'שלומי זוין|נועם זוין|Shlomi Zovin|Shlomi Zevin|CTO as a Service|הצעה|הצעת')
 
 EXTRA = [
+    ('tools', 'תסריטים ללקוחות - לקוח = תיקייה, תסריט = אותו תסריט שבסטודיו (עריכה כאן, תגובות ואישור אצל הלקוח)', SITE + '/script/', 'כלי'),
     # the Shlomiverse and his socials
     ('verse', 'הארכיון · כל האינסטגרם, לסמן מה להביא', 'https://shlomiverse.com/archive', ''),
     ('verse', 'TikTok', 'https://www.tiktok.com/@shlomizevin', 'רשת'),

@@ -133,3 +133,5 @@ scripts/naomi-games/*/shots/
 
 # agent worktrees (Claude Code)
 .claude/worktrees/
+# customer scripts (2026-12-03): the record on the server is the script; this is the Studio's synced copy - never in the public repo
+zoomcut/scripts/customers/

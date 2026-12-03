@@ -12,12 +12,13 @@ import { ScriptPrint } from './components/ScriptPrint';
 import { TimingBar } from './components/TimingSettings';
 import { Dashboard } from './components/Dashboard';
 import { Prompter } from './components/Prompter';
+import { ScriptHome } from './components/ScriptHome';
 import './app.css';
 
 function StoryboardContent() {
-  const { data, loaded, script } = useCtx();
-  const closed = !!script && script.status !== 'open';
-  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); }, [closed, script]);
+  const { data, loaded, script, owner, mode } = useCtx();
+  const closed = !!script && script.status !== 'open' && !(owner && mode === 'edit');
+  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); document.body.classList.toggle('sb-edit', !!script && mode === 'edit'); }, [closed, script, mode]);
   useEffect(() => { if (script && data.title) document.title = `${data.title} · שלומיוורס`; }, [script, data.title]);
   const [prompterOpen, setPrompterOpen] = useState(false);
   const [scriptPrintMode, setScriptPrintMode] = useState<'all' | 'by-speaker'>('all');
@@ -74,6 +75,7 @@ export default function App() {
   }
 
   function goHome() {
+    if (SCRIPT) { window.location.href = '/script/'; return; }
     window.history.pushState({}, '', window.location.pathname);
     setBoardId(null);
   }
@@ -88,6 +90,7 @@ export default function App() {
   // Review mode without id → redirect to default board
   const params = new URLSearchParams(window.location.search);
   const isReview = params.get('review') === 'true';
+  if (/^\/script\/?$/.test(window.location.pathname)) return <ScriptHome />;
   if (window.location.pathname.startsWith('/script') && !SCRIPT) {
     return <div className="loading script-missing"><img src="/verse/logo-160.png" alt="שלומיוורס" /><b>הקישור הזה לא פעיל</b></div>;
   }

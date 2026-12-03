@@ -342,6 +342,10 @@
         "destination": "/storyboard/index.html"
       },
       {
+        "source": "/script",
+        "destination": "/storyboard/index.html"
+      },
+      {
         "source": "/wholos-app/**",
         "destination": "/wholos-app/index.html"
       },

@@ -54,6 +54,8 @@ interface StoryboardContextValue {
   selectAll: () => void;
   // a client's script (shlomiverse.com/script/<id>): its round and status; null = a regular board
   script: ScriptMeta | null;
+  owner: boolean;  // his browser on a client's script: edit mode, autosave, "the customer's view" toggle
+  setMode: (m: ViewMode) => void;
 }
 
 const Ctx = createContext<StoryboardContextValue | null>(null);
@@ -71,7 +73,8 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
   const r = remote ? useRemoteScript(storyboardId.slice(7)) : null;
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const sb = r || useStoryboard(storyboardId);
-  const [mode, setMode] = useState<ViewMode>(remote ? 'review' : 'edit');
+  const owner = !!(r && r.owner);
+  const [mode, setMode] = useState<ViewMode>(remote && !owner ? 'review' : 'edit');
   const [reviewerName, setReviewerNameState] = useState(() => localStorage.getItem('sb-reviewer-name') || '');
 
   function setReviewerName(name: string) {
@@ -116,12 +119,19 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
   const data = r && !(sb.data.approvers || []).length && reviewerName ? { ...sb.data, approvers: [reviewerName] } : sb.data;
 
   // a client's script saves as the reviewer (the server keeps only what is theirs)
-  const save = r ? () => r.saveAs(reviewerName) : sb.save;
+  const save = r ? (owner && mode === 'edit' ? r.saveBoard : () => r.saveAs(reviewerName)) : sb.save;
+
+  // his edits save by themselves (a second after he stops)
+  useEffect(() => {
+    if (!r || !owner || mode !== 'edit' || !sb.dirty) return;
+    const t = setTimeout(() => r.saveBoard(), 1200);
+    return () => clearTimeout(t);
+  }, [r, owner, mode, sb.dirty, sb.data]);
 
   // URL params
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('review') === 'true' || remote) setMode('review');
+    if (params.get('review') === 'true' || (remote && !owner)) setMode('review');
     if (params.get('name')) setReviewerName(params.get('name')!);
   }, []);
 
@@ -139,7 +149,7 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
 
   return (
     <Ctx.Provider value={{
-      ...sb, data, save, mode, reviewerName, setReviewerName, script: r ? r.meta : null,
+      ...sb, data, save, mode, setMode, owner, reviewerName, setReviewerName, script: r ? r.meta : null,
       activeLineId, setActiveLineId,
       showComments, setShowComments, onGoHome,
       timingMode, setTimingMode,

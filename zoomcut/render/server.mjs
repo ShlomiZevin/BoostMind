@@ -872,26 +872,131 @@ app.post('/api/scripts', (q, res) => {
 // the client's copy of a script (shlomiverse.com/script/<id>, his ask 2026-12-03): the SAME script the Reader shows goes to
 // the brand as a round, their comments come back here - scripts/script-review/review.mjs (verseScript, his owner key)
 const clientReview = () => import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'script-review', 'review.mjs')).href);
+// ONE script, two views (his rule, 2026-12-03: "the same thing, just different views"). A script with a customer lives on the
+// server (verseScript, Firestore scriptReviews/<id>) - his web view (shlomiverse.com/script/) and the customer's page read it
+// there; this computer keeps a copy for the Reader / prompter / editor: scripts/customers/<id>.txt (git-ignored - the repo is
+// public). A project points at it ("script": "customers/<id>"); a saved script becomes the Reader source "customer:<id>".
+// Synced both ways by itself: a save here goes up a second later; every 15 s the newer record comes down (only when this
+// copy has nothing unsent - an unsent edit here goes up first). The other computer: a missing copy is brought on open.
+const CUST = path.join(ROOT, 'scripts', 'customers');
+const custFile = (rid) => path.join(CUST, `${path.basename(rid)}.txt`);
+const CUST_STATE = path.join(CUST, '.sync.json');
+const custSt = readJson(CUST_STATE, {});  // {rid: {rev, hash}} - what this copy last matched on the server
+const hashOf = (t) => crypto.createHash('sha1').update(String(t).replace(/\r\n/g, '\n')).digest('hex');
+const custSave = () => { fs.mkdirSync(CUST, { recursive: true }); writeJson(CUST_STATE, custSt); };
+function custOf(src) {
+  src = String(src || '');
+  if (src.startsWith('customer:')) return path.basename(src.slice(9));
+  if (!src || src.includes(':')) return null;
+  const m = /^customers\/([a-z0-9-]+)$/.exec(readJson(path.join(epDir(src), 'episode.json'), {}).script || '');
+  return m ? m[1] : null;
+}
+const localText = (rid) => { try { return fs.readFileSync(custFile(rid), 'utf8'); } catch { return null; } };
+async function custPull(rid, rec) {
+  rec = rec && rec.text != null ? rec : await (await clientReview()).get(rid);
+  fs.mkdirSync(CUST, { recursive: true });
+  fs.writeFileSync(custFile(rid), rec.text, 'utf8');
+  custSt[rid] = { rev: rec.rev, hash: hashOf(rec.text) }; custSave();
+  return rec;
+}
+async function custPush(rid) {
+  const t = localText(rid);
+  if (t == null || (custSt[rid] && custSt[rid].hash === hashOf(t))) return;
+  const r = await (await clientReview()).saveText(rid, t);
+  custSt[rid] = { rev: r.rev ?? custSt[rid]?.rev ?? 0, hash: hashOf(t) }; custSave();
+}
+const custTimers = {};
+const custSoon = (rid) => { clearTimeout(custTimers[rid]); custTimers[rid] = setTimeout(() => custPush(rid).catch((e) => console.error('customer script up', rid, e.message)), 1200); };
+async function custSync(rid, rec) {  // one script: an unsent edit here goes up, else a newer record comes down
+  const t = localText(rid), st = custSt[rid];
+  if (t != null && st && st.hash !== hashOf(t)) { clearTimeout(custTimers[rid]); await custPush(rid); return false; }
+  if (t == null || !st || (rec && rec.rev > st.rev)) { await custPull(rid, rec); return true; }
+  return false;
+}
+let custBusy = false;
+async function custTick() {
+  const rids = Object.keys(custSt);
+  if (!rids.length || custBusy) return;
+  custBusy = true;
+  try {
+    const all = await (await clientReview()).list();
+    for (const rid of rids) {
+      const r = all.find((x) => x.id === rid);
+      if (r && !r.off) await custSync(rid, r).catch((e) => console.error('customer script', rid, e.message));  // (a list row has the rev; the text is fetched only when it is newer)
+    }
+  } catch (e) { if (!/fetch failed/.test(e.message)) console.error('customer scripts', e.message); }
+  custBusy = false;
+}
+setInterval(custTick, 15000);
+setTimeout(() => {  // this computer's projects that point at a customer script it doesn't follow yet (the other computer linked it)
+  try {
+    for (const id of fs.readdirSync(path.join(ROOT, 'episodes'))) { const rid = custOf(id); if (rid && !custSt[rid]) custSt[rid] = { rev: 0, hash: '' }; }
+    custTick();
+  } catch {}
+}, 5000);
 app.get('/api/client-review', async (q, res) => {
   try {
-    const m = await clientReview(), r = await m.reviewOf(String(q.query.src || ''));
-    res.json({ review: r ? await m.get(r.id) : null });
+    const rid = custOf(q.query.src);
+    if (!rid) return res.json({ review: null });
+    const m = await clientReview(), rec = await m.get(rid);
+    await custSync(rid, rec);
+    res.json({ review: rec, text: localText(rid) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
+app.get('/api/customers', async (_q, res) => {  // the customers he already has (the Reader's name box suggests them)
+  try { res.json([...new Set((await (await clientReview()).list()).filter((r) => !r.off && !r.test && r.brand).map((r) => r.brand))]); } catch { res.json([]); }
+});
+// give a script its customer: the record is made from the script as it is, and from now on IT is the script - this
+// computer's file moves to scripts/customers/ (out of git) and the project points at it
 app.post('/api/client-review', async (q, res) => {
   try {
-    const m = await clientReview(), b = q.body || {};
-    res.json(await m.send(String(b.src || ''), { brand: b.brand || undefined, approvers: Array.isArray(b.approvers) && b.approvers.length ? b.approvers : undefined }));
+    const m = await clientReview(), b = q.body || {}, src = String(b.src || ''), brand = String(b.brand || '').trim().slice(0, 80);
+    if (!brand) return res.status(400).json({ error: 'the customer\'s name' });
+    if (custOf(src)) return res.json({ id: custOf(src), src });
+    const file = src.startsWith('script:') ? path.join(SCRIPTS, path.basename(src.slice(7)) + '.txt') : scriptFile(src);
+    if (!fs.existsSync(file)) return res.status(404).json({ error: 'no script yet' });
+    const text = fs.readFileSync(file, 'utf8');
+    const r = await m.send(src, { brand, new: true });
+    fs.mkdirSync(CUST, { recursive: true });
+    fs.writeFileSync(custFile(r.id), text, 'utf8');
+    custSt[r.id] = { rev: 1, hash: hashOf(text) }; custSave();
+    let next = src;
+    if (src.startsWith('script:')) next = `customer:${r.id}`;
+    else { const f = path.join(epDir(src), 'episode.json'), cfg = readJson(f, {}); cfg.script = `customers/${r.id}`; writeJson(f, cfg); }
+    // the old file: a saved script git doesn't carry yet is removed (its text is the customer's now - never into the public
+    // repo); one git already has stays (say so); a project's own script.txt stays as it was (the project no longer reads it)
+    let kept = null;
+    if (file.startsWith(SCRIPTS + path.sep) && path.dirname(file) === SCRIPTS) {
+      let tracked = false;
+      try { execFileSync('git', ['ls-files', '--error-unmatch', file], { cwd: ROOT, stdio: 'ignore' }); tracked = true; } catch {}
+      if (tracked) kept = path.relative(path.join(ROOT, '..'), file); else fs.rmSync(file, { force: true });
+    }
+    res.json({ id: r.id, link: r.link, src: next, kept });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
+app.get('/api/customer-script/:rid', async (q, res) => {
+  const rid = path.basename(q.params.rid);
+  let t = localText(rid);
+  if (t == null) { try { t = (await custPull(rid)).text; } catch { return res.status(404).end(); } }
+  res.type('text/plain; charset=utf-8').send(t);
+});
+app.put('/api/customer-script/:rid', (q, res) => {
+  const rid = path.basename(q.params.rid);
+  fs.mkdirSync(CUST, { recursive: true });
+  fs.writeFileSync(custFile(rid), String(q.body?.text || ''), 'utf8');
+  custSoon(rid);
+  res.json({ ok: true });
+});
+app.get('/api/customer-scripts', (_q, res) => res.json(Object.keys(custSt)));
 // a project's script: the one it links to ("script": "<id>" -> scripts/<id>.txt) or its own script.txt
 function scriptFile(id) {
   const d = epDir(id);
   const cfg = readJson(path.join(d, 'episode.json'), {});
   return cfg.script ? path.join(ROOT, 'scripts', `${cfg.script}.txt`) : path.join(d, 'script.txt');
 }
-app.get('/api/ep/:id/script', (q, res) => {
-  const f = scriptFile(q.params.id);
+app.get('/api/ep/:id/script', async (q, res) => {
+  const f = scriptFile(q.params.id), rid = custOf(q.params.id);
+  if (rid && !fs.existsSync(f)) { try { await custPull(rid); } catch {} }  // (a customer script this computer has no copy of yet)
   if (!fs.existsSync(f)) return res.status(404).end();
   res.type('text/plain; charset=utf-8').send(fs.readFileSync(f, 'utf8'));
 });
@@ -911,7 +1016,10 @@ app.put('/api/scripts/:id', (q, res) => {
 app.put('/api/ep/:id/script', (q, res) => {
   const f = scriptFile(q.params.id);  // (a project without one gets its own script.txt)
   if (fs.existsSync(f)) fs.copyFileSync(f, f + '.bak');  // the version before this edit, just in case
+  fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, String(q.body?.text ?? ''), 'utf8');
+  const rid = custOf(q.params.id);
+  if (rid) custSoon(rid);  // a customer script: the web view + the customer's page get it a second later
   res.json({ ok: true });
 });
 // a character's look (framing / colour): patch episode.json and the current edit — no rebuild

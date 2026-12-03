@@ -7,7 +7,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
   const {
     data, mode, dirty, saving, save, showComments, setShowComments,
     reviewerName, setReviewerName, versions, saveVersion, restoreVersion, setViewingLive, deleteVersion,
-    onGoHome,
+    onGoHome, script, owner, setMode,
   } = useCtx();
 
   const [editingName, setEditingName] = useState(false);
@@ -59,7 +59,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
   function copyReviewLink() {
     const params = new URLSearchParams(window.location.search);
     params.set('review', 'true');
-    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    const url = script ? `${window.location.origin}${window.location.pathname}` : `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     navigator.clipboard.writeText(url);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 2000);
@@ -88,7 +88,13 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
         )}
       </div>
       <div className="topbar-actions">
-        {dirty && mode === 'edit' && <span className="save-status">● שינויים לא שמורים</span>}
+        {dirty && mode === 'edit' && !script && <span className="save-status">● שינויים לא שמורים</span>}
+        {owner && mode === 'edit' && <span className="save-status saved">{saving || dirty ? 'שומר...' : '✓ נשמר - גם בסטודיו'}</span>}
+        {owner && (
+          <button className="btn btn-outline" onClick={() => setMode(mode === 'edit' ? 'review' : 'edit')} title="איך הלקוח רואה את התסריט">
+            {mode === 'edit' ? 'תצוגת לקוח' : 'חזרה לעריכה'}
+          </button>
+        )}
         <button
           className={`btn btn-outline ${showComments ? 'btn-active' : ''}`}
           onClick={() => setShowComments(!showComments)}
@@ -116,12 +122,12 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
         )}
         {mode === 'edit' && (
           <button className="btn btn-outline" onClick={copyReviewLink}>
-            {linkCopied ? '✓' : '🔗'}<span className="btn-text-desktop">{linkCopied ? ' הועתק' : ' לינק'}</span>
+            {linkCopied ? '✓' : '🔗'}<span className="btn-text-desktop">{linkCopied ? ' הועתק' : script ? ' לינק ללקוח' : ' לינק'}</span>
           </button>
         )}
 
         {/* Version switcher */}
-        <div className="version-dropdown" ref={versionRef}>
+        {!script && <div className="version-dropdown" ref={versionRef}>
           <button
             className={`btn btn-outline ${versionOpen ? 'btn-active' : ''} ${viewingVersion ? 'btn-viewing' : ''}`}
             onClick={() => { setVersionOpen(!versionOpen); setVersionNaming(false); }}
@@ -199,10 +205,10 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
               )}
             </div>
           )}
-        </div>
+        </div>}
 
         {/* Save button */}
-        {mode === 'edit' && (
+        {mode === 'edit' && !script && (
           <button className={`btn btn-save ${saving ? 'saving' : ''}`} onClick={() => { save(); setViewingVersion(null); setViewingLive(); }}>
             {saving ? '⏳' : '💾'} שמירה
           </button>

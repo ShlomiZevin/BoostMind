@@ -8,7 +8,11 @@
 //   comments [{id, lineId, sceneId, author, text, createdAt, resolved, round, quote, key}], approvals {sceneId|lineId: [names]},
 //   globalApprovals [names], approvers [names he set - empty = whoever reviews], status open | approved.
 // No sign-in for the brand (his call for this client, as the agreement - 2026-11-30: "someone I talk to on WhatsApp"): a name
-// they type, a link with a random tail. Approved = closed: nothing changes until he sends a new round.
+// they type, a link with a random tail.
+// ONE script, two views (his rule, 2026-12-03: "the same thing, just different views"): the record IS the script. The Studio
+// (Reader / prompter, on his computer) and his web view (shlomiverse.com/script/ - customers as folders, a script opens in
+// edit mode) both write it with op `save`; every save is a new `rev` and the other side follows by itself. The customer's
+// page is the same record in comment-and-approve view. Nothing is "sent" - an edit after an approval simply opens it again.
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { Timestamp } = require('firebase-admin/firestore');
@@ -47,10 +51,10 @@ function cleanBoard(b) {
     id: guard.text(s.id, 40), name: guard.text(s.name, 40), color: guard.text(s.color, 20), bgColor: guard.text(s.bgColor, 20),
     ...(s.isDirection ? { isDirection: true } : {}), ...(s.isSilent ? { isSilent: true } : {}) }));
   const scenes = (Array.isArray(b && b.scenes) ? b.scenes : []).slice(0, 80).map((s) => ({
-    id: guard.text(s.id, 40), title: guard.text(s.title, 200),
+    id: guard.text(s.id, 40), title: guard.text(s.title, 200), ...(s.highlight ? { highlight: true } : {}),
     lines: (Array.isArray(s.lines) ? s.lines : []).slice(0, 300).map((l) => ({
       id: guard.text(l.id, 40), type: l.type === 'direction' ? 'direction' : 'dialogue', ...(l.speaker ? { speaker: guard.text(l.speaker, 40) } : {}),
-      text: t(l.text, 4000), ...(l.together ? { together: true } : {}), ...(l.fields ? { fields: Object.fromEntries(Object.entries(l.fields).slice(0, 6).map(([k, v]) => [guard.text(k, 30), t(v, 4000)])) } : {}) })),
+      text: t(l.text, 4000), ...(l.together ? { together: true } : {}), ...Object.fromEntries(['durationOverride', 'actualDuration'].filter((k) => Number.isFinite(l[k])).map((k) => [k, Math.max(0, Math.min(3600, Number(l[k])))])), ...(l.fields ? { fields: Object.fromEntries(Object.entries(l.fields).slice(0, 6).map(([k, v]) => [guard.text(k, 30), t(v, 4000)])) } : {}) })),
   })).filter((s) => s.lines.length);
   if (!scenes.length) throw new Stop('empty');
   const columns = (Array.isArray(b.columns) && b.columns.length ? b.columns : [{ id: 'text', name: 'טקסט', width: '1fr' }]).slice(0, 4)
@@ -58,11 +62,76 @@ function cleanBoard(b) {
   return { speakers, scenes, columns };
 }
 
+// the board -> the Studio's script text (what a web edit becomes, so the Reader / prompter read it): "(N – scene)" opens a
+// scene, a direction "(...)", a spoken line "Name: text" (a line with no speaker = just the text - a monologue)
+function boardToText(board, title) {
+  const who = new Map(board.speakers.map((p) => [p.id, p]));
+  const out = [`# ${title || 'תסריט'}`];
+  const many = board.scenes.length > 1;
+  board.scenes.forEach((sc, i) => {
+    const t = String(sc.title || '').trim();
+    if (many || (t && t !== 'התסריט')) out.push('', `(${i + 1} – ${t || `סצנה ${i + 1}`})`);
+    for (const l of sc.lines) {
+      const text = String(l.text || '').replace(/\s*\n\s*/g, ' ').trim();
+      if (!text) continue;
+      const p = who.get(l.speaker);
+      if (l.type === 'direction' || (p && p.isDirection)) out.push(`(${text.replace(/^\(|\)$/g, '')})`);
+      else out.push(p ? `${p.name}: ${text}` : text);
+    }
+  });
+  return out.join('\n') + '\n';
+}
+
+// a new board keeps the old one's line ids where it can (the same words, else the same place in the same scene) - so the
+// customer's comments and approvals stay on their line when the script changes under them
+function reconcile(old, next) {
+  if (!old || !old.scenes) return next;
+  const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+  const byText = new Map(), used = new Set(), fresh = new Set();
+  old.scenes.forEach((s) => s.lines.forEach((l) => { const k = norm(l.text); if (!byText.has(k)) byText.set(k, []); byText.get(k).push(l.id); }));
+  const scenes = next.scenes.map((s) => ({ ...s, lines: s.lines.map((l) => {
+    const ids = (byText.get(norm(l.text)) || []).filter((x) => !used.has(x));
+    if (ids.length) { used.add(ids[0]); return { ...l, id: ids[0] }; }
+    const id = `n${rid(6)}`; fresh.add(id); return { ...l, id };
+  }) }));
+  const taken = () => new Set(scenes.flatMap((x) => x.lines.map((y) => y.id)));
+  scenes.forEach((s, si) => {  // a changed line takes the old line that followed its neighbour (or stood in its place), if free
+    const ol = (old.scenes[si] && old.scenes[si].lines) || [];
+    s.lines.forEach((l, li) => {
+      if (!fresh.has(l.id)) return;
+      const prev = li ? ol.findIndex((o) => o.id === s.lines[li - 1].id) : -1;
+      const o = prev >= 0 ? ol[prev + 1] : li === 0 ? ol[0] : ol[li];
+      if (o && !used.has(o.id) && !taken().has(o.id)) { used.add(o.id); l.id = o.id; }
+    });
+  });
+  scenes.forEach((s, si) => { if (old.scenes[si]) s.id = old.scenes[si].id; });
+  // what only the web view has (his Wolt tool's extras) survives a Studio save, whose board is rebuilt from the text:
+  // the speakers' colours / flags (by name), extra columns and their cells, highlighted scenes
+  const oldSp = new Map((old.speakers || []).map((p) => [p.name, p]));
+  const spId = new Map();
+  const speakers = next.speakers.map((p) => { const o = oldSp.get(p.name); if (!o) return p; spId.set(p.id, o.id); return { ...p, ...o, ...(p.isDirection || o.isDirection ? { isDirection: true } : {}) }; });
+  for (const o of old.speakers || []) if (!speakers.some((p) => p.id === o.id) && (o.isSilent || o.isDirection)) speakers.push(o);  // (a speaker with no lines yet stays)
+  const oldLine = new Map(old.scenes.flatMap((s) => s.lines.map((l) => [l.id, l])));
+  const oldScene = new Map(old.scenes.map((s) => [s.id, s]));
+  const extra = (old.columns || []).length > 1 && (next.columns || []).length <= 1;
+  scenes.forEach((s) => {
+    const os = oldScene.get(s.id);
+    if (os && os.highlight && s.highlight == null) s.highlight = os.highlight;
+    s.lines.forEach((l) => {
+      if (l.speaker && spId.has(l.speaker)) l.speaker = spId.get(l.speaker);
+      const o = oldLine.get(l.id);
+      if (o && o.fields && !l.fields) l.fields = o.fields;
+      for (const k of ['durationOverride', 'actualDuration']) if (o && o[k] != null && l[k] == null) l[k] = o[k];
+    });
+  });
+  return JSON.parse(JSON.stringify({ ...next, speakers, scenes, columns: extra ? old.columns : next.columns }));  // (no undefined - Firestore refuses it)
+}
+
 // what the client's page gets: never the comment keys, never the Studio's raw text
 function view(id, r) {
   return {
     id, title: r.title, subtitle: r.subtitle || '', description: r.description || '', brand: r.brand || '', logo: r.logo || '',
-    round: r.round, rounds: r.maxRounds || 2, status: r.status, approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, approvedBy: r.approvedBy || [],
+    round: r.round, rounds: r.maxRounds || 2, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, approvedBy: r.approvedBy || [],
     sentAt: r.sentAt ? r.sentAt.toMillis() : null,
     ...r.board, approvers: r.approvers || [], approvals: r.approvals || {}, globalApprovals: r.globalApprovals || [],
     timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2 },
@@ -137,9 +206,12 @@ async function review(b, req) {
 // ---- his side (the Studio / the session tools, his owner key) ----
 async function owner(b) {
   if (b.op === 'list') {
-    const s = await col().orderBy('sentAt', 'desc').limit(100).get();
+    const s = await col().orderBy('sentAt', 'desc').limit(200).get();
+    const at = (t) => (t ? t.toMillis() : null);
     return { reviews: s.docs.map((d) => { const r = d.data(); return { id: d.id, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, off: !!r.off,
-      sentAt: r.sentAt ? r.sentAt.toMillis() : null, comments: (r.comments || []).filter((c) => !c.gone).length, link: `${SITE}/script/${d.id}` }; }) };
+      rev: r.rev || 1, sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
+      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved).length, link: `${SITE}/script/${d.id}` }; })
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) };
   }
   if (b.op === 'send') {  // a new review (no id, or an id that doesn't exist yet) or the next round of one
     const board = cleanBoard(b.board || {});
@@ -157,7 +229,7 @@ async function owner(b) {
     const rec = { ...meta, board, text, print, round, maxRounds: Number(b.maxRounds) || (r && r.maxRounds) || 2, approvers, scriptKey: guard.text(b.scriptKey, 120) || (r && r.scriptKey) || '',
       status: 'open', approvals: {}, globalApprovals: [], approvedAt: null, approvedBy: [], sentAt: now, updatedAt: now, test: !!b.test,
       rounds: [...((r && r.rounds) || []), { n: round, at: now, print, text }].slice(-10), comments: (r && r.comments) || [], off: false };
-    if (!r) rec.createdAt = now;
+    if (!r) { rec.createdAt = now; rec.rev = 1; } else rec.rev = (r.rev || 1) + 1;
     await ref.set(rec, { merge: true });
     return { id, round, link: `${SITE}/script/${id}` };
   }
@@ -165,8 +237,25 @@ async function owner(b) {
   const d = idOk(b.id) ? await ref.get() : null;
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
+  if (b.op === 'save') {  // the script changed - in the Studio (text + its board) or on the web (the board): one record, a new rev
+    const out = await db().runTransaction(async (t) => {
+      const cur = (await t.get(ref)).data(), rev = cur.rev || 1;
+      if (b.baseRev != null && Number(b.baseRev) !== rev) throw new Stop('changed', 409);  // (the web: someone saved first - reload)
+      const title = guard.text(b.title, 160) || cur.title;
+      let board = reconcile(cur.board, cleanBoard(b.board || {}));
+      const text = typeof b.text === 'string' ? guard.text(b.text, 60000, true) : boardToText(board, title);
+      if (text === cur.text && title === cur.title) return { rev, same: true };
+      const up = { text, board, title, rev: rev + 1, updatedAt: Timestamp.now(), editedFrom: b.from === 'web' ? 'web' : 'studio',
+        print: sha(JSON.stringify([cur.round, title, board, text])) };
+      if (cur.status === 'approved') Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [], globalApprovals: [], approvals: {} });  // changed after an approval = theirs to approve again
+      if (Array.isArray(b.approvers)) up.approvers = b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6);
+      t.update(ref, up);
+      return { rev: rev + 1, text };
+    });
+    return out;
+  }
   if (b.op === 'get') {  // everything: every round's comments (with the line they were on), for the Reader / the session
-    return { id: b.id, link: `${SITE}/script/${b.id}`, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, approvers: r.approvers || [],
+    return { id: b.id, link: `${SITE}/script/${b.id}`, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
       approvedBy: r.approvedBy || [], approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, people: r.people || [], sentAt: r.sentAt ? r.sentAt.toMillis() : null,
       comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board };
   }
@@ -174,6 +263,7 @@ async function owner(b) {
     const up = {};
     if (Array.isArray(b.approvers)) up.approvers = b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6);
     if (typeof b.title === 'string') up.title = guard.text(b.title, 160);
+    if (typeof b.brand === 'string') up.brand = guard.text(b.brand, 80);
     if (typeof b.off === 'boolean') up.off = b.off;
     if (b.reopen) Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [], globalApprovals: [] });
     if (typeof b.resolve === 'string') up.comments = (r.comments || []).map((c) => (c.id === b.resolve ? { ...c, resolved: true } : c));
@@ -211,4 +301,5 @@ async function handler(req, res) {
 }
 
 exports.handler = handler;
+exports._test = { boardToText, reconcile, cleanBoard };
 exports.verseScript = onRequest({ region: 'europe-west1', maxInstances: 2, memory: '256MiB', timeoutSeconds: 30 }, handler);
