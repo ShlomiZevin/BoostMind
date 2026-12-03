@@ -110,7 +110,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
           </span>
         </div>
         <div className="lines-container">
-          <div className="col-headers" style={{ gridTemplateColumns: gridCols }}>
+          <div className={`col-headers ${columns.length === 1 ? 'cols-1' : ''}`} style={{ gridTemplateColumns: gridCols }}>
             {mode === 'edit' ? (
               <span className="col-header-check" onClick={() => selectScene(scene.id)}>
                 {allSceneSelected ? '☑' : '☐'}

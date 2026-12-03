@@ -2985,3 +2985,11 @@ html{background:#070404}
 .sb-closed .line-cm,.sb-closed .ic-input,.sb-closed .ic-name-prompt,.sb-closed .ic-actions,.sb-closed .line-approve-cell-wrap button,.sb-closed .scene-approve-btn,.sb-closed .ab-approve-btn,.sb-closed .ab-actions button,.sb-closed .ic-item button{display:none!important}
 .script-missing{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:80vh;color:#fff;font-size:1.2rem;background:#070404}
 .script-missing img{width:96px;height:96px;border-radius:22px}
+/* one column of text (the Wolt board, every Studio script): the text takes the whole width */
+@media (min-width:769px){
+ .review-mode~.layout .line-main.cols-1,.review-mode~.layout .col-headers.cols-1{grid-template-columns:44px 104px 1fr 48px!important}
+}
+@media (max-width:768px){
+ .review-mode~.layout .line-field:not([data-col="רואים"]){grid-area:hear}
+ .review-mode~.layout .line.direction .line-field{font-style:italic;color:#5f534a}
+}

@@ -64,7 +64,7 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
         data-line-id={line.id}
       >
         {(line as any).together && index === 0 && <div className="tog-label">בו זמנית</div>}
-        <div className="line-main" style={{ gridTemplateColumns: gridCols }}>
+        <div className={`line-main ${columns.length === 1 ? 'cols-1' : ''}`} style={{ gridTemplateColumns: gridCols }}>
           {mode === 'edit' ? (
             <div className="line-checkbox" onClick={e => { e.stopPropagation(); toggleSelectLine(line.id); }}>
               {isSelected ? '☑' : '☐'}
