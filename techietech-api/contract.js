@@ -5,6 +5,9 @@
 //   draft -> open -> signed (the brand) -> done (him too). A draft shows with a "draft" bar, and nobody can sign it.
 // What was signed can't change: the text's fingerprint is checked at signing and the exact text is kept beside the signature.
 // No code by mail and no sign-in for the brand (his call); his own signature needs his Google account.
+// The payment demand (2026-12-03): once signed, the page shows the payment that is due (the first one at once) with his bank
+// details. He types those himself on #shlomi (op bank, his account only); they live in `contractPay/bank` (no client rule) and
+// are shown only to an agreement that was signed. contract.cjs due / paid moves the payments on.
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
@@ -61,11 +64,20 @@ async function load(id) {
 // the picture's name carries its own fingerprint and it is stored BEFORE the record says signed - a record never points at nothing
 const img = async (id, who, s) => { try { const [b] = await bucket().file(`contracts/${id}/${who}-${s.sig}.png`).download(); return `data:image/png;base64,${b.toString('base64')}`; } catch { return null; } };
 
+const VAT = 0.18;
+const bankDoc = () => db().collection('contractPay').doc(process.env.CONTRACT_DRY ? 'bank-test' : 'bank');   // a local test never touches the real one
+const bankOf = async () => { const d = await bankDoc().get(); return d.exists ? d.data() : null; };
+// each payment: its amount before VAT, the VAT, the total; due = he asked for it (the first one = at signing), paid = it arrived
+function paysOf(c) {
+  const rows = (JSON.parse(c.docJson).pay || {}).rows || [];
+  return rows.map((r, i) => { const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT); return { n: i + 1, when: r[0], net, vat, sum: net + vat, due: i === 0 || !!(c.due || [])[i], paid: !!(c.paid || [])[i] }; });
+}
 async function view(id, c) {
   const one = async (who, s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', companyId: s.companyId || '', address: s.address || '', email: s.email || '', at: ms(s.at), img: await img(id, who, s) } : null);
   const [client, owner] = await Promise.all([one('client', c.client), one('owner', c.owner)]);
   return { id, status: c.status, version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson), logo: c.logo || null, client, owner,
-    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })) };
+    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })),
+    ...(c.client ? { pays: paysOf(c), bank: await bankOf(), invoiceEmail: c.client.invoiceEmail || '' } : {}) };
 }
 
 async function get(b, req) {
@@ -174,7 +186,21 @@ async function pageOf(req, res) {
   return res.status(c ? 200 : 404).send(html);
 }
 
-const OPS = { get, sign, countersign };
+// his bank details for the payment demand: only he sets them, from #shlomi; he sees what is saved, nobody else does before signing
+async function bank(b, req) {
+  const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
+  const u = m ? await admin.auth().verifyIdToken(m[1]).catch(() => null) : null;
+  if (!process.env.CONTRACT_DRY && (!u || u.uid !== HIM)) throw new Stop('not_him', 403);
+  if (b.save) {
+    const v = { bank: guard.text(b.bank, 40), branch: guard.text(b.branch, 12).replace(/\D/g, ''), account: guard.text(b.account, 24).replace(/\D/g, ''), name: guard.text(b.name, 80) };
+    if (!v.bank || !v.branch || v.account.length < 4 || v.name.length < 2) throw new Stop('bank');
+    await bankDoc().set({ ...v, at: FieldValue.serverTimestamp() });
+  }
+  const d = await bankOf();
+  return d ? { bank: d.bank, branch: d.branch, account: d.account, name: d.name } : {};
+}
+
+const OPS = { get, sign, countersign, bank };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'GET' && /^\/(offer|contract)\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }
