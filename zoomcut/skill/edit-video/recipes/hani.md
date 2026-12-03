@@ -597,3 +597,7 @@ Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leave
   and lines set in CODE on GPT food pictures (no misspelled Hebrew), the narrator = ElevenLabs "HE Itamar" x1.3, one read
   (`h8/ad/`, `compose_r2.py`, `timing-r2.json`). Bed: the scene = the freilach slowed x0.8 + softened ("calmer - not an
   intense one"), the ad = the freilach x1.08 loud ("happy, fast, strong with the narrator"); both own_pace.
+  His round-3 notes on the ad (2026-12-03): no tzitzit on the chef ("weird"); no invented hechsher ("I have no idea what
+  that means") - a REAL Litvish Bnei-Brak one, checked online: "בהשגחת הרב לנדא" (the Edah is Jerusalem); "פרווה", never an
+  invented "פרווה לכתחילה" ("don't invent nonsense"); no label on the box (a tray of mini doughnuts). "Don't create what we
+  don't need" means no unasked extras - never cheap-and-wrong: a needed picture is made at the quality it needs.
