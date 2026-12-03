@@ -622,3 +622,9 @@ Beats kept on the timeline: (צוחקת), and the look at Dasi after Osnat leave
   `view` edge by hand at the line's start (patch work/fastcut/ops.json, post it). **Subtitles: a dark see-through box**
   ("hard to read") = subtitles style `zoom` + `label: false`, `bg rgba(0,0,0,0.58)`, size 60, box y 1655 - below the igulyot logo
   (y 1430 sat right on it); never split a phrase over two subtitles ("נפקא מינא" - Aramaic spelling).
+- **Rounds 4-5 (2026-12-03)**: the opening take = ONE cut (eating, the mail, her choke, to "...להדלקת נרות" - never a cut in the
+  choke). "The last take" = the LATER upload of the same lines (Drop order = filming order: 67D4 after 372C) - he re-sent it to
+  show me. His frame marks are exact: "switch to her HERE, keep hearing the laugh" + "her move starts HERE, not before" = the
+  listener's clip starts at that source second, the strip switches on that frame (Osnat's laugh 7.33), her voice runs under.
+  When a Drop upload "isn't there": the studio's Drop may have a stale login ("Invalid Credentials" in /api/drop) - list the
+  bucket `boostmind-drop` directly with a fresh `gcloud auth print-access-token`.
