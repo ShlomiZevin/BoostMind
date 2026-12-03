@@ -43,6 +43,9 @@ select option { background: var(--panel); color: var(--text); }
 #cdlg input { flex: 1; }
 #cdlg .cl-link { direction: ltr; font-family: ui-monospace, monospace; font-size: 13px; padding: 8px 10px; border: 1px solid var(--edge-2); border-radius: 6px; background: var(--panel-2); user-select: all; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cdlg .cl-st { color: var(--dim); font-size: 13px; }
+#cdlg .cl-chg { margin: 6px 0 10px; padding: 8px 10px; border-radius: 6px; background: rgba(233,115,22,.12); color: #E97316; font-size: 13px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+#cdlg .cl-chg[hidden], #cdlg .cl-row[hidden] { display: none; }
+#cdlg .cl-chg .btn { white-space: nowrap; }
 #cdlg .cl-list { max-height: 46vh; overflow: auto; direction: rtl; display: grid; gap: 8px; margin-top: 8px; }
 #cdlg .cl-c { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); font-size: 14px; }
 #cdlg .cl-c q { display: block; color: var(--faint); font-size: 12px; margin-top: 3px; quotes: none; }
@@ -260,7 +263,7 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
   <select id="ep" title="Project" data-picker="project" data-label="Project"></select>
   <button class="btn" id="paste" title="Paste a script">Paste</button>
   <button class="btn" id="copy" title="Copy the whole script (names and lines, as written)">Copy</button>
-  <button class="btn" id="client" title="The client's copy: send this script as a link on shlomiverse.com (the brand comments on each line and approves); their comments show here under the lines">Client</button>
+  <button class="btn" id="client" title="Customer link: this script as a page on shlomiverse.com for the customer - they read it, comment on any line and approve; their comments show here under the lines">Customer link</button>
   <button class="btn" id="print" title="Print the script: the whole script, or each character on its own pages in its colour (big, to hang up while filming)">Print</button>
   <button class="btn ed" id="edit" title="Edit the script: type in any line, drag lines to another place, add or delete lines (E)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</button>
   <div class="grow"></div>
@@ -297,13 +300,14 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
 <div class="toast" id="toast"></div>
 
 <dialog id="cdlg">
-  <div style="font-weight:700;margin-bottom:4px">The client's copy</div>
+  <div style="font-weight:700;margin-bottom:4px">Customer link</div>
   <div class="cl-st" id="clSt"></div>
-  <div class="cl-row" id="clNew"><input id="clBrand" placeholder="Brand name (optional)" dir="auto"></div>
-  <div class="cl-row" id="clHave" hidden><span class="cl-link" id="clLink"></span><button class="btn" id="clCopy">Copy link</button><a class="btn" id="clOpen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Open</a></div>
+  <div class="cl-row" id="clNew"><input id="clBrand" placeholder="Customer name - e.g. the brand (shown on their page)" dir="auto"></div>
+  <div class="cl-row" id="clHave" hidden><span class="cl-link" id="clLink"></span><button class="btn on" id="clCopy">Copy link</button><a class="btn" id="clOpen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Open</a></div>
+  <div class="cl-chg" id="clChg" hidden>You changed the script after making the link - the customer still sees the old text. <button class="btn" id="clUpd">Update their page</button></div>
   <div class="cl-list" id="clList"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
-    <button class="btn" id="clX">Close</button><button class="btn on" id="clSend">Send to the client</button>
+    <button class="btn" id="clX">Close</button><button class="btn on" id="clSend">Make the link</button>
   </div>
 </dialog>
 <dialog id="dlg">
@@ -368,7 +372,7 @@ async function loadReview() {
 }
 function showClient() {
   const n = review ? review.comments.filter((c) => c.round === review.round && !c.resolved).length : 0;
-  $('client').innerHTML = review ? `Client${review.status === 'approved' ? ' ✓' : n ? `<b>${n}</b>` : ''}` : 'Client';
+  $('client').innerHTML = review ? `Customer link${review.status === 'approved' ? ' ✓' : n ? `<b>${n}</b>` : ''}` : 'Customer link';
   $('client').classList.toggle('on', !!review);
 }
 const commentsOn = (l) => (review ? review.comments.filter((c) => c.round === review.round && !c.resolved && norm(c.quote) === norm(l.text).slice(0, 300)) : []);
@@ -1155,30 +1159,40 @@ function status() {
 addEventListener('beforeunload', (e) => { if (saving || failed) { e.preventDefault(); e.returnValue = ''; } });
 function clientDlg() {
   const r = review, fmt = (t) => (t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-  $('clNew').hidden = !!r; $('clHave').hidden = !r;
+  const local = !src || src.startsWith('pasted:');
+  $('clNew').hidden = !!r || local; $('clHave').hidden = !r;
   if (r) { $('clLink').textContent = r.link; $('clOpen').href = r.link; }
-  $('clSt').textContent = !src || src.startsWith('pasted:') ? 'Save the script first (Paste → give it a name), then send it.'
-    : !r ? 'Sends this script as it is now as a link on shlomiverse.com - they comment on each line and approve. Changes you make later reach them only when you send again.'
-    : `Round ${r.round} · sent ${fmt(r.sentAt)} · ${r.status === 'approved' ? `APPROVED by ${r.approvedBy.join(', ')}` : 'waiting for them'}${r.people.length ? ` · seen by ${r.people.join(', ')}` : ''}`;
+  $('clChg').hidden = !r || norm(r.text) === norm(raw);
+  $('clSt').textContent = local ? 'Save the script first (Paste → give it a name), then make its link.'
+    : !r ? 'A page on shlomiverse.com with this script: send the link to the customer - they read it, comment on any line and approve. Their comments come back here under the lines (and to your Telegram).'
+    : `${r.brand ? `For ${r.brand} · ` : ''}${r.status === 'approved' ? `APPROVED by ${r.approvedBy.join(', ')}` : 'waiting for them'}${r.people.length ? ` · opened by ${r.people.join(', ')}` : ''} · updated ${fmt(r.sentAt)}`;
   const list = r ? r.comments.slice().reverse() : [];
-  $('clList').innerHTML = list.map((c) => `<div class="cl-c"><b>${esc(c.author)}</b> · round ${c.round}${c.resolved ? ' · handled' : ''}<div>${esc(c.text)}</div><q>${esc(c.quote)}</q></div>`).join('');
-  $('clSend').textContent = r ? `Send round ${r.round + 1}` : 'Send to the client';
-  $('clSend').title = r ? 'Send the script as it is now - the client sees the new text and approves again' : '';
-  $('clSend').disabled = !src || src.startsWith('pasted:');
+  $('clList').innerHTML = list.map((c) => `<div class="cl-c"><b>${esc(c.author)}</b>${c.round !== r.round ? ' · on the old text' : ''}${c.resolved ? ' · handled' : ''}<div>${esc(c.text)}</div><q>${esc(c.quote)}</q></div>`).join('');
+  $('clSend').hidden = !!r || local;
+  $('clSend').disabled = false; $('clSend').textContent = 'Make the link';
   $('cdlg').showModal();
+  if (!r && !local) $('clBrand').focus();
 }
 $('client').onclick = async () => { await loadReview(); clientDlg(); };
 $('clX').onclick = () => $('cdlg').close();
 $('clCopy').onclick = async () => { try { await navigator.clipboard.writeText(review.link); $('clCopy').textContent = '✓ Copied'; setTimeout(() => ($('clCopy').textContent = 'Copy link'), 1500); } catch {} };
-$('clSend').onclick = async () => {
-  if (review && !confirm(`Send round ${review.round + 1}? The client sees the script as it is now, and approves again.`)) return;
-  $('clSend').disabled = true; $('clSend').textContent = 'Sending…';
+async function sendClient(btn, label) {
+  btn.disabled = true; btn.textContent = 'Working…';
   try {
-    const j = await (await fetch('/api/client-review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, brand: $('clBrand').value.trim() }) })).json();
+    const j = await (await fetch('/api/client-review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ src, brand: $('clBrand').value.trim() || undefined }) })).json();
     if (j.error) throw new Error(j.error);
     await loadReview(); clientDlg();
-    try { await navigator.clipboard.writeText(j.link); toast('Sent - the link is copied'); } catch { toast('Sent'); }
-  } catch (e) { $('clSt').textContent = 'Not sent: ' + e.message; $('clSend').disabled = false; $('clSend').textContent = review ? `Send round ${review.round + 1}` : 'Send to the client'; }
+    try { await navigator.clipboard.writeText(j.link); toast('The link is copied - send it to the customer'); } catch { toast('Done'); }
+  } catch (e) { $('clSt').textContent = 'Did not work: ' + e.message; btn.disabled = false; btn.textContent = label; }
+}
+$('clSend').onclick = () => {
+  if (!$('clBrand').value.trim()) { $('clBrand').focus(); $('clSt').textContent = 'Write the customer\'s name first (it shows on their page).'; return; }
+  sendClient($('clSend'), 'Make the link');
+};
+$('clBrand').onkeydown = (e) => { if (e.key === 'Enter') $('clSend').click(); };
+$('clUpd').onclick = () => {
+  if (review.status === 'approved' && !confirm('They already approved the old text. Update their page and ask them to approve again?')) return;
+  sendClient($('clUpd'), 'Update their page');
 };
 setInterval(() => { if (document.visibilityState === 'visible' && review && !editing) loadReview(); }, 60000);
 function toast(msg) {

@@ -279,10 +279,11 @@ One format, one composition, one editor, one export. The format and the API: `la
 - **A click on a line while the Reader plays (or counts down) stops it AND goes to that line** - ready to play from
   there (2026-10-28, his ask).
   Paste → "Create a new project for it" makes a project + its Drop folder from a script.
-- **A brand's script for approval (2026-12-03) - the Reader's Client button:** a script in the Reader (a saved script or a
+- **A brand's script for approval (2026-12-03) - the Reader's Customer link button:** a script in the Reader (a saved script or a
   project's) goes to the brand as `https://shlomiverse.com/script/<slug>-<6 chars>`: the same text, parsed by parse.js into his
   Storyboard (scenes = "(N – ...)" directions). They comment per line and approve; their comments show in orange under the
-  matching lines here; he gets a Telegram message. "Send round N" = the script as it is now (approvals start over). A session:
+  matching lines here; he gets a Telegram message. The button: first time = the customer's name -> Make the link (copied); after that = the
+  same link to copy; when the script changed since, "Update their page" (same link, the new text, approvals start over). A session:
   `node scripts/script-review/review.mjs send script:<id> --brand <name>` (prints the link) · `get <id> --out c.md` · `list` ·
   `set <id> --off`. Server: `techietech-api/scriptreview.js` (Firestore `scriptReviews`, private). Never a client's name in git.
 - **The Reader (his teleprompter while recording):** a pace (wpm) for the script and one per character (the box beside
