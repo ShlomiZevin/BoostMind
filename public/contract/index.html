@@ -131,6 +131,7 @@ h2{font-weight:900;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em;margin
 .bkg dd bdi{direction:ltr}
 .cp{all:unset;cursor:pointer;margin-top:16px;min-height:46px;line-height:46px;padding:0 22px;border-radius:99px;border:1.5px solid var(--acc);color:var(--acc);font-weight:800;display:inline-block}
 .own{max-width:700px;margin:18px auto 0;border-radius:22px;border:1px dashed #6b5a4c;padding:18px;color:#f2e9e1}.own h2{font-size:1.2rem}.own .fm label{color:#f2e9e1}.own p{color:#b9aca2;line-height:1.5}
+#auto{border-color:#c9b6a4;color:#2b211b;margin-top:26px}#auto h2{color:#1d1612}#auto p{color:#6b5d52}#auto .er{color:#b3261e}
 .msg{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:12px}
 .msg b{font-weight:900;font-size:1.6rem;line-height:1.25}
 @media(min-width:620px){.sheet{padding:46px 60px 54px}}
@@ -207,11 +208,11 @@ function render() {
 <section class="tx nt"><h2>${esc(d.notes.title)}</h2>${d.notes.items.map((n) => `<div><h3>${esc(n.name)}</h3>${paras(n.text)}</div>`).join('')}</section>
 ${live ? form(d) : `<section class="tx"><h2>${esc(d.people.title)}</h2>${paras(d.people.text)}<ul class="ppl">${C.people.map((p) => `<li><b>${esc(p.name)}</b> <bdi>${esc(p.email)}</bdi>${p.final ? ' (אישור סופי)' : ''}</li>`).join('')}</ul></section>
 <section id="sigs"><h2>${esc(d.sign.title)}</h2><div class="sg">${sigCard(a, C.client, '')}${sigCard('שלומיוורס', C.owner, '')}</div>${st === 'done' ? stamp() : ''}
-${st === 'signed' && mine ? mineForm() : ''}<p class="noprint pdf"><button class="add" onclick="print()">לשמור כ-PDF</button></p></section>`}
+${st === 'signed' && mine ? mineForm() : ''}${st === 'done' && mine ? autoBox() : ''}<p class="noprint pdf"><button class="add" onclick="print()">לשמור כ-PDF</button></p></section>`}
 </article>`;
   document.title = d.title;
   $('#msg').hidden = true; $('#app').hidden = false;
-  if (live) wireForm(); else if (st === 'signed' && mine) wireMine();
+  if (live) wireForm(); else if (st === 'signed' && mine) wireMine(); else if (st === 'done' && mine) wireAuto();
 }
 // /offer/<id>/pay/<n>: one payment's demand, laid out as a document (his ask 2026-12-03: its own link, "super ordered",
 // nothing of it on the offer itself). #shlomi adds his box for the bank details it shows.
@@ -263,6 +264,20 @@ function form(d) {
 <div><label>חתימה</label>${padHtml}</div>
 <button class="btn" type="submit"${C.status === 'draft' ? ' disabled' : ''}>${esc(d.sign.button)}</button><p class="er" role="alert"></p><p class="af">${T(d.sign.after)}</p></div></section></form>`;
 }
+// his box on an agreement he signed (#shlomi): sign the next ones by itself with this signature, the moment the brand signs
+const autoBox = () => `<form class="own noprint" id="auto" novalidate><h2>רק לך: חתימה אוטומטית</h2><p>כשלקוח חותם על הצעה, החתימה שלך מההסכם הזה נוספת מיד, וההסכם החתום נשלח אליו במייל.</p><button type="button" class="btn" id="autoGo">לבדוק</button><p class="er" role="alert"></p></form>`;
+function wireAuto() {
+  const f = $('#auto'), b = $('#autoGo'), er = $('.er', f), p = $('p', f);
+  let on = null;
+  const show = (a) => { on = a.on; b.textContent = on ? 'לכבות' : 'להפעיל'; p.textContent = on ? (a.from === id ? 'פעילה, עם החתימה שלך מההסכם הזה. כל הצעה שלקוח חותם עליה נחתמת גם בשמך מיד, וההסכם החתום נשלח אליו במייל.' : 'פעילה, עם החתימה שלך מהסכם אחר. אפשר להחליף לחתימה מההסכם הזה: לכבות ולהפעיל.') : 'כבויה. אפשר להפעיל: כשלקוח חותם על הצעה, החתימה שלך מההסכם הזה תתווסף מיד, וההסכם החתום יישלח אליו במייל.'; };
+  b.onclick = async () => {
+    er.textContent = ''; b.disabled = true;
+    try {
+      if (!token) { const w = window.SiteSignIn ? await SiteSignIn.ensure('contract') : null; if (!w && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; token = w ? w.token : ''; }
+      show(await api('auto', on === null ? {} : on ? { on: false } : { on: true, from: id }));
+    } catch (x) { er.textContent = ERR[x.message] || ERR.server; } finally { b.disabled = false; }
+  };
+}
 const mineForm = () => `<form id="me" class="noprint" novalidate><h2>החתימה שלך</h2><div class="fm"><label>שם<input name="name" autocomplete="name"></label><label>מספר עוסק<input name="companyId" inputmode="numeric" maxlength="12"></label><label>כתובת<input name="address"></label>${padHtml}<button class="btn" type="submit">לחתום</button><p class="er" role="alert"></p></div></form>`;
 
 // the signature pad: strokes are kept as points, so turning the phone never loses them
@@ -291,7 +306,7 @@ function pad(box) {
   const len = () => strokes.reduce((n, s) => n + s.reduce((m, p, i) => m + (i ? Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : 0), 0), 0);
   return { ok: () => len() > 60, png: () => { draw(); return cv.toDataURL('image/png'); } };
 }
-const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'חסרים שם או מייל של איש קשר.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', bank: 'חסר אחד מפרטי הבנק.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
+const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'חסרים שם או מייל של איש קשר.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', bank: 'חסר אחד מפרטי הבנק.', no_owner: 'בהסכם הזה אין עדיין חתימה שלך.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
 const mailOk = (s) => /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(s.trim());
 function wireForm() {
   const f = $('#sgn'), v = (n) => f.elements[n].value.trim(), er = $('.er', f), p = pad($('.pad', f));

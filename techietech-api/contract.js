@@ -8,6 +8,9 @@
 // The payment demands (2026-12-03): /offer/<id>/pay/1, /2, /3 - one link per payment, a document of its own (nothing of it on
 // the offer). His bank details: he types them on a pay link with #shlomi (op bank, his account only); they live in
 // `contractPay/bank` (no client rule). contract.cjs paid <id> <n> marks a payment received.
+// Auto countersign (his ask, 2026-12-03: "have my signature ready, sign and send it back by itself"): `contractPay/owner` = {from: <an
+// agreement he countersigned>}. When a brand signs, his name, number, address and drawn signature from that agreement are put on this
+// one at once and both get the signed copy. He turns it on / off on #shlomi (op auto, his account only).
 const crypto = require('crypto');
 const admin = require('firebase-admin');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
@@ -127,6 +130,12 @@ async function sign(b, req) {
   if (r !== 'ok') throw new Stop(r, r === 'closed' || r === 'changed' ? 409 : 400);
   await bucket().file(`contracts/${b.id}/text-v${c.version}.json`).save(JSON.stringify({ version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson) }), { contentType: 'application/json', resumable: false });
   const l = links(b.id);
+  // auto countersign: his saved signature goes on at once, and the signed copy goes to both (instead of "waiting for you")
+  const a = await autoSig().catch((e) => { console.error('contract auto', e.message); return null; });
+  if (a && await ownerSigns(b.id, ref, a.s, a.sig).catch((e) => { console.error('contract auto', e.message); return false; })) {
+    if (!process.env.CONTRACT_DRY && !c.test) await telegram(`${c.brand} חתמו על ההסכם (${s.name}, ${s.role}), והחתימה שלך נוספה אוטומטית. ההסכם החתום נשלח אליהם במייל:\n${l.page}`);
+    return view(b.id, (await ref.get()).data());
+  }
   if (!process.env.CONTRACT_DRY) await Promise.all([
     send(s.email, 'contract-signed', letter(c, 'signed', {}, l.page)),
     myEmail().then((to) => send(to, 'contract-signed', mailOf(`${c.brand} חתמו על ההסכם`, `${c.brand} חתמו`, `${s.name}, ${s.role}. ההסכם מחכה לחתימה שלך.`, 'לחתום', l.mine))),
@@ -144,21 +153,45 @@ async function countersign(b, req) {
   const s = { name: guard.text(b.name, 80), companyId: guard.text(b.companyId, 20).replace(/\D/g, ''), address: guard.text(b.address, 160) };
   if (s.name.length < 2) throw new Stop('name');
   if (!/^\d{8,9}$/.test(s.companyId)) throw new Stop('companyId');
-  const sig = png(b.signature);
-  await keep(b.id, 'owner', sig);
+  if (!(await ownerSigns(b.id, ref, s, png(b.signature)))) throw new Stop('closed', 409);
+  return view(b.id, (await ref.get()).data());
+}
+// his signature goes on a signed agreement; both sides get the signed copy
+async function ownerSigns(id, ref, s, sig) {
+  await keep(id, 'owner', sig);
   const ok = await db().runTransaction(async (t) => {
     const x = (await t.get(ref)).data();
     if (x.status !== 'signed' || !same(x.client.print, printOf(x))) return false;
     t.update(ref, { status: 'done', owner: { ...s, at: Timestamp.now(), print: printOf(x), sig: sha(sig) } });
     return true;
   });
-  if (!ok) throw new Stop('closed', 409);
-  const l = links(b.id);
-  if (!process.env.CONTRACT_DRY) {
-    const mail = letter(c, 'done', {}, l.page);
+  if (ok && !process.env.CONTRACT_DRY) {
+    const c = (await ref.get()).data(), mail = letter(c, 'done', {}, links(id).page);
     await Promise.all([send(c.client.email, 'contract-done', mail), myEmail().then((to) => send(to, 'contract-done', mail))]).catch((e) => console.error('contract mails', e.message));
   }
-  return view(b.id, (await ref.get()).data());
+  return ok;
+}
+const ownerDoc = () => db().collection('contractPay').doc(process.env.CONTRACT_DRY ? 'owner-test' : 'owner');
+// the signature to use by itself: his countersignature on the agreement auto points at (null = off)
+async function autoSig() {
+  const o = await ownerDoc().get(), from = o.exists && o.data().from;
+  const d = idOk(from) ? await db().collection('contracts').doc(from).get() : null, w = d && d.exists && d.data().owner;
+  if (!w) return null;
+  const [buf] = await bucket().file(`contracts/${from}/owner-${w.sig}.png`).download().catch(() => [null]);
+  return buf ? { s: { name: w.name, companyId: w.companyId, address: w.address || '' }, sig: buf, from } : null;
+}
+// op auto (his account): on = sign by itself from now on with the signature of agreement `from` (one he countersigned); off; or just ask
+async function auto(b, req) {
+  const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
+  const u = m ? await admin.auth().verifyIdToken(m[1]).catch(() => null) : null;
+  if (!process.env.CONTRACT_DRY && (!u || u.uid !== HIM)) throw new Stop('not_him', 403);
+  if (b.on === true) {
+    const { c } = await load(b.from);
+    if (!c.owner) throw new Stop('no_owner');
+    await ownerDoc().set({ from: b.from, at: FieldValue.serverTimestamp() });
+  } else if (b.on === false) await ownerDoc().delete();
+  const a = await autoSig();
+  return { on: !!a, from: a ? a.from : '' };
 }
 
 // GET /contract/<id>: the page, with this agreement's own link preview (WhatsApp); /contract/<id>/share.jpg = its picture (both
@@ -202,7 +235,7 @@ async function bank(b, req) {
   return d ? { bank: d.bank, branch: d.branch, account: d.account, name: d.name } : {};
 }
 
-const OPS = { get, sign, countersign, bank };
+const OPS = { get, sign, countersign, bank, auto };
 async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
   if (req.method === 'GET' && /^\/(offer|contract)\//.test(req.path || '')) { try { return await pageOf(req, res); } catch (e) { console.error('contract page', e.message); return res.redirect(302, '/contract/'); } }
