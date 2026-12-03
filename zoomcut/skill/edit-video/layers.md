@@ -151,7 +151,9 @@ Every item: `id`, `from`, `dur`, optional `hidden`, `opacity` (0-1), `fade_in` /
 - `own_pace` (true; Inspector "Keep its own pace", 2026-10-25): the layer is NOT sped up with the project - music he
   wants at its real tempo while the video runs at 1.15×. Live: it plays at its own rate on the sped timeline; export:
   pipeline/layers_audio._own_pace renders it in real time and pre-stretches it so the export's speed-up lands it back on
-  its own tempo (measured 1.00× vs 1.15×). Items still sit where they are on the timeline.
+  its own tempo (measured 1.00× vs 1.15×). Items still sit where they are on the timeline. Its clip panel then has no
+  "Speed: Project N×" row (it isn't at the project's speed - 2026-12-03, haredit-8 showed speed twice); its speed is the
+  row's "Its speed" at the panel's end (a clip with its own group pace still shows its row).
 - `tempo` (0.5-2, layer; Inspector: the row's window (Row) - "Extra speed (pitch kept)" / with own_pace "Its speed",
   2026-11-06 - first ask: a music bed at 1.2× under a fast-talking character): the row's OWN speed, pitch kept, on top
   of the project's (`speed` 1.15 x `tempo` 1.2 = the music at 1.38×) or alone with `own_pace` (exactly 1.2× of the

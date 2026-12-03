@@ -355,9 +355,12 @@ export function ClipTiming({ P, source, speedCtl, fades = true, children }: { P:
   for (const l of [layer, ...members.map((m) => m.layer)]) kinds[word(l)] = (kinds[word(l)] || 0) + 1;
   const groupWords = Object.entries(kinds).map(([w, n]) => (n > 1 ? `${n} ${w}s` : w)).join(' + ');
   const setPace = (v: number | null) => { const ops = speedOps(project, layer, it, v); if (ops.length) send(ops, { label: 'speed' }); };
+  // a sound row that keeps its own pace (props.own_pace) is not at the project's speed: its speed is the row's own
+  // ("Its speed" at the panel's end), so no second, wrong "Project 1.3x" here (2026-12-03, haredit-8: speed shown twice)
+  const rowOwn = layer.kind === 'audio' && !!layer.props?.own_pace && pace == null;
   return <Sec title={grouped ? 'Group' : 'Clip'} end={<span>{tc(it.from, fps)} – {tc(it.from + it.dur, fps)}</span>}>
     {grouped && <div className="ins-group">{groupWords}<span> · move, cut, delete together · Alt = this clip alone</span></div>}
-    {!take && !subs && <Row label="Speed">
+    {!take && !subs && !rowOwn && <Row label="Speed">
       <Seg options={[['p', `Project ${+P0.toFixed(2)}×`], ['o', 'Its own']]} value={pace ? 'o' : 'p'} onPick={(v) => setPace(v === 'p' ? null : pace || P0)} />
       {pace != null && <div style={{ marginTop: 6 }}><Num value={pace} step={0.05} min={0.25} max={4} unit="×" onCommit={(v) => setPace(+v.toFixed(2))} />
         <div className="ins-cap">{grouped ? 'The whole group' : 'This clip'} plays at this speed, whatever the project's - voices keep their pitch</div>
