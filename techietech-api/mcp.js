@@ -470,6 +470,9 @@ TOOLS.push(
 // השבור הזה", sometimes "אף אחד:" and a description - each resident has his own way. His own working note, kept on the record
 // (content.js 'caption', like the camera filter): NOT the voice, not the sheet, never the chat. Read with get_character.
 TOOLS.push(
+  { name: 'get_caption_style', title: 'How the caption on a resident\'s videos is written', annotations: RO,
+    description: 'How Shlomi writes the on-screen text caption on a resident\'s videos (the hook text: "POV: ...", "האיש ... הזה", "אף אחד:" + a description...) - the pattern and real examples. Give a character for theirs, or nothing for every resident that has one. A separate working note on top of the character - not who they are, not how they talk, never in the chat. Write captions the way it says; change it with update_caption_style.',
+    inputSchema: S({ character: str('Optional: the character id, name or nickname') }) },
   { name: 'update_caption_style', title: 'Update how the caption on a resident\'s videos is written', annotations: W,
     description: 'Write how Shlomi writes the on-screen text caption on this resident\'s videos (the hook text on the video: "POV: ...", "האיש ... הזה", "אף אחד:" + a description...) - the pattern and real examples. ONLY when Shlomi asks, after showing him the text. action replace = the whole new text (Hebrew); append = adds at the end. A separate working note on top of the character - NOT who they are and not how they talk: it never goes into the character sheet and never reaches the site\'s chat. Read it in get_character.',
     inputSchema: S({ character: str('The character id, name or nickname'), action: { type: 'string', enum: ['replace', 'append'] }, text: str('The text (Hebrew)') }, ['character', 'action', 'text']) },
@@ -478,6 +481,12 @@ function captionLine(c, cap) {
   const t = String(cap || '').trim();
   return '\n\n## How Shlomi writes the caption on ' + c.name + '\'s videos (a separate working note - not who they are, not the voice, never in the chat)\n'
     + (t || '(not written yet - ask Shlomi how he captions ' + c.name + '; save it with update_caption_style when he says)');
+}
+async function captionGet(b, a) {
+  if (a.character) { const c = findCharacter(b, a.character) || fail('No character "' + a.character + '" - try search or list_characters'); return captionLine(c, (await content.get('character', c.id)).caption).trim(); }
+  const s = await admin.firestore().collection('catalogCharacters').where('caption', '!=', null).get();
+  const all = s.docs.filter((d) => String(d.data().caption || '').trim() && !d.data().hidden);
+  return all.length ? all.map((d) => '## ' + (d.data().name || d.id) + ' (' + d.id + ')\n' + String(d.data().caption).trim()).join('\n\n') : 'No resident has a caption style written yet.';
 }
 async function captionPut(b, a) {
   const c = findCharacter(b, a.character || '') || fail('No character "' + a.character + '" - try search or list_characters');
@@ -629,6 +638,7 @@ async function run(b, name, a = {}, key = '') {
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
     case 'update_caption_style': return captionPut(b, a);
+    case 'get_caption_style': return captionGet(b, a);
     case 'undo_greeting_voice': return greetVoice(b, a, 'undo');
     case 'sites_and_games':
       return `## Sites\n${(b.sites || []).map((s) => `- ${s.title} | ${pub(s.url)} | ${s.about || ''} | whose: ${(s.whose || []).join(', ')}`).join('\n')}\n\n## Games\n${(b.games || []).map((g) => `- ${g.title} | ${pub(g.url)} | ${g.tagline || ''} | with: ${(g.chars || []).map((id) => nameOf(b, id)).join(', ')}`).join('\n')}`;
