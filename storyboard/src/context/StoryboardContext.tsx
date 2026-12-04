@@ -59,6 +59,7 @@ interface StoryboardContextValue {
   customer: boolean;  // a client's script as the customer sees it (the customer, or his "customer view")
   preview: boolean;   // his "customer view": exactly their page, but nothing he does there is sent as them
   note: (act: 'resolve' | 'unresolve' | 'delete' | 'add', comment: string, extra?: Record<string, string>) => Promise<boolean>;
+  setInfo: (patch: Record<string, string | number>) => Promise<boolean>;
 }
 
 const Ctx = createContext<StoryboardContextValue | null>(null);
@@ -164,7 +165,7 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
 
   return (
     <Ctx.Provider value={{
-      ...sb, data, save, mode, setMode, owner, customer, preview, note, reviewerName, setReviewerName, script: r ? r.meta : null,
+      ...sb, data, save, mode, setMode, owner, customer, preview, note, setInfo: r ? r.setInfo : async () => false, reviewerName, setReviewerName, script: r ? r.meta : null,
       activeLineId, setActiveLineId,
       showComments, setShowComments, onGoHome,
       timingMode, setTimingMode,

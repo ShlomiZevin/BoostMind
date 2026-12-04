@@ -5,7 +5,11 @@ import { useEffect, useState } from 'react';
 import { ownerKey } from '../hooks/useRemoteScript';
 import { LOGO } from '../art';
 
-interface Row { id: string; title: string; brand: string; status: string; comments: number; updatedAt: number | null; people: string[]; off: boolean; test: boolean; link: string }
+interface Row { id: string; title: string; brand: string; status: string; comments: number; updatedAt: number | null; people: string[]; off: boolean; test: boolean; link: string; num: number; of: number; logo: string }
+
+// the page's own address of a link (the preview channel stays on the preview)
+const here = (link: string) => { try { return new URL(link).pathname; } catch { return link; } };
+export const numHe = (num: number, of: number) => (num ? `תסריט ${num}${of >= num ? ` מתוך ${of}` : ''}` : '');
 
 const day = (t: number | null) => (t ? new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' }) : '');
 
@@ -47,6 +51,7 @@ export function ScriptHome() {
 
   const groups = new Map<string, Row[]>();
   for (const r of rows || []) { const k = r.brand || 'בלי לקוח'; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(r); }
+  for (const list of groups.values()) list.sort((a, b) => (a.num || 99) - (b.num || 99) || (b.updatedAt || 0) - (a.updatedAt || 0));
 
   async function copy(r: Row) {
     try { await navigator.clipboard.writeText(r.link); setCopied(r.id); setTimeout(() => setCopied(''), 1500); } catch { /* */ }
@@ -69,7 +74,8 @@ export function ScriptHome() {
         return (
           <section key={brand} className={`sh-folder ${shut[brand] ? 'shut' : ''}`}>
             <button className="sh-folder-head" onClick={() => setShut((s) => ({ ...s, [brand]: !s[brand] }))}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 6.5h6l2 2h10v10.5H3z" /></svg>
+              {list.find((r) => r.logo) ? <img className="sh-logo" src={list.find((r) => r.logo)!.logo} alt="" />
+                : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 6.5h6l2 2h10v10.5H3z" /></svg>}
               <b>{brand}</b>
               <span className="sh-count">{list.length} {list.length === 1 ? 'תסריט' : 'תסריטים'}</span>
               {waiting > 0 && <span className="sh-new">{waiting} הערות</span>}
@@ -79,8 +85,8 @@ export function ScriptHome() {
               <div className="sh-list">
                 {list.map((r) => (
                   <div key={r.id} className="sh-row">
-                    <a className="sh-open" href={`/script/${r.id}`}>
-                      <b>{r.title}</b>
+                    <a className="sh-open" href={here(r.link)}>
+                      <b>{r.num ? <span className="sh-num">{numHe(r.num, r.of)}</span> : null}{r.title}</b>
                       <span className="sh-meta">
                         <span className={`sh-st ${r.status === 'approved' ? 'ok' : r.comments ? 'turn' : ''}`}>{r.status === 'approved' ? 'אושר' : r.comments ? `${r.comments} ${r.comments === 1 ? 'הערה מחכה' : 'הערות מחכות'} לך` : 'ממתין ללקוח'}</span>
                         {r.people.length > 0 && <span>{r.people.join(', ')}</span>}

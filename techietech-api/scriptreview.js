@@ -29,6 +29,26 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const rid = (n = 8) => crypto.randomBytes(n).toString('base64url').replace(/[-_]/g, '').slice(0, n);
 class Stop extends Error { constructor(code, status = 400) { super(code); this.status = status; } }
 const col = () => db().collection('scriptReviews');
+// the customer's address (his ask 2026-12-04): shlomiverse.com/collab/<customer>/scripts/<script no.> - cslug = the customer's
+// name in the address, num = this script's number in the deal ("script 1 of 5"), of = how many scripts were agreed
+const slugOk = (s) => /^[a-z0-9][a-z0-9-]{1,39}$/.test(String(s || ''));
+const linkOf = (id, r) => (r && slugOk(r.cslug) && r.num ? `${SITE}/collab/${r.cslug}/scripts/${r.num}` : `${SITE}/script/${id}`);
+const numOf = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 99 ? n : 0; };
+// the address -> the record: <ref> = the script's number, or its id
+async function byAddress(c, ref) {
+  if (!slugOk(c) || !/^[a-z0-9-]{1,61}$/.test(String(ref || ''))) return null;
+  const s = await col().where('cslug', '==', c).limit(60).get();
+  const live = s.docs.filter((d) => !d.data().off);
+  return live.find((d) => String(d.data().num || '') === ref) || live.find((d) => d.id === ref) || null;
+}
+// a customer's details (logo, address name, how many scripts) come with its name - set once, every script of theirs has them
+async function brandOf(brand) {
+  if (!brand) return null;
+  const s = await col().where('brand', '==', brand).limit(60).get();
+  const rows = s.docs.map((d) => d.data());
+  return { logo: (rows.find((r) => r.logo) || {}).logo || '', cslug: (rows.find((r) => slugOk(r.cslug)) || {}).cslug || '',
+    of: Math.max(0, ...rows.map((r) => r.of || 0)), next: Math.max(0, ...rows.filter((r) => !r.test).map((r) => r.num || 0)) + 1 };
+}
 
 function ownerOk(req) {
   const a = req.get('authorization') || '';
@@ -181,15 +201,41 @@ function changedWords(old, next) {
   return { any: lines.size > 0 || scenes.size > 0, lines, scenes };
 }
 
+// each speaker's pace and face - read live from the character itself (his rule 2026-12-04: a character's speaking pace is
+// ONE fact on its record, catalogCharacters/<id>.pace.wpm, set in the Studio's Reader; every place in the verse reads it
+// from there - a pace he sets shows on every script at once). Face = the character's picture on the site (wiki.json img).
+const nameKey = (x) => String(x || '').trim().toLowerCase();
+let castCache = { at: 0, chars: [], img: {} };
+async function cast() {
+  if (Date.now() - castCache.at < 60e3) return castCache;
+  try {
+    const [s, w] = await Promise.all([db().collection('catalogCharacters').select('name', 'name_en', 'aka', 'pace').get(),
+      fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json').then((r) => r.json()).catch(() => null)]);
+    const cs = w ? (Array.isArray(w.characters) ? w.characters : Object.entries(w.characters || {}).map(([id, v]) => ({ id, ...v }))) : [];
+    castCache = { at: Date.now(), chars: s.docs.map((d) => ({ id: d.id, ...d.data() })), img: cs.length ? Object.fromEntries(cs.filter((c) => c.img).map((c) => [c.id, c.img])) : castCache.img };
+  } catch (e) { console.error('verseScript cast', e.message); castCache.at = Date.now() - 45e3; }
+  return castCache;
+}
+async function castOf(board) {
+  const { chars, img } = await cast(), paces = {}, faces = {};
+  for (const p of ((board && board.speakers) || []).filter((x) => !x.isDirection && x.name)) {
+    const c = chars.find((x) => [x.id, x.name, x.name_en, ...(x.aka || [])].map(nameKey).includes(nameKey(p.name)));
+    if (!c) continue;
+    if (+(c.pace && c.pace.wpm)) paces[p.name] = Math.round(+c.pace.wpm);
+    if (img[c.id]) faces[p.name] = img[c.id];
+  }
+  return { paces, faces };
+}
+
 // what the client's page gets: never the comment keys, never the Studio's raw text
-function view(id, r) {
+function view(id, r, who = {}) {
   return {
-    id, title: r.title, subtitle: r.subtitle || '', description: r.description || '', brand: r.brand || '', logo: r.logo || '',
+    id, title: r.title, subtitle: r.subtitle || '', description: r.description || '', brand: r.brand || '', logo: r.logo || '', num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', link: linkOf(id, r),
     round: r.round, rounds: r.maxRounds || 2, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, approvedBy: r.approvedBy || [],
     sentAt: r.sentAt ? r.sentAt.toMillis() : null,
     ...r.board, approvers: r.approvers || [], approvals: r.approvals || {}, globalApprovals: r.globalApprovals || [],
-    timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2, paces: r.paces || {} },  // paces: each character's speaking pace (wpm, by name) - measured in the Studio's Reader, sent by the Studio
-    faces: r.faces || {},  // each speaker's face on the site (by name) - sent by the Studio
+    timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2, paces: who.paces || {} },  // paces: each character's speaking pace (wpm, by name) - measured in the Studio's Reader, sent by the Studio
+    faces: who.faces || {},  // each speaker's face on the site (by name)
     comments: (r.comments || []).filter((c) => c.round === r.round && !c.gone).map(({ key, gone, ...c }) => c),
   };
 }
@@ -259,7 +305,7 @@ async function review(b, req) {
     return { ...r, ...up };
   });
   if (note && !was.test) await telegram(`${note}\n${SITE}/script/${b.id}`);
-  return view(b.id, out);
+  return view(b.id, out, await castOf(out.board));
 }
 
 // ---- his side (the Studio / the session tools, his owner key) ----
@@ -269,8 +315,8 @@ async function owner(b) {
     const at = (t) => (t ? t.toMillis() : null);
     return { reviews: s.docs.map((d) => { const r = d.data(); return { id: d.id, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, off: !!r.off,
       rev: r.rev || 1, sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
-      speakers: ((r.board && r.board.speakers) || []).filter((p) => !p.isDirection && !p.isSilent).map((p) => p.name), paces: r.paces || {}, faces: r.faces || {},
-      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, link: `${SITE}/script/${d.id}` }; })
+      speakers: ((r.board && r.board.speakers) || []).filter((p) => !p.isDirection && !p.isSilent).map((p) => p.name),
+      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', link: linkOf(d.id, r) }; })
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) };
   }
   if (b.op === 'send') {  // a new review (no id, or an id that doesn't exist yet) or the next round of one
@@ -284,6 +330,11 @@ async function owner(b) {
     const meta = { title: guard.text(b.title, 160) || (r && r.title) || 'תסריט', subtitle: guard.text(b.subtitle, 200), description: guard.text(b.description, 3000, true),
       brand: guard.text(b.brand, 80), logo: /^https:\/\//.test(String(b.logo || '')) ? guard.text(b.logo, 500) : '' };
     for (const k of ['subtitle', 'description', 'brand', 'logo']) if (!meta[k] && r && r[k]) meta[k] = r[k];
+    const kin = await brandOf(meta.brand);  // the same customer's other scripts: their logo, address name, number of scripts
+    if (kin) { if (!meta.logo) meta.logo = kin.logo; }
+    meta.cslug = slugOk(b.cslug) ? b.cslug : (r && r.cslug) || (kin && kin.cslug) || '';
+    meta.of = numOf(b.of) || (r && r.of) || (kin && kin.of) || 0;
+    meta.num = numOf(b.num) || (r && r.num) || (!b.test && kin ? kin.next : 0);
     const approvers = Array.isArray(b.approvers) ? b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6) : (r && r.approvers) || [];
     const print = sha(JSON.stringify([round, meta.title, board, text]));
     const rec = { ...meta, board, text, print, round, maxRounds: Number(b.maxRounds) || (r && r.maxRounds) || 2, approvers, scriptKey: guard.text(b.scriptKey, 120) || (r && r.scriptKey) || '',
@@ -291,7 +342,7 @@ async function owner(b) {
       rounds: [...((r && r.rounds) || []), { n: round, at: now, print, text }].slice(-10), comments: (r && r.comments) || [], off: false };
     if (!r) { rec.createdAt = now; rec.rev = 1; } else rec.rev = (r.rev || 1) + 1;
     await ref.set(rec, { merge: true });
-    return { id, round, link: `${SITE}/script/${id}` };
+    return { id, round, link: linkOf(id, rec) };
   }
   const ref = col().doc(String(b.id || ''));
   const d = idOk(b.id) ? await ref.get() : null;
@@ -346,12 +397,12 @@ async function owner(b) {
         comments.push({ id: cid, lineId: b.lineId, sceneId: guard.text(b.sceneId, 40), author: guard.text(b.author, 60) || 'שלומי', text, createdAt: Date.now(), resolved: false, round: cur.round, quote: quote.slice(0, 300), key: '', owner: true });
       } else throw new Stop('act');
       t.update(ref, { comments, updatedAt: Timestamp.now() });
-      return view(b.id, { ...cur, comments });
+      return view(b.id, { ...cur, comments }, await castOf(cur.board));
     });
     return out;
   }
   if (b.op === 'get') {  // everything: every round's comments (with the line they were on), for the Reader / the session
-    return { id: b.id, link: `${SITE}/script/${b.id}`, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
+    return { id: b.id, link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
       approvedBy: r.approvedBy || [], approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, people: r.people || [], sentAt: r.sentAt ? r.sentAt.toMillis() : null,
       comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board };
   }
@@ -360,6 +411,14 @@ async function owner(b) {
     if (Array.isArray(b.approvers)) up.approvers = b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6);
     if (typeof b.title === 'string') up.title = guard.text(b.title, 160);
     if (typeof b.brand === 'string') up.brand = guard.text(b.brand, 80);
+    if (typeof b.logo === 'string') { if (b.logo && !/^https:\/\//.test(b.logo)) throw new Stop('logo'); up.logo = guard.text(b.logo, 500); }
+    if (b.of != null) up.of = numOf(b.of);
+    if (b.num != null) up.num = numOf(b.num);
+    if (typeof b.cslug === 'string') { if (b.cslug && !slugOk(b.cslug)) throw new Stop('cslug'); up.cslug = b.cslug; }
+    if ((up.num || up.cslug) && (up.num ?? r.num) && (up.cslug ?? r.cslug)) {  // one script per address
+      const other = await byAddress(up.cslug ?? r.cslug, String(up.num ?? r.num));
+      if (other && other.id !== b.id) throw new Stop('taken', 409);
+    }
     if (typeof b.off === 'boolean') up.off = b.off;
     if (b.paces && typeof b.paces === 'object') {  // the Studio: each speaker's pace from the characters (the length the customer sees)
       up.paces = Object.fromEntries(Object.entries(b.paces).slice(0, 30).map(([n, w]) => [guard.text(n, 60), Math.round(+w)]).filter(([n, w]) => n && w >= 60 && w <= 600));
@@ -371,7 +430,7 @@ async function owner(b) {
     }
     if (b.reopen) Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [], globalApprovals: [] });
     await ref.update(up);
-    return { ok: true };
+    return { ok: true, link: linkOf(b.id, { ...r, ...up }) };
   }
   throw new Stop('op');
 }
@@ -380,13 +439,14 @@ async function handler(req, res) {
   res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex, nofollow');
   try {
     if (req.method === 'GET') {
-      const id = String(req.query.id || '');
-      const d = idOk(id) ? await col().doc(id).get() : null;
+      let id = String(req.query.id || '');
+      let d = idOk(id) ? await col().doc(id).get() : null;
+      if (!d && req.query.c) { d = await byAddress(String(req.query.c), String(req.query.s || '')); if (d) id = d.id; }
       if (!d || !d.exists || d.data().off) {
         if (await guard.limit(`script:miss:${guard.ip(req)}`, 40, guard.HOUR)) return res.status(429).json({ error: 'slow' });
         return res.status(404).json({ error: 'missing' });
       }
-      return res.json(view(id, d.data()));
+      return res.json(view(id, d.data(), await castOf(d.data().board)));
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const b = req.body || {};

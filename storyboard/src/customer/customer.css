@@ -32,7 +32,10 @@
 .cv-logos i { font-style: normal; font-size: 26px; font-weight: 300; color: rgba(255, 255, 255, .5); line-height: 1; }
 .cv-verse { width: 92px; height: 92px; object-fit: contain; flex: none; filter: drop-shadow(0 6px 22px rgba(255, 106, 31, .35)); }
 .cv-brand { font-weight: 900; font-size: clamp(1.25rem, 3.6vw, 1.75rem); line-height: 1.1; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
-.cv-brand-img { max-height: 76px; max-width: 190px; object-fit: contain; }
+.cv-client { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.cv-brand-img { width: 72px; height: 72px; flex: none; border-radius: 18px; background: #fff; padding: 6px; object-fit: contain; box-shadow: 0 6px 22px rgba(0, 0, 0, .35); }
+.cv-num { display: inline-block; margin: 0 0 8px; padding: 3px 12px; border-radius: 999px; background: rgba(255, 106, 31, .15); border: 1px solid rgba(255, 106, 31, .5);
+  color: #ffc09a; font-weight: 800; font-size: .95rem; letter-spacing: .01em; }
 .cv-hero h1 { margin: 0; font-weight: 900; font-size: clamp(1.75rem, 4.6vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 .cv-sub { margin: 6px 0 0; color: var(--cv-mute); font-size: 1.05rem; }
 .cv-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; }
@@ -212,6 +215,75 @@
 @keyframes cvUp { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes cvFade { from { opacity: 0; } to { opacity: 1; } }
 
+
+/* ---------- tighter (his note 2026-12-04: "too much gaps - tack everything") ---------- */
+.cv-hero { padding-top: 22px; }
+.cv-logos { min-height: 76px; margin-bottom: 8px; }
+.cv-verse { width: 76px; height: 76px; }
+.cv-brand-img { width: 60px; height: 60px; border-radius: 15px; padding: 5px; }
+.cv-pills { margin-top: 12px; }
+.cv-pill { height: 32px; padding: 0 12px; font-size: .86rem; }
+.cv-desc { margin-top: 12px; }
+.cv-body { margin-top: 22px; gap: 22px; grid-template-columns: minmax(0, 1fr) 300px; }
+.cv-side-in { gap: 10px; }
+.cv-box { padding: 14px; border-radius: 18px; }
+.cv-box h2 { margin-bottom: 8px; font-size: .96rem; }
+.cv-people { gap: 4px; }
+.cv-people li { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 6px 8px 6px 6px; border-radius: 12px; }
+.cv-people .cv-av { width: 30px; height: 30px; font-size: .82rem; }
+.cv-p-name { font-size: .95rem; }
+.cv-p-end { display: inline-flex; align-items: center; gap: 6px; }
+.cv-p-state { padding: 2px 9px; font-size: .78rem; }
+.cv-undo { padding: 0 2px !important; min-height: 0 !important; font-size: .78rem !important; }
+.cv-next ol { gap: 6px; }
+.cv-next li { font-size: .9rem; gap: 8px; }
+.cv-next li::before { width: 20px; height: 20px; font-size: .72rem; }
+.cv-notes { padding: 6px 10px 6px 14px; }
+.cv-notes > span { font-size: .9rem; }
+.cv-link { min-height: 32px; padding: 4px 6px; font-size: .9rem; }
+.cv-approve { min-height: 50px; font-size: 1.02rem; }
+.cv-pick { min-height: 44px; }
+.cv-field { height: 44px; border-radius: 12px; }
+.cv-done-mark { width: 44px; height: 44px; margin-bottom: 6px; }
+
+.cv-card { padding: 4px 24px 12px; border-radius: 22px; }
+.cv-scene + .cv-scene { margin-top: 6px; }
+.cv-scene-h { padding: 16px 0 6px; }
+.cv-scene-h h2 { font-size: 1.2rem; }
+.cv-line { margin: 1px -12px; padding: 0 12px; border-radius: 14px; }
+.cv-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 12px; padding: 8px 0; }
+.cv-row .cv-av { width: 38px; height: 38px; }
+.cv-who { font-size: .9rem; margin-bottom: 0; }
+.cv-say { font-size: 1.04rem; line-height: 1.55; }
+.cv-line.dir .cv-row { padding: 6px 0; }
+.cv-dir-ic { width: 38px; height: 30px; }
+.cv-dir-ic svg { width: 30px; height: 30px; padding: 6px; }
+.cv-cm { min-width: 34px; height: 34px; padding: 0 9px; }
+.cv-cm.on b { font-size: .86rem; }
+
+/* a thread: a compact list, not a card per comment */
+.cv-thread { gap: 6px; margin-inline-start: 50px; padding: 0 0 10px; padding-inline-start: 12px; border-inline-start-width: 2px; }
+.cv-c { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+.cv-c .cv-av { width: 24px; height: 24px; font-size: .7rem; margin-top: 1px; }
+.cv-c-b { background: none; border: 0; border-radius: 0; padding: 0; }
+.cv-c.own .cv-c-b { background: #fff3ea; border: 0; border-radius: 10px; padding: 3px 9px 4px; }
+.cv-c-h { gap: 0 8px; }
+.cv-c-h b { font-size: .84rem; }
+.cv-c-h time { margin-inline-start: 0; font-size: .74rem; }
+.cv-c-b p { margin: 0; font-size: .96rem; line-height: 1.45; }
+.cv-c-h .cv-c-del { margin: 0 auto 0 0; margin-inline-start: auto; margin-inline-end: 0; gap: 2px; }
+.cv-c-h .cv-c-del button { min-height: 0; padding: 0 4px; margin: 0; font-size: .74rem; }
+.cv-resolved summary { font-size: .82rem; padding: 2px 0; }
+.cv-reply { min-height: 26px; padding: 2px 6px; font-size: .82rem; margin-inline-start: -6px; }
+.cv-compose { padding: 6px 10px 6px; border-radius: 12px; }
+.cv-compose textarea { min-height: 40px; font-size: .96rem; }
+.cv-compose-f { margin-top: 4px; }
+.cv-send { height: 34px; padding: 0 14px; font-size: .9rem; }
+.cv-card .cv-link { font-size: .86rem; }
+.cv-name { margin-top: 4px; padding-top: 6px; }
+.cv-name-pick, .cv-name-row input { height: 32px; font-size: .88rem; }
+.cv-end { padding: 16px 0 4px; }
+
 @media (max-width: 1180px) and (min-width: 960px) {
   .cv-body { grid-template-columns: minmax(0, 1fr) 296px; gap: 22px; }
   .cv-card { padding: 8px 22px 16px; }
@@ -254,26 +326,28 @@
   .cv-chip:only-child, .cv-chip:last-child:not(:first-child) { width: 44px; padding: 0; justify-content: center; }
   .cv-logos { max-width: none; gap: 12px; min-height: 72px; margin-bottom: 10px; }
   .cv-verse { width: 72px; height: 72px; }
-  .cv-brand-img { max-height: 60px; max-width: 140px; }
+  .cv-brand-img { width: 56px; height: 56px; border-radius: 14px; padding: 5px; }
+  .cv-client { gap: 9px; }
+  .cv-num { font-size: .88rem; }
   .cv-hero h1 { font-size: 1.7rem; }
   .cv-pills { gap: 6px; margin-top: 14px; }
   .cv-pill { height: 34px; padding: 0 12px; font-size: .84rem; }
-  .cv-body { margin-top: 18px; }
-  .cv-card { border-radius: 22px; padding: 2px 14px 12px; }
-  .cv-scene-h { padding: 18px 0 8px; }
+  .cv-body { margin-top: 16px; }
+  .cv-card { border-radius: 18px; padding: 2px 14px 10px; }
+  .cv-scene-h { padding: 14px 0 4px; }
   .cv-scene-h h2 { font-size: 1.2rem; }
-  .cv-line { margin: 3px -8px; padding: 0 8px; border-radius: 16px; }
-  .cv-row { grid-template-columns: 40px minmax(0, 1fr) 44px; gap: 10px; padding: 10px 0; }
-  .cv-row .cv-av { width: 40px; height: 40px; }
-  .cv-dir-ic { width: 40px; }
-  .cv-say { font-size: 1.04rem; }
-  .cv-cm { width: 44px; height: 44px; min-width: 44px; padding: 0; }
+  .cv-line { margin: 1px -8px; padding: 0 8px; border-radius: 14px; }
+  .cv-row { grid-template-columns: 36px minmax(0, 1fr) 40px; gap: 10px; padding: 8px 0; }
+  .cv-row .cv-av { width: 36px; height: 36px; }
+  .cv-dir-ic { width: 36px; }
+  .cv-say { font-size: 1.02rem; }
+  .cv-cm { width: 40px; height: 40px; min-width: 40px; padding: 0; }
   .cv-cm.on { width: auto; padding: 0 10px; }
-  .cv-thread { margin-inline-start: 6px; padding-inline-start: 12px; }
-  .cv-c-del button { min-height: 40px; padding: 6px 8px; }
-  .cv-reply { min-height: 44px; }
-  .cv-send { height: 44px; }
-  .cv-name-pick, .cv-name-row input { height: 44px; }
+  .cv-thread { margin-inline-start: 6px; padding-inline-start: 10px; }
+  .cv-c-h .cv-c-del button { padding: 4px 6px; }
+  .cv-reply { min-height: 36px; }
+  .cv-send { height: 40px; }
+  .cv-name-pick, .cv-name-row input { height: 40px; }
 }
 @media (max-width: 400px) {
   .cv-pills { gap: 5px; }
@@ -293,6 +367,8 @@
   .cv-verse { width: 64px; height: 64px; filter: none; }
   .cv-logos i { color: #777; }
   .cv-brand, .cv-hero h1 { color: #000; }
+  .cv-num { background: none; border-color: #999; color: #000; }
+  .cv-brand-img { box-shadow: none; border: 1px solid #ddd; }
   .cv-sub, .cv-desc { color: #333; }
   .cv-pill, .cv-pill.on { background: none; border: 1px solid #ccc; color: #333; }
   .cv-body { display: block; max-width: none; margin-top: 14px; }
@@ -307,3 +383,8 @@
 .cv .cv-compose textarea, .cv .cv-compose textarea:focus { border: 0 !important; box-shadow: none !important; outline: 0 !important; }
 
 @media print { .cv .cv-line.has, .cv .cv-line.open { background: none !important; border-color: transparent !important; box-shadow: none !important; } }
+
+/* the comments folded: only the script (a line's count button still opens its thread) */
+.cv-quiet .cv-thread:not(.open) { display: none; }
+.cv-quiet .cv-line.has:not(.open) { background: none; box-shadow: none; }
+.cv-chip.on { background: rgba(255, 106, 31, .18); border-color: rgba(255, 106, 31, .6); color: #ffc09a; }

@@ -348,6 +348,10 @@
         "destination": "/storyboard/index.html"
       },
       {
+        "source": "/collab/*/scripts{,/**}",
+        "destination": "/storyboard/index.html"
+      },
+      {
         "source": "/wholos-app/**",
         "destination": "/wholos-app/index.html"
       },

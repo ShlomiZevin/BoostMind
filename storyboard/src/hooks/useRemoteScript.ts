@@ -11,7 +11,7 @@ import { useStoryboard } from './useStoryboard';
 import { StoryboardConfig, Comment } from '../types';
 
 const API = '/script-api';
-export interface ScriptMeta { rev?: number; updatedAt?: number | null; round: number; rounds: number; status: string; approvedAt: number | null; approvedBy: string[]; brand: string; logo: string; sentAt: number | null; error?: string }
+export interface ScriptMeta { rev?: number; updatedAt?: number | null; round: number; rounds: number; status: string; approvedAt: number | null; approvedBy: string[]; brand: string; logo: string; sentAt: number | null; num?: number; of?: number; cslug?: string; link?: string; error?: string }
 
 // a short message at the bottom of the page (App renders it) - never a browser alert in front of a customer
 export function toast(text: string) { window.dispatchEvent(new CustomEvent('sb-toast', { detail: text })); }
@@ -90,12 +90,12 @@ export function useRemoteScript(id: string) {
   const baseRef = useRef<StoryboardConfig | null>(null);  // the board as loaded - what his edits are measured against
   const [owner] = useState(() => !!ownerKey());
   const apply = useCallback((r: any) => {
-    const { comments, round, rounds, rev, updatedAt, status, approvedAt, approvedBy, brand, logo, sentAt, ...board } = r;
+    const { comments, round, rounds, rev, updatedAt, status, approvedAt, approvedBy, brand, logo, sentAt, num, of, cslug, link, id: _id, ...board } = r;
     sbRef.current.replaceAll(board as StoryboardConfig, comments as Comment[]);
     baseRef.current = JSON.parse(JSON.stringify(board));
     revRef.current = rev || 1;
     seenRef.current = updatedAt ?? null;
-    setMeta({ rev, updatedAt, round, rounds, status, approvedAt, approvedBy: approvedBy || [], brand, logo, sentAt });
+    setMeta({ rev, updatedAt, round, rounds, status, approvedAt, approvedBy: approvedBy || [], brand, logo, sentAt, num, of, cslug, link });
   }, []);
 
   // typing in a line right now (a line's words are taken on blur) - a reload would pull it from under him
@@ -169,7 +169,7 @@ export function useRemoteScript(id: string) {
       let r = await post(key, snap.data, revRef.current), j = await r.json().catch(() => ({}));
       if (!r.ok && j.error === 'changed') {  // the Studio saved first: his changes go on top of the newer script
         const fresh = await getIt();
-        const { comments: _c, round: _r, rounds: _rs, rev, updatedAt: _u, status: _s, approvedAt: _a, approvedBy: _b, brand: _br, logo: _l, sentAt: _se, ...theirs } = fresh;
+        const { comments: _c, round: _r, rounds: _rs, rev, updatedAt: _u, status: _s, approvedAt: _a, approvedBy: _b, brand: _br, logo: _l, sentAt: _se, num: _n, of: _o, cslug: _cs, link: _lk, id: _i, ...theirs } = fresh;
         const merged = rebase(baseRef.current || snap.data, snap.data, theirs as StoryboardConfig);
         r = await post(key, merged, rev); j = await r.json().catch(() => ({}));
         if (r.ok) { const now = await getIt(); if (unchangedSince(snap)) { sbRef.current.markClean(); apply(now); } toast('התסריט השתנה גם בסטודיו - השינויים שלך נוספו על הגרסה החדשה.'); }
@@ -196,5 +196,19 @@ export function useRemoteScript(id: string) {
     } catch { toast('אין חיבור - נסו שוב.'); return false; }
   }, [id, apply]);
 
-  return { ...sb, loaded, saving, meta, saveAs, saveBoard, note, owner };
+  // his customer details on this script (the customer's name, its name in the address, script N of M, the logo) - op set
+  const setInfo = useCallback(async (patch: Record<string, string | number>) => {
+    const key = ownerKey();
+    if (!key) return false;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Key ${key}` }, body: JSON.stringify({ op: 'set', id, ...patch }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { toast(j.error === 'taken' ? 'כבר יש ללקוח הזה תסריט עם המספר הזה.' : j.error === 'cslug' ? 'השם בכתובת: אותיות באנגלית, ספרות ומקף.' : 'לא נשמר - נסו שוב.'); return false; }
+      const now = await getIt();
+      setMeta((m) => ({ ...m, brand: now.brand, logo: now.logo, num: now.num, of: now.of, cslug: now.cslug, link: now.link }));
+      return true;
+    } catch { toast('אין חיבור - נסו שוב.'); return false; }
+  }, [id, getIt]);
+
+  return { ...sb, loaded, saving, meta, saveAs, saveBoard, note, owner, setInfo };
 }

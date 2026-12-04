@@ -5,6 +5,7 @@
 // the approval is useApproval (ScriptApproval.tsx), saving and the stale-approval check are useRemoteScript.
 // Also his "customer view" (preview): exactly this page, read-only, with a way back to editing.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { numHe } from '../components/ScriptHome';
 import { useCtx } from '../context/StoryboardContext';
 import { useApproval, dayHe } from '../components/ScriptApproval';
 import { useThread } from '../components/InlineComments';
@@ -41,6 +42,9 @@ export function CustomerPage() {
   const ap = useApproval();
   const [sheet, setSheet] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
+  // the script alone, the comments folded (his ask 2026-12-04) - remembered on this browser; a line's count still opens its thread
+  const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('cv-quiet') === '1'; } catch { return false; } });
+  const fold = () => setQuiet((q) => { try { localStorage.setItem('cv-quiet', q ? '0' : '1'); } catch { /* */ } return !q; });
   const jumpRef = useRef(-1);
   if (!script) return null;
 
@@ -64,7 +68,7 @@ export function CustomerPage() {
   };
 
   return (
-    <div className={`cv ${closed ? 'cv-closed' : ''}`}>
+    <div className={`cv ${closed ? 'cv-closed' : ''}${quiet ? ' cv-quiet' : ''}`}>
       {preview && <div className="cv-preview" role="note"><span>תצוגה מקדימה: כך הלקוח רואה את התסריט</span><button onClick={() => { setActiveLineId(null); setMode('edit'); }}>חזרה לעריכה</button></div>}
 
       <header className="cv-hero">
@@ -72,13 +76,24 @@ export function CustomerPage() {
           {ap.reviewerName && !preview && !closed && (
             <button className="cv-chip" onClick={() => setNameOpen(true)} title="החלפת שם"><Icon n="user" size={15} /><span>{ap.reviewerName}</span></button>
           )}
+          {comments.some((c) => !c.resolved && order.includes(c.lineId)) && (
+            <button className={`cv-chip${quiet ? ' on' : ''}`} onClick={fold} aria-pressed={quiet} title={quiet ? 'להציג את ההערות מתחת לשורות' : 'לקרוא את התסריט בלי ההערות'}>
+              <Icon n="comment" size={15} /><span className="cv-wide">{quiet ? 'הצגת הערות' : 'הסתרת הערות'}</span>
+            </button>
+          )}
           <button className="cv-chip" onClick={print} title="הדפסה או שמירה כ־PDF"><Icon n="print" size={15} /><span className="cv-wide">הדפסה</span></button>
         </div>
         <div className="cv-logos">
-          {script.logo ? <img className="cv-brand-img" src={script.logo} alt={script.brand} /> : script.brand ? <span className="cv-brand">{script.brand}</span> : null}
+          {(script.logo || script.brand) && (
+            <span className="cv-client">
+              {script.logo && <img className="cv-brand-img" src={script.logo} alt="" />}
+              {script.brand && <span className="cv-brand">{script.brand}</span>}
+            </span>
+          )}
           {(script.logo || script.brand) && <i aria-hidden="true">×</i>}
           <img className="cv-verse" src={LOGO} alt="שלומיוורס" />
         </div>
+        {!!script.num && <div className="cv-num">{numHe(script.num, script.of || 0)}</div>}
         <h1>{data.title}</h1>
         {data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
         <div className="cv-pills">
@@ -213,11 +228,12 @@ function CvThread({ line, sceneId, open, closed }: { line: Line; sceneId: string
     <div key={c.id} className={`cv-c${c.owner ? ' own' : ''}`}>
       {c.owner ? <span className="cv-av cv-av-verse"><img src={LOGO} alt="" /></span> : <Initial name={c.author} />}
       <div className="cv-c-b">
-        <div className="cv-c-h"><b>{c.author}</b>{c.owner && <span className="cv-tag">שלומיוורס</span>}<time>{when(c.createdAt)}</time></div>
+        <div className="cv-c-h"><b>{c.author}</b>{c.owner && <span className="cv-tag">שלומיוורס</span>}<time>{when(c.createdAt)}</time>
+          {!closed && canDelete(c) && (askDel === c.id
+            ? <span className="cv-c-del"><button className="danger" onClick={() => { setAskDel(null); remove(c.id); }}>למחוק</button><button onClick={() => setAskDel(null)}>ביטול</button></span>
+            : <span className="cv-c-del"><button onClick={() => setAskDel(c.id)}>מחיקה</button></span>)}
+        </div>
         <p>{c.text}</p>
-        {!closed && canDelete(c) && (askDel === c.id
-          ? <span className="cv-c-del"><button className="danger" onClick={() => { setAskDel(null); remove(c.id); }}>למחוק</button><button onClick={() => setAskDel(null)}>ביטול</button></span>
-          : <span className="cv-c-del"><button onClick={() => setAskDel(c.id)}>מחיקה</button></span>)}
       </div>
     </div>
   );
@@ -277,8 +293,10 @@ function ApproverList() {
           <li key={n} className={ok ? 'ok' : ''}>
             <Initial name={n} />
             <span className="cv-p-name">{n}</span>
-            <span className={`cv-p-state${ok ? ' ok' : ''}`}>{ok ? <><Icon n="check" size={14} />אושר</> : 'טרם אושר'}</span>
-            {ok && !ap.look && n === ap.reviewerName && !ap.approved && <button className="cv-link cv-undo" disabled={ap.saving} onClick={() => ap.undo(n)}>ביטול</button>}
+            <span className="cv-p-end">
+              {ok && !ap.look && n === ap.reviewerName && !ap.approved && <button className="cv-link cv-undo" disabled={ap.saving} onClick={() => ap.undo(n)}>ביטול</button>}
+              <span className={`cv-p-state${ok ? ' ok' : ''}`}>{ok ? <><Icon n="check" size={14} />אושר</> : 'טרם אושר'}</span>
+            </span>
           </li>
         );
       })}

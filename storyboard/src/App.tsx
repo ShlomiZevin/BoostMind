@@ -68,7 +68,7 @@ function StoryboardContent() {
             <ApproverManager />
           </div>
           {!script && <ApprovalBar />}
-          {!customer && <TimingBar />}
+          {!customer && !script && <TimingBar />}
           {data.scenes.map((scene, i) => (
             <SceneGroup key={scene.id} scene={scene} index={i} speakers={data.speakers} totalScenes={data.scenes.length} />
           ))}
@@ -83,6 +83,21 @@ function StoryboardContent() {
 
 // shlomiverse.com/script/<id> = a client's script from Shlomiverse Studio (through the server only - see useRemoteScript)
 const SCRIPT = /^\/script\/([a-z0-9-]{4,61})\/?$/.exec(window.location.pathname);
+// shlomiverse.com/collab/<customer>/scripts/<script no. or id> = the same, at the customer's own address (his ask 2026-12-04)
+const COLLAB = /^\/collab\/([a-z0-9-]{2,40})\/scripts\/([a-z0-9-]{1,61})\/?$/.exec(window.location.pathname);
+
+// the address -> the script's id (once), then the same page as /script/<id>
+function CollabScript({ onGoHome }: { onGoHome: () => void }) {
+  const [id, setId] = useState<string | null>(null);
+  const [miss, setMiss] = useState(false);
+  useEffect(() => {
+    fetch(`/script-api?c=${COLLAB![1]}&s=${COLLAB![2]}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r)))
+      .then((j) => setId(j.id)).catch(() => setMiss(true));
+  }, []);
+  if (miss) return <div className="loading script-missing"><img src="/verse/logo-160.png" alt="שלומיוורס" /><b>הקישור הזה לא פעיל</b></div>;
+  if (!id) return <div className="loading">טוען...</div>;
+  return <StoryboardProvider key={id} storyboardId={`script:${id}`} onGoHome={onGoHome}><StoryboardContent /></StoryboardProvider>;
+}
 
 function getIdFromUrl(): string | null {
   if (SCRIPT) return `script:${SCRIPT[1]}`;
@@ -101,7 +116,7 @@ export default function App() {
   }
 
   function goHome() {
-    if (SCRIPT) { window.location.href = '/script/'; return; }
+    if (SCRIPT || COLLAB) { window.location.href = '/script/'; return; }
     window.history.pushState({}, '', window.location.pathname);
     setBoardId(null);
   }
@@ -117,6 +132,7 @@ export default function App() {
   const params = new URLSearchParams(window.location.search);
   const isReview = params.get('review') === 'true';
   if (/^\/script\/?$/.test(window.location.pathname)) return <ScriptHome />;
+  if (COLLAB) return <CollabScript onGoHome={goHome} />;
   if (window.location.pathname.startsWith('/script') && !SCRIPT) {
     return <div className="loading script-missing"><img src="/verse/logo-160.png" alt="שלומיוורס" /><b>הקישור הזה לא פעיל</b></div>;
   }

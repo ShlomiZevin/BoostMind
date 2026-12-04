@@ -3080,3 +3080,7 @@ html:has(.sh-page),html:has(body.sb-edit){background:var(--bg-soft)}
 .sh-st.turn{color:#c2560a}
 /* edit mode: a line with comments shows ONE marker (the count badge) - not the badge and the hover button both (2026-12-04) */
 .topbar-sticky:not(.review-mode)~.layout .line-btn.has-comments{display:none}
+
+/* his list: the customer's logo on the folder, the script's number in the deal */
+.sh-logo{width:30px;height:30px;flex:none;border-radius:8px;background:#fff;object-fit:contain;padding:2px}
+.sh-num{display:inline-block;margin-inline-end:8px;padding:1px 8px;border-radius:999px;background:rgba(255,106,31,.14);color:var(--primary);font-size:.8rem;font-weight:800;vertical-align:2px}

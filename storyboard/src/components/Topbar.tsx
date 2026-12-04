@@ -62,7 +62,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
   function copyReviewLink() {
     const params = new URLSearchParams(window.location.search);
     params.set('review', 'true');
-    const url = script ? `${window.location.origin}${window.location.pathname}` : `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    const url = script ? `${window.location.origin}${script.link ? new URL(script.link).pathname : window.location.pathname}` : `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     navigator.clipboard.writeText(url);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 2000);
@@ -110,7 +110,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
         >
           {icon('M4 5h16v11H9l-5 4z')}<span className="btn-text-desktop">{showComments ? ' הסתרת הערות' : ' הצגת הערות'}</span>
         </button>}
-        {!customer && <div className="print-dropdown btn-print">
+        {!customer && !script && <div className="print-dropdown btn-print">
           <button className="btn btn-outline" onClick={() => setPrintOpen(!printOpen)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></svg></button>
           {printOpen && (
             <div className="print-dropdown-panel">
@@ -126,7 +126,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
             </div>
           )}
         </div>}
-        {onOpenPrompter && mode === 'edit' && (
+        {onOpenPrompter && mode === 'edit' && !script && (
           <button className="btn btn-outline btn-prompter" onClick={onOpenPrompter}>{icon('M3 5h18v12H3zM8 21h8M12 17v4')} פרומפטר</button>
         )}
         {mode === 'edit' && (
