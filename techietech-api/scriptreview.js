@@ -188,7 +188,7 @@ function view(id, r) {
     round: r.round, rounds: r.maxRounds || 2, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, approvedBy: r.approvedBy || [],
     sentAt: r.sentAt ? r.sentAt.toMillis() : null,
     ...r.board, approvers: r.approvers || [], approvals: r.approvals || {}, globalApprovals: r.globalApprovals || [],
-    timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2 },
+    timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2, paces: r.paces || {} },  // paces: each character's speaking pace (wpm, by name) - measured in the Studio's Reader, sent by the Studio
     comments: (r.comments || []).filter((c) => c.round === r.round && !c.gone).map(({ key, gone, ...c }) => c),
   };
 }
@@ -268,6 +268,7 @@ async function owner(b) {
     const at = (t) => (t ? t.toMillis() : null);
     return { reviews: s.docs.map((d) => { const r = d.data(); return { id: d.id, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, off: !!r.off,
       rev: r.rev || 1, sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
+      speakers: ((r.board && r.board.speakers) || []).filter((p) => !p.isDirection && !p.isSilent).map((p) => p.name), paces: r.paces || {},
       comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, link: `${SITE}/script/${d.id}` }; })
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) };
   }
@@ -359,6 +360,10 @@ async function owner(b) {
     if (typeof b.title === 'string') up.title = guard.text(b.title, 160);
     if (typeof b.brand === 'string') up.brand = guard.text(b.brand, 80);
     if (typeof b.off === 'boolean') up.off = b.off;
+    if (b.paces && typeof b.paces === 'object') {  // the Studio: each speaker's pace from the characters (the length the customer sees)
+      up.paces = Object.fromEntries(Object.entries(b.paces).slice(0, 30).map(([n, w]) => [guard.text(n, 60), Math.round(+w)]).filter(([n, w]) => n && w >= 60 && w <= 600));
+      up.updatedAt = admin.firestore.FieldValue.serverTimestamp();
+    }
     if (b.reopen) Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [], globalApprovals: [] });
     await ref.update(up);
     return { ok: true };

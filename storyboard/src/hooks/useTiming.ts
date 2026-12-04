@@ -77,7 +77,17 @@ export function estimateLineDuration(line: Line, config?: TimingConfig, columns?
     return Math.max(t.minDirectionSec, Math.ceil(words / t.wordsPerSecond));
   }
 
+  const wpm = paceOf(t, speakers?.find(s => s.id === line.speaker)?.name);
+  if (wpm) return Math.round((0.3 + words / (wpm / 60)) * 10) / 10;  // the Reader's own formula (render/reader lineSeconds)
   return Math.max(t.minDialogueSec, Math.ceil(words / t.wordsPerSecond));
+}
+
+// the speaker's measured pace; a speaker not measured yet = the others' average (none measured = the general rate)
+function paceOf(t: TimingConfig, name?: string): number {
+  const p = t.paces || {};
+  if (name && +p[name]) return +p[name];
+  const all = Object.values(p).filter(w => +w > 0);
+  return all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0;
 }
 
 export function getSceneDuration(scene: Scene, config?: TimingConfig, columns?: ColumnConfig[], speakers?: SpeakerConfig[]): number {
@@ -85,6 +95,7 @@ export function getSceneDuration(scene: Scene, config?: TimingConfig, columns?: 
 }
 
 export function formatDuration(seconds: number): string {
+  seconds = Math.round(seconds);
   if (seconds < 60) return `${seconds}s`;
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;

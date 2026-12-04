@@ -952,18 +952,28 @@ function custWrite(rid, text, base) {
     return { text: out, merged };
   });
 }
+// each speaker's pace (the characters' records - measured in the Reader) goes onto the record, so the length the customer
+// sees on the web is the length he will really speak (his ask, 2026-12-04)
+async function custPaces(r) {
+  const names = r.speakers || [];
+  if (!names.length) return;
+  const got = await (await fetch(`http://127.0.0.1:${PORT}/api/characters/pace?names=${encodeURIComponent(names.join(','))}`)).json();
+  const now = r.paces || {};
+  const same = Object.keys(got).length === Object.keys(now).length && Object.entries(got).every(([n, w]) => now[n] === +w);
+  if (!same) await (await clientReview()).set(r.id, { paces: got });
+}
 let custBusy = false;
 async function custTick() {
-  const rids = Object.keys(custSt);
-  if (!rids.length || custBusy) return;
+  if (custBusy) return;
   custBusy = true;
   try {
     const all = await (await clientReview()).list();
-    for (const rid of rids) {
+    for (const rid of Object.keys(custSt)) {
       const r = all.find((x) => x.id === rid);
       if (r && !r.off) await custSync(rid, r).catch((e) => console.error('customer script', rid, e.message));  // (a list row has the rev; the text is fetched only when it is newer)
       else if (r && r.off && localText(rid) == null) { delete custSt[rid]; custSave(); }  // (a switched-off script with no copy here: forgotten)
     }
+    for (const r of all) if (!r.off) await custPaces(r).catch((e) => console.error('customer script paces', r.id, e.message));  // (every live one - also those with no copy here)
   } catch (e) { if (!/fetch failed/.test(e.message)) console.error('customer scripts', e.message); }
   custBusy = false;
 }

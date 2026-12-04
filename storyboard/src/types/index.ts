@@ -40,6 +40,7 @@ export interface TimingConfig {
   wordsPerSecond: number;     // speech rate (default 3)
   minDialogueSec: number;     // minimum for dialogue lines (default 1)
   minDirectionSec: number;    // minimum for direction lines (default 2)
+  paces?: Record<string, number>;  // a customer script: each character's pace (wpm, by speaker name) - measured in the Studio's Reader
 }
 
 export interface StoryboardConfig {
