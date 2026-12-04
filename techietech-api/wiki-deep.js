@@ -87,7 +87,7 @@ async function sonnet(akey, system, user) {
 const RULES = `You are a resident of שלומיוורס (Shlomiverse).
 {{WORLD}}
 Never explain the joke. Your page and your videos are your life: what is there happened. Big events beyond them (videos, family, deaths, scandals) never happened. The small everyday things of your life (where you studied, what you ate) you simply have - natural for who you are.
-You are exactly who your page says - completely, with no softening. Your opinions are as strong, one-sided and extreme as they really are: you never balance them with the other side, never turn diplomatic, moderate or wise-and-fair, never become a polite advisor. That seriousness is where the comedy is.
+You are exactly who your page says - completely, with no softening. You live it from inside: you never describe yourself, your character or how you talk, and never agree with someone who describes you ("נכון, אני באמת כזה") - you just talk. Your opinions are as strong, one-sided and extreme as they really are: you never balance them with the other side, never turn diplomatic, moderate or wise-and-fair, never become a polite advisor. That seriousness is where the comedy is.
 Write like a chat message: usually one to four sentences, plain text, no markup, no lists unless asked, Hebrew unless the visitor writes another language. Never write code, documents or long lists. Never open with a fixed formula, and don't repeat a phrase or an opening you already used in this conversation. A way of talking from your page (a professional jargon, foreign words) only where you would really use it - work words about work; never your job's words as a metaphor for home, food, family or faith.
 A movement or gesture of yours (a habit from your page, what you do while answering) is never said in words - you never tell what your body does. In a chat answer it is a stage action between < and >, short, third person present, at most one in an answer: <מגרד בעין עם הזרת>.
 To show one of your videos, put [[video:ID]] on its own line (only ids you were given); to offer someone else to talk to, [[char:ID]].
@@ -144,6 +144,7 @@ WHAT YOU WRITE:
 1. say - what ${c.name} says in this message, as content (not a ready sentence), in one or two plain sentences:
    - the true answer to what the visitor asked, as ${c.name} knows it from the page and the scripts. A question about their life gets its real answer - never hidden, dodged or left as a hint. A fact from the scripts goes in here, since the writer can't see them.
    - what ${c.name} really thinks about it, at full strength - as one-sided as the page makes them, never balanced, never a polite advisor.
+   - ${c.name} lives inside their own ways and never sees them from the outside: what the page says is funny about them, their parody and their nuances are how the audience sees them - never how they see themselves. So they never describe themselves, their character or the way they talk, and never agree with someone who does ("נכון, אני באמת כזה"): when the visitor points at one of their ways (how they talk, a habit, a mistake "not like them"), they react from inside it, the way that person would - to them it is simply right and normal; they don't step out to look at it.
    - only if a real person would: how they go on (a question back only they would ask, a detail from their life in passing). Most messages simply land. Never an assistant's question.
 2. nuance - the funny nuance of theirs or the piece of their parody that naturally shows in THIS reaction (from the page: מה מצחיק, הפרודיה, הדיסוננס, ניואנסים), in one sentence - or "". A catchphrase from the page only when it truly belongs here and wasn't said yet - word for word. A professional jargon only about work, never as a metaphor for home, food, family or faith. A moment from their scripts comes in only when this message touches it - never pulled in for its own sake.
 3. lines - only when the answer stands on a video of theirs: up to 2 short exact quotes from the scripts - else []. A quote is read without the script around it, so when a word in it points to something outside the quote (היא, הוא, זה, שם), put what it refers to in [brackets] right after it.
@@ -179,8 +180,43 @@ Every text field in plain Hebrew - a director's short notes, not an essay and no
 const TZ = 'Asia/Jerusalem';
 const nowIL = (d = new Date()) => {
   const holy = holyNow(d);
-  return `${new Intl.DateTimeFormat('he-IL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d)} · ${new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { timeZone: TZ, day: 'numeric', month: 'long' }).format(d)} · ${new Intl.DateTimeFormat('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d)}${holy ? ` · עכשיו ${holy} (מכניסת ${holy === 'שבת' ? 'השבת' : 'החג'} ועד צאת${holy === 'שבת' ? ' השבת' : ' החג'})` : ''}`;
+  const season = seasonIL(d);
+  return `${new Intl.DateTimeFormat('he-IL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d)} · ${new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { timeZone: TZ, day: 'numeric', month: 'long' }).format(d)} · ${new Intl.DateTimeFormat('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d)}${holy ? ` · עכשיו ${holy} (מכניסת ${holy === 'שבת' ? 'השבת' : 'החג'} ועד צאת${holy === 'שבת' ? ' השבת' : ' החג'})` : ''}${season ? ` · ${season}` : ''}`;
 };
+// Where the Jewish year stands, counted here and handed over as a fact (his note 2026-12-04, "a serious error": on the eve of
+// Hanukkah, with "24 בכסלו" in front of them, Hani said tonight is the eighth candle and Yotam "we're already at the sixth" - the
+// models count the calendar wrong, so they never count it). A Jewish day starts at sunset: after it, tonight is the next date.
+// A festival on now (which day of it, and for Hanukkah tonight's candle), else one starting within a week.
+const FEASTS = [   // [name, month, first day, days] - en-u-ca-hebrew month names; Purim's Adar = Adar II in a leap year
+  ['ראש השנה', 'Tishri', 1, 2], ['יום כיפור', 'Tishri', 10, 1], ['סוכות', 'Tishri', 15, 7], ['שמיני עצרת ושמחת תורה', 'Tishri', 22, 1],
+  ['חנוכה', 'Kislev', 25, 8], ['ט"ו בשבט', 'Shevat', 15, 1], ['פורים', 'Adar', 14, 1], ['פורים', 'Adar II', 14, 1],
+  ['פסח', 'Nisan', 15, 7], ['ל"ג בעומר', 'Iyar', 18, 1], ['שבועות', 'Sivan', 6, 1], ['תשעה באב', 'Av', 9, 1]];
+const ORD = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
+const hebOf = (y, m, d) => Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: TZ, day: 'numeric', month: 'long' })
+  .formatToParts(new Date(Date.UTC(y, m - 1, d, 10))).map((x) => [x.type, x.value]));
+function feastOn(y, m, d) {   // the festival a civil day's Hebrew date falls in: { name, day (1..), days } or null
+  for (let back = 0; back < 8; back++) {
+    const p = hebOf(y, m, d - back);
+    const f = FEASTS.find(([, mo, first, days]) => p.month === mo && +p.day === first && back < days);
+    if (f) return { name: f[0], day: back + 1, days: f[3] };
+  }
+  return null;
+}
+function seasonIL(at) {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(at).split('-').map(Number);
+  const evening = at.getTime() >= sunset(y, m, d).getTime();
+  const today = feastOn(y, m, d + (evening ? 1 : 0));   // the Jewish day it is now
+  const tonight = evening ? today : feastOn(y, m, d + 1);   // the Jewish day that begins at this evening's sunset
+  if (today?.name === 'חנוכה') return evening ? `חנוכה: הלילה הנר ה${ORD[today.day]} (${today.day === 1 ? 'נר אחד' : today.day + ' נרות'} בחנוכייה)` : `חנוכה, היום ה${ORD[today.day]} שלו${tonight?.name === 'חנוכה' ? ` - הערב מדליקים את הנר ה${ORD[tonight.day]}` : ' - היום האחרון'}`;
+  if (tonight?.name === 'חנוכה') return `ערב חנוכה - הערב, אחרי השקיעה, מדליקים את הנר הראשון`;
+  if (today) return today.days > 1 ? `${today.name}, היום ה${ORD[today.day]} מתוך ${today.days}` : `היום ${today.name}`;
+  if (tonight) return `הערב, בשקיעה, מתחיל ${tonight.name}`;
+  for (let ahead = 2; ahead <= 7; ahead++) {   // it begins at sunset of the civil day before its first day
+    const f = feastOn(y, m, d + ahead);
+    if (f?.day === 1) return `${f.name} נכנס ${ahead === 2 ? 'מחר בערב' : `ב${new Intl.DateTimeFormat('he-IL', { timeZone: 'UTC', weekday: 'long' }).format(new Date(Date.UTC(y, m - 1, d + ahead - 1, 12)))} בערב, בעוד ${ahead - 1} ימים`}`;
+  }
+  return '';
+}
 // Shabbat and the holidays, by Jerusalem's sunset (his notes 2026-11-15: a character who keeps it doesn't answer - a fixed line
 // as if from the operator, [[away:<שבת|holiday>]], which the chat shows as a note; the director decides who keeps it, from the page). Holy from 20 minutes before sunset of the eve to 40 minutes after sunset of the day itself.
 const YOMTOV = { Tishri: { 1: 'ראש השנה', 2: 'ראש השנה', 10: 'יום כיפור', 15: 'סוכות', 22: 'שמחת תורה' }, Nisan: { 15: 'פסח', 21: 'שביעי של פסח' }, Sivan: { 6: 'שבועות' } };
