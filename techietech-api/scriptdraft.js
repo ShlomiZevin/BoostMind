@@ -50,14 +50,16 @@ async function save(a) {
     const g = await call({ op: 'get', id: String(a.script_id) });
     return `Saved - a new version of "${title}" (rev ${r.rev}, ${n} lines). Shlomi sees it now in the Studio's Reader and at ${g.link}.\nNext version: save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
   }
-  let brand = '', cid = '';
+  let brand = '', cid = '', of;
   if (a.customer) {
-    const c = await customers.find(a.customer);
+    const c = await customers.get(a.customer);
     if (!c) throw err(`No customer "${a.customer}" - see list_customers (a regular Shlomiverse sketch: leave customer out).`);
     brand = c.name; cid = c.id;
+    // "script N of M": M = the videos their agreement is for, as its facts say it ("5 סרטונים")
+    for (const f of ((c.contracts[0] || {}).facts || [])) { const m = /(\d+)\s*(?:סרטונ|videos?)/i.exec(String(f[1] || '')); if (m) { of = +m[1]; break; } }
   }
   const slug = String(a.slug || cid || 'sketch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'sketch';
-  const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY });
+  const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY, ...(of ? { of } : {}) });
   return `Saved to the verse - "${title}" (${n} lines${brand ? `, for ${brand}` : ', a Shlomiverse sketch'}).
 Script id: ${r.id} (rev 1). Shlomi sees it now in the Studio's Reader and at ${r.link}${brand ? ' (in the customer\'s folder)' : ''}.
 ${brand ? 'The brand sees nothing until Shlomi sends them the link himself.\n' : ''}Next version: save_script with script_id "${r.id}" and base_rev 1. Shlomi makes the Studio project from it in a Claude session when it is ready.`;

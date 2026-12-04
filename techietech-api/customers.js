@@ -116,7 +116,7 @@ async function scriptsOf(r) {
   if (!names.length) return [];
   const s = await db().collection('scriptReviews').where('brand', 'in', names).get();
   return s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => !x.off)
-    .map((x) => ({ id: x.id, title: x.title, status: x.status, round: x.round || 1, link: `${SITE}/script/${x.id}`, updatedAt: ms(x.updatedAt) }))
+    .map((x) => ({ id: x.id, title: x.title, status: x.status, round: x.round || 1, link: (x.cslug && x.num ? `${SITE}/collab/${x.cslug}/scripts/${x.num}` : `${SITE}/script/${x.id}`), updatedAt: ms(x.updatedAt) }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }
 
