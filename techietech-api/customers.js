@@ -98,6 +98,15 @@ function docxToMd(buf) {
 
 // ---- the agreement as the customer page shows it (contracts/<id>, contract.js) ----
 const STATUS = { draft: 'טיוטה, עוד לא נשלחה', open: 'נשלחה, מחכה לחתימה שלהם', signed: 'הם חתמו, מחכה לחתימה שלך', done: 'נחתם על ידי שני הצדדים' };
+// how many videos the agreement is for, as its lead says it ("הפקה ופרסום של חמישה סרטונים") - digits or a Hebrew number word
+const HE_N = { אחד: 1, אחת: 1, שניים: 2, שני: 2, שתיים: 2, שלושה: 3, שלוש: 3, ארבעה: 4, ארבע: 4, חמישה: 5, חמש: 5, שישה: 6, שש: 6, שבעה: 7, שבע: 7, שמונה: 8, תשעה: 9, תשע: 9, עשרה: 10, עשר: 10 };
+function videosOf(doc) {
+  for (const t of [doc.lead, ...((doc.sections || []).flatMap((x) => [].concat(x.text || [])))]) {
+    const m = /(?:^|[\s(])ל?(\d{1,2}|[א-ת]+)\s+(?:סרטונים|סרטונ|videos)/.exec(String(t || ''));
+    if (m) { const n = /\d/.test(m[1]) ? +m[1] : HE_N[m[1]]; if (n) return n; }
+  }
+  return 0;
+}
 async function agreement(id) {
   const d = idOk(id) ? await db().collection('contracts').doc(id).get() : null;
   if (!d || !d.exists || d.data().off) return null;
@@ -108,7 +117,7 @@ async function agreement(id) {
     return { n: i + 1, when: r[0], share: r[1], net, vat, sum: net + vat, paid: !!(c.paid || [])[i], link: `${SITE}/offer/${id}/pay/${i + 1}` };
   });
   return { id, link: `${SITE}/offer/${id}`, status: c.status, statusText: STATUS[c.status] || c.status, version: c.version, brand: c.brand, title: doc.title, lead: doc.lead,
-    facts: doc.facts || [], client: who(c.client), owner: who(c.owner), invoiceEmail: (c.client && c.client.invoiceEmail) || '', test: !!c.test,
+    facts: doc.facts || [], videos: videosOf(doc), client: who(c.client), owner: who(c.owner), invoiceEmail: (c.client && c.client.invoiceEmail) || '', test: !!c.test,
     people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), pays, logo: c.logo || null, doc };
 }
 async function scriptsOf(r) {
@@ -286,6 +295,7 @@ function text(c) {
   if (c.notes.length) out.push('## What we learned about this brand (from earlier writing sessions - follow it like the brief)', ...c.notes.map((x) => `- ${day(x.at)}: ${x.text}`), '');
   for (const a of c.contracts) {
     out.push(`## Agreement - ${a.link}`, `Status: ${a.statusText}${a.client ? `. Signed by ${a.client.name}, ${a.client.role}${a.client.company ? `, ${a.client.company}` : ''} on ${day(a.client.at)}` : ''}${a.owner ? `; countersigned ${day(a.owner.at)}` : ''}.`);
+    if (a.videos) out.push(`Videos in this agreement: ${a.videos} (each script is one of them - list_scripts shows which already exist).`);
     if (a.people.length) out.push(`Their people in the process: ${a.people.map((p) => `${p.name}${p.final ? ' (final approval of the scripts)' : ''}`).join(', ')}.`);
     if (a.pays.length) out.push(`Payments: ${a.pays.map((p) => `${p.n}) ${p.when} - ${nis(p.net)} + VAT${p.paid ? ' (received)' : ''}`).join('; ')}.`);
     out.push('', docMd(a.doc), '');

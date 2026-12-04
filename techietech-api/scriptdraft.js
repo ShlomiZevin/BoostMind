@@ -89,8 +89,7 @@ async function save(a) {
     const c = await customers.get(a.customer);
     if (!c) throw err(`No customer "${a.customer}" - see list_customers (a regular Shlomiverse sketch: leave customer out).`);
     brand = c.name; cid = c.id;
-    // "script N of M": M = the videos their agreement is for, as its facts say it ("5 סרטונים")
-    for (const f of ((c.contracts[0] || {}).facts || [])) { const m = /(\d+)\s*(?:סרטונ|videos?)/i.exec(String(f[1] || '')); if (m) { of = +m[1]; break; } }
+    of = (c.contracts[0] || {}).videos || undefined;   // "script N of M": M = the videos their agreement is for
   }
   const slug = String(a.slug || cid || 'sketch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'sketch';
   const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY, ...(of ? { of } : {}) });
