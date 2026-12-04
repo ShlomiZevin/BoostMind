@@ -14,7 +14,7 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
 const pub = (u) => String(u || '').replace('https://boostmind-b052c.web.app', 'https://shlomiverse.com');
 // the parts of a record shown and noted on (the rest - colour, order, questions, sources - isn't about who they are)
-const FIELDS = ['filter', 'name', 'name_en', 'aka', 'world', 'role', 'tagline', 'brief', 'bio', 'personality', 'speech', 'behavior', 'themes', 'look',
+const FIELDS = ['filter', 'caption', 'name', 'name_en', 'aka', 'world', 'role', 'tagline', 'brief', 'bio', 'personality', 'speech', 'behavior', 'themes', 'look',
   'comedy', 'catchphrases', 'writing_rules', 'dont', 'relations', 'site', 'hidden', 'sheet', 'love', 'viral', 'life'];
 
 const note = (d) => ({ id: d.id, ...d.data(), t: ms(d.data().t) });
@@ -115,6 +115,14 @@ async function owner(op, b) {
   if (op === 'charGreet') {
     if (!idOk(b.id)) return { error: 'id' };
     return require('./greetvoice').put(b.id, b.text, 'backstage');
+  }
+  // how he writes the caption on this resident's videos (his ask 2026-12-04) - his own text, on the record (content.js 'caption');
+  // empty = cleared on purpose
+  if (op === 'charCaption') {
+    if (!idOk(b.id)) return { error: 'id' };
+    const text = clip(b.text, 4000).trim();
+    const r = await require('./content').put(text ? { kind: 'character', id: b.id, caption: text } : { kind: 'character', id: b.id, clear: ['caption'] }, 'backstage');
+    return r.error ? r : { ok: true, caption: text };
   }
   if (op === 'charNoteDone') {   // handled, or open again (his "not yet")
     if (!idOk(String(b.id || '').toLowerCase())) return { error: 'id' };

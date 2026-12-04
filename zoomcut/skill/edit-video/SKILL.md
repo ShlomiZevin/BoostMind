@@ -79,6 +79,9 @@ them below stay as reference for when he asks.
 1. **No templates. Only projects.** A new video is a new project. Learn from earlier projects and copy their look and
    feel (a Zoom grid, office backgrounds, the POV band, an end poster, a voice setting) - but it is a project, never a
    "template". Never say or show "template" to him. (2026-10-22: "We don't need templates. We just need projects.")
+   **The caption text on the video** (the POV band / hook line) follows how he captions THAT resident - their record's
+   `caption` field (`node scripts/verse/content.mjs get character <id> --out c.json`; Backstage → דמויות, since 2026-12-04).
+   Empty = ask him, never invent a pattern.
 2. **Everything is a layer he can change himself.** Each take's picture, **each character's background / set**, **the
    subtitles**, every text, every picture (end card, poster, sticker), **every voice with its own filters and volume**,
    the music, every filter - each one visible on the timeline with its own controls. Nothing is baked into another

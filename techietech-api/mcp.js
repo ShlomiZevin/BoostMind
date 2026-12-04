@@ -466,6 +466,28 @@ TOOLS.push(
     description: 'Put a resident’s "איך מברך" back as it was before the last change - when Shlomi says a change was wrong.',
     inputSchema: S({ character: str('The character id, name or nickname') }, ['character']) },
 );
+// How Shlomi writes the text caption on a resident's videos (his ask, 2026-12-04): sometimes "POV: ...", sometimes "האיש סקיוריטי
+// השבור הזה", sometimes "אף אחד:" and a description - each resident has his own way. His own working note, kept on the record
+// (content.js 'caption', like the camera filter): NOT the voice, not the sheet, never the chat. Read with get_character.
+TOOLS.push(
+  { name: 'update_caption_style', title: 'Update how the caption on a resident\'s videos is written', annotations: W,
+    description: 'Write how Shlomi writes the on-screen text caption on this resident\'s videos (the hook text on the video: "POV: ...", "האיש ... הזה", "אף אחד:" + a description...) - the pattern and real examples. ONLY when Shlomi asks, after showing him the text. action replace = the whole new text (Hebrew); append = adds at the end. A separate working note on top of the character - NOT who they are and not how they talk: it never goes into the character sheet and never reaches the site\'s chat. Read it in get_character.',
+    inputSchema: S({ character: str('The character id, name or nickname'), action: { type: 'string', enum: ['replace', 'append'] }, text: str('The text (Hebrew)') }, ['character', 'action', 'text']) },
+);
+function captionLine(c, cap) {
+  const t = String(cap || '').trim();
+  return '\n\n## How Shlomi writes the caption on ' + c.name + '\'s videos (a separate working note - not who they are, not the voice, never in the chat)\n'
+    + (t || '(not written yet - ask Shlomi how he captions ' + c.name + '; save it with update_caption_style when he says)');
+}
+async function captionPut(b, a) {
+  const c = findCharacter(b, a.character || '') || fail('No character "' + a.character + '" - try search or list_characters');
+  const text = String(a.text || '').trim() || fail('text is empty');
+  const was = String((await content.get('character', c.id)).caption || '').trim();
+  const now = (a.action === 'append' && was ? was + '\n' + text : text).slice(0, 4000);
+  const r = await content.put({ kind: 'character', id: c.id, caption: now }, BY);
+  if (r.error) fail(r.error);
+  return 'Saved - how the caption on ' + c.name + '\'s videos is written (Backstage → דמויות).' + (was ? '\nWhat it said before (to put back if Shlomi says it was wrong):\n' + was : '');
+}
 async function greetVoice(b, a, op) {
   const gv = require('./greetvoice'), NL = '\n';
   if (op === 'get' && !a.character) {
@@ -582,7 +604,7 @@ async function run(b, name, a = {}, key = '') {
       const cs = w ? castOf(b, w) : b.characters;
       return `${cs.length} characters${w ? ` in ${w.title}` : ''} (id | name | world | role | tagline):\n` + cs.map((c) => [c.id, c.name, c.world || '', c.role || '', c.tagline || ''].join(' | ')).join('\n');
     }
-    case 'get_character': { const c = findCharacter(b, a.character || '') || fail(`No character "${a.character}" - try search or list_characters`); return characterText(b, c, await openNotes(c.id)) + scripts.paceLine(await scripts.paceOf(c.id).catch(() => 0)); }
+    case 'get_character': { const c = findCharacter(b, a.character || '') || fail(`No character "${a.character}" - try search or list_characters`); return characterText(b, c, await openNotes(c.id)) + scripts.paceLine(await scripts.paceOf(c.id).catch(() => 0)) + captionLine(c, (await content.get('character', c.id)).caption); }
     case 'list_series': return aboutText(b).split('## Series\n')[1];
     case 'get_series': return worldText(b, findWorld(b, a.series || '') || fail(`No series "${a.series}" - see list_series`));
     case 'list_videos': {
@@ -606,6 +628,7 @@ async function run(b, name, a = {}, key = '') {
     case 'save_script': return scripts.save(a);
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
+    case 'update_caption_style': return captionPut(b, a);
     case 'undo_greeting_voice': return greetVoice(b, a, 'undo');
     case 'sites_and_games':
       return `## Sites\n${(b.sites || []).map((s) => `- ${s.title} | ${pub(s.url)} | ${s.about || ''} | whose: ${(s.whose || []).join(', ')}`).join('\n')}\n\n## Games\n${(b.games || []).map((g) => `- ${g.title} | ${pub(g.url)} | ${g.tagline || ''} | with: ${(g.chars || []).map((id) => nameOf(b, id)).join(', ')}`).join('\n')}`;
@@ -635,7 +658,7 @@ async function run(b, name, a = {}, key = '') {
 
 // ---- MCP over HTTP (stateless JSON-RPC) ----
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const INSTRUCTIONS = 'The Shlomiverse - Shlomi Zevin\'s Hebrew comedy universe. Before writing a script, read get_writing_guide (how we write scripts here - follow it), then each character\'s sheet with get_character (who they are, how they talk, what is funny, catchphrases, their life) and the transcripts of their videos with get_video. Content is in Hebrew. Writes only when Shlomi asks: what was learned about a character -> update_character_sheet; about how we write -> update_writing_guide; a new character -> read get_new_character_guide, then create_character and set_character_picture. Personal videos (greetings people asked for): get_personal_requests, and how each resident blesses in get_greeting_voice - a separate layer for personal videos only, NOT part of the character design: it never goes to the chat and NEVER goes into a character sheet - write it only with update_greeting_voice (when Shlomi asks), never with update_character_sheet. Sponsored videos for a brand (his customers): get_writing_guide with kind "ad" (the guide + the ads guide on top of it), list_customers, then get_customer - their brief (what to promote, what they never want said), the signed agreement and what we learned about them; read it in full before writing a script for that brand. Conclusions, only when Shlomi asks: about writing ads in general -> update_writing_guide kind "ad"; about this one brand -> add_customer_note. When Shlomi says to save the script to the verse: save_script (a new version: get_script first, then save_script with its rev as base_rev) - it shows at once in his Studio and at shlomiverse.com/script/.';
+const INSTRUCTIONS = 'The Shlomiverse - Shlomi Zevin\'s Hebrew comedy universe. Before writing a script, read get_writing_guide (how we write scripts here - follow it), then each character\'s sheet with get_character (who they are, how they talk, what is funny, catchphrases, their life - and, apart from the sheet, how Shlomi writes the text caption on their videos: write captions that way) and the transcripts of their videos with get_video. Content is in Hebrew. Writes only when Shlomi asks: what was learned about a character -> update_character_sheet; about how we write -> update_writing_guide; a new character -> read get_new_character_guide, then create_character and set_character_picture. Personal videos (greetings people asked for): get_personal_requests, and how each resident blesses in get_greeting_voice - a separate layer for personal videos only, NOT part of the character design: it never goes to the chat and NEVER goes into a character sheet - write it only with update_greeting_voice (when Shlomi asks), never with update_character_sheet. Sponsored videos for a brand (his customers): get_writing_guide with kind "ad" (the guide + the ads guide on top of it), list_customers, then get_customer - their brief (what to promote, what they never want said), the signed agreement and what we learned about them; read it in full before writing a script for that brand. Conclusions, only when Shlomi asks: about writing ads in general -> update_writing_guide kind "ad"; about this one brand -> add_customer_note. When Shlomi says to save the script to the verse: save_script (a new version: get_script first, then save_script with its rev as base_rev) - it shows at once in his Studio and at shlomiverse.com/script/.';
 async function answer(msg, key = '') {
   const { id, method, params = {} } = msg || {};
   const ok = (result) => ({ jsonrpc: '2.0', id, result });

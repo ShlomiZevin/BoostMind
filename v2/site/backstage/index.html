@@ -752,7 +752,7 @@
 /* the sheet view */
 .ch-love{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.ch-love b{font-size:.9rem}.ch-love div{display:flex;gap:4px;flex-wrap:wrap}
 .ch-love button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);color:var(--dim);font-weight:800;font-size:.85rem}.ch-love button.on{background:rgba(255,106,31,.22);border-color:var(--accent);color:#fff}
-.ch-p{font-size:.98rem;line-height:1.75;margin:2px 0 6px}.ch-greet{white-space:pre-wrap}.ch-gta{width:100%;min-height:260px;font:inherit;font-size:.98rem;line-height:1.7;background:var(--card2,#1c1c22);color:inherit;border:1px solid var(--line2);border-radius:12px;padding:12px;box-sizing:border-box}.ch-ghint{color:var(--dim);font-size:.85rem;margin:0 0 8px}.ch-ul{margin:2px 0 8px;padding-inline-start:20px;line-height:1.7}.ch-ul li{margin:3px 0}
+.ch-p{font-size:.98rem;line-height:1.75;margin:2px 0 6px}.ch-greet{white-space:pre-wrap}.ch-gta.ch-cta{min-height:150px}.ch-gta{width:100%;min-height:260px;font:inherit;font-size:.98rem;line-height:1.7;background:var(--card2,#1c1c22);color:inherit;border:1px solid var(--line2);border-radius:12px;padding:12px;box-sizing:border-box}.ch-ghint{color:var(--dim);font-size:.85rem;margin:0 0 8px}.ch-ul{margin:2px 0 8px;padding-inline-start:20px;line-height:1.7}.ch-ul li{margin:3px 0}
 .ch-sec.fresh{box-shadow:inset 3px 0 0 #6bd68a}
 .ch-done{height:40px;margin:6px 0 2px}.ch-done.on{border-color:rgba(107,214,138,.6);color:#8ee6a6}.ch-bar .seg+.seg{margin-inline-start:0}.ch-saved{color:var(--faint);font-size:.75rem;align-self:center}
 @media (max-width:700px){.ch-love button{width:28px;height:28px}}
@@ -1530,6 +1530,7 @@ document.addEventListener('submit', async (e) => {
 // sheet and answers under them (scripts/characters/notes.mjs); what changed since he last opened a character is green, and
 // the tab's number = the characters with something new for him.
 let CR = null, crId = null, crQ = '', crSeg = 'all', crSort = 'love', crSnap = 0;   // the list: by how loveable first (his ask)
+let crCapEdit = false;   // "הכיתוב בסרטון" open for editing (content.js caption - his own note, never in the chat)
 let crGreetEdit = false;   // "איך מברך" open for editing (greetvoice.js - his own area, never in the chat)
 const crOpenRows = new Set();   // the life events whose note box is open - stays open until sent or closed
 const CR_TREE = new Set(['hani', 'avraham-moshe', 'shterni', 'brachi', 'chaimi', 'sruli', 'feigy', 'yanky', 'ruchami', 'malki', 'shloimi']);   // the family-tree pictures (public/friedman/img)
@@ -1597,7 +1598,7 @@ function crView() {
     return `<div class="ch-f"><div class="ch-r ${fresh('life') ? 'new' : ''}"><div class="v ch-v"><span class="d"><b>${i + 1}</b><br>${esc(x.d ? dm(x.d) : '')}</span><span>${esc(x.e)}${v ? `<small>${esc(v.title)}</small>` : ''}</span></div>
       <button class="ch-nb ${k ? 'has' : ''}" data-crrow="${esc(a)}">${IC.comment}${k || 'הערה'}</button></div>${crNotesHtml(c, a, crOpenRows.has(a))}</div>`; }).join('');
   paint(`<button class="pill" data-crback>${IC.prev}כל הדמויות</button>
-    <div class="ch-head">${crFace(c)}<div><b>${esc(c.name)}</b><small>${esc(c.world || '')}</small><small>${esc(c.tagline || '')}</small>${c.site ? `<small><a href="${esc(c.site)}" target="_blank">${esc(c.site.replace('https://', ''))}</a></small>` : ''}</div></div>${crFilter(c)}
+    <div class="ch-head">${crFace(c)}<div><b>${esc(c.name)}</b><small>${esc(c.world || '')}</small><small>${esc(c.tagline || '')}</small>${c.site ? `<small><a href="${esc(c.site)}" target="_blank">${esc(c.site.replace('https://', ''))}</a></small>` : ''}</div></div>${crFilter(c)}${c.id === CR_GUIDE ? '' : crCaptionHtml(c)}
     ${(c.id === CR_GUIDE ? [] : [['love', 'כמה אהוב'], ['viral', 'כמה ויראלי כרגע']]).map(([f, l]) => `<div class="ch-love"><b>${l}${fresh(f) ? ' <span class="tag ok">עודכן</span>' : ''}</b><div>${Array.from({ length: 10 }, (_, i) => `<button data-crscore="${f}" data-v="${i + 1}" class="${i + 1 <= (c[f] || 0) ? 'on' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
     <div class="ch-sec"><h3>ההערות שלך על ${esc(c.name)}</h3>${crNotesHtml(c, '', true)}</div>
     ${crHasSheet(c) ? `<div class="ch-sec ${fresh('sheet') ? 'fresh' : ''}">${fresh('sheet') ? '<span class="tag ok">הדף עודכן מאז שראית</span>' : ''}
@@ -1609,6 +1610,24 @@ function crView() {
   // every keystroke is kept (his note: the text vanished when he tapped something else before sending)
   document.querySelectorAll('[data-ctext]').forEach((ta) => { ta.oninput = () => crKeep(c.id, ta.dataset.ctext, ta.value); });
   const gta = document.querySelector('[data-gtext]'); if (gta) gta.oninput = () => crKeep(c.id, '__greet', gta.value);
+  const cta = document.querySelector('[data-ctcap]'); if (cta) cta.oninput = () => crKeep(c.id, '__caption', cta.value);
+}
+// "הכיתוב בסרטון" (his ask 2026-12-04): how he writes the text caption on this resident's videos - POV..., "האיש ... הזה", "אף אחד:" +
+// a description. His own note, on the record (content.js 'caption', like the filter): not the voice, never in the chat; the editor
+// and his ChatGPT (MCP get_character / update_caption_style) read it.
+function crCaptionHtml(c) {
+  const h = '<h3>איך כותבים את הכיתוב בסרטון</h3>';
+  if (crCapEdit) return `<div class="ch-sec">${h}<p class="ch-ghint">איך נראה הכיתוב על הסרטונים של ${esc(c.name)}: התבנית ודוגמאות אמיתיות. לא הקול ולא הדף - לא נכנס לצ׳אט. העורך וה-ChatGPT שלך קוראים אותו.</p>
+    <textarea class="ch-gta ch-cta" data-ctcap>${esc(crDraft(c.id, '__caption') || c.caption || '')}</textarea>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn main" data-crcsave>שמירה</button><button class="btn" data-crccancel>ביטול</button></div></div>`;
+  return `<div class="ch-sec">${h}${c.caption ? `<p class="ch-p ch-greet">${esc(c.caption)}</p>` : '<p class="ch-p dim">עוד לא נכתב. אפשר לכתוב כאן, או מ-ChatGPT דרך ה-MCP.</p>'}
+    <button class="btn" data-crcedit>${c.caption ? 'עריכה' : 'לכתוב'}</button></div>`;
+}
+async function crCaptionSave(b) {
+  const c = CR.chars.find((x) => x.id === crId), ta = document.querySelector('[data-ctcap]'), text = ta ? ta.value.trim() : '';
+  b.disabled = true;
+  try { await api('charCaption', { id: crId, text }); c.caption = text; crKeep(crId, '__caption', ''); crCapEdit = false; crRedraw(); }
+  catch (e) { b.disabled = false; b.textContent = 'לא נשמר - לנסות שוב'; }
 }
 // "איך מברך" (his ask 2026-11-19): how this resident blesses for an event - the technique of a personal video. His own area: it is
 // not part of the record and never reaches the chat (techietech-api/greetvoice.js); ChatGPT reads and writes it through the MCP.
@@ -1627,7 +1646,7 @@ async function crGreetSave(b) {
   catch (e) { b.disabled = false; b.textContent = 'לא נשמר - לנסות שוב'; }
 }
 function crOpenChar(id) {
-  crId = id; crOpenRows.clear(); crGreetEdit = false; crSnap = crSeen(id);
+  crId = id; crOpenRows.clear(); crGreetEdit = false; crCapEdit = false; crSnap = crSeen(id);
   chars(); scrollTo(0, 0);
   SEEN = { ...SEEN, ['char:' + id]: Date.now() };   // green stays for this visit (crSnap), gone next time
   api('seen', { k: 'char:' + id }).catch(() => {});
@@ -3842,6 +3861,9 @@ document.addEventListener('click', async (e) => {
   else if (b.dataset.crrow) { const a = b.dataset.crrow; crOpenRows.has(a) && !crDraft(crId, a) ? crOpenRows.delete(a) : crOpenRows.add(a); crRedraw(); }
   else if (b.dataset.cclose) { crOpenRows.delete(b.dataset.cclose); crRedraw(); }   // the draft stays for next time
   else if (b.dataset.crscore) await crScore(b);
+  else if (b.dataset.crcedit !== undefined) { crCapEdit = true; crRedraw(); }
+  else if (b.dataset.crccancel !== undefined) { crCapEdit = false; crKeep(crId, '__caption', ''); crRedraw(); }
+  else if (b.dataset.crcsave !== undefined) await crCaptionSave(b);
   else if (b.dataset.crgedit !== undefined) { crGreetEdit = true; crRedraw(); }
   else if (b.dataset.crgcancel !== undefined) { crGreetEdit = false; crKeep(crId, '__greet', ''); crRedraw(); }
   else if (b.dataset.crgsave !== undefined) await crGreetSave(b);

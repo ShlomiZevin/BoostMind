@@ -89,6 +89,11 @@ and git stuff where we don't need it"):
 ignores pictures; the live face is the bucket's file, not the folder's). Changing a face = edit THAT picture, change only
 what he asked (feedback_change_only_what_asked).
 
+**A resident's private working fields** (on the record, never on the site, never in the chat - the sheet stays who they are):
+`filter` = the camera filter they're filmed with (`{app, url, name, note}`); `caption` = how he writes the text caption on their
+videos (POV..., "האיש ... הזה", "אף אחד:" + a description - his pattern + examples, his own text). Both show in Backstage → דמויות;
+`caption` is edited there or by his ChatGPT (MCP `update_caption_style`, read in `get_character`). Read: `content.mjs get character <id>`.
+
 **A video:** never through these files. Shlomiverse Studio's Send (or `node zoomcut/render/verse.mjs <id>`), insta-to-verse for
 old reels; `POST http://localhost:4747/api/ep/<id>/site` for one that missed it. It is a record by id: calling again
 never duplicates.
