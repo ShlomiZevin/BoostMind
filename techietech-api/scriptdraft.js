@@ -1,0 +1,92 @@
+// Scripts his ChatGPT writes, saved straight into the verse (his ask, 2026-12-04: "I can tell the GPT, write it to the verse, and
+// then I can come to a Claude session and read the script and prepare the Studio"). No file, no Studio project: a script is ONE
+// record - Firestore scriptReviews/<id>, owned by scriptreview.js (verseScript) - the same record his web view
+// (shlomiverse.com/script/, customers as folders; a script without a customer = a Shlomiverse sketch), the Studio's Reader and the
+// customer's review page all show. This module only turns the MCP's call into that module's own ops (send = a new script,
+// save = its next version, get, list), so everything a script gets there (rounds, revs, line merge, comments, the customer's
+// details) a ChatGPT draft gets too. The text is read with the Reader's own parser (scriptboard.js). A Studio project is made
+// later, from the record, when Shlomi tells a session to.
+const { boardOf } = require('./scriptboard');
+const customers = require('./customers');
+
+const BY = 'chatgpt';
+const err = (msg) => { const e = new Error(msg); e.user = true; return e; };
+function ops() {
+  const m = require('./scriptreview');
+  if (typeof m.owner !== 'function') throw err('Saving scripts to the verse is not open yet - give Shlomi the script here in the chat.');
+  return m.owner;
+}
+async function call(b) {
+  try { return await ops()(b); } catch (e) {
+    if (e.user) throw e;
+    const code = e.message;
+    if (code === 'changed') throw err('The script changed since you read it (Shlomi or the Studio edited it). Read it again with get_script, put your change on top of THAT text, and save with its rev as base_rev.');
+    if (code === 'missing') throw err(`No script "${b.id}" - see list_scripts.`);
+    if (code === 'empty') throw err('The script has no lines. Write it as "שם הדמות: הטקסט", a line each (see get_writing_guide).');
+    if (code === 'id') throw err('Bad script id - use the id list_scripts or save_script gave.');
+    throw e;
+  }
+}
+
+// the text as the Studio keeps it: "# <title>" on the first line, then the script
+function shape(title, text) {
+  let t = String(text || '').replace(/\r\n/g, '\n').trim();
+  if (!t) throw err('text is empty');
+  const first = t.split('\n')[0];
+  if (first.startsWith('# ')) { if (title) t = `# ${title}\n${t.split('\n').slice(1).join('\n')}`; } else t = `# ${title || 'תסריט'}\n\n${t}`;
+  if (t.length > 60000) throw err('The script is too long.');
+  const { title: tt, board } = boardOf(t + '\n');
+  if (!board.scenes.length) throw err('The script has no lines. Write it as "שם הדמות: הטקסט", a line each (see get_writing_guide).');
+  return { text: t + '\n', title: tt, board };
+}
+
+async function save(a) {
+  const { text, title, board } = shape(String(a.title || '').trim().slice(0, 160), a.text);
+  const n = board.scenes.reduce((k, s) => k + s.lines.length, 0);
+  if (a.script_id) {
+    if (a.base_rev == null) throw err('A new version needs base_rev - the rev get_script (or your last save_script) gave. Read the script first: it may have been edited since.');
+    const r = await call({ op: 'save', id: String(a.script_id), text, board, title, from: 'studio', baseRev: Number(a.base_rev), by: BY });
+    if (r.same) return `Nothing changed - the script is already exactly this (rev ${r.rev}).`;
+    const g = await call({ op: 'get', id: String(a.script_id) });
+    return `Saved - a new version of "${title}" (rev ${r.rev}, ${n} lines). Shlomi sees it now in the Studio's Reader and at ${g.link}.\nNext version: save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
+  }
+  let brand = '', cid = '';
+  if (a.customer) {
+    const c = await customers.find(a.customer);
+    if (!c) throw err(`No customer "${a.customer}" - see list_customers (a regular Shlomiverse sketch: leave customer out).`);
+    brand = c.name; cid = c.id;
+  }
+  const slug = String(a.slug || cid || 'sketch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'sketch';
+  const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY });
+  return `Saved to the verse - "${title}" (${n} lines${brand ? `, for ${brand}` : ', a Shlomiverse sketch'}).
+Script id: ${r.id} (rev 1). Shlomi sees it now in the Studio's Reader and at ${r.link}${brand ? ' (in the customer\'s folder)' : ''}.
+${brand ? 'The brand sees nothing until Shlomi sends them the link himself.\n' : ''}Next version: save_script with script_id "${r.id}" and base_rev 1. Shlomi makes the Studio project from it in a Claude session when it is ready.`;
+}
+
+const when = (t) => (t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Jerusalem', dateStyle: 'medium', timeStyle: 'short' }) : '');
+async function read(a) {
+  const r = await call({ op: 'get', id: String(a.script_id || '') });
+  const open = (r.comments || []).filter((c) => !c.resolved);
+  const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
+    '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+  if (open.length) {
+    out.push(`## Open comments (${open.length})`);
+    for (const c of open) out.push(`- ${c.owner ? 'Shlomi' : c.author || 'the customer'}${c.round !== r.round ? ` (round ${c.round})` : ''}, ${when(c.createdAt)}: ${c.text}${c.quote ? `\n  on the line: "${c.quote}"` : ''}`);
+  } else out.push('No open comments.');
+  return out.join('\n');
+}
+
+async function list(a) {
+  let names = null;
+  if (a.customer) {
+    const c = await customers.find(a.customer);
+    if (!c) throw err(`No customer "${a.customer}" - see list_customers.`);
+    names = new Set([c.name, ...(c.aka || [])]);
+  }
+  const { reviews } = await call({ op: 'list' });
+  const rows = reviews.filter((r) => !r.off && !r.test && (!names || names.has(r.brand))).slice(0, 60);
+  if (!rows.length) return names ? 'No scripts for this customer yet.' : 'No scripts yet.';
+  return `${rows.map((r) => `- ${r.id} | ${r.title} | ${r.brand || 'Shlomiverse sketch'} | ${r.status} | rev ${r.rev} | ${when(r.updatedAt)}${r.comments ? ` | ${r.comments} open comments` : ''}`).join('\n')}\n\nget_script <id> = the text and the comments.`;
+}
+
+module.exports = { save, read, list };

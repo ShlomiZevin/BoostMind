@@ -3,3 +3,5 @@ node_modules/
 catalog.json
 # the owner code's fingerprint for /stats/ and /all/ (analytics.js) - never in the public repo
 owner.json
+# the Reader's parser, copied here before a functions deploy (scriptparse-sync.js) - zoomcut/render/reader/parse.js is the one copy
+scriptparse.gen.js

@@ -13,17 +13,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { ownerKey } from '../owner-key.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BM = path.resolve(HERE, '..', '..');
 const ZC = path.join(BM, 'zoomcut');
 const API = process.env.SCRIPT_API || 'https://shlomiverse.com/script-api';
-await import(new URL('file:///' + path.join(ZC, 'render', 'reader', 'parse.js').replace(/\\/g, '/')).href);  // globalThis.parseScript / dirKind
-
-// the Storyboard's speaker colours (strong text + soft background), in turn
-const COLORS = [['#7C3AED', '#F5F0FF'], ['#0E7490', '#ECFEFF'], ['#BE185D', '#FDF2F8'], ['#15803D', '#F0FDF4'], ['#B45309', '#FFFBEB'], ['#1D4ED8', '#EFF6FF'], ['#9F1239', '#FFF1F2'], ['#4D7C0F', '#F7FEE7']];
-
 // where a Studio script lives: "script:<id>" = zoomcut/scripts/<id>.txt, a project id = its linked script or its own script.txt
 export function scriptPath(key) {
   if (/\.txt$/i.test(key) && fs.existsSync(key)) return path.resolve(key);
@@ -34,32 +30,9 @@ export function scriptPath(key) {
   return cfg.script ? path.join(ZC, 'scripts', `${cfg.script}.txt`) : path.join(d, 'script.txt');
 }
 
-// the text -> the Storyboard's board: a scene direction "(2 – אמא מתקשרת)" opens a scene, other directions are direction
-// lines, every spoken line keeps its speaker; a line cut off with "—" and the one after it are marked "at the same time"
-export function boardOf(text) {
-  const first = text.split(/\r?\n/)[0] || '';
-  const title = first.startsWith('# ') ? first.slice(2).replace(/\s*\([a-z0-9-]+\)\s*$/i, '').trim() : '';
-  const lines = globalThis.parseScript(text);
-  const speakers = [], idOf = new Map();
-  const sp = (who) => {
-    if (!idOf.has(who)) { const [c, bg] = COLORS[speakers.length % COLORS.length]; const id = `p${speakers.length + 1}`; idOf.set(who, id); speakers.push({ id, name: who, color: c, bgColor: bg }); }
-    return idOf.get(who);
-  };
-  const scenes = [];
-  let scene = null;
-  const open = (t) => { scene = { id: `s${scenes.length + 1}`, title: t, lines: [] }; scenes.push(scene); };
-  lines.forEach((l, i) => {
-    const id = `l${l.rows[0]}`;
-    if (l.dir && globalThis.dirKind(l.text) === 'scene') { open(l.text.replace(/^\s*(\d+|סצנה|סצינה)\s*\d*\s*[–—-]\s*/, '').trim() || l.text); return; }
-    if (!scene) open('');
-    if (l.dir) { scene.lines.push({ id, type: 'direction', speaker: 'direction', text: l.text }); return; }
-    const prev = lines[i - 1], together = /[—–]\s*$/.test(l.text) || (prev && !prev.dir && /[—–]\s*$/.test(prev.text));
-    scene.lines.push({ id, type: 'dialogue', ...(l.who ? { speaker: sp(l.who) } : {}), text: l.text, ...(together ? { together: true } : {}) });
-  });
-  scenes.forEach((s, i) => { if (!s.title) s.title = scenes.length > 1 ? `סצנה ${i + 1}` : 'התסריט'; });
-  if (lines.some((l) => l.dir)) speakers.push({ id: 'direction', name: 'בימוי', color: '#E97316', bgColor: '#FFF7ED', isDirection: true });
-  return { title, board: { speakers, scenes, columns: [{ id: 'text', name: 'טקסט', width: '1fr' }] } };
-}
+// the text -> the Storyboard's board: ONE copy, shared with the server (techietech-api/scriptboard.js - a script ChatGPT saves
+// through the MCP is read the same way), with the Reader's own parser (zoomcut/render/reader/parse.js)
+export const { boardOf } = createRequire(import.meta.url)(path.join(BM, 'techietech-api', 'scriptboard.js'));
 
 async function call(body) {
   const key = ownerKey();

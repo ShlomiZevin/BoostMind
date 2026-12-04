@@ -24,7 +24,8 @@ const admin = require('firebase-admin');
 const { FieldValue } = require('firebase-admin/firestore');
 const content = require('./content');
 const craft = require('./scriptcraft');
-const customers = require('./customers');   // his customers: the brands he makes videos for, their briefs and agreements (2026-12-03)
+const customers = require('./customers');
+const scripts = require('./scriptdraft');   // scripts ChatGPT saves into the verse - the same records the Studio and /script/ show (2026-12-04)   // his customers: the brands he makes videos for, their briefs and agreements (2026-12-03)
 
 if (!admin.apps.length) admin.initializeApp();
 const BY = 'mcp (ChatGPT)';
@@ -171,6 +172,8 @@ How to use this server for writing: FIRST read get_writing_guide - how we write 
 learned in earlier sessions). get_character gives a character's sheet - who they are, how they talk, what is funny about
 them, the parody, the dissonance, nuances, catchphrases, and their life (one event per video) - plus family and relations; get_video gives a video's full transcript; list_series /
 list_characters / list_videos give the map; search finds anything by words (Hebrew or English).
+A sponsored video for a brand: get_writing_guide with kind "ad", then get_customer. A script Shlomi wants kept: save_script (it
+shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and their comments.
 
 ## Series
 ${b.worlds.map((w) => `- ${w.id} | ${w.title} | ${w.blurb || ''} | ${castOf(b, w).length} characters`).join('\n')}`;
@@ -186,7 +189,8 @@ const TOOLS = [
   { name: 'fetch', title: 'Read one item in full', description: 'Read one search result in full by its id: "character:<id>", "video:<id>", "series:<id>", "site:<id>", "game:<id>", "customer:<id>", or "about".',
     inputSchema: S({ id: str('An id from search, e.g. "character:hani" or "video:haredit-1"') }, ['id']) },
   { name: 'about', title: 'About the Shlomiverse', description: 'What the Shlomiverse is, its series and how to use these tools. Start here.', inputSchema: S({}) },
-  { name: 'get_writing_guide', title: 'How we write scripts', description: 'The Shlomiverse\'s script-writing guide: how we craft a script (realism and day-to-day nuance, each character\'s parody and catchphrases, copying the mechanics of scripts that worked, the format) plus the lessons learned in earlier writing sessions. Read it before writing any script, and follow it.', inputSchema: S({}) },
+  { name: 'get_writing_guide', title: 'How we write scripts', description: 'The Shlomiverse\'s script-writing guide: how we craft a script (realism and day-to-day nuance, each character\'s parody and catchphrases, copying the mechanics of scripts that worked, the format) plus the lessons learned in earlier writing sessions. Read it before writing any script, and follow it. kind "ad" = a sponsored video for a brand (a customer): the same guide PLUS the ads guide on top of it - what is different when there is a brand.',
+    inputSchema: S({ kind: { type: 'string', enum: ['sketch', 'ad'], description: '"sketch" (default) = a regular Shlomiverse video; "ad" = a sponsored video for a brand' } }) },
   { name: 'list_characters', title: 'List characters', description: 'Every character (id, name, world, role, tagline), optionally only one series.',
     inputSchema: S({ series: str('Optional: a series id or name, e.g. "techytech" or "טקי-טק"') }) },
   { name: 'get_character', title: 'Character profile', description: 'A character\'s sheet - who they are, how they talk, what is funny about them, the parody, the dissonance, nuances, catchphrases, how loveable / how viral now, and their life one event per video - plus relations and look. Read it before writing a script for them.',
@@ -202,6 +206,10 @@ const TOOLS = [
   { name: 'list_customers', title: 'Customers (brands)', description: 'The brands Shlomi makes sponsored videos for (his customers): id, name, the status of the agreement and how many briefs. Then get_customer for the brief and the agreement.', inputSchema: S({}) },
   { name: 'get_customer', title: 'A customer: brief + agreement', description: 'A customer (brand) in full: the brief they sent (what to promote, what they never want said, the audience, which fields to show or never show), the signed agreement (scope, number of videos, process, schedule, payments, their contacts) and their scripts. Read it in full before writing any script for that brand, and follow it.',
     inputSchema: S({ customer: str('Customer id or name, as list_customers shows it') }, ['customer']) },
+  { name: 'list_scripts', title: 'Scripts in the verse', description: 'The scripts saved in the verse (written here, in the Studio or on the web), newest first: id, title, customer (or a Shlomiverse sketch), approved or open, rev, open comments. Optionally only one customer\'s.',
+    inputSchema: S({ customer: str('Optional: a customer id or name - only their scripts') }) },
+  { name: 'get_script', title: 'Read a script', description: 'A script saved in the verse: its text exactly as the Studio has it, its rev (base_rev for the next save_script), status, and the open comments (the customer\'s and Shlomi\'s, each with the line it is on). Read it before writing a new version.',
+    inputSchema: S({ script_id: str('The script id (from list_scripts, save_script or get_customer)') }, ['script_id']) },
 ].map((t) => ({ ...t, annotations: RO }));
 // the writes (his ask, 2026-11-17) - only when Shlomi asks for them; show him exactly what will change first
 const W = { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: false };
@@ -221,8 +229,18 @@ TOOLS.push(
   { name: 'update_writing_guide', title: 'Update how we write scripts', annotations: W,
     description: 'Save what a writing session learned about HOW we write scripts (not about one character - that goes to update_character_sheet). ONLY when Shlomi asks ("we learned something, update the guide"). action add_lesson = one clear lesson in his words (the usual way); action rewrite = the WHOLE guide re-written (only when he asks to reorganise it - read get_writing_guide first, keep everything that still holds; clear_lessons when the lessons were folded into the text). Every version is kept.',
     inputSchema: S({ action: { type: 'string', enum: ['add_lesson', 'rewrite'] }, text: str('The lesson, or the whole new guide (markdown, Hebrew)'),
+      kind: { type: 'string', enum: ['sketch', 'ad'], description: '"sketch" (default) = the general guide; "ad" = the ads guide (what is different when writing for a brand - general to all brands; one brand\'s likes / refusals go to add_customer_note)' },
       characters: str('Optional: which characters / series the lesson came from'), why: str('What was learned and why (required for rewrite)'),
       clear_lessons: { type: 'boolean', description: 'rewrite only: the lessons are now inside the text' } }, ['action', 'text']) },
+  { name: 'add_customer_note', title: 'Save what we learned about a brand', annotations: W,
+    description: 'Save one thing learned about ONE brand (customer) while writing for them - what they liked, refused, asked to change, how they want to be shown. It goes on their customer page (Backstage → לקוחות) and every later get_customer shows it beside the brief. ONLY when Shlomi asks ("remember this about them", "save our conclusions"). A conclusion about writing ads in general goes to update_writing_guide with kind "ad"; about a character, to update_character_sheet.',
+    inputSchema: S({ customer: str('Customer id or name'), text: str('The note, one clear thing, in his words (Hebrew)'), why: str('Optional: where it came from (which script / their comment)') }, ['customer', 'text']) },
+  { name: 'save_script', title: 'Save a script to the verse', annotations: W,
+    description: 'Save a script you wrote with Shlomi into the verse - when he says to ("write it to the verse", "save it", "put it in the Studio"). It becomes a script record that Shlomi sees at once in the Studio\'s Reader (his prompter) and at shlomiverse.com/script/ - under the customer for an ad, as a Shlomiverse sketch without one. No Studio project is made: Shlomi has a Claude session make it from this record when it is ready. The brand never sees it until Shlomi sends them the link himself. New script: title + text (+ customer for an ad). A new version of a script: script_id + base_rev (the rev get_script or your last save_script gave - read it again first: Shlomi or the customer may have changed it) + the whole new text. Text = the script in the guide\'s format: "שם הדמות: הטקסט", a line each, [directions] in brackets, scenes as "(1 – כותרת)".',
+    inputSchema: S({ title: str('The script\'s title (Hebrew)'), text: str('The WHOLE script text (Hebrew), in the guide\'s format'),
+      customer: str('For an ad: the customer id or name (list_customers). Leave out for a regular Shlomiverse sketch'),
+      script_id: str('Only for a new version of an existing script: its id'), base_rev: { type: 'integer', description: 'Only with script_id: the rev you read it at' },
+      slug: str('Optional: a short English word for the id, e.g. "plumber-ad"') }, ['title', 'text']) },
 );
 
 // ---- new residents and their pictures (his ask, 2026-11-17: "I'm going to add characters to the verse from my GPT session - it
@@ -545,11 +563,12 @@ async function undoSheet(b, a) {
 async function run(b, name, a = {}, key = '') {
   switch (name) {
     case 'about': return aboutText(b);
-    case 'get_writing_guide': return craft.text(await craft.get());
+    case 'get_writing_guide': return craft.read(a.kind);
     case 'update_writing_guide': {
       const r = await craft.change(a, BY);
       if (r.error) fail(r.error);
-      return a.action === 'add_lesson' ? `Lesson saved - it is part of the writing guide now (${r.lessons} lessons). Every GPT that writes through this server reads it.` : `The writing guide is re-written (version ${r.v}; the one before is kept).`;
+      const which = r.kind === 'ad' ? 'the ads guide' : 'the writing guide';
+      return a.action === 'add_lesson' ? `Lesson saved - it is part of ${which} now (${r.lessons} lessons). Every GPT that writes through this server reads it.` : `${which[0].toUpperCase()}${which.slice(1)} is re-written (version ${r.v}; the one before is kept).`;
     }
     case 'update_character_sheet': return editSheet(b, a);
     case 'get_new_character_guide': return newCharacterGuide(b);
@@ -577,6 +596,14 @@ async function run(b, name, a = {}, key = '') {
     case 'get_personal_requests': return personalRequests(!!a.all);
     case 'list_customers': return customers.listText(await customers.list());
     case 'get_customer': { const c = await customers.get(a.customer) || fail(`No customer "${a.customer}" - see list_customers`); return customers.text(c); }
+    case 'add_customer_note': {
+      const r = await customers.owner('customerNote', { id: a.customer, text: a.text, why: a.why, by: 'ChatGPT' });
+      if (r.error) fail(r.error === 'missing' ? `No customer "${a.customer}" - see list_customers` : 'The note is empty.');
+      return `Saved on the customer's page (note ${r.n}) - every get_customer for them shows it from now on. ${r.link}`;
+    }
+    case 'list_scripts': return scripts.list(a);
+    case 'get_script': return scripts.read(a);
+    case 'save_script': return scripts.save(a);
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
     case 'undo_greeting_voice': return greetVoice(b, a, 'undo');
@@ -608,7 +635,7 @@ async function run(b, name, a = {}, key = '') {
 
 // ---- MCP over HTTP (stateless JSON-RPC) ----
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const INSTRUCTIONS = 'The Shlomiverse - Shlomi Zevin\'s Hebrew comedy universe. Before writing a script, read get_writing_guide (how we write scripts here - follow it), then each character\'s sheet with get_character (who they are, how they talk, what is funny, catchphrases, their life) and the transcripts of their videos with get_video. Content is in Hebrew. Writes only when Shlomi asks: what was learned about a character -> update_character_sheet; about how we write -> update_writing_guide; a new character -> read get_new_character_guide, then create_character and set_character_picture. Personal videos (greetings people asked for): get_personal_requests, and how each resident blesses in get_greeting_voice - a separate layer for personal videos only, NOT part of the character design: it never goes to the chat and NEVER goes into a character sheet - write it only with update_greeting_voice (when Shlomi asks), never with update_character_sheet. Sponsored videos for a brand (his customers): list_customers, then get_customer - their brief (what to promote, what they never want said) and the signed agreement; read it in full before writing a script for that brand.';
+const INSTRUCTIONS = 'The Shlomiverse - Shlomi Zevin\'s Hebrew comedy universe. Before writing a script, read get_writing_guide (how we write scripts here - follow it), then each character\'s sheet with get_character (who they are, how they talk, what is funny, catchphrases, their life) and the transcripts of their videos with get_video. Content is in Hebrew. Writes only when Shlomi asks: what was learned about a character -> update_character_sheet; about how we write -> update_writing_guide; a new character -> read get_new_character_guide, then create_character and set_character_picture. Personal videos (greetings people asked for): get_personal_requests, and how each resident blesses in get_greeting_voice - a separate layer for personal videos only, NOT part of the character design: it never goes to the chat and NEVER goes into a character sheet - write it only with update_greeting_voice (when Shlomi asks), never with update_character_sheet. Sponsored videos for a brand (his customers): get_writing_guide with kind "ad" (the guide + the ads guide on top of it), list_customers, then get_customer - their brief (what to promote, what they never want said), the signed agreement and what we learned about them; read it in full before writing a script for that brand. Conclusions, only when Shlomi asks: about writing ads in general -> update_writing_guide kind "ad"; about this one brand -> add_customer_note. When Shlomi says to save the script to the verse: save_script (a new version: get_script first, then save_script with its rev as base_rev) - it shows at once in his Studio and at shlomiverse.com/script/.';
 async function answer(msg, key = '') {
   const { id, method, params = {} } = msg || {};
   const ok = (result) => ({ jsonrpc: '2.0', id, result });

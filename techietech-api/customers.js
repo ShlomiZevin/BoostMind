@@ -2,7 +2,9 @@
 // all part of our website, our MCP, our server and our data"). One record per brand, the one truth about them:
 //   Firestore `customers/<id>` (no client rule - only functions read it; never in git, the repo is public)
 //     { name, aka: [other names], contracts: [agreement ids - contracts/<id>], briefs: [{ n, title, md, file, fileName, at }],
-//       createdAt, updatedAt }
+//       notes: [{ n, text, why, by, at }], createdAt, updatedAt }
+//   notes = what we learned about THIS brand while writing for them (2026-12-04: "write back our conclusions") - what they liked,
+//   refused, asked to change. Only this brand's; how we write ads in general is the ads guide (scriptcraft.js, kind "ad").
 //   a brief = their words exactly as they sent them, kept as Markdown (a Word file is turned into Markdown here, its original kept
 //   in shlomiverse-private/customers/<id>/brief-<n>.docx).
 // Who writes: a brand that signs an offer becomes a customer by itself (contract.js -> fromContract); he adds briefs in Backstage →
@@ -141,6 +143,7 @@ async function get(q) {
   const contracts = (await Promise.all((r.contracts || []).map(agreement))).filter(Boolean);
   return { id: r.id, name: r.name, aka: r.aka || [], logo: (contracts[0] || {}).logo || null, link: page(r.id),
     briefs: (r.briefs || []).map((b) => ({ n: b.n, title: b.title, md: b.md, fileName: b.fileName || '', hasFile: !!b.file, at: ms(b.at) })),
+    notes: (r.notes || []).map((x) => ({ n: x.n, text: x.text, why: x.why || '', by: x.by || '', at: ms(x.at) })),
     contracts, scripts: await scriptsOf(r), createdAt: ms(r.createdAt), updatedAt: ms(r.updatedAt) };
 }
 
@@ -207,6 +210,28 @@ async function briefFile(b) {
   const [buf] = await bucket().file(x.file).download();
   return { name: x.fileName || `brief-${x.n}.docx`, data: buf.toString('base64') };
 }
+// what we learned about this brand (his ChatGPT through the MCP when he asks, or him in Backstage) - one note each
+async function addNote(b) {
+  const r = await find(b.id);
+  if (!r) throw new Stop('missing');
+  const t = clip(b.text, 2000).trim();
+  if (t.length < 3) throw new Stop('note');
+  const ref = col().doc(r.id);
+  const n = await db().runTransaction(async (tx) => {
+    const cur = (await tx.get(ref)).data(), notes = cur.notes || [], k = Math.max(0, ...notes.map((x) => x.n)) + 1;
+    tx.update(ref, { notes: [...notes, { n: k, text: t, why: clip(b.why, 500).trim(), by: clip(b.by, 40) || 'שלומי', at: Timestamp.now() }], updatedAt: FieldValue.serverTimestamp() });
+    return k;
+  });
+  return { id: r.id, n, link: page(r.id) };
+}
+async function delNote(b) {
+  const r = await find(b.id);
+  if (!r) throw new Stop('missing');
+  const n = Number(b.n), left = (r.notes || []).filter((x) => x.n !== n);
+  if (left.length === (r.notes || []).length) throw new Stop('note');
+  await col().doc(r.id).update({ notes: left, updatedAt: FieldValue.serverTimestamp() });
+  return { ok: true };
+}
 // a payment arrived (or not): the agreement's own record - its pay link says "received" at once
 async function paid(b) {
   const r = await find(b.id);
@@ -227,6 +252,7 @@ const OPS = {
   customerList: async () => ({ customers: await list() }),
   customerGet: async (b) => { const c = await get(b.id); if (!c) throw new Stop('missing'); c.contracts.forEach((a) => delete a.doc); return c; },
   customerPut: put, customerBrief: addBrief, customerBriefDel: delBrief, customerBriefFile: briefFile, customerPaid: paid,
+  customerNote: addNote, customerNoteDel: delNote,
 };
 async function owner(op, b) {
   if (!Object.hasOwn(OPS, op)) return null;
@@ -257,15 +283,16 @@ function text(c) {
     'full - above all what they do NOT want said, and which fields to promote or never show - and keep to the agreement\'s scope.', ''];
   c.briefs.forEach((b, i) => out.push(`## Brief${c.briefs.length > 1 ? ` ${i + 1}` : ''}: ${b.title}${b.at ? ` (${day(b.at)})` : ''}`, '', b.md, ''));
   if (!c.briefs.length) out.push('## Brief', 'No brief yet.', '');
+  if (c.notes.length) out.push('## What we learned about this brand (from earlier writing sessions - follow it like the brief)', ...c.notes.map((x) => `- ${day(x.at)}: ${x.text}`), '');
   for (const a of c.contracts) {
     out.push(`## Agreement - ${a.link}`, `Status: ${a.statusText}${a.client ? `. Signed by ${a.client.name}, ${a.client.role}${a.client.company ? `, ${a.client.company}` : ''} on ${day(a.client.at)}` : ''}${a.owner ? `; countersigned ${day(a.owner.at)}` : ''}.`);
     if (a.people.length) out.push(`Their people in the process: ${a.people.map((p) => `${p.name}${p.final ? ' (final approval of the scripts)' : ''}`).join(', ')}.`);
     if (a.pays.length) out.push(`Payments: ${a.pays.map((p) => `${p.n}) ${p.when} - ${nis(p.net)} + VAT${p.paid ? ' (received)' : ''}`).join('; ')}.`);
     out.push('', docMd(a.doc), '');
   }
-  if (c.scripts.length) out.push('## Their scripts (Shlomiverse Studio ⇄ the customer\'s review page)', ...c.scripts.map((s) => `- ${s.title} | ${s.status} | round ${s.round} | ${s.link}`));
+  if (c.scripts.length) out.push('## Their scripts (Shlomiverse Studio ⇄ the customer\'s review page)', ...c.scripts.map((s) => `- ${s.id} | ${s.title} | ${s.status} | round ${s.round} | ${s.link}`), '(get_script <id> = its text and their comments)');
   return out.join('\n');
 }
 const listText = (rows) => (rows.length ? `${rows.map((r) => `- ${r.id} | ${r.name} | agreement: ${r.statusText} | briefs: ${r.briefs}`).join('\n')}\n\nget_customer <id or name> = the brief and the agreement in full.` : 'No customers yet.');
 
-module.exports = { list, get, find, text, listText, owner, READS, fromContract, docxToMd };
+module.exports = { list, get, find, text, listText, owner, READS, fromContract, docxToMd, addNote, Stop };

@@ -8,6 +8,8 @@
 //   node scripts/customers/customer.mjs brief <id> --md brief.md [--title-file t.txt]       a brief as text (WhatsApp, email)
 //   node scripts/customers/customer.mjs brief-del <id> <n>
 //   node scripts/customers/customer.mjs paid <id> <agreement id> <n> [--no]    payment n arrived (--no = it didn't)
+//   node scripts/customers/customer.mjs note <id> --file n.txt [--why-file w.txt]   what we learned about this brand (his ChatGPT: add_customer_note)
+//   node scripts/customers/customer.mjs note-del <id> <n>
 // The brief is THEIR words, kept exactly as they wrote them. Hebrew always through files. Nothing here sends anything to anyone.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +37,7 @@ try {
   else if (cmd === 'show') {
     const c = await api('customerGet', { id });
     const out = [`# ${c.name} (${c.id}) - ${c.link}`, '', ...c.contracts.map((a) => `Agreement ${a.id}: ${a.statusText} | ${a.link} | paid ${a.pays.filter((p) => p.paid).length}/${a.pays.length}`),
-      ...c.briefs.map((b) => `\n## Brief ${b.n}: ${b.title}\n\n${b.md}`), ...c.scripts.map((s) => `Script: ${s.title} | ${s.status} | ${s.link}`)].join('\n');
+      ...c.briefs.map((b) => `\n## Brief ${b.n}: ${b.title}\n\n${b.md}`), ...(c.notes.length ? ['\n## What we learned about them', ...c.notes.map((x) => `${x.n}. ${x.text}`)] : []),...c.scripts.map((s) => `Script: ${s.title} | ${s.status} | ${s.link}`)].join('\n');
     if (opt('out')) { fs.writeFileSync(opt('out'), out); console.log('written', opt('out')); } else console.log(`${c.id} | briefs ${c.briefs.length} | agreements ${c.contracts.length} | scripts ${c.scripts.length} (--out file for the text)`);
   } else if (cmd === 'put') {
     const r = await api('customerPut', { id, name: readOpt('name-file') || undefined, contract: opt('contract') || undefined, aka: opt('aka-file') ? readOpt('aka-file').split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : undefined });
@@ -50,5 +52,9 @@ try {
   } else if (cmd === 'paid') {
     const [contract, n] = rest;
     await api('customerPaid', { id, contract, n: +n, paid: !process.argv.includes('--no') }); console.log('payment', n, process.argv.includes('--no') ? 'not received' : 'received');
+  } else if (cmd === 'note') {
+    const r = await api('customerNote', { id, text: readOpt('file'), why: readOpt('why-file') || undefined, by: 'session' }); console.log('note', r.n, '|', r.link);
+  } else if (cmd === 'note-del') {
+    await api('customerNoteDel', { id, n: +rest[0] }); console.log('removed note', rest[0]);
   } else die('unknown command');
 } catch (e) { die(e.message); }

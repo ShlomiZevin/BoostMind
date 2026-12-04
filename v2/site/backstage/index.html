@@ -140,6 +140,7 @@
   .cu-pay .w small { display: block; color: var(--dim); font-size: .82rem; margin-top: 2px; }
   .cu-pay .s { font-weight: 900; white-space: nowrap; }
   .cu-acts { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .cu-note { align-items: center; padding: 10px 2px; } .cu-note .l1 { display: block; line-height: 1.5; word-break: break-word; } .cu-note .cu-b { flex: none; height: 32px; }
   .cu-b { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line2); background: var(--card); color: var(--text); font-weight: 700; font-size: .86rem; text-decoration: none; }
   .cu-b svg { width: 16px; height: 16px; }
   .cu-b.on { background: rgba(107,214,138,.15); color: #8ee6a6; border-color: rgba(107,214,138,.35); }
@@ -1460,14 +1461,19 @@ function customerView() {
         <textarea name="md" placeholder="להדביק כאן את הטקסט של הבריף"></textarea>
         <div class="row2"><span class="cu-b cu-pick">${IC.file}<span id="cuFileName">קובץ Word</span><input type="file" name="docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></span>
         <button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form></div>
+    <div class="card" id="cuNotes"><div class="card-h"><h2>מה למדנו עליהם</h2></div>
+      <p class="hint">מה המותג הזה אוהב, מה הוא לא רוצה, מה ביקשו לשנות. ה-ChatGPT שלך שומר כאן כשאתה מבקש, וקורא את זה עם הבריף בכל תסריט שלהם.</p>
+      ${(c.notes || []).length ? `<div class="rows">${c.notes.map((x) => `<div class="row cu-note" data-k="note${x.n}"><div class="body"><div class="l1">${esc(x.text)}</div><div class="l2">${esc(cuDay(x.at))}${x.by ? ` · ${esc(x.by)}` : ''}${x.why ? ` · ${esc(x.why)}` : ''}</div></div><button class="cu-b warn" data-cunotedel="${x.n}">להסיר</button></div>`).join('')}</div>` : ''}
+      <form class="cu-form" id="cuNote" novalidate><textarea name="text" placeholder="משהו שלמדנו עליהם" style="min-height:64px"></textarea>
+        <div class="row2"><button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form></div>
     ${c.scripts.length ? `<div class="card"><div class="card-h"><h2>תסריטים</h2></div><div class="rows">${c.scripts.map((s) => `<a class="row" data-k="scr${esc(s.id)}" href="${esc(s.link)}" target="_blank"><div class="body"><div class="l1"><b>${esc(s.title)}</b><span class="tag ${s.status === 'approved' ? 'ok' : ''}">${s.status === 'approved' ? 'אושר' : `סבב ${s.round}`}</span></div></div></a>`).join('')}</div></div>` : ''}
-    <p class="cu-gpt">ה-ChatGPT שלך קורא את הבריף ואת ההסכם דרך ה-MCP של השלומיוורס: <code>get_customer ${esc(c.id)}</code></p></div>`);
+    <p class="cu-gpt">ה-ChatGPT שלך קורא את הבריף, ההסכם ומה שלמדנו דרך ה-MCP של השלומיוורס: <code>get_customer ${esc(c.id)}</code>, וכותב להם תסריטים שמגיעים ישר לכאן ולסטודיו: <code>save_script</code></p></div>`);
   const f = $('#cuBrief');
   if (f) f.elements.docx.onchange = () => { const x = f.elements.docx.files[0]; $('#cuFileName').textContent = x ? x.name : 'קובץ Word'; };
 }
 const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); };
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel]');
+  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel]');
   if (!t || tab !== 'customers') return;
   if (t.dataset.cu) { scrollTo(0, 0); return openCustomer(t.dataset.cu); }
   if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; scrollTo(0, 0); return draw(); }
@@ -1482,6 +1488,12 @@ document.addEventListener('click', async (e) => {
     try { const r = await api('customerBriefFile', { id: cuId, n: +t.dataset.cufile }); const a = document.createElement('a'); a.href = `data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,${r.data}`; a.download = r.name; a.click(); } catch (x) {}
     return;
   }
+  if (t.dataset.cunotedel) {   // two taps: the first asks
+    if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'בטוח?'; setTimeout(() => { if (t.isConnected) { t.dataset.sure = ''; t.textContent = 'להסיר'; } }, 4000); return; }
+    t.disabled = true;
+    try { await api('customerNoteDel', { id: cuId, n: +t.dataset.cunotedel }); await cuReload(); } catch (x) { t.disabled = false; }
+    return;
+  }
   if (t.dataset.cudel) {   // two taps: the first asks
     if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'בטוח? להסיר'; setTimeout(() => { if (t.isConnected) { t.dataset.sure = ''; t.textContent = 'להסיר את הבריף'; } }, 4000); return; }
     t.disabled = true;
@@ -1490,15 +1502,16 @@ document.addEventListener('click', async (e) => {
 });
 document.addEventListener('submit', async (e) => {
   const f = e.target;
-  if (f.id !== 'cuBrief' && f.id !== 'cuNew') return;
+  if (f.id !== 'cuBrief' && f.id !== 'cuNew' && f.id !== 'cuNote') return;
   e.preventDefault();
-  const er = f.querySelector('.cu-er'), btn = f.querySelector('button[type=submit]'), ERRS = { brief: 'הבריף ריק.', not_docx: 'זה לא נראה כמו קובץ Word (‎.docx).', name: 'חסר השם של המותג.', id: 'כתובת באנגלית: אותיות קטנות, ספרות ומקף.', missing: 'הלקוח לא נמצא.' };
+  const er = f.querySelector('.cu-er'), btn = f.querySelector('button[type=submit]'), ERRS = { note: 'ההערה ריקה.', brief: 'הבריף ריק.', not_docx: 'זה לא נראה כמו קובץ Word (‎.docx).', name: 'חסר השם של המותג.', id: 'כתובת באנגלית: אותיות קטנות, ספרות ומקף.', missing: 'הלקוח לא נמצא.' };
   er.textContent = ''; btn.disabled = true;
   try {
     if (f.id === 'cuNew') {
       const id = f.elements.id.value.trim().toLowerCase(), r = await api('customerPut', { id, name: f.elements.name.value.trim() });
       await refetch(['CU']); return openCustomer(r.id);
     }
+    if (f.id === 'cuNote') { await api('customerNote', { id: cuId, text: f.elements.text.value.trim() }); f.reset(); return await cuReload(); }
     const file = f.elements.docx.files[0], body = { id: cuId, title: f.elements.title.value.trim() };
     if (file) body.docx = await new Promise((ok, no) => { const rd = new FileReader(); rd.onload = () => ok(String(rd.result).split(',')[1]); rd.onerror = no; rd.readAsDataURL(file); }), body.fileName = file.name;
     else body.md = f.elements.md.value.trim();

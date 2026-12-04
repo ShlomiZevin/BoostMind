@@ -59,32 +59,46 @@ const SEED = `# איך כותבים תסריט בשלומיוורס
 - משהו על איך כותבים בכלל → update_writing_guide (add_lesson) - לקח אחד, ברור, במילים שלו.
 `;
 
-const ref = () => admin.firestore().collection('scriptCraft').doc('guide');
-async function get() {
-  const d = await ref().get();
-  return d.exists ? d.data() : { text: SEED, lessons: [], v: 0 };
+// Two guides (his ask, 2026-12-04: "how we write scripts for ads ... systematic"): `sketch` = the guide above (scriptCraft/guide),
+// `ad` = only what is DIFFERENT when the script is a sponsored video for a brand (scriptCraft/ads) - it sits ON TOP of the
+// sketch guide, never instead of it: an ad is still a Shlomiverse sketch, so a GPT writing one reads both. The ads guide starts
+// EMPTY (his call): it is written only from what he and his ChatGPT conclude, starting with the first brand script he writes with it. What one
+// brand likes or refuses is not here - it is that customer's notes (customers.js).
+const KINDS = { sketch: { doc: 'guide', seed: SEED, title: 'איך כותבים תסריט בשלומיוורס' }, ad: { doc: 'ads', seed: '', title: 'איך כותבים תסריט לפרסומת (ממומן למותג)' } };
+const kindOf = (k) => (k === 'ad' ? 'ad' : 'sketch');
+const ref = (k) => admin.firestore().collection('scriptCraft').doc(KINDS[kindOf(k)].doc);
+async function get(k = 'sketch') {
+  const d = await ref(k).get();
+  return d.exists ? d.data() : { text: KINDS[kindOf(k)].seed, lessons: [], v: 0 };
 }
 const day = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 function text(g) {
   const ls = (g.lessons || []).map((l) => `- ${l.d}${l.characters ? ` (${l.characters})` : ''}: ${l.text}`).join('\n');
   return `${g.text}${ls ? `\n## לקחים מסשנים (מה שלמדנו - חלק מהמדריך)\n${ls}\n` : ''}`;
 }
+// what a GPT reads before it writes: the sketch guide; for an ad, the sketch guide AND the ads guide on top of it
+async function read(k = 'sketch') {
+  const base = text(await get('sketch'));
+  if (kindOf(k) !== 'ad') return base;
+  const ad = await get('ad'), body = text(ad).trim();
+  return `${base}\n\n---\n\n# ${KINDS.ad.title}\nזה תסריט ממומן למותג: כל מה שלמעלה נשאר בתוקף - זה עדיין סרטון של השלומיוורס. כאן רק מה ששונה כשיש מותג.\nלפני הכתיבה: get_customer של המותג - הבריף שלהם (כולל מה שאסור), ההסכם, וההערות שלמדנו עליהם - והם גוברים על כל השאר.\n\n${body || `(עוד אין כאן כלום - המדריך הזה נבנה מהסשנים של שלומי. בסוף סשן, כששלומי מבקש לשמור את המסקנות: update_writing_guide עם kind = "ad".)`}\n`;
+}
 // action: add_lesson {text, characters?, why?} | rewrite {text, why, clear_lessons?} - the old record goes to versions first
 async function change(a, by) {
-  const g = await get(), next = { text: g.text, lessons: [...(g.lessons || [])] };
+  const k = kindOf(a.kind), g = await get(k), next = { text: g.text, lessons: [...(g.lessons || [])] };
   const t = String(a.text || '').trim();
   if (!t) return { error: 'text is empty' };
   if (a.action === 'add_lesson') next.lessons.push({ d: day(), text: t.slice(0, 2000), characters: String(a.characters || '').slice(0, 200), why: String(a.why || '').slice(0, 500) });
   else if (a.action === 'rewrite') {
     if (!String(a.why || '').trim()) return { error: 'a rewrite needs why - what changed and why' };
-    if (t.length < 200) return { error: 'a rewrite is the WHOLE guide - this text is too short (to add one thing use add_lesson)' };
+    if (String(g.text || '').trim() && t.length < 200) return { error: 'a rewrite is the WHOLE guide - this text is too short (to add one thing use add_lesson)' };
     next.text = t.slice(0, 40000);
     if (a.clear_lessons) next.lessons = [];
   } else return { error: 'action is add_lesson or rewrite' };
   const v = (g.v || 0) + 1;
-  if (g.v) await ref().collection('versions').doc(String(g.v)).set({ text: g.text, lessons: g.lessons || [], replacedBy: by, why: String(a.why || a.action), t: FieldValue.serverTimestamp() });
-  await ref().set({ ...next, v, updated: FieldValue.serverTimestamp(), by });
-  return { ok: true, v, lessons: next.lessons.length };
+  if (g.v) await ref(k).collection('versions').doc(String(g.v)).set({ text: g.text, lessons: g.lessons || [], replacedBy: by, why: String(a.why || a.action), t: FieldValue.serverTimestamp() });
+  await ref(k).set({ ...next, v, updated: FieldValue.serverTimestamp(), by });
+  return { ok: true, v, lessons: next.lessons.length, kind: k };
 }
 
-module.exports = { get, text, change, SEED };
+module.exports = { get, text, read, change, SEED, KINDS };
