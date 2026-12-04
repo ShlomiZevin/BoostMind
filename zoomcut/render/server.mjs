@@ -958,6 +958,9 @@ async function custTick() {
   custBusy = true;
   try {
     const all = await (await clientReview()).list();
+    // every live script of the customer-scripts world reaches the Reader by itself - also one made on the server (his ChatGPT's
+    // save_script, a session's review.mjs send) that no project here points at yet (2026-12-04: scripts live outside projects)
+    for (const r of all) if (!r.off && !r.test && !custSt[r.id]) custSt[r.id] = { rev: 0, hash: '' };
     for (const rid of Object.keys(custSt)) {
       const r = all.find((x) => x.id === rid);
       if (r && !r.off) await custSync(rid, r).catch((e) => console.error('customer script', rid, e.message));  // (a list row has the rev; the text is fetched only when it is newer)

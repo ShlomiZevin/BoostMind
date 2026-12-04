@@ -314,7 +314,7 @@ async function owner(b) {
     const s = await col().orderBy('sentAt', 'desc').limit(200).get();
     const at = (t) => (t ? t.toMillis() : null);
     return { reviews: s.docs.map((d) => { const r = d.data(); return { id: d.id, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, off: !!r.off,
-      rev: r.rev || 1, sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
+      rev: r.rev || 1, by: r.by || '', customer: r.customer || '', sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
       speakers: ((r.board && r.board.speakers) || []).filter((p) => !p.isDirection && !p.isSilent).map((p) => p.name),
       comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', link: linkOf(d.id, r) }; })
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) };
@@ -332,7 +332,9 @@ async function owner(b) {
     for (const k of ['subtitle', 'description', 'brand', 'logo']) if (!meta[k] && r && r[k]) meta[k] = r[k];
     const kin = await brandOf(meta.brand);  // the same customer's other scripts: their logo, address name, number of scripts
     if (kin) { if (!meta.logo) meta.logo = kin.logo; }
-    meta.cslug = slugOk(b.cslug) ? b.cslug : (r && r.cslug) || (kin && kin.cslug) || '';
+    meta.cslug = slugOk(b.cslug) ? b.cslug : (r && r.cslug) || (kin && kin.cslug) || (slugOk(b.customer) ? b.customer : '');
+    meta.customer = slugOk(b.customer) ? b.customer : (r && r.customer) || '';
+    meta.by = guard.text(b.by, 40) || (r && r.by) || '';  // who wrote it: 'chatgpt' (the verse MCP's save_script), else the Studio / a session
     meta.of = numOf(b.of) || (r && r.of) || (kin && kin.of) || 0;
     meta.num = numOf(b.num) || (r && r.num) || (!b.test && kin ? kin.next : 0);
     const approvers = Array.isArray(b.approvers) ? b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6) : (r && r.approvers) || [];
@@ -464,5 +466,6 @@ async function handler(req, res) {
 }
 
 exports.handler = handler;
+exports.owner = owner;  // the verse MCP (mcp.js save_script / get_script / list_scripts) - same ops, same rules, already past its own key check
 exports._test = { boardToText, reconcile, cleanBoard, changedWords };
 exports.verseScript = onRequest({ region: 'europe-west1', maxInstances: 2, memory: '256MiB', timeoutSeconds: 30 }, handler);

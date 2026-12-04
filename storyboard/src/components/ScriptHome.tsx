@@ -50,7 +50,7 @@ export function ScriptHome() {
   }
 
   const groups = new Map<string, Row[]>();
-  for (const r of rows || []) { const k = r.brand || 'בלי לקוח'; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(r); }
+  for (const r of rows || []) { const k = r.brand || 'שלומיוורס'; /* (no customer = a Shlomiverse sketch) */ if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(r); }
   for (const list of groups.values()) list.sort((a, b) => (a.num || 99) - (b.num || 99) || (b.updatedAt || 0) - (a.updatedAt || 0));
 
   async function copy(r: Row) {
