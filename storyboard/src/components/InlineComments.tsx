@@ -9,12 +9,36 @@ interface Props {
   sceneId: string;
 }
 
-export function InlineComments({ lineId, sceneId }: Props) {
+// one line's comments and what this viewer may do with them - shared by the edit view (below) and the customer's page (customer/)
+export function useThread(lineId: string, sceneId: string) {
   const {
-    activeLineId, comments, addComment, resolveComment, deleteComment,
-    reviewerName, setReviewerName, mode, save, data, script, owner, preview, note,
+    comments, addComment, resolveComment, deleteComment,
+    reviewerName, mode, save, script, owner, preview, note,
   } = useCtx();
   const mine = !!script && owner && !preview;  // his own page on a client's script: his actions go straight to the record
+  const lineComments = comments
+    .filter(c => c.lineId === lineId)
+    .sort((a, b) => a.createdAt - b.createdAt);
+  const unresolved = lineComments.filter(c => !c.resolved);
+  const resolved = lineComments.filter(c => c.resolved);
+  // a customer deletes only what they wrote on this device (the server checks the same key)
+  const canDelete = (c: { id: string; author: string }) => (mine ? true : script ? !preview && c.author === reviewerName && !!keysGet()[c.id] : mode === 'edit' || c.author === reviewerName);
+  const resolve = (id: string, on = true) => { if (mine) note(on ? 'resolve' : 'unresolve', id); else { resolveComment(id); setTimeout(() => save(), 100); } };
+  const remove = (id: string) => { if (mine) note('delete', id); else { deleteComment(id); setTimeout(() => save(), 100); } };
+  // as = the name to write as (the customer's page asks for it together with the first comment)
+  const submit = (raw: string, as?: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    if (mine) { note('add', cid(), { lineId, sceneId, text, author: 'שלומי' }); return; }
+    addComment(lineId, sceneId, as || reviewerName || 'אנונימי', text);
+    setTimeout(() => save(), 100);
+  };
+  return { mine, lineComments, unresolved, resolved, canDelete, resolve, remove, submit };
+}
+
+export function InlineComments({ lineId, sceneId }: Props) {
+  const { activeLineId, reviewerName, setReviewerName, mode, data, preview } = useCtx();
+  const { mine, unresolved: unresolvedComments, resolved: resolvedComments, canDelete, resolve, remove: removeIt, submit } = useThread(lineId, sceneId);
   const [askDel, setAskDel] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState('');
@@ -24,11 +48,6 @@ export function InlineComments({ lineId, sceneId }: Props) {
   const needsName = !reviewerName && !mine;
 
   const isOpen = activeLineId === lineId;
-  const lineComments = comments
-    .filter(c => c.lineId === lineId)
-    .sort((a, b) => a.createdAt - b.createdAt);
-  const unresolvedComments = lineComments.filter(c => !c.resolved);
-  const resolvedComments = lineComments.filter(c => c.resolved);
 
   useEffect(() => {
     if (isOpen) {
@@ -49,21 +68,15 @@ export function InlineComments({ lineId, sceneId }: Props) {
 
   if (!isOpen) return null;
 
-  // a customer deletes only what they wrote on this device (the server checks the same key)
-  const canDelete = (c: { id: string; author: string }) => (mine ? true : script ? !preview && c.author === reviewerName && !!keysGet()[c.id] : mode === 'edit' || c.author === reviewerName);
-  const resolve = (id: string, on = true) => { if (mine) note(on ? 'resolve' : 'unresolve', id); else { resolveComment(id); setTimeout(() => save(), 100); } };
-  const remove = (id: string) => { setAskDel(null); if (mine) note('delete', id); else { deleteComment(id); setTimeout(() => save(), 100); } };
+  const remove = (id: string) => { setAskDel(null); removeIt(id); };
   const delBtn = (id: string) => (askDel === id
     ? <><button className="ic-danger" onClick={() => remove(id)}>למחוק</button><button onClick={() => setAskDel(null)}>ביטול</button></>
     : <button onClick={() => setAskDel(id)}>מחיקה</button>);
 
   function handleSubmit() {
     if (!input.trim()) return;
-    if (mine) { const text = input.trim(); setInput(''); note('add', cid(), { lineId, sceneId, text, author: 'שלומי' }); return; }
-    const author = reviewerName || 'אנונימי';
-    addComment(lineId, sceneId, author, input.trim());
+    submit(input);
     setInput('');
-    setTimeout(() => save(), 100);
   }
 
   return (

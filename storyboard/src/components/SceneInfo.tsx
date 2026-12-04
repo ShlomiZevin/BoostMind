@@ -3,7 +3,7 @@ import { useCtx } from '../context/StoryboardContext';
 import { getSceneDuration } from '../hooks/useTiming';
 
 // how long it will run, the way a person says it (not "30s")
-function lengthHe(sec: number) {
+export function lengthHe(sec: number) {
   const s = Math.max(5, Math.round(sec / 5) * 5);
   if (s < 60) return `כ־${s} שניות`;
   const m = Math.floor(s / 60), r = s % 60;

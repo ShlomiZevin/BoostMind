@@ -1,0 +1,480 @@
+// The customer's page of a script (shlomiverse.com/script/<id>, the approved "Sunburst" design, 2026-12-04):
+// a dark Shlomiverse frame, the script itself on a white card (scene by scene, each line with the speaker's face), the
+// comment threads under their lines inside the card, and the approval in a side panel (desktop) / a status row at the top
+// and a sticky bottom bar with a sheet (phone). Same logic as before - the comments are useThread (InlineComments.tsx),
+// the approval is useApproval (ScriptApproval.tsx), saving and the stale-approval check are useRemoteScript.
+// Also his "customer view" (preview): exactly this page, read-only, with a way back to editing.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCtx } from '../context/StoryboardContext';
+import { useApproval, dayHe } from '../components/ScriptApproval';
+import { useThread } from '../components/InlineComments';
+import { lengthHe } from '../components/SceneInfo';
+import { getSceneDuration } from '../hooks/useTiming';
+import { Icon } from '../components/Icon';
+import { LOGO } from '../art';
+import type { Comment, Line, Scene, SpeakerConfig } from '../types';
+import './customer.css';
+
+const hasWords = (l: Line) => !!String(l.text || '').trim() || Object.values(l.fields || {}).some((v) => String(v || '').trim());
+const fine = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+// a person with no picture: their initial on a colour of their own (the same name = the same colour)
+function hueOf(name: string) { let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function Initial({ name, color, className = '' }: { name: string; color?: string; className?: string }) {
+  const style = color ? { background: color } : { background: `hsl(${hueOf(name)} 42% 42%)` };
+  return <span className={`cv-av ${className}`} style={style} aria-hidden="true">{(name.trim()[0] || '?').toUpperCase()}</span>;
+}
+function Face({ name, src, color }: { name: string; src?: string; color?: string }) {
+  const [bad, setBad] = useState(false);
+  if (!src || bad) return <Initial name={name} color={color} />;
+  return <span className="cv-av"><img src={src} alt="" loading="lazy" onError={() => setBad(true)} /></span>;
+}
+
+function when(t: number) {
+  const d = new Date(t), now = new Date();
+  const hm = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? `היום ${hm}` : `${d.getDate()}/${d.getMonth() + 1} ${hm}`;
+}
+
+export function CustomerPage() {
+  const { data, script, comments, preview, setMode, setActiveLineId } = useCtx();
+  const ap = useApproval();
+  const [sheet, setSheet] = useState(false);
+  const [nameOpen, setNameOpen] = useState(false);
+  const jumpRef = useRef(-1);
+  if (!script) return null;
+
+  const closed = script.status !== 'open';
+  const total = data.scenes.reduce((n, sc) => n + getSceneDuration(sc, data.timing, data.columns, data.speakers), 0);
+  const scenes = data.scenes.map((s) => ({ ...s, lines: s.lines.filter(hasWords) })).filter((s) => s.lines.length);
+  const order = scenes.flatMap((s) => s.lines.map((l) => l.id));
+  const open = comments.filter((c) => !c.resolved && !c.owner && order.includes(c.lineId));  // (the customers' own - his replies aren't "comments on the script")
+  const noted = order.filter((id) => open.some((c) => c.lineId === id));
+  const print = () => setTimeout(() => window.print(), 50);
+
+  // the panel's "next comment": the lines that have comments, one after another
+  const jump = () => {
+    if (!noted.length) return;
+    jumpRef.current = (jumpRef.current + 1) % noted.length;
+    const id = noted[jumpRef.current];
+    const el = document.querySelector(`.cv-line[data-line-id="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('flash'); void (el as HTMLElement).offsetWidth; el.classList.add('flash');
+  };
+
+  return (
+    <div className={`cv ${closed ? 'cv-closed' : ''}`}>
+      {preview && <div className="cv-preview" role="note"><span>תצוגה מקדימה: כך הלקוח רואה את התסריט</span><button onClick={() => { setActiveLineId(null); setMode('edit'); }}>חזרה לעריכה</button></div>}
+
+      <header className="cv-hero">
+        <div className="cv-tools">
+          {ap.reviewerName && !preview && !closed && (
+            <button className="cv-chip" onClick={() => setNameOpen(true)} title="החלפת שם"><Icon n="user" size={15} /><span>{ap.reviewerName}</span></button>
+          )}
+          <button className="cv-chip" onClick={print} title="הדפסה או שמירה כ־PDF"><Icon n="print" size={15} /><span className="cv-wide">הדפסה</span></button>
+        </div>
+        <div className="cv-logos">
+          {script.logo ? <img className="cv-brand-img" src={script.logo} alt={script.brand} /> : script.brand ? <span className="cv-brand">{script.brand}</span> : null}
+          {(script.logo || script.brand) && <i aria-hidden="true">×</i>}
+          <img className="cv-verse" src={LOGO} alt="שלומיוורס" />
+        </div>
+        <h1>{data.title}</h1>
+        {data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
+        <div className="cv-pills">
+          <span className="cv-pill on"><Icon n="round" size={15} />סבב {script.round}{script.round <= script.rounds ? ` מתוך ${script.rounds}` : ''}</span>
+          <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
+          <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
+        </div>
+        {data.description && <p className="cv-desc">{data.description}</p>}
+      </header>
+
+      <div className="cv-body">
+        <main className="cv-main">
+          <MobileStatus />
+          <article className="cv-card" aria-label="התסריט">
+            {scenes.map((scene, i) => <CvScene key={scene.id} scene={scene} index={i} total={scenes.length} speakers={data.speakers} closed={closed} />)}
+            <div className="cv-end">סוף התסריט</div>
+          </article>
+          <PrintStatus />
+        </main>
+        <aside className="cv-side" aria-label="אישור התסריט">
+          <div className="cv-side-in">
+            <StatusBox />
+            {!ap.approved && <NextBox />}
+            {noted.length > 0 && (
+              <section className="cv-box cv-notes">
+                <span><Icon n="comment" size={16} /><b>{open.length}</b> {open.length === 1 ? 'הערה על התסריט' : 'הערות על התסריט'}</span>
+                <button className="cv-link" onClick={jump}>{noted.length > 1 ? 'להערה הבאה' : 'להערה'}<Icon n="chevLeft" size={15} /></button>
+              </section>
+            )}
+            <ApproveAction />
+          </div>
+        </aside>
+      </div>
+
+      <MobileBar onOpen={() => setSheet(true)} />
+      {sheet && <Sheet onClose={() => setSheet(false)} title={ap.approved ? 'התסריט אושר' : 'אישור התסריט'}>
+        <StatusBox bare />
+        <ApproveAction />
+      </Sheet>}
+      {nameOpen && <NameModal onClose={() => setNameOpen(false)} />}
+    </div>
+  );
+}
+
+/* ---------- the script ---------- */
+
+function CvScene({ scene, index, total, speakers, closed }: { scene: Scene; index: number; total: number; speakers: SpeakerConfig[]; closed: boolean }) {
+  return (
+    <section className="cv-scene">
+      <header className="cv-scene-h">
+        <span className="cv-scene-n">סצנה {index + 1}{total > 1 ? ` מתוך ${total}` : ''}</span>
+        <h2>{scene.title}</h2>
+      </header>
+      {scene.lines.map((line, i) => <CvLine key={line.id} line={line} sceneId={scene.id} first={i === 0} speakers={speakers} closed={closed} />)}
+    </section>
+  );
+}
+
+function CvLine({ line, sceneId, first, speakers, closed }: { line: Line; sceneId: string; first: boolean; speakers: SpeakerConfig[]; closed: boolean }) {
+  const { data, activeLineId, setActiveLineId } = useCtx();
+  const { unresolved } = useThread(line.id, sceneId);
+  const isDirection = line.type === 'direction';
+  const sp = speakers.find((s) => s.id === line.speaker) || speakers.find((s) => s.id === 'direction');
+  const name = isDirection ? 'בימוי' : sp?.name || '';
+  const open = activeLineId === line.id;
+  const n = unresolved.length;
+  const columns = data.columns && data.columns.length ? data.columns : [{ id: 'text', name: 'טקסט' }];
+  const value = (colId: string, i: number) => (colId === 'text' ? line.text || '' : i === 0 && !line.fields?.[colId] && line.text ? line.text : line.fields?.[colId] || '');
+  const cells = columns.map((c, i) => ({ c, v: String(value(c.id, i) || '').trim() })).filter((x) => x.v);
+  const toggle = () => setActiveLineId(open ? null : line.id);
+  const canOpen = !closed || n > 0;
+  const tog = (line as { together?: boolean }).together;
+
+  return (
+    <div className={`cv-line${isDirection ? ' dir' : ''}${n ? ' has' : ''}${open ? ' open' : ''}${sp?.isSilent ? ' silent' : ''}`} data-line-id={line.id}>
+      <div className="cv-row" onClick={(e) => {
+        if (!canOpen || (e.target as HTMLElement).closest('button')) return;  // (a tap on the phone too - "לוחצים על שורה כדי להעיר עליה")
+        if (String(window.getSelection?.() || '').trim()) return;  // selecting words to copy - not a click on the line
+        toggle();
+      }}>
+        {isDirection ? <span className="cv-dir-ic" aria-hidden="true"><Icon n="clapper" size={18} /></span> : <Face name={name} src={data.faces?.[name]} color={sp?.color} />}
+        <div className="cv-txt">
+          {!isDirection && <b className="cv-who" style={{ color: sp?.color }}>{name}</b>}
+          {tog && first && <span className="cv-tog">בו זמנית</span>}
+          {cells.map(({ c, v }) => (
+            <p key={c.id} className="cv-say">{columns.length > 1 && c.id !== columns[0].id ? <span className="cv-col">{c.name}: </span> : null}{v}</p>
+          ))}
+        </div>
+        {canOpen && (
+          <button className={`cv-cm${n ? ' on' : ''}`} onClick={toggle} aria-expanded={open}
+            aria-label={n ? `${n} הערות על השורה` : 'הערה על השורה'} title={n ? 'הערות על השורה' : 'הערה על השורה'}>
+            <Icon n="comment" size={17} />{n > 0 ? <b>{n}</b> : <span className="cv-cm-t">הערה</span>}
+          </button>
+        )}
+      </div>
+      {(n > 0 || open) && <CvThread line={line} sceneId={sceneId} open={open} closed={closed} />}
+    </div>
+  );
+}
+
+function CvThread({ line, sceneId, open, closed }: { line: Line; sceneId: string; open: boolean; closed: boolean }) {
+  const { reviewerName, setReviewerName, data, preview, setActiveLineId } = useCtx();
+  const { unresolved, resolved, canDelete, remove, submit } = useThread(line.id, sceneId);
+  const [input, setInput] = useState('');
+  const [nameInput, setNameInput] = useState('');
+  const [askDel, setAskDel] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const needsName = !reviewerName;
+  const name = reviewerName || nameInput.trim();
+  const ready = !!input.trim() && name.length >= 2;
+  const writing = open && !preview && !closed;
+
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => {
+      boxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      taRef.current?.focus({ preventScroll: true });
+    }, 40);
+    return () => clearTimeout(t);
+  }, [open]);
+
+  const send = () => {
+    if (!ready) return;
+    if (needsName) setReviewerName(name);
+    submit(input, name);
+    setInput('');
+  };
+  const close = () => { setActiveLineId(null); setInput(''); };
+
+  const item = (c: Comment) => (
+    <div key={c.id} className={`cv-c${c.owner ? ' own' : ''}`}>
+      {c.owner ? <span className="cv-av cv-av-verse"><img src={LOGO} alt="" /></span> : <Initial name={c.author} />}
+      <div className="cv-c-b">
+        <div className="cv-c-h"><b>{c.author}</b>{c.owner && <span className="cv-tag">שלומיוורס</span>}<time>{when(c.createdAt)}</time></div>
+        <p>{c.text}</p>
+        {!closed && canDelete(c) && (askDel === c.id
+          ? <span className="cv-c-del"><button className="danger" onClick={() => { setAskDel(null); remove(c.id); }}>למחוק</button><button onClick={() => setAskDel(null)}>ביטול</button></span>
+          : <span className="cv-c-del"><button onClick={() => setAskDel(c.id)}>מחיקה</button></span>)}
+      </div>
+    </div>
+  );
+
+  return (
+    <div ref={boxRef} className={`cv-thread${open ? ' open' : ''}`}>
+      {unresolved.map(item)}
+      {open && resolved.length > 0 && (
+        <details className="cv-resolved"><summary>טופלו ({resolved.length})</summary>{resolved.map(item)}</details>
+      )}
+      {open && preview && <p className="cv-ro">כך הלקוח רואה את ההערות. כדי להגיב, חזרו לעריכה.</p>}
+      {writing ? (
+        <div className="cv-compose">
+          <textarea ref={taRef} value={input} rows={2} maxLength={2000}
+            placeholder={unresolved.length ? 'תגובה...' : 'מה תרצו לשנות או לשאול על השורה הזאת?'}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') { e.preventDefault(); close(); }
+              else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (fine() && !e.shiftKey))) { e.preventDefault(); send(); }
+            }} />
+          {needsName && (
+            <div className="cv-name">
+              <span>השם שלך, כדי שנדע מי כתב</span>
+              <div className="cv-name-row">
+                {(data.approvers || []).map((a) => (
+                  <button key={a} type="button" className={`cv-name-pick${nameInput.trim() === a ? ' on' : ''}`} onClick={() => setNameInput(a)}>{a}</button>
+                ))}
+                <input value={nameInput} onChange={(e) => setNameInput(e.target.value)} maxLength={60}
+                  placeholder={(data.approvers || []).length ? 'או שם אחר' : 'השם שלך'}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }} />
+              </div>
+            </div>
+          )}
+          <div className="cv-compose-f">
+            <span className="cv-keys">Enter לשליחה · Shift+Enter לשורה חדשה</span>
+            <button type="button" className="cv-link" onClick={close}>ביטול</button>
+            <button type="button" className="cv-send" disabled={!ready} onClick={send}><Icon n="send" size={15} />שליחה</button>
+          </div>
+        </div>
+      ) : !open && !closed && !preview ? (
+        <button className="cv-reply" onClick={() => setActiveLineId(line.id)}>תגובה</button>
+      ) : null}
+    </div>
+  );
+}
+
+/* ---------- the approval ---------- */
+
+function ApproverList() {
+  const ap = useApproval();
+  if (!ap.people.length) return <p className="cv-muted">{ap.look ? 'לא הוגדרו מאשרים - מי שפותח את הקישור מאשר בשמו.' : 'כותבים שם ומאשרים - ומכאן התסריט עובר לצילום.'}</p>;
+  return (
+    <ul className="cv-people">
+      {ap.people.map((n) => {
+        const ok = ap.done.includes(n);
+        return (
+          <li key={n} className={ok ? 'ok' : ''}>
+            <Initial name={n} />
+            <span className="cv-p-name">{n}</span>
+            <span className={`cv-p-state${ok ? ' ok' : ''}`}>{ok ? <><Icon n="check" size={14} />אושר</> : 'טרם אושר'}</span>
+            {ok && !ap.look && n === ap.reviewerName && !ap.approved && <button className="cv-link cv-undo" disabled={ap.saving} onClick={() => ap.undo(n)}>ביטול</button>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function StatusBox({ bare }: { bare?: boolean }) {
+  const ap = useApproval();
+  if (!ap.script) return null;
+  if (ap.approved) {
+    return (
+      <section className={`cv-box cv-done${bare ? ' bare' : ''}`}>
+        <span className="cv-done-mark" aria-hidden="true"><Icon n="check" size={26} /></span>
+        <h2>התסריט אושר</h2>
+        <p>{ap.script.approvedBy.join(' · ')}{ap.script.approvedAt ? ` · ${dayHe(ap.script.approvedAt)}` : ''}</p>
+        <p className="cv-done-next">תודה! מכאן ממשיכים לצילום.</p>
+      </section>
+    );
+  }
+  return (
+    <section className={`cv-box cv-status${bare ? ' bare' : ''}`}>
+      {!bare && <h2><Icon n="people" size={17} />סטטוס אישור</h2>}
+      <ApproverList />
+    </section>
+  );
+}
+
+function NextBox() {
+  const { named } = useApproval();
+  return (
+    <section className="cv-box cv-next">
+      <h2><Icon n="info" size={17} />מה עושים כאן?</h2>
+      <ol>
+        <li><span>קוראים את התסריט</span></li>
+        <li><span>לוחצים על שורה כדי להעיר עליה</span></li>
+        <li><span>{named.length > 1 ? 'כשכל המאשרים מאשרים, התסריט עובר לצילום' : 'מאשרים - והתסריט עובר לצילום'}</span></li>
+      </ol>
+    </section>
+  );
+}
+
+function ApproveAction() {
+  const ap = useApproval();
+  const [asking, setAsking] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [nameInput, setNameInput] = useState('');
+  if (!ap.script || ap.approved) return null;
+
+  const pending = ap.people.filter((n) => !ap.done.includes(n));
+  const me = ap.reviewerName;
+  const mePending = !!me && pending.includes(me);
+  const meDone = !!me && ap.done.includes(me);
+  const go = (n: string) => { setAsking(null); setPicking(false); ap.go(n); };
+  const pick = (n: string) => (n === me ? go(n) : setAsking(n));
+
+  if (ap.look) {
+    return (
+      <div className="cv-act">
+        <button className="cv-approve" disabled><Icon n="check" size={20} />אישור התסריט</button>
+        <p className="cv-muted">{ap.preview ? (ap.named.length ? 'כאן המאשרים מאשרים את התסריט.' : 'כאן הלקוח כותב את שמו ומאשר.') : 'האישור הוא של הלקוח.'}</p>
+      </div>
+    );
+  }
+  if (!ap.named.length && !me) {
+    const ok = nameInput.trim().length > 1;
+    return (
+      <div className="cv-act">
+        <label className="cv-label" htmlFor="cv-approve-name">מי מאשר/ת?</label>
+        <input id="cv-approve-name" className="cv-field" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder="השם שלך" maxLength={60}
+          onKeyDown={(e) => { if (e.key === 'Enter' && ok) ap.setReviewerName(nameInput.trim()); }} />
+        <button className="cv-approve" disabled={!ok} onClick={() => ap.setReviewerName(nameInput.trim())}>המשך לאישור</button>
+      </div>
+    );
+  }
+  if (asking) {
+    return (
+      <div className="cv-act cv-confirm">
+        <p>לאשר את התסריט בשם <b>{asking}</b>?</p>
+        <button className="cv-approve" disabled={ap.saving} onClick={() => go(asking)}><Icon n="check" size={20} />כן, לאשר בשם {asking}</button>
+        <button className="cv-link" onClick={() => setAsking(null)}>לא עכשיו</button>
+      </div>
+    );
+  }
+  if (picking) {
+    return (
+      <div className="cv-act cv-confirm">
+        <p>בשם מי מאשרים?</p>
+        <div className="cv-picks">{pending.map((n) => <button key={n} className="cv-pick" onClick={() => pick(n)}><Initial name={n} />{n}</button>)}</div>
+        <button className="cv-link" onClick={() => setPicking(false)}>ביטול</button>
+      </div>
+    );
+  }
+  if (meDone && pending.length) {
+    return (
+      <div className="cv-act">
+        <p className="cv-wait"><Icon n="check" size={16} />אישרת את התסריט. מחכים לאישור של {pending.join(' ו')}.</p>
+        <button className="cv-link" onClick={() => (pending.length === 1 ? setAsking(pending[0]) : setPicking(true))}>לאשר בשם {pending.length === 1 ? pending[0] : 'מישהו אחר'}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="cv-act">
+      <button className="cv-approve" disabled={ap.saving || !pending.length}
+        onClick={() => (mePending ? go(me) : pending.length === 1 ? setAsking(pending[0]) : setPicking(true))}>
+        <Icon n="check" size={20} />אישור התסריט
+      </button>
+      {mePending && <p className="cv-muted">מאשרים בשם {me}</p>}
+    </div>
+  );
+}
+
+/* ---------- the phone: a status row at the top, the approve bar at the bottom ---------- */
+
+function MobileStatus() {
+  const ap = useApproval();
+  const [open, setOpen] = useState(false);
+  if (!ap.script) return null;
+  const pending = ap.people.filter((n) => !ap.done.includes(n));
+  const line = ap.approved ? `${ap.script.approvedBy.join(' · ')}${ap.script.approvedAt ? ` · ${dayHe(ap.script.approvedAt)}` : ''}`
+    : ap.people.length ? ap.people.map((n) => `${n} - ${ap.done.includes(n) ? 'אושר' : 'טרם אושר'}`).join(' · ') : 'כותבים שם ומאשרים בסוף';
+  return (
+    <section className={`cv-mstatus${open ? ' open' : ''}${ap.approved ? ' ok' : ''}`}>
+      <button className="cv-mstatus-h" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className={`cv-mstatus-ic${ap.approved || (ap.people.length && !pending.length) ? ' ok' : ''}`}><Icon n={ap.approved ? 'check' : 'people'} size={16} /></span>
+        <span className="cv-mstatus-t"><b>{ap.approved ? 'התסריט אושר' : 'סטטוס אישור'}</b><small>{line}</small></span>
+        <span className="cv-chev"><Icon n="chevDown" size={18} /></span>
+      </button>
+      {open && <div className="cv-mstatus-b">{!ap.approved && <ApproverList />}{!ap.approved && <NextBox />}{ap.approved && <p className="cv-done-next">תודה! מכאן ממשיכים לצילום.</p>}</div>}
+    </section>
+  );
+}
+
+function MobileBar({ onOpen }: { onOpen: () => void }) {
+  const ap = useApproval();
+  if (!ap.script) return null;
+  const me = ap.reviewerName;
+  const pending = ap.people.filter((n) => !ap.done.includes(n));
+  const waiting = !!me && ap.done.includes(me) && pending.length > 0;
+  return (
+    <div className="cv-bar">
+      {ap.approved
+        ? <button className="cv-bar-ok" onClick={onOpen}><Icon n="check" size={18} />התסריט אושר</button>
+        : waiting
+          ? <button className="cv-bar-wait" onClick={onOpen}><Icon n="check" size={18} />אישרת · מחכים ל{pending.join(' ו')}</button>
+          : <button className="cv-approve" onClick={onOpen}><Icon n="check" size={20} />אישור התסריט</button>}
+    </div>
+  );
+}
+
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <>
+      <div className="cv-back" onClick={onClose} />
+      <div className="cv-sheet" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="cv-grab" />
+        <div className="cv-sheet-h"><h2>{title}</h2><button className="cv-x" onClick={onClose} aria-label="סגירה"><Icon n="x" size={20} /></button></div>
+        <div className="cv-sheet-b">{children}</div>
+      </div>
+    </>
+  );
+}
+
+function NameModal({ onClose }: { onClose: () => void }) {
+  const { reviewerName, setReviewerName, data } = useCtx();
+  const [v, setV] = useState(reviewerName);
+  const ok = v.trim().length > 1;
+  const done = (n: string) => { setReviewerName(n); onClose(); };
+  return (
+    <>
+      <div className="cv-back" onClick={onClose} />
+      <div className="cv-modal" role="dialog" aria-modal="true" aria-label="החלפת שם">
+        <button className="cv-x" onClick={onClose} aria-label="סגירה"><Icon n="x" size={20} /></button>
+        <h2>בשם מי כותבים?</h2>
+        <p className="cv-muted">ההערות והאישור יופיעו בשם הזה.</p>
+        {(data.approvers || []).length > 0 && <div className="cv-picks">{data.approvers.map((a) => <button key={a} className={`cv-pick${a === reviewerName ? ' on' : ''}`} onClick={() => done(a)}><Initial name={a} />{a}</button>)}</div>}
+        <input className="cv-field" autoFocus value={v} onChange={(e) => setV(e.target.value)} maxLength={60} placeholder="שם אחר" onKeyDown={(e) => { if (e.key === 'Enter' && ok) done(v.trim()); }} />
+        <button className="cv-approve" disabled={!ok} onClick={() => done(v.trim())}>שמירה</button>
+      </div>
+    </>
+  );
+}
+
+// on paper: who approved, under the script
+function PrintStatus() {
+  const ap = useApproval();
+  if (!ap.script) return null;
+  return (
+    <div className="cv-print-status">
+      {ap.approved ? <>אושר: {ap.script.approvedBy.join(' · ')}{ap.script.approvedAt ? ` · ${dayHe(ap.script.approvedAt)}` : ''}</>
+        : ap.people.length ? <>אישור: {ap.people.map((n) => `${n} - ${ap.done.includes(n) ? 'אושר' : 'טרם אושר'}`).join(' · ')}</> : null}
+    </div>
+  );
+}

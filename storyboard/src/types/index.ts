@@ -6,6 +6,7 @@ export interface Comment {
   text: string;
   createdAt: number;
   resolved: boolean;
+  owner?: boolean;  // a customer script: his own answer (written from his page or the Studio)
 }
 
 export interface ColumnConfig {
@@ -55,6 +56,7 @@ export interface StoryboardConfig {
   approvals: ApprovalState; // sceneId -> approver names
   globalApprovals: string[]; // approvers who approved the whole thing
   scenes: Scene[];
+  faces?: Record<string, string>;  // a customer script: each speaker's portrait on the site, by speaker NAME (sent by the Studio)
 }
 
 export interface SpeakerConfig {

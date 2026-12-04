@@ -14,6 +14,7 @@ import { Dashboard } from './components/Dashboard';
 import { Prompter } from './components/Prompter';
 import { ScriptHome } from './components/ScriptHome';
 import { ScriptApproval } from './components/ScriptApproval';
+import { CustomerPage } from './customer/CustomerPage';
 
 // the page's short messages (saved / not saved / changed meanwhile) - instead of a browser alert
 function Toast() {
@@ -29,7 +30,7 @@ function Toast() {
 import './app.css';
 
 function StoryboardContent() {
-  const { data, loaded, script, owner, mode, customer, preview, setMode } = useCtx();
+  const { data, loaded, script, owner, mode, customer } = useCtx();
   const closed = !!script && script.status !== 'open' && !(owner && mode === 'edit');
   useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); document.body.classList.toggle('sb-edit', !!script && mode === 'edit'); document.body.classList.toggle('sb-customer', customer); }, [closed, script, mode, customer]);
   useEffect(() => { if (script && data.title) document.title = `${data.title} · שלומיוורס`; }, [script, data.title]);
@@ -43,11 +44,20 @@ function StoryboardContent() {
     return <div className="loading">טוען...</div>;
   }
 
+  // the customer's page (and his "customer view" of it) - its own layout, customer/CustomerPage.tsx
+  if (customer) {
+    return (
+      <>
+        <CustomerPage />
+        <Toast />
+      </>
+    );
+  }
+
   return (
     <>
       {prompterOpen && <Prompter onClose={() => setPrompterOpen(false)} />}
       <Topbar onOpenPrompter={() => setPrompterOpen(true)} onScriptPrint={(mode) => setScriptPrintMode(mode)} />
-      {preview && <div className="sb-preview">תצוגה מקדימה: כך הלקוח רואה את התסריט <button onClick={() => setMode('edit')}>חזרה לעריכה</button></div>}
       {!script && <ReviewerIdentity />}
       <div className="layout">
         <div className="main-content">

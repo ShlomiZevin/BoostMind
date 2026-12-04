@@ -4,17 +4,34 @@ import { useCtx } from '../context/StoryboardContext';
 // The customer's approval (shlomiverse.com/script/<id>): ONE card at the end of the script - who has to approve, who
 // already did, one button. What they approve is the whole script as they see it (the server refuses an approval made on
 // an older version). Named approvers: each approves by their name; none named: whoever reviews, with the name they give.
-export function ScriptApproval() {
+// The customer's own page (customer/CustomerPage.tsx) shows the same thing in its side panel / bottom sheet; this card is
+// what his edit view shows at the end of the script.
+
+// who approves, who did, and the two acts - shared by this card (his edit view) and the customer's page (customer/)
+export function useApproval() {
   const { data, reviewerName, setReviewerName, approveAll, unapproveAll, save, script, saving, owner, preview } = useCtx();
   const look = owner;  // his page (edit or customer view): the same card, nothing to press - approving is theirs
+  const named = data.approvers || [];
+  const done = data.globalApprovals || [];
+  const approved = script?.status === 'approved';
+  const people = named.length ? named : !look && reviewerName ? [reviewerName] : [];
+  const go = (name: string) => {
+    if (reviewerName !== name) setReviewerName(name);
+    approveAll(name);
+    setTimeout(() => save(), 50);
+  };
+  const undo = (name: string) => { unapproveAll(name); setTimeout(() => save(), 50); };
+  return { script, look, preview, named, done, approved, people, go, undo, saving, reviewerName, setReviewerName };
+}
+
+export const dayHe = (t: number | null) => (t ? new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' }) : '');
+
+export function ScriptApproval() {
+  const { script, look, preview, named, done, approved, people, go: approve, undo, saving, reviewerName, setReviewerName } = useApproval();
   const [asking, setAsking] = useState<string | null>(null);  // the name being confirmed
   const [nameInput, setNameInput] = useState('');
   if (!script) return null;
-
-  const named = data.approvers || [];
-  const done = data.globalApprovals || [];
-  const approved = script.status === 'approved';
-  const day = (t: number | null) => (t ? new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' }) : '');
+  const day = dayHe;
 
   if (approved) {
     return (
@@ -27,14 +44,7 @@ export function ScriptApproval() {
     );
   }
 
-  const people = named.length ? named : !look && reviewerName ? [reviewerName] : [];
-  const go = (name: string) => {
-    if (reviewerName !== name) setReviewerName(name);
-    approveAll(name);
-    setAsking(null);
-    setTimeout(() => save(), 50);
-  };
-  const undo = (name: string) => { unapproveAll(name); setTimeout(() => save(), 50); };
+  const go = (name: string) => { approve(name); setAsking(null); };
 
   return (
     <section className="sa" id="approval">

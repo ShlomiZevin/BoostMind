@@ -17,6 +17,19 @@ const P: Record<string, string> = {
   box: 'M5 5h14v14H5z',
   boxOn: 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5',
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  // the customer's page
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+  round: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4',
+  print: 'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z',
+  send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
+  chevDown: 'M6 9l6 6 6-6',
+  chevLeft: 'M15 6l-6 6 6 6',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
+  x: 'M6 6l12 12M18 6L6 18',
+  clapper: 'M4 10h16v10H4zM4 10l1.6-5.2 15 4.4M8.3 5.6l2 3.9M13.6 7.1l2 3.9',
+  pen: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
 };
 export function Icon({ n, size = 16 }: { n: keyof typeof P | string; size?: number }) {
   return <svg className="ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px' }}><path d={P[n] || ''} /></svg>;
