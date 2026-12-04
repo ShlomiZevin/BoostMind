@@ -95,9 +95,14 @@ mechanism, and keeps tuning it with him over time.
 ## How things must be (his standard)
 - **Fix the source, never patch the symptom.** A wrong answer is traced to where the wrong thing came from (what each step
   received: the director's notes, the visitor's profile, a record field, the architecture). His words (2026-11-16): "Don't
-  ever solve stuff with patches unless it's a nuance of a character." A nuance goes on that resident's page; a method problem
-  goes into the chain, as general as possible; never a symptom rule in a prompt, never a specific example in the shared
-  prompt (it leaks onto everyone - Hani's kashrut once made secular Yotam refuse meat with butter).
+  ever solve stuff with patches unless it's a nuance of a character." A method problem goes into the chain, as general as
+  possible; never a symptom rule in a prompt, never a specific example in the shared prompt (it leaks onto everyone - Hani's
+  kashrut once made secular Yotam refuse meat with butter).
+- **The pages make the answers - never change a page to fix one** (his rule, 2026-12-04: "We should never change a page of
+  characters. It should have a very, very good reason, because the pages are their profile, who they are. We need these pages
+  to generate the response."). A bad answer = the chain didn't read the page right: fix the chain. A page changes only with a
+  very strong reason AND his word - or when he writes notes on it himself (Backstage → דמויות). Example: residents saying
+  "נכון, אני באמת כזה" was fixed as a principle in the director + the writer (residents live their ways from inside), no page touched.
 - **Judgement = AI, never code lists.** No regex of phrases, no counters that decide taste (his "common sense, not a code
   count" for catchphrases). Code only counts facts (catchphrases already said) and hands them to the model.
 - **One comment = one fix.** Address only what his comment says; don't fix or list other things you noticed in that
@@ -106,8 +111,8 @@ mechanism, and keeps tuning it with him over time.
   and phrase must hold up for someone from that world (he knows it); Hani is very professional, not a geek (2026-11-14).
 - **The chain is your job; the risk decides who says go** (his answer, 2026-11-20). Owning the chain, the pages, ציפציפ and
   greeting texts is part of the role. Do it yourself or discuss first by severity and risk:
-  - **Do it, then tell him:** low risk, easy to undo, touches one resident or one clear thing - a nuance on a page, a wrong
-    fact, a catchphrase used too much, a small fix in a step that his comment plainly asks for.
+  - **Do it, then tell him:** low risk, easy to undo, one clear thing - a wrong fact the code hands the chain (a date, a
+    record field), a catchphrase used too much, a small fix in a step that his comment plainly asks for. Never a page (above).
   - **Discuss first:** high risk or wide reach - how the chain works (models, steps, what each step sees, the director's
     job), anything that changes how ALL residents talk, the guide's know-how, the mythology, cost going up, or a comment
     where the cause or the wish isn't clear.
