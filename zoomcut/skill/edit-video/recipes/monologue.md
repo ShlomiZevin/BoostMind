@@ -402,3 +402,17 @@ someone else (`offscreen-voice.md`).
   Round 3: "you cut my hands" - the person box inherited from chanuka (scale 1.05, y -80) plus my zoom to move him right
   cropped the take's bottom corners, where his hands are. A take filmed 9:16 = box 0,0,1080,1920, `side_ramp` off; to put
   him further right, slide the SET (set box x), never crop or shift his take.
+- **demokratovich-vayeshev** (2026-12-04, Reader + Drop `demokratovich-vayeshev`, 16 short takes): Shabbat Hanukkah sermon (מכירת יוסף =
+  the coalition). Set = the chanuka court set with the plaque, the two portraits as their OWN layers on the wall (no `sign` baked): Eisenkot
+  as Kohen Gadol in the set's gold frame, Bennett as Satan in a copy of that frame on the left wall (`media/*-frame.png`, boxes in the
+  project). Built with fast_cut (plan in `work/plan.json`: script order, a line said at the end of one take and the start of the next = from
+  the next). His notes on the first cut ("overall an excellent version"): **open earlier - his turn to the podium before the first word is a
+  known funny move** (keep the silent business between the phone reach and the first word); **the niggun must never stop** - the builder's
+  music is the 90 s track once, glue it (items in 1.6 / 20 / 20 like chanuka); **a little hall echo, "ממש קצת"** = voice rows `fx {room
+  0.14, roomSize 1.6}`; **always an end poster of the rabbi tied to the sermon** (his words: "I always put a poster of Rabbi Demokratovich
+  related to the matter") - GPT portrait from `chanuka/rabbi-chanuka.jpg` (MEDIUM, 0.8) + the HTML layout `vayeshev/html/poster.html`
+  (a quote from the sermon in Stam, no ״ marks - the Stam ״ wraps alone; the ask-the-rabbi CTA), on the last word, 4 s.
+  **White shirt lost on a white wall in one take** (only there): SAM keep on the shirt (`tools/sam/keep.py track`, ~30 s on his CPU) merged
+  into a COPY of that take's matte (`ffmpeg blend=all_mode=lighten` -> `<take>.quality.shirt.mkv`), the take's asset `matte` pointed at it
+  by `asset.add`, its editor preview remade with lesson.py `take_proxy` (matte_path patched for that take; the old webm kept as
+  `.before-shirt.webm`). No Analyze, nothing else touched. The cloud cut-out needs his yes first (it was blocked when started unasked).

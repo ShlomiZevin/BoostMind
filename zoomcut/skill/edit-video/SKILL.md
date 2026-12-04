@@ -639,9 +639,10 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
 1. **Studio up?** `cd c:\workspace\BoostMind\zoomcut\render && node server.mjs` (background). Never restart it or start
    another heavy job while ANY job runs, test (`_`) projects too: `GET /api/jobs` → `busy` must be empty.
 2. **Footage.** The folder he names, or **the Drop**: he uploads from the iPhone at
-   https://shlomiverse.com/drop/ and files land in `Downloads\drop\<folder>` within a minute (the studio
-   pulls each minute, then removes it from the Drop - the folder here is the footage; if one is late, `gcloud storage
-   ls gs://boostmind-drop/<folder>/` and pull it yourself). **His marks:** in Media he marks takes Use / Don't use with
+   https://shlomiverse.com/drop/ and files land in `Downloads\drop\<folder>` - **only for a folder this computer asked
+   for** ("Download here": `POST /api/drop/pull {folder}` - demokratovich-vayeshev 2026-12-04: nothing came down until
+   I called it; the Drop keeps every file). Never copy them yourself with gcloud while the studio runs - its next pull
+   brings them again as `<name>-2.mov` copies. Check with `gcloud storage ls gs://boostmind-drop/<folder>/`. **His marks:** in Media he marks takes Use / Don't use with
    a note (asset `mark` / `note`, layers.md) - read them before picking or changing takes. **Every video on the
    layers is marked Use** (his rule, 2026-10-28 - he was marking them by hand): after anything that puts or changes
    videos on the layers (Analyze, a builder run, your own ops), run `node tools/mark_used.mjs <ep>` - it marks the
@@ -1279,6 +1280,17 @@ narrator, an off-screen line, a voice-over) is performed like an actor's take:
   the account's own / library voices, never a default one.
 - Worked example (tags per moment + spoken text + the STT check): `scripts/naomi-games/pause/tools/voice.mjs` and
   `stt-check.py`. The toolbox below has the rest (dialogue, effects, chipmunk callers).
+
+### A woman he plays, in a woman's voice = ElevenLabs Voice Changer on HIS take (ashley-1, 2026-12-02)
+He asked for "my pitch, a bit more girly". Pitch shifting (+1..+4 semitones, rubberband or the editor's `fx.pitch`) was
+"terrible - mechanic". What he picked: `node tools/elevenlabs.mjs sts <the take's audio.wav> <voice> <out.mp3>` on the WHOLE
+take (his timing, intonation, accent and every word kept; measured 0 ms off his lips) -> uploaded to Media, the voice rows'
+items pointed at it (same `in`), his own voice kept on muted rows "הקול שלך (המקורי)". **But watching the whole video he
+said "it's not good with the AI voice"** - the samples sounded fine, the full video did not; he asked for two exports (his
+own voice / Penelope) to decide. So: offer it, but always send his own-voice version next to it. Voices tried for Ashley
+Weiss: Danit `s0T0DT6EAPeX57MQpn3I`, Penelope (American teen) `tJx7PsKA0xKckfV0qHhK`. Cost ~1,000 credits a minute
+(~$0.11 for 55 s). Show him 12 s samples of 4 voices first (~3 cents each; the library has teen / Gen Z English voices:
+`/v1/shared-voices?gender=female&age=young&language=en&search=teen` - STS takes a library voice id directly).
 
 ### ElevenLabs - the whole toolbox (learned 2026-10-27, haredit-2; docs + github.com/elevenlabs/skills)
 **ElevenLabs has overage billing + auto-recharge** (his words, 2026-11-14: "we have the overage billing, we can use it ... we can use more"): `elevenlabs.mjs balance` showing more used than the plan (e.g. 301k of 266k) is NOT out of credits - keep using ElevenLabs (voices, music, sfx); say what it cost. Leonardo had 0 tokens that day.
