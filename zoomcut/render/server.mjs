@@ -957,10 +957,13 @@ function custWrite(rid, text, base) {
 async function custPaces(r) {
   const names = r.speakers || [];
   if (!names.length) return;
-  const got = await (await fetch(`http://127.0.0.1:${PORT}/api/characters/pace?names=${encodeURIComponent(names.join(','))}`)).json();
-  const now = r.paces || {};
-  const same = Object.keys(got).length === Object.keys(now).length && Object.entries(got).every(([n, w]) => now[n] === +w);
-  if (!same) await (await clientReview()).set(r.id, { paces: got });
+  const q = encodeURIComponent(names.join(','));
+  const [got, faces] = await Promise.all([`pace`, `faces`].map(async (k) => (await fetch(`http://127.0.0.1:${PORT}/api/characters/${k}?names=${q}`)).json()));
+  const eq = (a = {}, b = {}) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([n, w]) => b[n] === w);
+  const up = {};
+  if (!eq(Object.fromEntries(Object.entries(got).map(([n, w]) => [n, +w])), r.paces)) up.paces = got;
+  if (!eq(faces, r.faces)) up.faces = faces;  // (each speaker's face on the site - the customer page shows it beside the line)
+  if (Object.keys(up).length) await (await clientReview()).set(r.id, up);
 }
 let custBusy = false;
 async function custTick() {

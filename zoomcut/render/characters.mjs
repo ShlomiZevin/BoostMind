@@ -86,6 +86,14 @@ export default function characters(app, { ROOT, EPS }) {
       res.json({ worlds, characters: all.map((c) => { const x = full(c, vids, face); return { ...x, video_count: x.videos.length }; }) });
     } catch (e) { fail(res, e); }
   });
+  app.get('/api/characters/faces', async (q, res) => {  // {<name as in a script>: the face on the site} - a customer script's speakers (2026-12-04)
+    try {
+      const names = String(q.query.names || '').split(',').map((x) => x.trim()).filter(Boolean);
+      const [all, face] = await Promise.all([db.characters(), db.faces()]), out = {};
+      for (const name of names) { const hit = all.find((c) => namesOf(c).includes(norm(name))); if (hit && face[hit.id]) out[name] = face[hit.id]; }
+      res.json(out);
+    } catch (e) { fail(res, e); }
+  });
   app.get('/api/characters/pace', async (q, res) => {  // the Reader, when a script loads (his ask, 2026-11-16: "save it per name of character")
     try {
       const names = String(q.query.names || '').split(',').map((x) => x.trim()).filter(Boolean);
