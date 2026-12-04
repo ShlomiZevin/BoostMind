@@ -70,6 +70,7 @@ function rebase(base: StoryboardConfig, mine: StoryboardConfig, theirs: Storyboa
   }
   for (const k of ['title', 'subtitle', 'description'] as const) if (base[k] !== mine[k]) (out as any)[k] = mine[k];
   out.approvers = mine.approvers;
+  if (JSON.stringify(base.columns || null) !== JSON.stringify(mine.columns || null)) out.columns = mine.columns;  // (his columns setup)
   return out;
 }
 

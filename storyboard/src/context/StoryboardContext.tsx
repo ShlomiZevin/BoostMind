@@ -122,7 +122,8 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
   }
 
   // a client's script with no approvers named: whoever reviews may approve (the first full approval closes it)
-  const data = r && !(sb.data.approvers || []).length && reviewerName ? { ...sb.data, approvers: [reviewerName] } : sb.data;
+  // (never on his browser - a name left there from testing would be saved as an approver)
+  const data = r && !owner && !(sb.data.approvers || []).length && reviewerName ? { ...sb.data, approvers: [reviewerName] } : sb.data;
 
   // a client's script saves as the reviewer (the server keeps only what is theirs)
   const save = r ? (owner ? (mode === 'edit' ? r.saveBoard : async () => {}) : () => r.saveAs(nameRef.current)) : sb.save;

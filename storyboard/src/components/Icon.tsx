@@ -30,6 +30,12 @@ const P: Record<string, string> = {
   clapper: 'M4 10h16v10H4zM4 10l1.6-5.2 15 4.4M8.3 5.6l2 3.9M13.6 7.1l2 3.9',
   pen: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+  // his own view of a customer script
+  plus: 'M12 5v14M5 12h14',
+  chevRight: 'M9 6l6 6-6 6',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
 };
 export function Icon({ n, size = 16 }: { n: keyof typeof P | string; size?: number }) {
   return <svg className="ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px' }}><path d={P[n] || ''} /></svg>;

@@ -4,7 +4,11 @@
 // and a sticky bottom bar with a sheet (phone). Same logic as before - the comments are useThread (InlineComments.tsx),
 // the approval is useApproval (ScriptApproval.tsx), saving and the stale-approval check are useRemoteScript.
 // Also his "customer view" (preview): exactly this page, read-only, with a way back to editing.
+// And HIS OWN page of the script (`own` = his owner key, not the preview - 2026-12-04, instead of the old editor): the same
+// page with a few more tools (OwnerTools.tsx) - the title / subtitle / description edited in place, the columns and their
+// cells, the approvers, the customer's details and link, and his hand on every comment. No approve button, no print.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { EditText, SaveState, SetupBox, AddApprover, useApprovers, colsOf, OwnerActs } from './OwnerTools';
 import { numHe } from '../components/ScriptHome';
 import { useCtx } from '../context/StoryboardContext';
 import { useApproval, dayHe } from '../components/ScriptApproval';
@@ -38,7 +42,8 @@ function when(t: number) {
 }
 
 export function CustomerPage() {
-  const { data, script, comments, preview, setMode, setActiveLineId } = useCtx();
+  const { data, script, comments, preview, setMode, setActiveLineId, owner, updateMeta } = useCtx();
+  const own = owner && !preview;
   const ap = useApproval();
   const [sheet, setSheet] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
@@ -48,8 +53,9 @@ export function CustomerPage() {
   const jumpRef = useRef(-1);
   if (!script) return null;
 
-  const closed = script.status !== 'open';
-  const total = data.scenes.reduce((n, sc) => n + getSceneDuration(sc, data.timing, data.columns, data.speakers), 0);
+  const closed = !own && script.status !== 'open';
+  // the length = the spoken words only (the first column - a "נראה" cell isn't said)
+  const total = data.scenes.reduce((n, sc) => n + getSceneDuration(sc, data.timing, [{ id: 'text', name: '' }], data.speakers), 0);
   const scenes = data.scenes.map((s) => ({ ...s, lines: s.lines.filter(hasWords) })).filter((s) => s.lines.length);
   const order = scenes.flatMap((s) => s.lines.map((l) => l.id));
   const open = comments.filter((c) => !c.resolved && !c.owner && order.includes(c.lineId));  // (the customers' own - his replies aren't "comments on the script")
@@ -71,8 +77,21 @@ export function CustomerPage() {
     <div className={`cv ${closed ? 'cv-closed' : ''}${quiet ? ' cv-quiet' : ''}`}>
       {preview && <div className="cv-preview" role="note"><span>תצוגה מקדימה: כך הלקוח רואה את התסריט</span><button onClick={() => { setActiveLineId(null); setMode('edit'); }}>חזרה לעריכה</button></div>}
 
-      <header className="cv-hero">
-        <div className="cv-tools">
+      <header className={`cv-hero${own ? ' cv-own' : ''}`}>
+        {own ? (
+          <div className="cv-otop">
+            <a className="cv-home" href="/script/"><Icon n="chevRight" size={16} />כל התסריטים</a>
+            <div className="cv-tools">
+              <SaveState />
+              {comments.some((c) => !c.resolved && order.includes(c.lineId)) && (
+                <button className={`cv-chip${quiet ? ' on' : ''}`} onClick={fold} aria-pressed={quiet} title={quiet ? 'להציג את ההערות מתחת לשורות' : 'לקרוא את התסריט בלי ההערות'}>
+                  <Icon n="comment" size={15} /><span className="cv-wide">{quiet ? 'הצגת הערות' : 'הסתרת הערות'}</span>
+                </button>
+              )}
+              <span className="cv-oacts"><OwnerActs chip /></span>
+            </div>
+          </div>
+        ) : <div className="cv-tools">
           {ap.reviewerName && !preview && !closed && (
             <button className="cv-chip" onClick={() => setNameOpen(true)} title="החלפת שם"><Icon n="user" size={15} /><span>{ap.reviewerName}</span></button>
           )}
@@ -82,7 +101,7 @@ export function CustomerPage() {
             </button>
           )}
           <button className="cv-chip" onClick={print} title="הדפסה או שמירה כ־PDF"><Icon n="print" size={15} /><span className="cv-wide">הדפסה</span></button>
-        </div>
+        </div>}
         <div className="cv-logos">
           {(script.logo || script.brand) && (
             <span className="cv-client">
@@ -94,14 +113,20 @@ export function CustomerPage() {
           <img className="cv-verse" src={LOGO} alt="שלומיוורס" />
         </div>
         {!!script.num && <div className="cv-num">{numHe(script.num, script.of || 0)}</div>}
-        <h1>{data.title}</h1>
-        {data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
+        {own ? (
+          <>
+            <h1><EditText single className="cv-ed-h1" value={data.title} max={160} label="שם התסריט" placeholder="שם התסריט" onSave={(v) => v && updateMeta({ title: v })} /></h1>
+            <EditText single className="cv-sub" value={data.subtitle} max={200} label="שורה מתחת לשם" placeholder="שורה מתחת לשם (לא חובה)" onSave={(v) => updateMeta({ subtitle: v })} />
+          </>
+        ) : <h1>{data.title}</h1>}
+        {!own && data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
         <div className="cv-pills">
           <span className="cv-pill on"><Icon n="round" size={15} />סבב {script.round}{script.round <= script.rounds ? ` מתוך ${script.rounds}` : ''}</span>
           <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
           <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
         </div>
-        {data.description && <p className="cv-desc">{data.description}</p>}
+        {own ? <EditText className="cv-desc" value={data.description} label="תיאור ללקוח" placeholder="כמה מילים ללקוח לפני התסריט (לא חובה)" onSave={(v) => updateMeta({ description: v })} />
+          : data.description && <p className="cv-desc">{data.description}</p>}
       </header>
 
       <div className="cv-body">
@@ -113,25 +138,24 @@ export function CustomerPage() {
           </article>
           <PrintStatus />
         </main>
-        <aside className="cv-side" aria-label="אישור התסריט">
+        <aside className="cv-side" aria-label={own ? 'הגדרות התסריט' : 'אישור התסריט'}>
           <div className="cv-side-in">
             <StatusBox />
-            {!ap.approved && <NextBox />}
+            {!ap.approved && !own && <NextBox />}
             {noted.length > 0 && (
               <section className="cv-box cv-notes">
                 <span><Icon n="comment" size={16} /><b>{open.length}</b> {open.length === 1 ? 'הערה על התסריט' : 'הערות על התסריט'}</span>
                 <button className="cv-link" onClick={jump}>{noted.length > 1 ? 'להערה הבאה' : 'להערה'}<Icon n="chevLeft" size={15} /></button>
               </section>
             )}
-            <ApproveAction />
+            {own ? <SetupBox /> : <ApproveAction />}
           </div>
         </aside>
       </div>
 
       <MobileBar onOpen={() => setSheet(true)} />
-      {sheet && <Sheet onClose={() => setSheet(false)} title={ap.approved ? 'התסריט אושר' : 'אישור התסריט'}>
-        <StatusBox bare />
-        <ApproveAction />
+      {sheet && <Sheet onClose={() => setSheet(false)} title={own ? 'הגדרות התסריט' : ap.approved ? 'התסריט אושר' : 'אישור התסריט'}>
+        {own ? <><StatusBox /><SetupBox bare /></> : <><StatusBox bare /><ApproveAction /></>}
       </Sheet>}
       {nameOpen && <NameModal onClose={() => setNameOpen(false)} />}
     </div>
@@ -153,16 +177,18 @@ function CvScene({ scene, index, total, speakers, closed }: { scene: Scene; inde
 }
 
 function CvLine({ line, sceneId, first, speakers, closed }: { line: Line; sceneId: string; first: boolean; speakers: SpeakerConfig[]; closed: boolean }) {
-  const { data, activeLineId, setActiveLineId } = useCtx();
+  const { data, activeLineId, setActiveLineId, owner, preview, updateLineField } = useCtx();
+  const own = owner && !preview;
   const { unresolved } = useThread(line.id, sceneId);
   const isDirection = line.type === 'direction';
   const sp = speakers.find((s) => s.id === line.speaker) || speakers.find((s) => s.id === 'direction');
   const name = isDirection ? 'בימוי' : sp?.name || '';
   const open = activeLineId === line.id;
   const n = unresolved.length;
-  const columns = data.columns && data.columns.length ? data.columns : [{ id: 'text', name: 'טקסט' }];
-  const value = (colId: string, i: number) => (colId === 'text' ? line.text || '' : i === 0 && !line.fields?.[colId] && line.text ? line.text : line.fields?.[colId] || '');
-  const cells = columns.map((c, i) => ({ c, v: String(value(c.id, i) || '').trim() })).filter((x) => x.v);
+  const columns = colsOf(data.columns);
+  // the first column = the spoken words (line.text - what the Studio's Reader edits); the others = the line's own cells
+  const value = (colId: string, i: number) => (i === 0 ? line.text || line.fields?.[colId] || '' : line.fields?.[colId] || '');
+  const cells = columns.map((c, i) => ({ c, i, v: String(value(c.id, i) || '').trim() })).filter((x) => x.v || (own && x.i > 0));
   const toggle = () => setActiveLineId(open ? null : line.id);
   const canOpen = !closed || n > 0;
   const tog = (line as { together?: boolean }).together;
@@ -170,7 +196,7 @@ function CvLine({ line, sceneId, first, speakers, closed }: { line: Line; sceneI
   return (
     <div className={`cv-line${isDirection ? ' dir' : ''}${n ? ' has' : ''}${open ? ' open' : ''}${sp?.isSilent ? ' silent' : ''}`} data-line-id={line.id}>
       <div className="cv-row" onClick={(e) => {
-        if (!canOpen || (e.target as HTMLElement).closest('button')) return;  // (a tap on the phone too - "לוחצים על שורה כדי להעיר עליה")
+        if (!canOpen || (e.target as HTMLElement).closest('button, textarea, input')) return;  // (a tap on the phone too - "לוחצים על שורה כדי להעיר עליה")
         if (String(window.getSelection?.() || '').trim()) return;  // selecting words to copy - not a click on the line
         toggle();
       }}>
@@ -178,9 +204,14 @@ function CvLine({ line, sceneId, first, speakers, closed }: { line: Line; sceneI
         <div className="cv-txt">
           {!isDirection && <b className="cv-who" style={{ color: sp?.color }}>{name}</b>}
           {tog && first && <span className="cv-tog">בו זמנית</span>}
-          {cells.map(({ c, v }) => (
-            <p key={c.id} className="cv-say">{columns.length > 1 && c.id !== columns[0].id ? <span className="cv-col">{c.name}: </span> : null}{v}</p>
-          ))}
+          {cells.map(({ c, i, v }) => (own && i > 0 ? (
+            <div key={c.id} className="cv-cell"><span className="cv-col">{c.name}</span>
+              <EditText className="cv-ed-cell" value={line.fields?.[c.id] || ''} label={`${c.name} - ${name}`} placeholder={c.name} max={4000}
+                onSave={(nv) => updateLineField(sceneId, line.id, c.id, nv)} />
+            </div>
+          ) : (
+            <p key={c.id} className="cv-say">{columns.length > 1 && i > 0 ? <span className="cv-col">{c.name}: </span> : null}{v}</p>
+          )))}
         </div>
         {canOpen && (
           <button className={`cv-cm${n ? ' on' : ''}`} onClick={toggle} aria-expanded={open}
@@ -196,16 +227,16 @@ function CvLine({ line, sceneId, first, speakers, closed }: { line: Line; sceneI
 
 function CvThread({ line, sceneId, open, closed }: { line: Line; sceneId: string; open: boolean; closed: boolean }) {
   const { reviewerName, setReviewerName, data, preview, setActiveLineId } = useCtx();
-  const { unresolved, resolved, canDelete, remove, submit } = useThread(line.id, sceneId);
+  const { mine, unresolved, resolved, canDelete, remove, submit, resolve } = useThread(line.id, sceneId);  // (mine = his own page: straight to the record)
   const [input, setInput] = useState('');
   const [nameInput, setNameInput] = useState('');
   const [askDel, setAskDel] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const needsName = !reviewerName;
-  const name = reviewerName || nameInput.trim();
+  const needsName = !reviewerName && !mine;
+  const name = mine ? 'שלומי' : reviewerName || nameInput.trim();
   const ready = !!input.trim() && name.length >= 2;
-  const writing = open && !preview && !closed;
+  const writing = open && !preview && (mine || !closed);
 
   useEffect(() => {
     if (!open) return;
@@ -229,9 +260,14 @@ function CvThread({ line, sceneId, open, closed }: { line: Line; sceneId: string
       {c.owner ? <span className="cv-av cv-av-verse"><img src={LOGO} alt="" /></span> : <Initial name={c.author} />}
       <div className="cv-c-b">
         <div className="cv-c-h"><b>{c.author}</b>{c.owner && <span className="cv-tag">שלומיוורס</span>}<time>{when(c.createdAt)}</time>
-          {!closed && canDelete(c) && (askDel === c.id
+          {(mine || !closed) && canDelete(c) && (askDel === c.id
             ? <span className="cv-c-del"><button className="danger" onClick={() => { setAskDel(null); remove(c.id); }}>למחוק</button><button onClick={() => setAskDel(null)}>ביטול</button></span>
-            : <span className="cv-c-del"><button onClick={() => setAskDel(c.id)}>מחיקה</button></span>)}
+            : <span className="cv-c-del">
+                {mine && !c.owner && (c.resolved
+                  ? <button onClick={() => resolve(c.id, false)}>להחזיר</button>
+                  : <button className="ok" onClick={() => resolve(c.id)}><Icon n="check" size={12} />טופל</button>)}
+                <button onClick={() => setAskDel(c.id)}>מחיקה</button>
+              </span>)}
         </div>
         <p>{c.text}</p>
       </div>
@@ -248,7 +284,7 @@ function CvThread({ line, sceneId, open, closed }: { line: Line; sceneId: string
       {writing ? (
         <div className="cv-compose">
           <textarea ref={taRef} value={input} rows={2} maxLength={2000}
-            placeholder={unresolved.length ? 'תגובה...' : 'מה תרצו לשנות או לשאול על השורה הזאת?'}
+            placeholder={mine ? (unresolved.length ? 'תשובה ללקוח...' : 'הערה על השורה - הלקוח יראה אותה') : unresolved.length ? 'תגובה...' : 'מה תרצו לשנות או לשאול על השורה הזאת?'}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -284,8 +320,13 @@ function CvThread({ line, sceneId, open, closed }: { line: Line; sceneId: string
 
 function ApproverList() {
   const ap = useApproval();
-  if (!ap.people.length) return <p className="cv-muted">{ap.look ? 'לא הוגדרו מאשרים - מי שפותח את הקישור מאשר בשמו.' : 'כותבים שם ומאשרים - ומכאן התסריט עובר לצילום.'}</p>;
+  const { owner, preview } = useCtx();
+  const edit = owner && !preview && !ap.approved;  // his own page: who has to approve, + / x
+  const { remove } = useApprovers();
+  const add = edit ? <AddApprover /> : null;
+  if (!ap.people.length) return <><p className="cv-muted">{ap.look ? 'לא הוגדרו מאשרים - מי שפותח את הקישור מאשר בשמו.' : 'כותבים שם ומאשרים - ומכאן התסריט עובר לצילום.'}</p>{add}</>;
   return (
+    <>
     <ul className="cv-people">
       {ap.people.map((n) => {
         const ok = ap.done.includes(n);
@@ -296,11 +337,14 @@ function ApproverList() {
             <span className="cv-p-end">
               {ok && !ap.look && n === ap.reviewerName && !ap.approved && <button className="cv-link cv-undo" disabled={ap.saving} onClick={() => ap.undo(n)}>ביטול</button>}
               <span className={`cv-p-state${ok ? ' ok' : ''}`}>{ok ? <><Icon n="check" size={14} />אושר</> : 'טרם אושר'}</span>
+              {edit && <button className="cv-p-x" onClick={() => remove(n)} aria-label={`הסרת ${n} מהמאשרים`} title="הסרה"><Icon n="x" size={13} /></button>}
             </span>
           </li>
         );
       })}
     </ul>
+    {add}
+    </>
   );
 }
 
@@ -413,11 +457,13 @@ function ApproveAction() {
 
 function MobileStatus() {
   const ap = useApproval();
+  const { owner, preview } = useCtx();
+  const own = owner && !preview;
   const [open, setOpen] = useState(false);
   if (!ap.script) return null;
   const pending = ap.people.filter((n) => !ap.done.includes(n));
   const line = ap.approved ? `${ap.script.approvedBy.join(' · ')}${ap.script.approvedAt ? ` · ${dayHe(ap.script.approvedAt)}` : ''}`
-    : ap.people.length ? ap.people.map((n) => `${n} - ${ap.done.includes(n) ? 'אושר' : 'טרם אושר'}`).join(' · ') : 'כותבים שם ומאשרים בסוף';
+    : ap.people.length ? ap.people.map((n) => `${n} - ${ap.done.includes(n) ? 'אושר' : 'טרם אושר'}`).join(' · ') : own ? 'לא הוגדרו מאשרים' : 'כותבים שם ומאשרים בסוף';
   return (
     <section className={`cv-mstatus${open ? ' open' : ''}${ap.approved ? ' ok' : ''}`}>
       <button className="cv-mstatus-h" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -425,14 +471,16 @@ function MobileStatus() {
         <span className="cv-mstatus-t"><b>{ap.approved ? 'התסריט אושר' : 'סטטוס אישור'}</b><small>{line}</small></span>
         <span className="cv-chev"><Icon n="chevDown" size={18} /></span>
       </button>
-      {open && <div className="cv-mstatus-b">{!ap.approved && <ApproverList />}{!ap.approved && <NextBox />}{ap.approved && <p className="cv-done-next">תודה! מכאן ממשיכים לצילום.</p>}</div>}
+      {open && <div className="cv-mstatus-b">{!ap.approved && <ApproverList />}{!ap.approved && !own && <NextBox />}{ap.approved && <p className="cv-done-next">תודה! מכאן ממשיכים לצילום.</p>}</div>}
     </section>
   );
 }
 
 function MobileBar({ onOpen }: { onOpen: () => void }) {
   const ap = useApproval();
+  const { owner, preview } = useCtx();
   if (!ap.script) return null;
+  if (owner && !preview) return <div className="cv-bar"><button className="cv-bar-set" onClick={onOpen}><Icon n="gear" size={18} />הגדרות התסריט</button></div>;
   const me = ap.reviewerName;
   const pending = ap.people.filter((n) => !ap.done.includes(n));
   const waiting = !!me && ap.done.includes(me) && pending.length > 0;

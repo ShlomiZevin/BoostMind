@@ -32,7 +32,9 @@ import './app.css';
 function StoryboardContent() {
   const { data, loaded, script, owner, mode, customer } = useCtx();
   const closed = !!script && script.status !== 'open' && !(owner && mode === 'edit');
-  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); document.body.classList.toggle('sb-edit', !!script && mode === 'edit'); document.body.classList.toggle('sb-customer', customer); }, [closed, script, mode, customer]);
+  // a client's script on HIS browser = the customer's page with his tools (customer/OwnerTools.tsx), not the old editor
+  const cvPage = !!script && (customer || owner);
+  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); document.body.classList.toggle('sb-edit', !!script && mode === 'edit' && !cvPage); document.body.classList.toggle('sb-customer', cvPage); }, [closed, script, mode, cvPage]);
   useEffect(() => { if (script && data.title) document.title = `${data.title} · שלומיוורס`; }, [script, data.title]);
   const [prompterOpen, setPrompterOpen] = useState(false);
   const [scriptPrintMode, setScriptPrintMode] = useState<'all' | 'by-speaker'>('all');
@@ -44,8 +46,8 @@ function StoryboardContent() {
     return <div className="loading">טוען...</div>;
   }
 
-  // the customer's page (and his "customer view" of it) - its own layout, customer/CustomerPage.tsx
-  if (customer) {
+  // the customer's page (and his "customer view" of it, and his own page of the script) - its own layout, customer/CustomerPage.tsx
+  if (cvPage) {
     return (
       <>
         <CustomerPage />
