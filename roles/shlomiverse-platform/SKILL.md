@@ -72,6 +72,14 @@ fix, unless it is a resident's words (Voice) or a video (Studio).
 - **Customers** (2026-12-03): the brands he makes sponsored videos for - Firestore `customers/<id>` through `customers.js` (a brand that
   signs an offer becomes one: contract.js -> fromContract). Backstage → לקוחות (`#customers/<id>`, verseOwner ops `customer*`), his ChatGPT
   through the MCP (`list_customers` / `get_customer`), sessions `scripts/customers/customer.mjs`. One record, three views - never a page of its own.
+  Each customer also keeps `notes` = what we learned about THAT brand (MCP `add_customer_note`, Backstage card, `customer.mjs note`).
+- **Script writing with his ChatGPT** (2026-12-04, "everything systematic"): the writing guide `scriptCraft/guide` + the ads guide
+  `scriptCraft/ads` on top of it (`scriptcraft.js`; MCP `get_writing_guide` / `update_writing_guide` with `kind: "ad"` - started empty,
+  grows only from his sessions). ChatGPT saves its drafts with `save_script` (`scriptdraft.js` -> `scriptreview.js` owner ops): a
+  script record (scriptReviews), the same one the Reader, /script/ and the customer's page show - no file, no project; a session
+  makes the Studio project from the record when he says. Text -> board = `techietech-api/scriptboard.js`, the ONE builder (the
+  Reader's parse.js, copied next to it by the functions predeploy `scriptparse-sync.js`). Lengths = each character's
+  `catalogCharacters.pace.wpm` (Reader formula 0.3 + words / (wpm / 60)).
 
 ## The plug-in checklist - every new page or module, whoever built it
 1. Phone first: WebKit at 390 and 360, no sideways scroll, safe areas, the tab bar doesn't cover it. Zoom the screenshots and
