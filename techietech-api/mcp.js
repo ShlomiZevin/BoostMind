@@ -582,7 +582,7 @@ async function run(b, name, a = {}, key = '') {
       const cs = w ? castOf(b, w) : b.characters;
       return `${cs.length} characters${w ? ` in ${w.title}` : ''} (id | name | world | role | tagline):\n` + cs.map((c) => [c.id, c.name, c.world || '', c.role || '', c.tagline || ''].join(' | ')).join('\n');
     }
-    case 'get_character': { const c = findCharacter(b, a.character || '') || fail(`No character "${a.character}" - try search or list_characters`); return characterText(b, c, await openNotes(c.id)); }
+    case 'get_character': { const c = findCharacter(b, a.character || '') || fail(`No character "${a.character}" - try search or list_characters`); return characterText(b, c, await openNotes(c.id)) + scripts.paceLine(await scripts.paceOf(c.id).catch(() => 0)); }
     case 'list_series': return aboutText(b).split('## Series\n')[1];
     case 'get_series': return worldText(b, findWorld(b, a.series || '') || fail(`No series "${a.series}" - see list_series`));
     case 'list_videos': {

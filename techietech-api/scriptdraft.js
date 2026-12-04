@@ -9,7 +9,41 @@
 const { boardOf } = require('./scriptboard');
 const customers = require('./customers');
 
+const admin = require('firebase-admin');
+
 const BY = 'chatgpt';
+
+// each character's speaking pace - ONE fact on its record (catalogCharacters/<id>.pace.wpm, measured in the Studio's Reader; his
+// rule 2026-12-04) - so ChatGPT writes to the length the customer was promised. A line takes 0.3 + words / (wpm / 60) seconds
+// (the Reader's formula, the same one the customer's page shows).
+let paceCache = { at: 0, chars: [] };
+async function paces() {
+  if (Date.now() - paceCache.at < 60e3) return paceCache.chars;
+  const s = await admin.firestore().collection('catalogCharacters').select('name', 'name_en', 'aka', 'pace').get();
+  paceCache = { at: Date.now(), chars: s.docs.map((d) => ({ id: d.id, ...d.data() })) };
+  return paceCache.chars;
+}
+const key = (x) => String(x || '').trim().toLowerCase();
+async function paceOf(id) { const c = (await paces()).find((x) => x.id === id); return c && +(c.pace && c.pace.wpm) ? Math.round(+c.pace.wpm) : 0; }
+function paceLine(wpm) {
+  if (!wpm) return '';
+  return `
+## Speaking pace (measured in the Studio)
+~${wpm} words a minute: 30 seconds of them talking is ~${Math.round((30 * wpm) / 60)} words, 60 seconds ~${wpm}. A line takes 0.3 + words / ${(wpm / 60).toFixed(2)} seconds - write to the length the video needs (for a brand: the agreement's length).`;
+}
+// how long the script is when they say it: each spoken line at its speaker's pace (no pace on record = the average of the others)
+async function lengthOf(board) {
+  const chars = await paces(), wpm = {};
+  for (const p of board.speakers.filter((x) => !x.isDirection)) {
+    const c = chars.find((x) => [x.id, x.name, x.name_en, ...(x.aka || [])].map(key).includes(key(p.name)));
+    if (c && +(c.pace && c.pace.wpm)) wpm[p.id] = +c.pace.wpm;
+  }
+  const known = Object.values(wpm), avg = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 150;
+  let sec = 0;
+  for (const l of board.scenes.flatMap((x) => x.lines)) if (l.type !== 'direction') sec += 0.3 + String(l.text).trim().split(/\s+/).filter(Boolean).length / ((wpm[l.speaker] || avg) / 60);
+  const missing = board.speakers.filter((x) => !x.isDirection && !wpm[x.id]).map((x) => x.name);
+  return `~${Math.round(sec)} seconds spoken${missing.length ? ` (no measured pace for ${missing.join(', ')} - counted at ${Math.round(avg)} words/min)` : ''}`;
+}
 const err = (msg) => { const e = new Error(msg); e.user = true; return e; };
 function ops() {
   const m = require('./scriptreview');
@@ -48,7 +82,7 @@ async function save(a) {
     const r = await call({ op: 'save', id: String(a.script_id), text, board, title, from: 'studio', baseRev: Number(a.base_rev), by: BY });
     if (r.same) return `Nothing changed - the script is already exactly this (rev ${r.rev}).`;
     const g = await call({ op: 'get', id: String(a.script_id) });
-    return `Saved - a new version of "${title}" (rev ${r.rev}, ${n} lines). Shlomi sees it now in the Studio's Reader and at ${g.link}.\nNext version: save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
+    return `Saved - a new version of "${title}" (rev ${r.rev}, ${n} lines, ${await lengthOf(board)}). Shlomi sees it now in the Studio's Reader and at ${g.link}.\nNext version: save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
   }
   let brand = '', cid = '', of;
   if (a.customer) {
@@ -60,7 +94,7 @@ async function save(a) {
   }
   const slug = String(a.slug || cid || 'sketch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'sketch';
   const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY, ...(of ? { of } : {}) });
-  return `Saved to the verse - "${title}" (${n} lines${brand ? `, for ${brand}` : ', a Shlomiverse sketch'}).
+  return `Saved to the verse - "${title}" (${n} lines, ${await lengthOf(board)}${brand ? `, for ${brand}` : ', a Shlomiverse sketch'}).
 Script id: ${r.id} (rev 1). Shlomi sees it now in the Studio's Reader and at ${r.link}${brand ? ' (in the customer\'s folder)' : ''}.
 ${brand ? 'The brand sees nothing until Shlomi sends them the link himself.\n' : ''}Next version: save_script with script_id "${r.id}" and base_rev 1. Shlomi makes the Studio project from it in a Claude session when it is ready.`;
 }
@@ -70,7 +104,7 @@ async function read(a) {
   const r = await call({ op: 'get', id: String(a.script_id || '') });
   const open = (r.comments || []).filter((c) => !c.resolved);
   const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
-    '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
   if (open.length) {
     out.push(`## Open comments (${open.length})`);
     for (const c of open) out.push(`- ${c.owner ? 'Shlomi' : c.author || 'the customer'}${c.round !== r.round ? ` (round ${c.round})` : ''}, ${when(c.createdAt)}: ${c.text}${c.quote ? `\n  on the line: "${c.quote}"` : ''}`);
@@ -91,4 +125,4 @@ async function list(a) {
   return `${rows.map((r) => `- ${r.id} | ${r.title} | ${r.brand || 'Shlomiverse sketch'} | ${r.status} | rev ${r.rev} | ${when(r.updatedAt)}${r.comments ? ` | ${r.comments} open comments` : ''}`).join('\n')}\n\nget_script <id> = the text and the comments.`;
 }
 
-module.exports = { save, read, list };
+module.exports = { save, read, list, paceOf, paceLine };
