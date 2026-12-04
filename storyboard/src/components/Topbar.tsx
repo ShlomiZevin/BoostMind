@@ -1,4 +1,5 @@
 import { LOGO } from '../art';
+import { Icon } from './Icon';
 import { useState, useRef, useEffect } from 'react';
 import { useCtx } from '../context/StoryboardContext';
 import { SelectionBar } from './SelectionBar';
@@ -7,8 +8,10 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
   const {
     data, mode, dirty, saving, save, showComments, setShowComments,
     reviewerName, setReviewerName, versions, saveVersion, restoreVersion, setViewingLive, deleteVersion,
-    onGoHome, script, owner, setMode,
+    onGoHome, script, owner, setMode, customer, preview,
   } = useCtx();
+  const printScript = () => { document.body.classList.remove('script-print-mode'); setTimeout(() => window.print(), 50); };  // (the page itself, on white - app.css @media print)
+  const icon = (d: string) => <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -66,17 +69,19 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
   }
 
   // Current view label for the button
-  const versionLabel = viewingVersion ? `📋 ${viewingVersion}` : '🟢 Live';
+  const versionLabel = viewingVersion ? viewingVersion : 'Live';
 
   return (
-    <div className={`topbar-sticky ${mode === 'review' ? 'review-mode' : ''}`}>
+    <div className={`topbar-sticky ${mode === 'review' ? 'review-mode' : ''} ${customer ? 'tb-customer' : ''}`}>
     <div className="topbar-inner">
       <div className="topbar-right">
         {mode === 'edit' && <button className="topbar-home" onClick={onGoHome} title="חזרה לרשימה">←</button>}
         {mode === 'review' && <img className="tb-logo" src={LOGO} alt="שלומיוורס" />}<h1>{data.title}</h1>
-        <span className="badge">{data.subtitle}</span>
-        {mode === 'review' && <span className="badge review-badge">מצב תגובות</span>}
-        {reviewerName ? (
+        {data.subtitle && <span className="badge">{data.subtitle}</span>}
+        {mode === 'review' && !script && <span className="badge review-badge">מצב תגובות</span>}
+        {customer ? (reviewerName && !preview && script?.status === 'open' && (
+          <button className="tb-me" onClick={startEditName} title="החלפת שם">{reviewerName}</button>
+        )) : reviewerName ? (
           <span className="topbar-user">
             <span onClick={startEditName} title="לחץ לשנות שם">{reviewerName}</span>
             <button className="topbar-user-clear" onClick={() => setReviewerName('')} title="נתק שם">✕</button>
@@ -89,19 +94,23 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
       </div>
       <div className="topbar-actions">
         {dirty && mode === 'edit' && !script && <span className="save-status">● שינויים לא שמורים</span>}
-        {owner && mode === 'edit' && <span className="save-status saved">{saving || dirty ? 'שומר...' : '✓ נשמר - גם בסטודיו'}</span>}
-        {owner && (
-          <button className="btn btn-outline" onClick={() => setMode(mode === 'edit' ? 'review' : 'edit')} title="איך הלקוח רואה את התסריט">
+        {owner && mode === 'edit' && <span className={`save-status ${saving || dirty ? '' : 'saved'}`}>{saving || dirty ? 'שומר...' : '✓ נשמר'}</span>}
+        {customer && (
+          <button className="btn btn-outline tb-print" onClick={printScript} title="הדפסה או שמירה כ־PDF">{icon('M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z')}<span className="btn-text-desktop">הדפסה</span></button>
+        )}
+        {owner && !preview && (
+          <button className="btn btn-outline tb-owner" onClick={() => setMode(mode === 'edit' ? 'review' : 'edit')} title="איך הלקוח רואה את התסריט">
             {mode === 'edit' ? 'תצוגת לקוח' : 'חזרה לעריכה'}
           </button>
         )}
-        <button
+        {!customer && <button
           className={`btn btn-outline ${showComments ? 'btn-active' : ''}`}
           onClick={() => setShowComments(!showComments)}
+          title={showComments ? 'הסתרת הערות' : 'הצגת הערות'}
         >
-          💬 <span className="btn-text-desktop">{showComments ? 'הסתר' : 'הצג'}</span>
-        </button>
-        <div className="print-dropdown btn-print">
+          {icon('M4 5h16v11H9l-5 4z')}<span className="btn-text-desktop">{showComments ? ' הסתרת הערות' : ' הצגת הערות'}</span>
+        </button>}
+        {!customer && <div className="print-dropdown btn-print">
           <button className="btn btn-outline" onClick={() => setPrintOpen(!printOpen)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></svg></button>
           {printOpen && (
             <div className="print-dropdown-panel">
@@ -116,13 +125,13 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
               </button>
             </div>
           )}
-        </div>
+        </div>}
         {onOpenPrompter && mode === 'edit' && (
-          <button className="btn btn-outline btn-prompter" onClick={onOpenPrompter}>📺 פרומפטר</button>
+          <button className="btn btn-outline btn-prompter" onClick={onOpenPrompter}>{icon('M3 5h18v12H3zM8 21h8M12 17v4')} פרומפטר</button>
         )}
         {mode === 'edit' && (
           <button className="btn btn-outline" onClick={copyReviewLink}>
-            {linkCopied ? '✓' : '🔗'}<span className="btn-text-desktop">{linkCopied ? ' הועתק' : script ? ' לינק ללקוח' : ' לינק'}</span>
+            {linkCopied ? '✓' : icon('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1')}<span className="btn-text-desktop">{linkCopied ? ' הועתק' : script ? ' לינק ללקוח' : ' לינק'}</span>
           </button>
         )}
 
@@ -144,7 +153,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
                 onClick={() => { if (viewingVersion) goToLive(); setVersionOpen(false); }}
               >
                 <div className="vd-item-info">
-                  <span className="vd-item-name">🟢 Live</span>
+                  <span className="vd-item-name">Live</span>
                   <span className="vd-item-date">המצב הנוכחי השמור</span>
                 </div>
               </div>
@@ -210,7 +219,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
         {/* Save button */}
         {mode === 'edit' && !script && (
           <button className={`btn btn-save ${saving ? 'saving' : ''}`} onClick={() => { save(); setViewingVersion(null); setViewingLive(); }}>
-            {saving ? '⏳' : '💾'} שמירה
+            <Icon n="save" /> {saving ? 'שומר...' : 'שמירה'}
           </button>
         )}
       </div>
@@ -219,7 +228,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
       {editingName && (
         <div className="modal-overlay" onClick={() => setEditingName(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h3>{reviewerName ? 'שנה שם' : 'בחר שם'}</h3>
+            <h3>{reviewerName ? 'החלפת שם' : 'מה השם שלך?'}</h3>
             {(data.approvers || []).length > 0 && (
               <div className="modal-approver-picks">
                 {data.approvers.map(a => (
@@ -242,7 +251,7 @@ export function Topbar({ onOpenPrompter, onScriptPrint }: { onOpenPrompter?: () 
               onKeyDown={e => { if (e.key === 'Enter') confirmName(); }}
             />
             <div className="modal-buttons">
-              <button className="btn btn-save" disabled={!nameDraft.trim()} onClick={confirmName}>שמור</button>
+              <button className="btn btn-save" disabled={!nameDraft.trim()} onClick={confirmName}>שמירה</button>
               <button className="btn btn-outline modal-cancel" onClick={() => setEditingName(false)}>ביטול</button>
             </div>
           </div>

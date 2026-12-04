@@ -93,10 +93,11 @@ export async function send(key, o = {}) {
 }
 
 // the Studio's edit of a customer script: the text (+ its board) becomes the record's next rev - the web view follows
-export async function saveText(id, text) {
+// baseRev = the rev this text was edited from: someone saved since = refused ("verseScript 409 changed"), never overwritten
+export async function saveText(id, text, baseRev) {
   const { title, board } = boardOf(text);
-  if (!board.scenes.length) return { same: true };
-  return call({ op: 'save', id, text, board, title: title || undefined, from: 'studio' });
+  if (!board.scenes.length) throw new Error('the script has no lines');
+  return call({ op: 'save', id, text, board, title: title || undefined, from: 'studio', ...(baseRev != null ? { baseRev } : {}) });
 }
 
 // the comments as a page to read: by round, each with the line it was written on

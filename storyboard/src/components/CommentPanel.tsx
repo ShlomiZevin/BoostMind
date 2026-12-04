@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 
 export function CommentPanel() {
@@ -36,7 +37,7 @@ export function CommentPanel() {
   return (
     <div className="comment-panel">
       <div className="comment-panel-header">
-        <h4>💬 תגובות</h4>
+        <h4><Icon n="comment" /> תגובות</h4>
       </div>
 
       <div className="comment-list">

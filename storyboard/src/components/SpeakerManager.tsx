@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 import { useClickOutside } from '../hooks/useClickOutside';
 
@@ -25,7 +26,7 @@ export function SpeakerManager() {
   return (
     <div className="speaker-manager" ref={ref}>
       <button className="sm-toggle" onClick={() => setOpen(!open)}>
-        🎭 דוברים ({data.speakers.length})
+        <Icon n="people" /> דוברים ({data.speakers.length})
       </button>
 
       {open && (
@@ -40,14 +41,14 @@ export function SpeakerManager() {
                   onClick={() => toggleSpeakerDirection(s.id)}
                   title={s.isDirection ? 'סומן כבימוי' : 'סמן כבימוי'}
                 >
-                  🎬
+                  <Icon n="film" size={14} />
                 </button>
                 <button
                   className={`sm-direction-toggle ${s.isSilent ? 'active' : ''}`}
                   onClick={() => toggleSpeakerSilent(s.id)}
                   title={s.isSilent ? 'סומן כשקט (לא נשמע)' : 'סמן כשקט (ייחוס בלבד)'}
                 >
-                  🔇
+                  <Icon n="mute" size={14} />
                 </button>
                 {data.speakers.length > 1 && (
                   <button className="sm-remove" onClick={() => removeSpeaker(s.id)}>✕</button>

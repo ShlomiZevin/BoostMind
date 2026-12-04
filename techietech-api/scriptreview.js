@@ -18,6 +18,7 @@ const admin = require('firebase-admin');
 const { Timestamp } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const guard = require('./guard');
+const { merge3 } = require('./merge3');
 
 if (!admin.apps.length) admin.initializeApp();
 const db = () => admin.firestore();
@@ -82,36 +83,72 @@ function boardToText(board, title) {
   return out.join('\n') + '\n';
 }
 
-// a new board keeps the old one's line ids where it can (the same words, else the same place in the same scene) - so the
-// customer's comments and approvals stay on their line when the script changes under them
-function reconcile(old, next) {
+// a new board keeps the old one's line ids where it can (the same words, else an edited line in the same place - only when
+// its words are still close to the old ones, so a deleted line's comments never jump onto another line) - so the customer's
+// comments and approvals stay on their line when the script changes under them. Scenes keep their ids by title, else by
+// the lines they share. A web save (`web`) brings its own colours / columns / cells; a Studio save (rebuilt from the text)
+// keeps what only the web view has.
+const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+function close(a, b) {  // two versions of one line? (character-pair overlap - a typo fix or a few words changed, not a different line)
+  const pairs = (t) => { const x = norm(t), m = new Map(); for (let i = 0; i < x.length - 1; i++) { const k = x.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } return m; };
+  const A = pairs(a), B = pairs(b);
+  let both = 0, na = 0, nb = 0;
+  for (const v of A.values()) na += v;
+  for (const v of B.values()) nb += v;
+  for (const [k, v] of A) both += Math.min(v, B.get(k) || 0);
+  return na + nb > 0 ? (2 * both) / (na + nb) : 0;
+}
+function reconcile(old, next, web = false) {
   if (!old || !old.scenes) return next;
-  const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
   const byText = new Map(), used = new Set(), fresh = new Set();
   old.scenes.forEach((s) => s.lines.forEach((l) => { const k = norm(l.text); if (!byText.has(k)) byText.set(k, []); byText.get(k).push(l.id); }));
+  const oldLine = new Map(old.scenes.flatMap((s) => s.lines.map((l) => [l.id, l])));
+  // a web board already carries the ids it was loaded with - those stay (it is the same line, edited in place)
   const scenes = next.scenes.map((s) => ({ ...s, lines: s.lines.map((l) => {
+    if (web && oldLine.has(l.id) && !used.has(l.id)) { used.add(l.id); return l; }
     const ids = (byText.get(norm(l.text)) || []).filter((x) => !used.has(x));
     if (ids.length) { used.add(ids[0]); return { ...l, id: ids[0] }; }
-    const id = `n${rid(6)}`; fresh.add(id); return { ...l, id };
+    const id = web && l.id && !oldLine.has(l.id) && !used.has(l.id) ? l.id : `n${rid(6)}`; fresh.add(id); used.add(id); return { ...l, id };
   }) }));
-  const taken = () => new Set(scenes.flatMap((x) => x.lines.map((y) => y.id)));
-  scenes.forEach((s, si) => {  // a changed line takes the old line that followed its neighbour (or stood in its place), if free
-    const ol = (old.scenes[si] && old.scenes[si].lines) || [];
-    s.lines.forEach((l, li) => {
-      if (!fresh.has(l.id)) return;
-      const prev = li ? ol.findIndex((o) => o.id === s.lines[li - 1].id) : -1;
-      const o = prev >= 0 ? ol[prev + 1] : li === 0 ? ol[0] : ol[li];
-      if (o && !used.has(o.id) && !taken().has(o.id)) { used.add(o.id); l.id = o.id; }
+  if (!web) {  // the Studio's board is rebuilt from text: an edited line takes the old line it most resembles in its scene
+    const oldScene = (s, si) => old.scenes.find((o) => norm(o.title) === norm(s.title)) || old.scenes[si];
+    scenes.forEach((s, si) => {
+      const ol = (oldScene(s, si) || {}).lines || [];
+      s.lines.forEach((l, li) => {
+        if (!fresh.has(l.id)) return;
+        let best = null;
+        ol.forEach((o, oi) => {
+          if (used.has(o.id)) return;
+          const sc = close(o.text, l.text);
+          if (sc >= 0.45 && (!best || sc > best.sc || (sc === best.sc && Math.abs(oi - li) < Math.abs(best.oi - li)))) best = { o, oi, sc };
+        });
+        if (best) { used.add(best.o.id); fresh.delete(l.id); l.id = best.o.id; }
+      });
     });
+  }
+  // scenes: the same title, else the old scene most of its lines came from - never two scenes with one id
+  const sceneOf = new Map(old.scenes.flatMap((s) => s.lines.map((l) => [l.id, s.id])));
+  const takenScene = new Set(), done = new Set();
+  scenes.forEach((s) => {
+    const t = old.scenes.find((o) => !takenScene.has(o.id) && norm(o.title) && norm(o.title) === norm(s.title));
+    if (t) { s.id = t.id; takenScene.add(t.id); done.add(s); }
   });
-  scenes.forEach((s, si) => { if (old.scenes[si]) s.id = old.scenes[si].id; });
+  scenes.forEach((s) => {
+    if (done.has(s)) return;
+    const votes = new Map();
+    for (const l of s.lines) { const o = sceneOf.get(l.id); if (o && !takenScene.has(o)) votes.set(o, (votes.get(o) || 0) + 1); }
+    const best = [...votes].sort((a, b) => b[1] - a[1])[0];
+    if (best) { s.id = best[0]; takenScene.add(best[0]); }
+    else if (!s.id || old.scenes.some((o) => o.id === s.id) || scenes.some((x) => x !== s && x.id === s.id)) s.id = `s${rid(6)}`;
+    done.add(s);
+  });
+  if (web) return JSON.parse(JSON.stringify({ ...next, scenes }));
   // what only the web view has (his Wolt tool's extras) survives a Studio save, whose board is rebuilt from the text:
   // the speakers' colours / flags (by name), extra columns and their cells, highlighted scenes
   const oldSp = new Map((old.speakers || []).map((p) => [p.name, p]));
   const spId = new Map();
   const speakers = next.speakers.map((p) => { const o = oldSp.get(p.name); if (!o) return p; spId.set(p.id, o.id); return { ...p, ...o, ...(p.isDirection || o.isDirection ? { isDirection: true } : {}) }; });
   for (const o of old.speakers || []) if (!speakers.some((p) => p.id === o.id) && (o.isSilent || o.isDirection)) speakers.push(o);  // (a speaker with no lines yet stays)
-  const oldLine = new Map(old.scenes.flatMap((s) => s.lines.map((l) => [l.id, l])));
   const oldScene = new Map(old.scenes.map((s) => [s.id, s]));
   const extra = (old.columns || []).length > 1 && (next.columns || []).length <= 1;
   scenes.forEach((s) => {
@@ -125,6 +162,23 @@ function reconcile(old, next) {
     });
   });
   return JSON.parse(JSON.stringify({ ...next, speakers, scenes, columns: extra ? old.columns : next.columns }));  // (no undefined - Firestore refuses it)
+}
+
+// what the customer approved is the words: which lines (and so which scenes) say something else now than before
+function changedWords(old, next) {
+  const sp = (b) => new Map((b.speakers || []).map((p) => [p.id, p.name]));
+  const so = sp(old), sn = sp(next);
+  const key = (l, m) => `${l.type === 'direction' ? '(dir)' : m.get(l.speaker) || ''}|${norm(l.text)}`;
+  const was = new Map(old.scenes.flatMap((s) => s.lines.map((l) => [l.id, { k: key(l, so), scene: s.id }])));
+  const lines = new Set(), scenes = new Set();
+  const now = new Set();
+  next.scenes.forEach((s) => s.lines.forEach((l) => { now.add(l.id); const w = was.get(l.id); if (!w || w.k !== key(l, sn)) { lines.add(l.id); scenes.add(s.id); if (w) scenes.add(w.scene); } }));
+  for (const [id, w] of was) if (!now.has(id)) { lines.add(id); scenes.add(w.scene); }
+  // a scene whose lines moved in or out, or changed order
+  const order = (b) => new Map(b.scenes.map((s) => [s.id, s.lines.map((l) => l.id).join(',')]));
+  const oo = order(old), on = order(next);
+  for (const [id, o] of on) if (oo.get(id) !== o) scenes.add(id);
+  return { any: lines.size > 0 || scenes.size > 0, lines, scenes };
 }
 
 // what the client's page gets: never the comment keys, never the Studio's raw text
@@ -186,6 +240,10 @@ async function review(b, req) {
     if (Number(b.round) !== r.round) throw new Stop('round', 409);
     was = r;
     const m = merge(r, b);
+    // an approval is of the words on their screen: the script changed since they loaded it = they see the new one first
+    const mine = (o, g) => JSON.stringify([Object.keys(o || {}).filter((k) => (o[k] || []).includes(m.name)).sort(), (g || []).includes(m.name)]);
+    if (b.rev != null && Number(b.rev) !== (r.rev || 1) && mine(m.approvals, m.globalApprovals) !== mine(r.approvals, r.globalApprovals)) throw new Stop('changed', 409);
+    if (m.comments.length > 800) throw new Stop('full', 429);
     const need = (r.approvers || []).length ? r.approvers : [m.name];
     const done = need.every((n) => m.globalApprovals.includes(n));
     const up = { comments: m.comments, approvals: m.approvals, globalApprovals: m.globalApprovals, updatedAt: Timestamp.now(),
@@ -210,7 +268,7 @@ async function owner(b) {
     const at = (t) => (t ? t.toMillis() : null);
     return { reviews: s.docs.map((d) => { const r = d.data(); return { id: d.id, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, off: !!r.off,
       rev: r.rev || 1, sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
-      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved).length, link: `${SITE}/script/${d.id}` }; })
+      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, link: `${SITE}/script/${d.id}` }; })
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) };
   }
   if (b.op === 'send') {  // a new review (no id, or an id that doesn't exist yet) or the next round of one
@@ -240,17 +298,53 @@ async function owner(b) {
   if (b.op === 'save') {  // the script changed - in the Studio (text + its board) or on the web (the board): one record, a new rev
     const out = await db().runTransaction(async (t) => {
       const cur = (await t.get(ref)).data(), rev = cur.rev || 1;
-      if (b.baseRev != null && Number(b.baseRev) !== rev) throw new Stop('changed', 409);  // (the web: someone saved first - reload)
+      // someone saved first: refused, never overwritten - the Studio merges its edit into the newer text and saves again,
+      // the web re-applies its changes onto the newer board (both by line)
+      if (b.baseRev != null && Number(b.baseRev) !== rev) throw new Stop('changed', 409);
+      const web = b.from === 'web';
       const title = guard.text(b.title, 160) || cur.title;
-      let board = reconcile(cur.board, cleanBoard(b.board || {}));
-      const text = typeof b.text === 'string' ? guard.text(b.text, 60000, true) : boardToText(board, title);
-      if (text === cur.text && title === cur.title) return { rev, same: true };
-      const up = { text, board, title, rev: rev + 1, updatedAt: Timestamp.now(), editedFrom: b.from === 'web' ? 'web' : 'studio',
+      const board = reconcile(cur.board, cleanBoard(b.board || {}), web);
+      const words = changedWords(cur.board, board);
+      let text;
+      if (!web) text = guard.text(b.text, 60000, true);
+      else if (!words.any && title === cur.title) text = cur.text;  // (a colour, a column, a timing: the Studio's text stays exactly as it is)
+      else {  // the web's line changes patched into the Studio's own text - its notes, blank lines and marks stay where they are
+        const was = boardToText(cur.board, cur.title);
+        text = typeof cur.text === 'string' && cur.text ? merge3(was, boardToText(board, title), cur.text).text : boardToText(board, title);
+        if (!text.endsWith('\n')) text += '\n';
+      }
+      const approvers = Array.isArray(b.approvers) ? b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6) : cur.approvers || [];
+      const words2 = { subtitle: typeof b.subtitle === 'string' ? guard.text(b.subtitle, 200) : cur.subtitle || '', description: typeof b.description === 'string' ? guard.text(b.description, 3000, true) : cur.description || '' };
+      if (text === cur.text && title === cur.title && words2.subtitle === (cur.subtitle || '') && words2.description === (cur.description || '') && JSON.stringify(board) === JSON.stringify(cur.board) && JSON.stringify(approvers) === JSON.stringify(cur.approvers || [])) return { rev, same: true };
+      const up = { text, board, title, approvers, ...words2, rev: rev + 1, updatedAt: Timestamp.now(), editedFrom: web ? 'web' : 'studio',
         print: sha(JSON.stringify([cur.round, title, board, text])) };
-      if (cur.status === 'approved') Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [], globalApprovals: [], approvals: {} });  // changed after an approval = theirs to approve again
-      if (Array.isArray(b.approvers)) up.approvers = b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6);
+      if (words.any) {  // what they approved is the words: a changed line (and its scene) waits for their approval again
+        const approvals = { ...(cur.approvals || {}) };
+        for (const k of [...words.lines, ...words.scenes]) delete approvals[k];
+        Object.assign(up, { approvals, globalApprovals: [] });
+        if (cur.status === 'approved') Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [] });
+      }
       t.update(ref, up);
       return { rev: rev + 1, text };
+    });
+    return out;
+  }
+  if (b.op === 'note') {  // his hand on the customer's comments, from the web: handled / not handled / deleted / his reply
+    const out = await db().runTransaction(async (t) => {
+      const cur = (await t.get(ref)).data();
+      let comments = [...(cur.comments || [])];
+      const cid = String(b.comment || '');
+      if (b.act === 'resolve' || b.act === 'unresolve') comments = comments.map((c) => (c.id === cid ? { ...c, resolved: b.act === 'resolve' } : c));
+      else if (b.act === 'delete') comments = comments.map((c) => (c.id === cid ? { ...c, gone: true } : c));
+      else if (b.act === 'add') {
+        const lineIds = new Set(cur.board.scenes.flatMap((s) => [s.id, ...s.lines.map((l) => l.id)]));
+        const text = guard.text(b.text, 2000, true);
+        if (!text || !lineIds.has(b.lineId) || !/^c_[a-z0-9]{4,20}$/.test(cid) || comments.some((c) => c.id === cid)) throw new Stop('bad');
+        const quote = (cur.board.scenes.flatMap((s) => s.lines).find((l) => l.id === b.lineId) || {}).text || '';
+        comments.push({ id: cid, lineId: b.lineId, sceneId: guard.text(b.sceneId, 40), author: guard.text(b.author, 60) || 'שלומי', text, createdAt: Date.now(), resolved: false, round: cur.round, quote: quote.slice(0, 300), key: '', owner: true });
+      } else throw new Stop('act');
+      t.update(ref, { comments, updatedAt: Timestamp.now() });
+      return view(b.id, { ...cur, comments });
     });
     return out;
   }
@@ -266,7 +360,6 @@ async function owner(b) {
     if (typeof b.brand === 'string') up.brand = guard.text(b.brand, 80);
     if (typeof b.off === 'boolean') up.off = b.off;
     if (b.reopen) Object.assign(up, { status: 'open', approvedAt: null, approvedBy: [], globalApprovals: [] });
-    if (typeof b.resolve === 'string') up.comments = (r.comments || []).map((c) => (c.id === b.resolve ? { ...c, resolved: true } : c));
     await ref.update(up);
     return { ok: true };
   }
@@ -301,5 +394,5 @@ async function handler(req, res) {
 }
 
 exports.handler = handler;
-exports._test = { boardToText, reconcile, cleanBoard };
+exports._test = { boardToText, reconcile, cleanBoard, changedWords };
 exports.verseScript = onRequest({ region: 'europe-west1', maxInstances: 2, memory: '256MiB', timeoutSeconds: 30 }, handler);

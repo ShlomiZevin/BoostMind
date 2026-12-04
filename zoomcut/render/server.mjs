@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer as createVite } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -880,10 +881,11 @@ const clientReview = () => import(pathToFileURL(path.join(ROOT, '..', 'scripts',
 // copy has nothing unsent - an unsent edit here goes up first). The other computer: a missing copy is brought on open.
 const CUST = path.join(ROOT, 'scripts', 'customers');
 const custFile = (rid) => path.join(CUST, `${path.basename(rid)}.txt`);
+const custBase = (rid) => path.join(CUST, '.base', `${path.basename(rid)}.txt`);  // the text this copy last matched on the server
 const CUST_STATE = path.join(CUST, '.sync.json');
 const custSt = readJson(CUST_STATE, {});  // {rid: {rev, hash}} - what this copy last matched on the server
 const hashOf = (t) => crypto.createHash('sha1').update(String(t).replace(/\r\n/g, '\n')).digest('hex');
-const custSave = () => { fs.mkdirSync(CUST, { recursive: true }); writeJson(CUST_STATE, custSt); };
+const custSave = () => { fs.mkdirSync(CUST, { recursive: true }); const tmp = CUST_STATE + '.tmp'; writeJson(tmp, custSt); fs.renameSync(tmp, CUST_STATE); };  // (never half-written)
 function custOf(src) {
   src = String(src || '');
   if (src.startsWith('customer:')) return path.basename(src.slice(9));
@@ -891,27 +893,64 @@ function custOf(src) {
   const m = /^customers\/([a-z0-9-]+)$/.exec(readJson(path.join(epDir(src), 'episode.json'), {}).script || '');
   return m ? m[1] : null;
 }
-const localText = (rid) => { try { return fs.readFileSync(custFile(rid), 'utf8'); } catch { return null; } };
-async function custPull(rid, rec) {
-  rec = rec && rec.text != null ? rec : await (await clientReview()).get(rid);
-  fs.mkdirSync(CUST, { recursive: true });
-  fs.writeFileSync(custFile(rid), rec.text, 'utf8');
-  custSt[rid] = { rev: rec.rev, hash: hashOf(rec.text) }; custSave();
-  return rec;
+const custMerge = () => createRequire(import.meta.url)(path.join(ROOT, '..', 'techietech-api', 'merge3.js')).merge3;
+const readText = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
+const localText = (rid) => readText(custFile(rid));
+function custMatched(rid, rev, text) {  // this copy and the server agree on `text` at `rev`
+  fs.mkdirSync(path.dirname(custBase(rid)), { recursive: true });
+  fs.writeFileSync(custBase(rid), text, 'utf8');
+  custSt[rid] = { rev, hash: hashOf(text) }; custSave();
 }
-async function custPush(rid) {
-  const t = localText(rid);
-  if (t == null || (custSt[rid] && custSt[rid].hash === hashOf(t))) return;
-  const r = await (await clientReview()).saveText(rid, t);
-  custSt[rid] = { rev: r.rev ?? custSt[rid]?.rev ?? 0, hash: hashOf(t) }; custSave();
+// one script at a time: the tick, a Reader save and the editor never touch the same copy at once
+const custLocks = {};
+const custLock = (rid, fn) => { const p = (custLocks[rid] || Promise.resolve()).then(fn, fn); custLocks[rid] = p.catch(() => {}); return p; };
+// bring this copy and the server together: an edit here goes up (from the rev it was made on); the server has a newer one
+// = both edits are merged line by line (a line both changed: the web's wins, this computer's copy kept beside it)
+async function custSyncNow(rid, rec) {
+  const m = await clientReview();
+  const st = custSt[rid], local = localText(rid);
+  const dirty = local != null && (!st || st.hash !== hashOf(local));
+  if (!dirty) {
+    if (local != null && st && !(rec && rec.rev > st.rev)) return false;
+    rec = rec && rec.text != null ? rec : await m.get(rid);
+    if (localText(rid) !== local) return custSyncNow(rid, rec);  // (an edit landed meanwhile - it goes up first)
+    fs.mkdirSync(CUST, { recursive: true });
+    fs.writeFileSync(custFile(rid), rec.text, 'utf8');
+    custMatched(rid, rec.rev, rec.text);
+    return true;
+  }
+  if (st && st.rev) {
+    try { const r = await m.saveText(rid, local, st.rev); custMatched(rid, r.rev ?? st.rev, local); return false; }
+    catch (e) { if (!/409/.test(e.message)) throw e; }
+  }
+  // the server moved on (or this copy never knew where it stood): merge
+  const srv = await m.get(rid), base = readText(custBase(rid));
+  let text = srv.text, conflicts = 0;
+  if (base != null) ({ text, conflicts } = custMerge()(base, local, srv.text, 'theirs'));
+  else if (local !== srv.text) conflicts = 1;
+  if (conflicts) fs.writeFileSync(path.join(CUST, `${rid}.mine-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`), local, 'utf8');
+  if (localText(rid) !== local) return custSyncNow(rid, srv);
+  fs.writeFileSync(custFile(rid), text, 'utf8');
+  custMatched(rid, srv.rev, srv.text);
+  if (text !== srv.text) { const r = await m.saveText(rid, text, srv.rev); custMatched(rid, r.rev, text); }
+  if (conflicts) console.log(`customer script ${rid}: a line changed here and on the web - the web's kept, this copy saved beside it`);
+  return true;
 }
+const custSync = (rid, rec) => custLock(rid, () => custSyncNow(rid, rec));
+const custPull = async (rid) => { await custSync(rid); return { text: localText(rid) }; };
 const custTimers = {};
-const custSoon = (rid) => { clearTimeout(custTimers[rid]); custTimers[rid] = setTimeout(() => custPush(rid).catch((e) => console.error('customer script up', rid, e.message)), 1200); };
-async function custSync(rid, rec) {  // one script: an unsent edit here goes up, else a newer record comes down
-  const t = localText(rid), st = custSt[rid];
-  if (t != null && st && st.hash !== hashOf(t)) { clearTimeout(custTimers[rid]); await custPush(rid); return false; }
-  if (t == null || !st || (rec && rec.rev > st.rev)) { await custPull(rid, rec); return true; }
-  return false;
+const custSoon = (rid) => { clearTimeout(custTimers[rid]); custTimers[rid] = setTimeout(() => custSync(rid).catch((e) => console.error('customer script up', rid, e.message)), 1200); };
+// a save from the Reader / editor: `base` = the text it was editing; the copy changed under it since (the web) = merged
+function custWrite(rid, text, base) {
+  return custLock(rid, () => {
+    const cur = localText(rid);
+    let out = text, merged = false;
+    if (typeof base === 'string' && cur != null && hashOf(cur) !== hashOf(base)) { out = custMerge()(base, text, cur, 'mine').text; merged = true; }
+    fs.mkdirSync(CUST, { recursive: true });
+    fs.writeFileSync(custFile(rid), out, 'utf8');
+    custSoon(rid);
+    return { text: out, merged };
+  });
 }
 let custBusy = false;
 async function custTick() {
@@ -923,6 +962,7 @@ async function custTick() {
     for (const rid of rids) {
       const r = all.find((x) => x.id === rid);
       if (r && !r.off) await custSync(rid, r).catch((e) => console.error('customer script', rid, e.message));  // (a list row has the rev; the text is fetched only when it is newer)
+      else if (r && r.off && localText(rid) == null) { delete custSt[rid]; custSave(); }  // (a switched-off script with no copy here: forgotten)
     }
   } catch (e) { if (!/fetch failed/.test(e.message)) console.error('customer scripts', e.message); }
   custBusy = false;
@@ -930,7 +970,7 @@ async function custTick() {
 setInterval(custTick, 15000);
 setTimeout(() => {  // this computer's projects that point at a customer script it doesn't follow yet (the other computer linked it)
   try {
-    for (const id of fs.readdirSync(path.join(ROOT, 'episodes'))) { const rid = custOf(id); if (rid && !custSt[rid]) custSt[rid] = { rev: 0, hash: '' }; }
+    for (const id of fs.readdirSync(path.join(ROOT, 'episodes'))) { try { const rid = custOf(id); if (rid && !custSt[rid]) custSt[rid] = { rev: 0, hash: '' }; } catch {} }
     custTick();
   } catch {}
 }, 5000);
@@ -940,11 +980,18 @@ app.get('/api/client-review', async (q, res) => {
     if (!rid) return res.json({ review: null });
     const m = await clientReview(), rec = await m.get(rid);
     await custSync(rid, rec);
-    res.json({ review: rec, text: localText(rid) });
+    res.json({ review: { ...rec, text: undefined }, text: localText(rid) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
-app.get('/api/customers', async (_q, res) => {  // the customers he already has (the Reader's name box suggests them)
-  try { res.json([...new Set((await (await clientReview()).list()).filter((r) => !r.off && !r.test && r.brand).map((r) => r.brand))]); } catch { res.json([]); }
+app.get('/api/customers', async (_q, res) => {  // the customers he already has (the Reader's name box suggests them): Backstage → לקוחות + the brands of his scripts
+  const names = [];
+  try {
+    const { ownerKey } = await import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'owner-key.mjs')).href);
+    const r = await fetch('https://europe-west1-boostmind-b052c.cloudfunctions.net/verseOwner?op=customerList', { method: 'POST', headers: { authorization: 'Key ' + ownerKey(), 'content-type': 'application/json' }, body: '{}' });
+    for (const c of (await r.json()).customers || []) if (c.name) names.push(c.name);
+  } catch {}
+  try { for (const r of await (await clientReview()).list()) if (!r.off && !r.test && r.brand) names.push(r.brand); } catch {}
+  res.json([...new Set(names.map((n) => n.trim()).filter(Boolean))]);
 });
 // give a script its customer: the record is made from the script as it is, and from now on IT is the script - this
 // computer's file moves to scripts/customers/ (out of git) and the project points at it
@@ -959,7 +1006,7 @@ app.post('/api/client-review', async (q, res) => {
     const r = await m.send(src, { brand, new: true });
     fs.mkdirSync(CUST, { recursive: true });
     fs.writeFileSync(custFile(r.id), text, 'utf8');
-    custSt[r.id] = { rev: 1, hash: hashOf(text) }; custSave();
+    custMatched(r.id, 1, text);
     let next = src;
     if (src.startsWith('script:')) next = `customer:${r.id}`;
     else { const f = path.join(epDir(src), 'episode.json'), cfg = readJson(f, {}); cfg.script = `customers/${r.id}`; writeJson(f, cfg); }
@@ -978,16 +1025,17 @@ app.get('/api/customer-script/:rid', async (q, res) => {
   const rid = path.basename(q.params.rid);
   let t = localText(rid);
   if (t == null) { try { t = (await custPull(rid)).text; } catch { return res.status(404).end(); } }
+  if (t == null) return res.status(404).end();
   res.type('text/plain; charset=utf-8').send(t);
 });
-app.put('/api/customer-script/:rid', (q, res) => {
-  const rid = path.basename(q.params.rid);
-  fs.mkdirSync(CUST, { recursive: true });
-  fs.writeFileSync(custFile(rid), String(q.body?.text || ''), 'utf8');
-  custSoon(rid);
-  res.json({ ok: true });
+app.put('/api/customer-script/:rid', async (q, res) => {
+  try { res.json({ ok: true, ...(await custWrite(path.basename(q.params.rid), String(q.body?.text ?? ''), q.body?.base)) }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
 });
-app.get('/api/customer-scripts', (_q, res) => res.json(Object.keys(custSt)));
+app.get('/api/customer-scripts', (_q, res) => res.json(Object.keys(custSt).map((id) => {  // (the Reader's picker: "customer:<id>" with its title)
+  const first = (localText(id) || '').split(/\r?\n/)[0];
+  return { id, name: first.startsWith('# ') ? first.slice(2).trim() : id };
+})));
 // a project's script: the one it links to ("script": "<id>" -> scripts/<id>.txt) or its own script.txt
 function scriptFile(id) {
   const d = epDir(id);
@@ -1013,13 +1061,15 @@ app.put('/api/scripts/:id', (q, res) => {
   fs.writeFileSync(f, String(q.body?.text ?? ''), 'utf8');
   res.json({ ok: true });
 });
-app.put('/api/ep/:id/script', (q, res) => {
+app.put('/api/ep/:id/script', async (q, res) => {
+  const rid = custOf(q.params.id);
+  if (rid) {  // a customer script: the same merge-safe save as the Reader's (the web view + the customer's page get it a second later)
+    try { return res.json({ ok: true, ...(await custWrite(rid, String(q.body?.text ?? ''), q.body?.base)) }); } catch (e) { return res.status(500).json({ error: e.message }); }
+  }
   const f = scriptFile(q.params.id);  // (a project without one gets its own script.txt)
   if (fs.existsSync(f)) fs.copyFileSync(f, f + '.bak');  // the version before this edit, just in case
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, String(q.body?.text ?? ''), 'utf8');
-  const rid = custOf(q.params.id);
-  if (rid) custSoon(rid);  // a customer script: the web view + the customer's page get it a second later
   res.json({ ok: true });
 });
 // a character's look (framing / colour): patch episode.json and the current edit — no rebuild

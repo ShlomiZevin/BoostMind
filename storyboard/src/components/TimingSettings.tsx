@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 import { useTiming, formatDuration, estimateLineDuration, getLineActualOrPlanned } from '../hooks/useTiming';
 import { Tooltip } from './Tooltip';
@@ -73,7 +74,7 @@ export function TimingBar() {
                 {timingMode ? '⏹ סיום מדידה' : ' מצב מדידה'}
               </button>
               <button className="timing-settings-btn" onClick={() => setOpen(!open)}>
-                ⚙️
+                <Icon n="gear" />
               </button>
             </>
           )}

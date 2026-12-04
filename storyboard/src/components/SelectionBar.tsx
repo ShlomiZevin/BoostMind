@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 import { estimateLineDuration, formatDuration, getLineWordCount } from '../hooks/useTiming';
 
@@ -67,21 +68,21 @@ export function SelectionBar() {
     <div className="selection-bar">
       <div className="sb-right">
         <button className="sb-select-all" onClick={selectAll}>
-          {allSelected ? '☑' : '☐'} הכל
+          <Icon n={allSelected ? 'boxOn' : 'box'} /> הכל
         </button>
         <span className="sb-count">{selectedLines.size} שורות נבחרו</span>
         <button className="sb-clear" onClick={clearSelection}>✕</button>
       </div>
       <div className="sb-stats">
-        <span className="sb-stat">📝 {stats.words} מילים</span>
-        <span className="sb-stat">⏱ {formatDuration(stats.planned)} תכנון</span>
+        <span className="sb-stat"><Icon n="words" size={13} /> {stats.words} מילים</span>
+        <span className="sb-stat"><Icon n="clock" size={13} /> {formatDuration(stats.planned)} תכנון</span>
         {stats.hasActual && (
-          <span className="sb-stat">⏱ {formatDuration(stats.actual)} בפועל</span>
+          <span className="sb-stat"><Icon n="clock" size={13} /> {formatDuration(stats.actual)} בפועל</span>
         )}
       </div>
       <div className="sb-actions">
-        <button className="sb-btn" onClick={copyText}>📋 העתק בחירה</button>
-        <button className="sb-btn sb-btn-secondary" onClick={copyAll}>📋 העתק הכל</button>
+        <button className="sb-btn" onClick={copyText}><Icon n="copy" size={14} /> העתקת הבחירה</button>
+        <button className="sb-btn sb-btn-secondary" onClick={copyAll}><Icon n="copy" size={14} /> העתקת הכל</button>
       </div>
     </div>
   );

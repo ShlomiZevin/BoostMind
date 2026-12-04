@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
+import { createContext, useContext, ReactNode, useState, useEffect, useRef } from 'react';
 import { useStoryboard } from '../hooks/useStoryboard';
 import { useRemoteScript, ScriptMeta } from '../hooks/useRemoteScript';
 import { ViewMode, StoryboardConfig, Comment, ColumnConfig, Line, Version } from '../types';
@@ -56,6 +56,9 @@ interface StoryboardContextValue {
   script: ScriptMeta | null;
   owner: boolean;  // his browser on a client's script: edit mode, autosave, "the customer's view" toggle
   setMode: (m: ViewMode) => void;
+  customer: boolean;  // a client's script as the customer sees it (the customer, or his "customer view")
+  preview: boolean;   // his "customer view": exactly their page, but nothing he does there is sent as them
+  note: (act: 'resolve' | 'unresolve' | 'delete' | 'add', comment: string, extra?: Record<string, string>) => Promise<boolean>;
 }
 
 const Ctx = createContext<StoryboardContextValue | null>(null);
@@ -76,8 +79,10 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
   const owner = !!(r && r.owner);
   const [mode, setMode] = useState<ViewMode>(remote && !owner ? 'review' : 'edit');
   const [reviewerName, setReviewerNameState] = useState(() => localStorage.getItem('sb-reviewer-name') || '');
+  const nameRef = useRef(reviewerName);  // (a save right after picking a name goes as that name)
 
   function setReviewerName(name: string) {
+    nameRef.current = name;
     setReviewerNameState(name);
     if (name) localStorage.setItem('sb-reviewer-name', name);
     else localStorage.removeItem('sb-reviewer-name');
@@ -119,7 +124,17 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
   const data = r && !(sb.data.approvers || []).length && reviewerName ? { ...sb.data, approvers: [reviewerName] } : sb.data;
 
   // a client's script saves as the reviewer (the server keeps only what is theirs)
-  const save = r ? (owner && mode === 'edit' ? r.saveBoard : () => r.saveAs(reviewerName)) : sb.save;
+  const save = r ? (owner ? (mode === 'edit' ? r.saveBoard : async () => {}) : () => r.saveAs(nameRef.current)) : sb.save;
+  const customer = !!r && mode === 'review', preview = customer && owner;
+  const note = r ? r.note : async () => false;
+
+  // leaving with a change not saved yet: the browser asks first
+  useEffect(() => {
+    if (!r) return;
+    const h = (e: BeforeUnloadEvent) => { if (sb.dirty || sb.saving) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [r, sb.dirty, sb.saving]);
 
   // his edits save by themselves (a second after he stops)
   useEffect(() => {
@@ -149,7 +164,7 @@ export function StoryboardProvider({ children, storyboardId, onGoHome }: { child
 
   return (
     <Ctx.Provider value={{
-      ...sb, data, save, mode, setMode, owner, reviewerName, setReviewerName, script: r ? r.meta : null,
+      ...sb, data, save, mode, setMode, owner, customer, preview, note, reviewerName, setReviewerName, script: r ? r.meta : null,
       activeLineId, setActiveLineId,
       showComments, setShowComments, onGoHome,
       timingMode, setTimingMode,

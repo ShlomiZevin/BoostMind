@@ -63,7 +63,7 @@ export function ScriptHome() {
       </header>
       {err && <div className="sh-empty">{err}</div>}
       {!rows && !err && <div className="sh-empty">טוען...</div>}
-      {rows && !rows.length && <div className="sh-empty">עוד אין תסריטים ללקוחות. בסטודיו, ב-Reader: הכפתור Customer מצמיד תסריט ללקוח.</div>}
+      {rows && !rows.length && <div className="sh-empty">עוד אין תסריטים ללקוחות. בסטודיו, בדף הקריאה של התסריט: הכפתור Customer מצמיד אותו ללקוח, והוא מופיע כאן.</div>}
       {[...groups.entries()].map(([brand, list]) => {
         const waiting = list.reduce((n, r) => n + r.comments, 0);
         return (
@@ -82,9 +82,8 @@ export function ScriptHome() {
                     <a className="sh-open" href={`/script/${r.id}`}>
                       <b>{r.title}</b>
                       <span className="sh-meta">
-                        <span className={`sh-st ${r.status === 'approved' ? 'ok' : ''}`}>{r.status === 'approved' ? 'אושר' : 'ממתין ללקוח'}</span>
-                        {r.comments > 0 && <span className="sh-cm">{r.comments} הערות</span>}
-                        {r.people.length > 0 && <span>נפתח ע״י {r.people.join(', ')}</span>}
+                        <span className={`sh-st ${r.status === 'approved' ? 'ok' : r.comments ? 'turn' : ''}`}>{r.status === 'approved' ? 'אושר' : r.comments ? `${r.comments} ${r.comments === 1 ? 'הערה מחכה' : 'הערות מחכות'} לך` : 'ממתין ללקוח'}</span>
+                        {r.people.length > 0 && <span>{r.people.join(', ')}</span>}
                         <span>עודכן {day(r.updatedAt)}</span>
                       </span>
                     </a>

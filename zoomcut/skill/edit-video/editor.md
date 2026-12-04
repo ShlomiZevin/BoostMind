@@ -289,7 +289,13 @@ One format, one composition, one editor, one export. The format and the API: `la
   the Backstage key) and the customer's link `shlomiverse.com/script/<id>` (same page, comment + approve) read it; the Studio keeps
   a synced copy in `zoomcut/scripts/customers/<id>.txt` (git-ignored - never a customer script in the public repo) and the project
   points at it (`"script": "customers/<id>"`). render/server.mjs syncs both ways by itself (an edit here goes up in ~1 s, the web's
-  edits come down within 15 s, an open Reader reloads). Nothing to send or update; an edit after an approval opens it again. The
+  edits come down within 15 s, an open Reader reloads). **Nothing is ever overwritten (2026-12-04):** every save says which version
+  it was made on (`baseRev`; the Reader / editor send `base` = the text they edited); edits on both sides at once are merged line by
+  line (`techietech-api/merge3.js` - the same file on the server and in the Studio); one line changed differently on both = the web's
+  wins and this computer's copy is kept beside it (`customers/<id>.mine-<time>.txt`). Only the lines whose words changed (and their
+  scenes) lose the customer's approval; a customer can't approve a version older than the one on the server. His web view: his
+  "handled" / delete / reply on a comment go straight to the record (op `note`); "תצוגת לקוח" is a read-only preview. Customer
+  scripts and saved scripts are in the Reader's picker. Nothing to send or update; an edit after an approval opens it again. The
   customer's comments show under the lines here + Telegram. A session writing a customer's script: write it into the project as
   usual, then press Customer (or POST /api/client-review {src, brand}); never `review.mjs send` on a linked one. Comments:
   `node scripts/script-review/review.mjs get <id> --out c.md`.

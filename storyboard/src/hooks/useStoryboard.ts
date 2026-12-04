@@ -76,6 +76,7 @@ export function useStoryboard(storyboardId: string, opts: { remote?: boolean } =
   const replaceAll = useCallback((board: StoryboardConfig, list: Comment[]) => { setData(board); setComments(list); setLoaded(true); }, []);
   const current = useCallback(() => ({ data: dataRef.current, comments: commentsRef.current }), []);
   const markClean = useCallback(() => setDirty(false), []);
+  const replaceComments = useCallback((list: Comment[]) => setComments(list), []);
 
   // Save
   const save = useCallback(async () => {
@@ -498,6 +499,7 @@ export function useStoryboard(storyboardId: string, opts: { remote?: boolean } =
 
   return {
     replaceAll,
+    replaceComments,
     current,
     markClean,
     data,

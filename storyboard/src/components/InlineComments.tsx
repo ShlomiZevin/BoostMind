@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useCtx } from '../context/StoryboardContext';
+import { keysGet } from '../hooks/useRemoteScript';
+
+const cid = () => 'c_' + Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, '').padEnd(6, '0');
 
 interface Props {
   lineId: string;
@@ -9,13 +12,16 @@ interface Props {
 export function InlineComments({ lineId, sceneId }: Props) {
   const {
     activeLineId, comments, addComment, resolveComment, deleteComment,
-    reviewerName, setReviewerName, mode, save, data,
+    reviewerName, setReviewerName, mode, save, data, script, owner, preview, note,
   } = useCtx();
+  const mine = !!script && owner && !preview;  // his own page on a client's script: his actions go straight to the record
+  const [askDel, setAskDel] = useState<string | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState('');
   const [nameInput, setNameInput] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  const needsName = !reviewerName;
+  const needsName = !reviewerName && !mine;
 
   const isOpen = activeLineId === lineId;
   const lineComments = comments
@@ -26,6 +32,7 @@ export function InlineComments({ lineId, sceneId }: Props) {
 
   useEffect(() => {
     if (isOpen) {
+      setTimeout(() => boxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
       if (needsName && nameRef.current) nameRef.current.focus();
       else if (inputRef.current) inputRef.current.focus();
     }
@@ -42,8 +49,17 @@ export function InlineComments({ lineId, sceneId }: Props) {
 
   if (!isOpen) return null;
 
+  // a customer deletes only what they wrote on this device (the server checks the same key)
+  const canDelete = (c: { id: string; author: string }) => (mine ? true : script ? !preview && c.author === reviewerName && !!keysGet()[c.id] : mode === 'edit' || c.author === reviewerName);
+  const resolve = (id: string, on = true) => { if (mine) note(on ? 'resolve' : 'unresolve', id); else { resolveComment(id); setTimeout(() => save(), 100); } };
+  const remove = (id: string) => { setAskDel(null); if (mine) note('delete', id); else { deleteComment(id); setTimeout(() => save(), 100); } };
+  const delBtn = (id: string) => (askDel === id
+    ? <><button className="ic-danger" onClick={() => remove(id)}>למחוק</button><button onClick={() => setAskDel(null)}>ביטול</button></>
+    : <button onClick={() => setAskDel(id)}>מחיקה</button>);
+
   function handleSubmit() {
     if (!input.trim()) return;
+    if (mine) { const text = input.trim(); setInput(''); note('add', cid(), { lineId, sceneId, text, author: 'שלומי' }); return; }
     const author = reviewerName || 'אנונימי';
     addComment(lineId, sceneId, author, input.trim());
     setInput('');
@@ -52,6 +68,7 @@ export function InlineComments({ lineId, sceneId }: Props) {
 
   return (
     <div
+      ref={boxRef}
       className="inline-comments"
       onMouseEnter={() => highlightLine(true)}
       onMouseLeave={() => highlightLine(false)}
@@ -64,10 +81,8 @@ export function InlineComments({ lineId, sceneId }: Props) {
           </div>
           <div className="ic-text">{c.text}</div>
           <div className="ic-actions">
-            {mode === 'edit' && (
-              <button onClick={() => { resolveComment(c.id); setTimeout(() => save(), 100); }}>טופל</button>
-            )}
-            {(mode === 'edit' || c.author === reviewerName) && <button onClick={() => { deleteComment(c.id); setTimeout(() => save(), 100); }}>מחק</button>}
+            {mode === 'edit' && <button onClick={() => resolve(c.id)}>טופל</button>}
+            {canDelete(c) && delBtn(c.id)}
           </div>
         </div>
       ))}
@@ -82,14 +97,17 @@ export function InlineComments({ lineId, sceneId }: Props) {
               </div>
               <div className="ic-text">{c.text}</div>
               <div className="ic-actions">
-                <button onClick={() => { deleteComment(c.id); setTimeout(() => save(), 100); }}>מחק</button>
+                {mine && <button onClick={() => resolve(c.id, false)}>לא טופל</button>}
+                {canDelete(c) && delBtn(c.id)}
               </div>
             </div>
           ))}
         </details>
       )}
 
-      {needsName ? (
+      {preview ? (
+        <div className="ic-preview">כך הלקוח רואה את ההערות. כדי להגיב, חזרו לעריכה.</div>
+      ) : needsName ? (
         <div className="ic-name-prompt">
           <span className="ic-name-label">מה השם שלך?</span>
           {(data.approvers || []).length > 0 && (
@@ -105,7 +123,7 @@ export function InlineComments({ lineId, sceneId }: Props) {
               type="text"
               value={nameInput}
               onChange={e => setNameInput(e.target.value)}
-              placeholder="או הקלד שם אחר..."
+              placeholder="או שם אחר..."
               onKeyDown={e => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -126,14 +144,14 @@ export function InlineComments({ lineId, sceneId }: Props) {
             ref={inputRef}
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="הערה"
+            placeholder={mine ? 'תשובה ללקוח' : 'הערה על השורה'}
             rows={3}
             onKeyDown={e => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); handleSubmit(); }
             }}
           />
           <div className="ic-input-footer">
-            <span className="ic-writing-as">{reviewerName}</span>
+            <span className="ic-writing-as">{mine ? 'שלומי' : reviewerName}</span>
             <button className="ic-send" onClick={handleSubmit} disabled={!input.trim()}>שלח</button>
           </div>
         </div>

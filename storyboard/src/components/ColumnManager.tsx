@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 import { COLUMN_PRESETS } from '../config/defaultStoryboard';
 import { useClickOutside } from '../hooks/useClickOutside';
@@ -32,7 +33,7 @@ export function ColumnManager() {
   return (
     <div className="column-manager" ref={ref}>
       <button className="sm-toggle" onClick={() => setOpen(!open)}>
-        📊 עמודות ({columns.length})
+        <Icon n="columns" /> עמודות ({columns.length})
       </button>
 
       {open && (

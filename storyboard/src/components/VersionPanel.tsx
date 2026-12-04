@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 
 export function VersionPanel() {
@@ -25,7 +26,7 @@ export function VersionPanel() {
   return (
     <div className="version-panel">
       <button className="sm-toggle" onClick={() => setOpen(!open)}>
-        📋 גרסאות {versions.length > 0 && `(${versions.length})`}
+        <Icon n="list" /> גרסאות {versions.length > 0 && `(${versions.length})`}
       </button>
 
       {open && (

@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 import { useClickOutside } from '../hooks/useClickOutside';
 
@@ -25,7 +26,7 @@ export function ApproverManager() {
   return (
     <div className="approver-manager" ref={ref}>
       <button className="sm-toggle" onClick={() => setOpen(!open)}>
-        ✅ מאשרים ({approvers.length})
+        <Icon n="boxOn" /> מאשרים ({approvers.length})
       </button>
 
       {open && (

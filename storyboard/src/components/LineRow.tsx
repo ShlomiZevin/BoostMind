@@ -1,4 +1,5 @@
 import { useRef, useCallback, useState } from 'react';
+import { Icon } from './Icon';
 import { Line, SpeakerConfig } from '../types';
 import { useCtx } from '../context/StoryboardContext';
 import { InlineComments } from './InlineComments';
@@ -16,10 +17,11 @@ interface Props {
 
 export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
   const {
-    data, mode, insertLine, deleteLine, cycleSpeaker, updateLineField,
+    data, mode, insertLine, deleteLine, updateLineField,
     activeLineId, setActiveLineId, comments, showComments, timingMode,
-    selectedLines, toggleSelectLine, reviewerName, approve, unapprove, save,
+    selectedLines, toggleSelectLine, reviewerName, approve, unapprove, save, customer, updateLine,
   } = useCtx();
+  const [whoOpen, setWhoOpen] = useState(false);
 
   const columns = data.columns || [{ id: 'text', name: 'טקסט', width: '1fr' }];
   const isDirection = line.type === 'direction';
@@ -39,6 +41,8 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
     : { color: speaker?.color || '#7C3AED', background: speaker?.bgColor || '#F5F0FF' };
 
   const gridCols = `24px 85px ${columns.map(c => c.width || '1fr').join(' ')}`;
+  // the customer's page: an empty line (one he is still writing) isn't shown
+  if (customer && !String(line.text || '').trim() && !Object.values(line.fields || {}).some((v) => String(v || '').trim())) return null;
 
   function getFieldValue(columnId: string, colIndex: number): string {
     if (columnId === 'text') return line.text || '';
@@ -67,9 +71,9 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
         <div className={`line-main ${columns.length === 1 ? 'cols-1' : ''}`} style={{ gridTemplateColumns: gridCols }}>
           {mode === 'edit' ? (
             <div className="line-checkbox" onClick={e => { e.stopPropagation(); toggleSelectLine(line.id); }}>
-              {isSelected ? '☑' : '☐'}
+              <Icon n={isSelected ? 'boxOn' : 'box'} />
             </div>
-          ) : approvers.length > 0 ? (
+          ) : !customer && approvers.length > 0 ? (
             <div className="line-approve-cell-wrap"><Tooltip text={lineApprovals.length > 0
               ? approvers.map(n => `${lineApprovals.includes(n) ? '✓' : '○'} ${n}`).join('\n')
               : isApprover ? 'לחץ לאישור' : ''}>
@@ -97,13 +101,23 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
             <div
               className="line-speaker"
               style={speakerStyle}
-              onClick={mode === 'edit' ? () => cycleSpeaker(sceneId, line.id) : undefined}
-              title={mode === 'edit' ? 'לחץ להחלפת דובר' : undefined}
+              onClick={mode === 'edit' ? () => setWhoOpen(!whoOpen) : undefined}
+              title={mode === 'edit' ? 'מי אומר את השורה' : undefined}
             >
               <div className="dot" style={{ background: speakerStyle.color }} />
               {isDirection ? 'בימוי' : speaker?.name || ''}
             </div>
-            {!timingMode && (
+            {whoOpen && mode === 'edit' && (
+              <div className="who-pick" onMouseLeave={() => setWhoOpen(false)}>
+                {speakers.map(sp => (
+                  <button key={sp.id} style={{ color: sp.color }} className={sp.id === (isDirection ? 'direction' : line.speaker) ? 'on' : ''}
+                    onClick={() => { setWhoOpen(false); updateLine(sceneId, line.id, sp.isDirection ? { speaker: sp.id, type: 'direction' } : { speaker: sp.id, type: 'dialogue' }); }}>
+                    <i style={{ background: sp.color }} />{sp.isDirection ? 'בימוי' : sp.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!timingMode && !customer && (
               <div className="line-timing" onClick={e => e.stopPropagation()}>
                 <TimingBadge line={line} sceneId={sceneId} />
               </div>
@@ -133,11 +147,11 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
                 className={`line-btn ${lineComments.length > 0 ? 'has-comments' : ''}`}
                 onClick={(e) => { e.stopPropagation(); setActiveLineId(isActive ? null : line.id); }}
               >
-                💬
+                <Icon n="comment" />
               </button>
             )}
             {mode === 'edit' && totalLines > 1 && (
-              <button className="line-btn" onClick={() => setDeleteModal(true)}>🗑️</button>
+              <button className="line-btn" onClick={() => setDeleteModal(true)}><Icon n="trash" /></button>
             )}
           </div>
         </div>
@@ -150,7 +164,7 @@ export function LineRow({ line, sceneId, index, speakers, totalLines }: Props) {
             <h3>מחיקת שורה</h3>
             <p>למחוק את השורה?</p>
             <div className="modal-buttons">
-              <button className="btn btn-danger" onClick={() => { deleteLine(sceneId, line.id); setDeleteModal(false); }}>🗑️ מחק</button>
+              <button className="btn btn-danger" onClick={() => { deleteLine(sceneId, line.id); setDeleteModal(false); }}>מחיקה</button>
               <button className="btn btn-outline modal-cancel" onClick={() => setDeleteModal(false)}>ביטול</button>
             </div>
           </div>

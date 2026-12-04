@@ -13,12 +13,25 @@ import { TimingBar } from './components/TimingSettings';
 import { Dashboard } from './components/Dashboard';
 import { Prompter } from './components/Prompter';
 import { ScriptHome } from './components/ScriptHome';
+import { ScriptApproval } from './components/ScriptApproval';
+
+// the page's short messages (saved / not saved / changed meanwhile) - instead of a browser alert
+function Toast() {
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const h = (e: Event) => { setMsg((e as CustomEvent).detail); clearTimeout(t); t = setTimeout(() => setMsg(''), 5000); };
+    window.addEventListener('sb-toast', h);
+    return () => { window.removeEventListener('sb-toast', h); clearTimeout(t); };
+  }, []);
+  return msg ? <div className="sb-toast" role="status" onClick={() => setMsg('')}>{msg}</div> : null;
+}
 import './app.css';
 
 function StoryboardContent() {
-  const { data, loaded, script, owner, mode } = useCtx();
+  const { data, loaded, script, owner, mode, customer, preview, setMode } = useCtx();
   const closed = !!script && script.status !== 'open' && !(owner && mode === 'edit');
-  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); document.body.classList.toggle('sb-edit', !!script && mode === 'edit'); }, [closed, script, mode]);
+  useEffect(() => { document.body.classList.toggle('sb-closed', closed); document.body.classList.toggle('sb-script', !!script); document.body.classList.toggle('sb-edit', !!script && mode === 'edit'); document.body.classList.toggle('sb-customer', customer); }, [closed, script, mode, customer]);
   useEffect(() => { if (script && data.title) document.title = `${data.title} · שלומיוורס`; }, [script, data.title]);
   const [prompterOpen, setPrompterOpen] = useState(false);
   const [scriptPrintMode, setScriptPrintMode] = useState<'all' | 'by-speaker'>('all');
@@ -34,7 +47,8 @@ function StoryboardContent() {
     <>
       {prompterOpen && <Prompter onClose={() => setPrompterOpen(false)} />}
       <Topbar onOpenPrompter={() => setPrompterOpen(true)} onScriptPrint={(mode) => setScriptPrintMode(mode)} />
-      <ReviewerIdentity />
+      {preview && <div className="sb-preview">תצוגה מקדימה: כך הלקוח רואה את התסריט <button onClick={() => setMode('edit')}>חזרה לעריכה</button></div>}
+      {!script && <ReviewerIdentity />}
       <div className="layout">
         <div className="main-content">
           <SceneInfo />
@@ -43,14 +57,16 @@ function StoryboardContent() {
             <ColumnManager />
             <ApproverManager />
           </div>
-          <ApprovalBar />
-          <TimingBar />
+          {!script && <ApprovalBar />}
+          {!customer && <TimingBar />}
           {data.scenes.map((scene, i) => (
             <SceneGroup key={scene.id} scene={scene} index={i} speakers={data.speakers} totalScenes={data.scenes.length} />
           ))}
+          {script && <ScriptApproval />}
         </div>
       </div>
       <ScriptPrint mode={scriptPrintMode} />
+      <Toast />
     </>
   );
 }

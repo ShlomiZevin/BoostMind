@@ -315,6 +315,7 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
   <div class="cl-row" id="clNew"><input id="clBrand" placeholder="Customer name - e.g. the brand" dir="auto"></div>
   <div class="cl-chips" id="clChips"></div>
   <div class="cl-row" id="clHave" hidden><span class="cl-link" id="clLink"></span><button class="btn on" id="clCopy">Copy link</button><a class="btn" id="clOpen" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Open</a></div>
+  <a href="https://shlomiverse.com/script/" target="_blank" rel="noopener" style="display:block;margin-top:8px;color:var(--dim);font-size:13px">All customer scripts on the web →</a>
   <div class="cl-list" id="clList"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
     <button class="btn" id="clX">Close</button><button class="btn on" id="clSend">Link to this customer</button>
@@ -361,6 +362,7 @@ let mark = null;  // the checkpoint line (per script)
 let paces = {};  // a character's own pace (wpm) in this script - when you play, each line waits at its speaker's pace
 let editing = false, undos = [], adding = null;  // Edit mode; the script's text before each change; a new line being typed {at, who, dir}
 let saveQ = Promise.resolve(), saving = 0, failed = false;  // the writes to the script file, one after another
+let baseRaw = null;  // the text the next save was edited from (a customer script: the Studio merges a web edit made meanwhile)
 let fs = +(store.get('reader-fs') || 30);
 
 // the parser lives in parse.js (one copy - tools/reader_check.mjs runs the same one for sessions)
@@ -371,27 +373,30 @@ let review = null;
 const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 async function loadReview() {
   const key = src;
-  if (review && review.scriptKey !== key) { review = null; showClient(); render(); }
+  if (review && review._src !== key) { review = null; showClient(); render(); }
   if (!key || key.startsWith('pasted:')) return;
   try {
     const j = await (await fetch('/api/client-review?src=' + encodeURIComponent(key))).json();
     if (key !== src || j.error) return;
-    const was = JSON.stringify(review); review = j.review || null; showClient();
+    const was = JSON.stringify(review); review = j.review ? { ...j.review, _src: key } : null; showClient();
     // ONE script: an edit made on the web (his view) arrives here by itself - never under his hands (editing / saving)
-    if (j.text != null && norm(j.text) !== norm(raw) && !editing && !saving && !failed) { load(j.text, src); toast('Updated from the web'); return; }
+    if (j.text != null && norm(j.text) !== norm(raw) && quiet() && !saving && !failed) { load(j.text, src); toast('Updated from the web'); return; }
     if (JSON.stringify(review) !== was) render();  // (only when something changed - never moves the page under him for nothing)
   } catch {}
 }
+// not under his hands: not editing, or editing with no line open and nothing being added
+const quiet = () => !editing || (!adding && !document.activeElement?.closest?.('.ln'));
 function showClient() {
-  const n = review ? review.comments.filter((c) => c.round === review.round && !c.resolved).length : 0;
+  const n = review ? review.comments.filter((c) => c.round === review.round && !c.resolved && !c.owner).length : 0;  // (his own replies aren't waiting for him)
   $('client').innerHTML = review ? `${esc(review.brand || 'Customer')}${review.status === 'approved' ? ' ✓' : n ? `<b>${n}</b>` : ''}` : 'Customer';
   $('client').classList.toggle('on', !!review);
 }
-const commentsOn = (l) => (review ? review.comments.filter((c) => c.round === review.round && !c.resolved && norm(c.quote) === norm(l.text).slice(0, 300)) : []);
+const lineText = (id) => { const b = review && review.board; if (!b) return null; for (const s of b.scenes) for (const x of s.lines) if (x.id === id) return x.text; return null; };
+const commentsOn = (l) => (review ? review.comments.filter((c) => c.round === review.round && !c.resolved && norm(lineText(c.lineId) ?? c.quote).slice(0, 300) === norm(l.text).slice(0, 300)) : []);
 function load(text, key) {
   const same = key === src;
   src = key;
-  raw = text;
+  raw = text; baseRaw = text;
   if (!same) loadReview();
   undos = []; adding = null; failed = false; status();  // (Undo belongs to the script it was made in)
   lines = parse(text);
@@ -864,9 +869,10 @@ $('ep').onchange = async () => {
   const id = $('ep').value;
   if (!id) return;
   store.set('reader-src', id);
-  if (!id.startsWith('script:')) { try { sessionStorage.setItem('zc-ep', id); localStorage.setItem('zc-ep', id); } catch {} }  // this tab's project, for its tools
-  const r = await fetch(id.startsWith('script:') ? `/api/scripts/${encodeURIComponent(id.slice(7))}` : `/api/ep/${id}/script`);
-  load(r.ok ? await r.text() : '', id);
+  if (!id.includes(':')) { try { sessionStorage.setItem('zc-ep', id); localStorage.setItem('zc-ep', id); } catch {} }  // this tab's project, for its tools
+  const t = await fetchScript(id);
+  load(t ?? '', id);
+  const r = { ok: t != null };
   if (!r.ok) $('script').innerHTML = '<div class="empty">This project has no script yet - press Paste to add it.</div>';
 };
 addEventListener('storage', (e) => {  // a project picked in the editor or Karaoke: its script here
@@ -906,7 +912,8 @@ async function setEditing(on, focusI = null) {
   setPlay(false); cancelCd(); measureClose();
   // fresh from the file first - another tool or session may have changed it since it was opened here
   const fresh = await fetchScript(src);
-  if (fresh != null && fresh !== raw) { raw = fresh; reparse(); undos = []; }  // (an Undo from before would undo that change too)
+  if (fresh != null && fresh !== raw) { raw = fresh; reparse(); undos = []; }
+  if (fresh != null) baseRaw = fresh;  // (an Undo from before would undo that change too)
   editing = true;
   document.body.classList.add('editing'); $('edit').classList.add('on');
   status();
@@ -1197,9 +1204,10 @@ function undo() {
 
 // the writes, in order; the bar says where they stand
 function persist() {
-  const text = raw;
+  const text = raw, base = baseRaw;
+  baseRaw = text;  // (the next edit is made on this text)
   saving++; status();
-  saveQ = saveQ.then(() => writeScript(text)).then((ok) => { failed = !ok; }).finally(() => { saving--; status(); });
+  saveQ = saveQ.then(() => writeScript(text, base)).then((ok) => { failed = !ok; }).finally(() => { saving--; status(); });
 }
 function status() {
   const s = $('saveSt');
@@ -1218,8 +1226,8 @@ function clientDlg() {
   $('clTitle').textContent = r ? `Customer: ${r.brand || '-'}` : 'Customer';
   if (r) { $('clLink').textContent = r.link; $('clOpen').href = r.link; }
   $('clSt').textContent = local ? 'Save the script first (Paste → give it a name), then give it its customer.'
-    : !r ? 'Pick the customer (or type a new one). The script then lives here and on shlomiverse.com/script/ - one script, edits reach both by themselves.'
-    : `The same script as its page on the web - edits here reach it by themselves, and back. ${r.status === 'approved' ? `APPROVED by ${r.approvedBy.join(', ')}.` : 'Waiting for the customer.'}${r.people.length ? ` Opened by ${r.people.join(', ')}.` : ''}`;
+    : !r ? 'Pick the customer, or type a new name. The script also opens on the web (shlomiverse.com/script/) - edit it here or there, it is the same script.'
+    : `${r.status === 'approved' ? `Approved by ${r.approvedBy.join(', ')}.` : 'Waiting for the customer.'}${r.people.length ? ` Commented: ${r.people.join(', ')}.` : ''} Edit it here or on the web - the same script.`;
   const list = r ? r.comments.filter((c) => c.round === r.round).reverse() : [];
   $('clList').innerHTML = list.map((c) => `<div class="cl-c"><b>${esc(c.author)}</b>${c.resolved ? ' · handled' : ''}<div>${esc(c.text)}</div><q>${esc(c.quote)}</q></div>`).join('');
   $('clSend').disabled = false; $('clSend').textContent = 'Link to this customer';
@@ -1246,10 +1254,11 @@ $('clSend').onclick = async () => {
     if (j.src && j.src !== src) { store.set('reader-src', j.src); src = j.src; if (!known.includes(j.src)) known.push(j.src); }
     await loadReview(); clientDlg();
     try { await navigator.clipboard.writeText(j.link); toast('Linked - the customer\'s link is copied'); } catch { toast('Linked'); }
+    if (j.kept) $('clSt').textContent = `Linked. Note: the old file ${j.kept} is in git (public) - delete it from git if the customer's words are in it.`;
   } catch (e) { $('clSt').textContent = 'Did not work: ' + e.message; $('clSend').disabled = false; $('clSend').textContent = 'Link to this customer'; }
 };
 $('clBrand').onkeydown = (e) => { if (e.key === 'Enter') $('clSend').click(); };
-setInterval(() => { if (document.visibilityState === 'visible' && review && !editing) loadReview(); }, 8000);  // (a customer script: the web's edits arrive within seconds)
+setInterval(() => { if (document.visibilityState === 'visible' && review && quiet()) loadReview(); }, 8000);  // (a customer script: the web's edits arrive within seconds)
 function toast(msg) {
   const t = $('toast');
   t.innerHTML = `<span>${esc(msg)}</span>` + (undos.length ? '<button class="btn" id="toastU">Undo</button>' : '');
@@ -1262,12 +1271,22 @@ $('done').onclick = () => setEditing(false);
 $('undo').onclick = undo;
 
 // the script's text, saved where it came from (a saved script, a project's script.txt, or the pasted one) - true if it was
-async function writeScript(next) {
+async function writeScript(next, base) {
+  // a customer script answers with the text as saved: changed on the web meanwhile = both merged, and shown here
+  const merged = async (r) => {
+    if (!r.ok) return false;
+    const j = await r.json().catch(() => ({}));
+    if (j.merged && typeof j.text === 'string' && j.text !== next) {
+      if (baseRaw === next) baseRaw = j.text;
+      if (raw === next) { raw = j.text; reparse(); render(); toast('Merged with a change from the web'); }
+    }
+    return true;
+  };
   try {
     if (src.startsWith('script:'))
       return (await fetch(`/api/scripts/${encodeURIComponent(src.slice(7))}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next }) })).ok;
     if (src.startsWith('customer:'))
-      return (await fetch(`/api/customer-script/${encodeURIComponent(src.slice(9))}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next }) })).ok;
+      return merged(await fetch(`/api/customer-script/${encodeURIComponent(src.slice(9))}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next, base }) }));
     if (src.startsWith('pasted:')) {
       const key = 'pasted:' + hash(next);  // the pasted script's state (character, place, pace) moves with it
       store.set('reader-' + key, store.get('reader-' + src) || '{}');
@@ -1275,7 +1294,7 @@ async function writeScript(next) {
       src = key;
       return true;
     }
-    if (src) return (await fetch(`/api/ep/${src}/script`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next }) })).ok;
+    if (src) return merged(await fetch(`/api/ep/${src}/script`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: next, base }) }));
     return true;
   } catch { return false; }
 }
@@ -1285,18 +1304,21 @@ async function fillPicker() {  // episodes (their script.txt) and saved scripts 
   const eps = await fetch('/api/episodes').then((r) => r.json()).catch(() => []);
   const scripts = await fetch('/api/scripts').then((r) => r.json()).catch(() => []);
   const custs = await fetch('/api/customer-scripts').then((r) => r.json()).catch(() => []);
-  known = [...eps.filter((e) => !e.id.endsWith('-test')).map((e) => e.id), ...scripts.map((x) => 'script:' + x.id), ...custs.map((x) => 'customer:' + x)];
+  known = [...eps.filter((e) => !e.id.endsWith('-test')).map((e) => e.id), ...scripts.map((x) => 'script:' + x.id), ...custs.map((x) => 'customer:' + (x.id || x))];
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const day = (ms) => (ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
   $('ep').innerHTML = '<option value="">—</option>' +   // the same projects as the video editor (studio/bar.js): one project, every tool
-    eps.filter((e) => !e.id.endsWith('-test')).map((e) => `<option value="${esc(e.id)}" data-sub="${esc(e.title)}" data-done="${e.done ? 1 : 0}" data-meta="${esc(e.template || '')} · ${day(e.created)}">${esc(e.id)}</option>`).join('');
+    eps.filter((e) => !e.id.endsWith('-test')).map((e) => `<option value="${esc(e.id)}" data-sub="${esc(e.title)}" data-done="${e.done ? 1 : 0}" data-meta="${esc(e.template || '')} · ${day(e.created)}">${esc(e.id)}</option>`).join('') +
+    // the scripts that aren't a project's: a customer's (the same script as its page on shlomiverse.com/script/) and saved ones
+    (custs.length ? `<optgroup label="Customer scripts">${custs.filter((x) => x.id).map((x) => `<option value="customer:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : '') +
+    (scripts.length ? `<optgroup label="Saved scripts">${scripts.map((x) => `<option value="script:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : '');
 }
 (async () => {
   await fillPicker();
   const last = store.get('reader-src');
   if (last === 'pasted') { const t = store.get('reader-pasted') || ''; load(t, 'pasted:' + hash(t)); }
+  else if (last && last.includes(':') && known.includes(last)) { $('ep').value = last; $('ep').onchange(); }  // a customer's / saved script opened here last
   else if (tabEp() && known.includes(tabEp())) { $('ep').value = tabEp(); $('ep').onchange(); }  // this tab's project
-  else if (last && last.startsWith('customer:') && known.includes(last)) load((await fetchScript(last)) || '', last);  // (a saved script that has a customer)
   else if (last && known.includes(last)) { $('ep').value = last; $('ep').onchange(); }
 })();
 // the right arrow goes back in a right-to-left script, the left arrow goes forward (like turning pages)

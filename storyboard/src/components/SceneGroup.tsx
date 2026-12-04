@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { Scene, SpeakerConfig } from '../types';
 import { LineRow } from './LineRow';
 import { useCtx } from '../context/StoryboardContext';
@@ -13,7 +14,7 @@ interface Props {
 }
 
 export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
-  const { data, mode, insertLine, updateSceneTitle, toggleSceneHighlight, addScene, deleteScene, selectScene, selectedLines, reviewerName, approve, unapprove, save } = useCtx();
+  const { data, mode, insertLine, updateSceneTitle, toggleSceneHighlight, addScene, deleteScene, selectScene, selectedLines, reviewerName, approve, unapprove, save, customer } = useCtx();
   const [deleteModal, setDeleteModal] = useState(false);
   const columns = data.columns || [{ id: 'text', name: 'טקסט', width: '1fr' }];
   const gridCols = `24px 85px ${columns.map(c => c.width || '1fr').join(' ')}`;
@@ -33,7 +34,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
       <div className={`scene-group ${scene.highlight ? 'highlight' : ''}`}>
         <div className="scene-group-header">
           <div className={`scene-group-number ${scene.highlight ? 'wolt' : ''}`}>{index + 1}</div>
-          {scene.highlight && <span className="highlight-badge">⭐ סצנה מרכזית</span>}
+          {scene.highlight && <span className="highlight-badge"><Icon n="star" size={13} /> סצנה מרכזית</span>}
           {mode === 'edit' ? (
             <>
               <input
@@ -47,7 +48,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
                   onClick={() => toggleSceneHighlight(scene.id)}
                   title={scene.highlight ? 'הסר הדגשה' : 'סמן כסצנה מרכזית'}
                 >
-                  ⭐
+                  <Icon n="star" />
                 </button>
                 {totalScenes > 1 && (
                   <button
@@ -55,7 +56,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
                     onClick={() => setDeleteModal(true)}
                     title="מחק סצנה"
                   >
-                    🗑️
+                    <Icon n="trash" />
                   </button>
                 )}
               </div>
@@ -63,7 +64,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
           ) : (
             <div className="scene-group-title">{scene.title}</div>
           )}
-          <span className="scene-stats">
+          {!customer && <span className="scene-stats">
             <Tooltip text={`${sceneWords} מילים בסצנה`}>
               <span className="scene-words">{sceneWords}w</span>
             </Tooltip>
@@ -107,18 +108,18 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
                 )}
               </>
             )}
-          </span>
+          </span>}
         </div>
         <div className="lines-container">
-          <div className={`col-headers ${columns.length === 1 ? 'cols-1' : ''}`} style={{ gridTemplateColumns: gridCols }}>
+          {(!customer || columns.length > 1) && <div className={`col-headers ${columns.length === 1 ? 'cols-1' : ''}`} style={{ gridTemplateColumns: gridCols }}>
             {mode === 'edit' ? (
               <span className="col-header-check" onClick={() => selectScene(scene.id)}>
-                {allSceneSelected ? '☑' : '☐'}
+                <Icon n={allSceneSelected ? 'boxOn' : 'box'} />
               </span>
             ) : <span />}
             <span>דובר</span>
             {columns.length > 1 && columns.map(col => <span key={col.id}>{col.name}</span>)}
-          </div>
+          </div>}
           {scene.lines.map((line, li) => (
             <LineRow
               key={line.id}
@@ -150,7 +151,7 @@ export function SceneGroup({ scene, index, speakers, totalScenes }: Props) {
             <h3>מחיקת סצנה</h3>
             <p>למחוק את <strong>"{scene.title}"</strong>?</p>
             <div className="modal-buttons">
-              <button className="btn btn-danger" onClick={() => { deleteScene(scene.id); setDeleteModal(false); }}>🗑️ מחק</button>
+              <button className="btn btn-danger" onClick={() => { deleteScene(scene.id); setDeleteModal(false); }}>מחיקה</button>
               <button className="btn btn-outline modal-cancel" onClick={() => setDeleteModal(false)}>ביטול</button>
             </div>
           </div>

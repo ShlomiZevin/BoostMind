@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Icon } from './Icon';
 import { useCtx } from '../context/StoryboardContext';
 
 interface PrompterSettings {
@@ -131,11 +132,11 @@ export function Prompter({ onClose }: { onClose: () => void }) {
               <button
                 className={settings.dark ? 'active' : ''}
                 onClick={() => setSettings(s => ({ ...s, dark: true }))}
-              >🌙 כהה</button>
+              >כהה</button>
               <button
                 className={!settings.dark ? 'active' : ''}
                 onClick={() => setSettings(s => ({ ...s, dark: false }))}
-              >☀️ בהיר</button>
+              >בהיר</button>
             </div>
           </div>
 
@@ -196,7 +197,7 @@ export function Prompter({ onClose }: { onClose: () => void }) {
         <button className="pc-btn pc-play" onClick={togglePlay}>
           {running ? '⏸' : '▶'}
         </button>
-        <button className="pc-btn" onClick={() => setShowSettings(!showSettings)}>⚙️</button>
+        <button className="pc-btn" onClick={() => setShowSettings(!showSettings)}><Icon n="gear" /></button>
         <span className="pc-speed" style={{ color: dimFg }}>{settings.speed}px/s</span>
       </div>
     </div>
