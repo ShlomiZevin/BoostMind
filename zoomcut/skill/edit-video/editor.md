@@ -289,7 +289,7 @@ One format, one composition, one editor, one export. The format and the API: `la
   the Backstage key) and the customer's link `shlomiverse.com/script/<id>` (same page, comment + approve) read it; the Studio keeps
   a synced copy in `zoomcut/scripts/customers/<id>.txt` (git-ignored - never a customer script in the public repo) and the project
   points at it (`"script": "customers/<id>"`). render/server.mjs syncs both ways by itself (an edit here goes up in ~1 s, the web's
-  edits come down within 15 s, an open Reader reloads). **Nothing is ever overwritten (2026-12-04):** every save says which version
+  edits come down within 15 s, an open Reader reloads). **The length the customer sees = each character's pace measured in the Reader** (the Studio puts the characters' paces on every live script - `custPaces`, record `paces`; the web uses the Reader's formula, 0.3 s + words at the speaker's wpm; 2026-12-04). **Nothing is ever overwritten (2026-12-04):** every save says which version
   it was made on (`baseRev`; the Reader / editor send `base` = the text they edited); edits on both sides at once are merged line by
   line (`techietech-api/merge3.js` - the same file on the server and in the Studio); one line changed differently on both = the web's
   wins and this computer's copy is kept beside it (`customers/<id>.mine-<time>.txt`). Only the lines whose words changed (and their
