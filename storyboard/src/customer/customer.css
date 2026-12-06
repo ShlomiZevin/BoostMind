@@ -657,3 +657,7 @@ ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; f
 .cv-fm .cv-phone-in { border-radius: 22px; padding: 26% 10px 0; }
 .cv-fm .cv-pov-t { font-size: .95rem; }
 .cv-fm .cv-post-t { font-size: .95rem; }
+/* long words never widen the card (his screenshot 2026-12-06: the right column scrolled sideways) - every level may shrink */
+.cv-meta, .cv-side, .cv-side-in > *, .cv-around, .cv-ar-sec, .cv-arow, .cv-mini-post { min-width: 0; max-width: 100%; }
+.cv-meta, .cv-side { overflow-x: hidden; }
+.cv-mini-post .cv-clamp2 { overflow-wrap: anywhere; }
