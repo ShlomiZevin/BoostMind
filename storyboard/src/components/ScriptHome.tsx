@@ -8,7 +8,9 @@ import { LOGO } from '../art';
 interface Row { id: string; title: string; brand: string; status: string; comments: number; updatedAt: number | null; people: string[]; off: boolean; test: boolean; link: string; num: number; of: number; logo: string }
 
 // the page's own address of a link (the preview channel stays on the preview)
-const here = (link: string) => { try { return new URL(link).pathname; } catch { return link; } };
+const here = (link: string) => { try { return new URL(link).pathname.replace(/^\/collab\//, '/customers/'); } catch { return link; } };   // his address of a customer's script (2026-12-06)
+// the customer of a folder (from its scripts' addresses) - the folder opens the customer's page, where its scripts live now
+const custOf = (list: Row[]) => { for (const r of list) { const m = /\/collab\/([a-z0-9-]+)\//.exec(r.link || ''); if (m) return m[1]; } return ''; };
 export const numHe = (num: number, of: number) => (num ? `תסריט ${num}${of >= num ? ` מתוך ${of}` : ''}` : '');
 
 const day = (t: number | null) => (t ? new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'short' }) : '');
@@ -77,6 +79,7 @@ export function ScriptHome() {
               {list.find((r) => r.logo) ? <img className="sh-logo" src={list.find((r) => r.logo)!.logo} alt="" />
                 : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 6.5h6l2 2h10v10.5H3z" /></svg>}
               <b>{brand}</b>
+              {custOf(list) && <a className="sh-cust" href={`/customers/${custOf(list)}/`} onClick={(e) => e.stopPropagation()}>דף הלקוח</a>}
               <span className="sh-count">{list.length} {list.length === 1 ? 'תסריט' : 'תסריטים'}</span>
               {waiting > 0 && <span className="sh-new">{waiting} הערות</span>}
               <svg className="sh-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M6 9l6 6 6-6" /></svg>

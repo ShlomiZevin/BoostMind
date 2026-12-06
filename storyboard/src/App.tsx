@@ -86,7 +86,9 @@ function StoryboardContent() {
 // shlomiverse.com/script/<id> = a client's script from Shlomiverse Studio (through the server only - see useRemoteScript)
 const SCRIPT = /^\/script\/([a-z0-9-]{4,61})\/?$/.exec(window.location.pathname);
 // shlomiverse.com/collab/<customer>/scripts/<script no. or id> = the same, at the customer's own address (his ask 2026-12-04)
-const COLLAB = /^\/collab\/([a-z0-9-]{2,40})\/scripts\/([a-z0-9-]{1,61})\/?$/.exec(window.location.pathname);
+// shlomiverse.com/customers/<customer>/scripts/<n> = his address of the same page (Backstage's customer -> its scripts, 2026-12-06)
+const COLLAB = /^\/(?:collab|customers)\/([a-z0-9-]{2,40})\/scripts\/([a-z0-9-]{1,61})\/?$/.exec(window.location.pathname);
+const MINE = /^\/customers\//.test(window.location.pathname);
 
 // the address -> the script's id (once), then the same page as /script/<id>
 function CollabScript({ onGoHome }: { onGoHome: () => void }) {
@@ -118,6 +120,7 @@ export default function App() {
   }
 
   function goHome() {
+    if (MINE && COLLAB) { window.location.href = `/customers/${COLLAB[1]}/`; return; }   // back = the customer
     if (SCRIPT || COLLAB) { window.location.href = '/script/'; return; }
     window.history.pushState({}, '', window.location.pathname);
     setBoardId(null);

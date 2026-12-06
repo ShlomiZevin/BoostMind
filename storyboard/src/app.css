@@ -3006,6 +3006,7 @@ html{background:#070404}
 .sh-folder-head>svg:first-child{color:var(--primary);flex:none}
 .sh-folder-head b{font-size:1.2rem;font-weight:800}
 .sh-count{color:var(--text-light);font-size:14px}
+.sh-cust{color:#ff8c4d;font-size:13px;font-weight:700;text-decoration:none;padding:2px 10px;border:1px solid rgba(255,106,31,.4);border-radius:99px;white-space:nowrap}
 .sh-new{background:var(--primary);color:#fff;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
 .sh-chev{margin-inline-start:auto;color:var(--text-light);transition:transform .15s}
 .sh-folder.shut .sh-chev{transform:rotate(90deg)}

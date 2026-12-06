@@ -74,12 +74,21 @@ function shape(title, text) {
   return { text: t + '\n', title: tt, board };
 }
 
+// the words around the script on the customer's page (2026-12-06): subtitle = the line under the title; description = "a few
+// words to the customer" - the box beside the script (what this video is about, what the next ones will cover)
+const words = (a) => Object.fromEntries(['subtitle', 'description'].filter((k) => typeof a[k] === 'string').map((k) => [k, a[k].trim()]));
 async function save(a) {
-  const { text, title, board } = shape(String(a.title || '').trim().slice(0, 160), a.text);
+  let cur = null;
+  if (a.script_id && !String(a.text || '').trim()) {   // only the words around it (or the title): the script stays as it is
+    if (a.base_rev == null) throw err('A change needs base_rev - the rev get_script (or your last save_script) gave.');
+    cur = await call({ op: 'get', id: String(a.script_id) });
+    if (!Object.keys(words(a)).length && !a.title) throw err('Nothing to change - give text, title, subtitle or description.');
+  }
+  const { text, title, board } = shape(String(a.title || (cur && cur.title) || '').trim().slice(0, 160), cur ? cur.text : a.text);
   const n = board.scenes.reduce((k, s) => k + s.lines.length, 0);
   if (a.script_id) {
     if (a.base_rev == null) throw err('A new version needs base_rev - the rev get_script (or your last save_script) gave. Read the script first: it may have been edited since.');
-    const r = await call({ op: 'save', id: String(a.script_id), text, board, title, from: 'studio', baseRev: Number(a.base_rev), by: BY });
+    const r = await call({ op: 'save', id: String(a.script_id), text, board, title, ...words(a), from: 'studio', baseRev: Number(a.base_rev), by: BY });
     if (r.same) return `Nothing changed - the script is already exactly this (rev ${r.rev}).`;
     const g = await call({ op: 'get', id: String(a.script_id) });
     return `Saved - a new version of "${title}" (rev ${r.rev}, ${n} lines, ${await lengthOf(board)}). Shlomi sees it now in the Studio's Reader and at ${g.link}.\nNext version: save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
@@ -92,7 +101,7 @@ async function save(a) {
     of = (c.contracts[0] || {}).videos || undefined;   // "script N of M": M = the videos their agreement is for
   }
   const slug = String(a.slug || cid || 'sketch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'sketch';
-  const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY, ...(of ? { of } : {}) });
+  const r = await call({ op: 'send', slug, title, text, board, brand, customer: cid, by: BY, ...words(a), ...(of ? { of } : {}) });
   return `Saved to the verse - "${title}" (${n} lines, ${await lengthOf(board)}${brand ? `, for ${brand}` : ', a Shlomiverse sketch'}).
 Script id: ${r.id} (rev 1). Shlomi sees it now in the Studio's Reader and at ${r.link}${brand ? ' (in the customer\'s folder)' : ''}.
 ${brand ? 'The brand sees nothing until Shlomi sends them the link himself.\n' : ''}Next version: save_script with script_id "${r.id}" and base_rev 1. Shlomi makes the Studio project from it in a Claude session when it is ready.`;
@@ -103,7 +112,7 @@ async function read(a) {
   const r = await call({ op: 'get', id: String(a.script_id || '') });
   const open = (r.comments || []).filter((c) => !c.resolved);
   const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
-    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
   if (open.length) {
     out.push(`## Open comments (${open.length})`);
     for (const c of open) out.push(`- ${c.owner ? 'Shlomi' : c.author || 'the customer'}${c.round !== r.round ? ` (round ${c.round})` : ''}, ${when(c.createdAt)}: ${c.text}${c.quote ? `\n  on the line: "${c.quote}"` : ''}`);

@@ -80,7 +80,9 @@ export function CustomerPage() {
       <header className={`cv-hero${own ? ' cv-own' : ''}`}>
         {own ? (
           <div className="cv-otop">
-            <a className="cv-home" href="/script/"><Icon n="chevRight" size={16} />כל התסריטים</a>
+            {/* a customer's script goes back to its customer (Backstage → /customers/<id>/ - the scripts are inside it, 2026-12-06) */}
+            {script.cslug ? <a className="cv-home" href={`/customers/${script.cslug}/`}><Icon n="chevRight" size={16} />{script.brand || 'הלקוח'}</a>
+              : <a className="cv-home" href="/script/"><Icon n="chevRight" size={16} />כל התסריטים</a>}
             <div className="cv-tools">
               <SaveState />
               {comments.some((c) => !c.resolved && order.includes(c.lineId)) && (
@@ -124,12 +126,12 @@ export function CustomerPage() {
           <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
           <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
         </div>
-        {own ? <EditText className="cv-desc" value={data.description} label="תיאור ללקוח" placeholder="כמה מילים ללקוח לפני התסריט (לא חובה)" onSave={(v) => updateMeta({ description: v })} />
-          : data.description && <p className="cv-desc">{data.description}</p>}
+        {data.description && <p className="cv-desc cv-print-only">{data.description}</p>}
       </header>
 
       <div className="cv-body">
         <main className="cv-main">
+          <AboutBox where="m" />
           <MobileStatus />
           <article className="cv-card" aria-label="התסריט">
             {scenes.map((scene, i) => <CvScene key={scene.id} scene={scene} index={i} total={scenes.length} speakers={data.speakers} closed={closed} />)}
@@ -139,6 +141,7 @@ export function CustomerPage() {
         </main>
         <aside className="cv-side" aria-label={own ? 'הגדרות התסריט' : 'אישור התסריט'}>
           <div className="cv-side-in">
+            <AboutBox where="d" />
             <StatusBox />
             {!ap.approved && !own && <NextBox />}
             {noted.length > 0 && (
@@ -453,6 +456,22 @@ function ApproveAction() {
 }
 
 /* ---------- the phone: a status row at the top, the approve bar at the bottom ---------- */
+
+// "a few words to the customer" (the record's description) as a box beside the script - what this video is about, what the
+// next ones will cover (his ask 2026-12-06). Desktop: the top of the side panel; phone / tablet: a card above the script.
+// His page: edited in the box (ChatGPT writes it too - save_script description).
+function AboutBox({ where }: { where: 'd' | 'm' }) {
+  const { data, owner, preview, updateMeta } = useCtx();
+  const own = owner && !preview;
+  if (!own && !String(data.description || '').trim()) return null;
+  return (
+    <section className={`cv-box cv-about cv-about-${where}`} aria-label="על הסרטון הזה">
+      <h2><img className="cv-about-mark" src={LOGO} alt="" />על הסרטון הזה</h2>
+      {own ? <EditText className="cv-about-t" value={data.description} label="על הסרטון הזה (ללקוח)" placeholder="כמה מילים ללקוח: על מה הסרטון הזה, ומה יבוא בסרטונים הבאים" max={3000} onSave={(v) => updateMeta({ description: v })} />
+        : <p className="cv-about-t">{data.description}</p>}
+    </section>
+  );
+}
 
 function MobileStatus() {
   const ap = useApproval();

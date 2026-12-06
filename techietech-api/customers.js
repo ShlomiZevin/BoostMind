@@ -125,7 +125,11 @@ async function scriptsOf(r) {
   if (!names.length) return [];
   const s = await db().collection('scriptReviews').where('brand', 'in', names).get();
   return s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => !x.off)
-    .map((x) => ({ id: x.id, title: x.title, status: x.status, round: x.round || 1, link: (x.cslug && x.num ? `${SITE}/collab/${x.cslug}/scripts/${x.num}` : `${SITE}/script/${x.id}`), updatedAt: ms(x.updatedAt) }))
+    .map((x) => ({ id: x.id, title: x.title, status: x.status, round: x.round || 1, rounds: x.maxRounds || 2, num: x.num || 0, of: x.of || 0, by: x.by || '',
+      open: (x.comments || []).filter((c) => !c.gone && c.round === x.round && !c.resolved && !c.owner).length,   // the customer's open comments
+      link: (x.cslug && x.num ? `${SITE}/collab/${x.cslug}/scripts/${x.num}` : `${SITE}/script/${x.id}`),   // the customer's address
+      mine: (x.cslug && x.num ? `${SITE}/customers/${x.cslug}/scripts/${x.num}` : `${SITE}/script/${x.id}`),   // his (the same page with his tools)
+      updatedAt: ms(x.updatedAt) }))
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 }
 
@@ -140,8 +144,9 @@ async function find(q) {
 async function list() {
   const s = await col().get();
   const rows = await Promise.all(s.docs.map(async (d) => {
-    const r = d.data(), a = (r.contracts || []).length ? await agreement(r.contracts[0]) : null;
+    const r = d.data(), [a, sc] = await Promise.all([(r.contracts || []).length ? agreement(r.contracts[0]) : null, scriptsOf(r).catch(() => [])]);
     return { id: d.id, name: r.name, logo: a ? a.logo : null, status: a ? a.status : '', statusText: a ? a.statusText : 'אין הסכם', briefs: (r.briefs || []).length,
+      videos: Math.max(a ? a.videos || 0 : 0, ...sc.map((x) => x.of || 0)), scripts: sc.length, approved: sc.filter((x) => x.status === 'approved').length,
       paid: a ? a.pays.filter((p) => p.paid).length : 0, pays: a ? a.pays.length : 0, updatedAt: ms(r.updatedAt), link: page(d.id) };
   }));
   return rows.sort((x, y) => (y.updatedAt || 0) - (x.updatedAt || 0));

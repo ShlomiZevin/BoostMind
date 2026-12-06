@@ -146,6 +146,40 @@
   .cu-b.on { background: rgba(107,214,138,.15); color: #8ee6a6; border-color: rgba(107,214,138,.35); }
   .cu-b.warn { color: #ff8a8a; border-color: rgba(255,90,90,.35); }
   .cu-when { color: var(--dim); font-size: .88rem; margin: -2px 0 12px; }
+  .cu-crumbs { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: .92rem; }
+  .cu-crumbs button { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 700; }
+  .cu-crumbs svg { width: 16px; height: 16px; } .cu-crumbs b { color: var(--text); font-weight: 700; }
+  .cu-head .hint .tag { vertical-align: middle; margin-inline-start: 4px; }
+  .cu-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .cu-tile { display: grid; align-content: start; gap: 3px; text-align: start; min-height: 104px; padding: 13px 14px; border-radius: 18px; border: 1px solid var(--line2); background: var(--card); color: var(--text); min-width: 0; transition: border-color .15s, transform .15s; }
+  .cu-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+  .cu-head .tag { margin-top: 6px; }
+  .cu-tile:hover { border-color: rgba(255,106,31,.45); } .cu-tile:active { transform: scale(.98); }
+  .cu-tile > svg { width: 22px; height: 22px; color: var(--accent); margin-bottom: 4px; }
+  .cu-tile .tl { color: var(--dim); font-size: .8rem; font-weight: 700; }
+  .cu-tile b { font-size: 1.02rem; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+  .cu-tile small { color: var(--faint); font-size: .76rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cu-prog { color: var(--dim); font-size: .84rem; font-weight: 700; }
+  .cu-bar { position: relative; height: 6px; border-radius: 3px; background: var(--card2); overflow: hidden; margin: 2px 0 10px; }
+  .cu-bar i { position: absolute; inset-block: 0; inset-inline-start: 0; background: rgba(255,106,31,.75); border-radius: 3px; } .cu-bar i.ok { background: #6bd68a; }
+  .cu-scrs { display: grid; gap: 8px; }
+  .cu-scr { border-radius: 16px; border: 1px solid var(--line); background: var(--card2); overflow: hidden; }
+  .cu-scr-main { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--text); text-decoration: none; }
+  .cu-scr-main > svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .cu-scr .body { flex: 1; min-width: 0; display: grid; gap: 5px; } .cu-scr .body b { font-weight: 800; line-height: 1.3; }
+  .cu-n { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 900; background: rgba(255,106,31,.16); color: #ff9a5c; }
+  .cu-scr-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 12px 14px; padding-inline-start: 60px; }
+  .cu-scr.empty-slot { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: none; border-style: dashed; color: var(--faint); }
+  .cu-scr.empty-slot .cu-n { background: var(--card2); color: var(--faint); } .cu-scr.empty-slot b { color: var(--dim); }
+  .cu-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--dim); font-size: .82rem; }
+  .cu-lead { margin-top: 12px; color: var(--dim); line-height: 1.6; }
+  .cu-brief + .cu-brief { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+  .cu-brief .cu-acts { margin-top: 6px; } .cu-sh .cu-new { margin-top: 16px; }
+  .cu-person { align-items: center; } .cu-person .l2 a { color: #ff9a5c; font-size: .9rem; }
+  .cu-ini { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 900; background: #fff; color: #1a1a1f; }
+  .sheet.cu-sh-doc { width: min(980px, calc(100% - 40px)); height: calc(100svh - 60px); }
+  .sheet.cu-sh-doc .sh-b { padding: 0; flex: 1; display: flex; } .cu-doc { flex: 1; width: 100%; min-height: 60svh; border: 0; background: #fff; border-radius: 0 0 26px 26px; }
+  @media (max-width: 900px) { .sheet.cu-sh-doc { width: 100%; height: 92svh; } .cu-doc { border-radius: 0; } .cu-tiles { grid-template-columns: 1fr 1fr; } .cu-scr-acts { padding-inline-start: 14px; } }
   .cu-md { line-height: 1.7; font-size: 1rem; }
   .cu-md p { margin: 0 0 12px; }
   .cu-md h3 { font-size: 1.1rem; font-weight: 800; margin: 18px 0 8px; }
@@ -965,7 +999,7 @@ const hi = () => { const h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia
 
 // ---------- faces ----------
 let EVS = [];   // the events log (siteevents.js), newest first
-let W, C = {}, V = {}, L = null, S = null, tab = (location.hash.match(/^#(\w+)/) || [])[1] || 'overview', pick = null, file = null;
+let W, C = {}, V = {}, L = null, S = null, tab = (location.pathname.startsWith('/customers') ? 'customers' : (location.hash.match(/^#(\w+)/) || [])[1]) || 'overview', pick = null, file = null;
 let rqKind = 'all', rqQuery = '', contentSeg = 'all', publishSeg = 'story', range = 1;   // today first (his ask)
 const GUIDE_FACE = '<span class="vx-av"><span class="gmark"><img src="/verse/logo-160.png" alt=""></span></span>';
 const face = (id) => id === 'guide' ? GUIDE_FACE : C[id]?.img ? `<span class="vx-av ring"><img src="${abs(C[id].img)}" alt="" loading="lazy"></span>` : `<span class="vx-av">${esc((C[id]?.name || '?')[0])}</span>`;
@@ -1366,7 +1400,7 @@ function draw() {
   const miss = (NEED[tab] || []).filter((k) => !HAVE.has(k));
   if (!miss.length && ['ideas', 'videos'].includes(tab)) markSeen(tab);   // פניות / תוכן: each item by itself (watchSeen)
   frame();
-  history.replaceState(null, '', '#' + tab + (tab === 'customers' && cuId ? '/' + cuId : ''));   // a customer has its own address
+  history.replaceState(null, '', tab === 'customers' ? cuPath() : '/backstage/#' + tab);   // a customer has its own address
   if (miss.length) {
     const t = tab, todo = miss.filter((k) => !ERR[k]);
     paint(waitBox(miss.join(',')));
@@ -1393,10 +1427,13 @@ function more() {
 // MCP, our server and our data") - techietech-api/customers.js. A brand that signs an offer becomes a customer by itself; here he
 // sees the agreement, marks payments, reads and adds briefs. His ChatGPT reads the same record through the MCP (get_customer).
 let CU = { customers: [] }, CUD = null, cuErr = null, cuLoading = null;
-let cuId = (location.hash.match(/^#customers\/([a-z0-9][a-z0-9-]{1,40})/) || [])[1] || null;
+// his customers have real addresses (2026-12-06): shlomiverse.com/customers/ -> /customers/<id>/ -> /customers/<id>/scripts/<n> (the script, Storyboard)
+let cuId = (location.pathname.match(/^\/customers\/([a-z0-9][a-z0-9-]{1,40})/) || location.hash.match(/^#customers\/([a-z0-9][a-z0-9-]{1,40})/) || [])[1] || null;
+const cuPath = () => (cuId ? `/customers/${cuId}/` : '/customers/');
 const cuNis = (n) => `${Number(n || 0).toLocaleString('he-IL')} ₪`;
 const cuDay = (t) => (t ? new Date(t).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const cuTag = (st) => ({ done: 'ok', signed: 'or', open: 'ye' }[st] || '');
+const cuShort = (a) => ({ done: 'נחתם', signed: 'מחכה לחתימה שלך', open: 'נשלח, מחכה להם', draft: 'טיוטה' }[a.status] || a.statusText);
 const cuLogo = (c) => (c.logo ? `<img class="cu-logo" src="${esc(c.logo)}" alt="">` : `<span class="cu-logo">${esc((c.name || '?').slice(0, 1))}</span>`);
 // a brief = their words as Markdown (headings, paragraphs, lists, tables, bold, links) - escaped first, then dressed
 function cuInline(t) {
@@ -1426,8 +1463,8 @@ function customers() {
   if (cuId) return customerView();
   const list = CU.customers || [];
   const card = (c) => `<button class="cu-card" data-cu="${esc(c.id)}">${cuLogo(c)}<div class="body"><b>${esc(c.name)}</b>
-    <div class="cu-meta"><span class="tag ${cuTag(c.status)}">${esc(c.statusText)}</span>${c.pays ? `<span>שולמו ${c.paid} מתוך ${c.pays}</span>` : ''}<span>${c.briefs ? (c.briefs === 1 ? 'בריף אחד' : `${c.briefs} בריפים`) : 'אין עדיין בריף'}</span></div></div>${IC.chev}</button>`;
-  paint(`<p class="pl-lead">המותגים שעושים איתך סרטונים. מותג שחותם על הצעה נכנס לכאן לבד. בכל לקוח: ההסכם, התשלומים והבריף. ה-ChatGPT שלך קורא את אותו הדבר דרך ה-MCP.</p>
+    <div class="cu-meta"><span class="tag ${cuTag(c.status)}">${esc(cuShort(c))}</span><span>${c.videos ? `תסריטים ${c.scripts || 0} מתוך ${c.videos}` : c.scripts ? `${c.scripts} תסריטים` : 'אין עדיין תסריטים'}</span>${c.pays ? `<span>שולמו ${c.paid} מתוך ${c.pays}</span>` : ''}</div></div>${IC.chev}</button>`;
+  paint(`<p class="pl-lead">המותגים שעושים איתך סרטונים. מותג שחותם על הצעה נכנס לכאן לבד. בכל לקוח: מה אנחנו יודעים עליו, ההסכם, ואז התסריטים.</p>
     <div class="cu-list">${list.map(card).join('') || '<div class="empty">עוד אין לקוחות. מותג שחותם על הצעה יופיע כאן.</div>'}</div>
     <details class="cu-new"><summary>${IC.plus}לקוח בלי הצעה</summary><form class="cu-form card" id="cuNew" novalidate style="margin-top:10px">
       <input class="cu-in" name="name" placeholder="השם של המותג" maxlength="80"><input class="cu-in" name="id" placeholder="כתובת באנגלית, למשל acme" dir="ltr" maxlength="40" autocapitalize="off" autocomplete="off">
@@ -1435,7 +1472,7 @@ function customers() {
 }
 async function openCustomer(id) {
   if (cuId !== id) { cuId = id; CUD = null; cuErr = null; }
-  history.replaceState(null, '', '#customers/' + id);
+  history.replaceState(null, '', cuPath());
   if (cuErr) return paint(`<button class="pill" data-cuback>${IC.prev}כל הלקוחות</button><div class="empty">הלקוח לא נטען (${esc(cuErr)}) · <button class="ev-more" data-curetry>לנסות שוב</button></div>`);
   paint('<div class="empty">טוען…</div>');
   if (cuLoading === id) return;
@@ -1444,51 +1481,95 @@ async function openCustomer(id) {
   cuLoading = null;
   if (tab === 'customers' && cuId === id) customerView();
 }
+let cuOpen = null;
+// the customer = one page in levels (his ask 2026-12-06: "customers -> the customer -> what we collected, what we agreed, then
+// the scripts; not everything on one page - open things in a window"): the header, tiles that each open a window
+// (ההסכם / תשלומים / מי מאשר / הבריף / מה למדנו), and the scripts on the page itself - script N of M, each opens at
+// /customers/<id>/scripts/<n> (his tools on the customer's page), the customer's own link one tap away.
 function customerView() {
   if (!CUD || CUD.id !== cuId) return openCustomer(cuId);
-  const c = CUD;
-  const agreement = (a) => `<div class="card"><div class="card-h"><h2>ההסכם</h2><a href="${esc(a.link)}" target="_blank">${a.status === 'done' ? 'להסכם החתום' : 'להסכם'} ${IC.out}</a></div>
-    <span class="tag ${cuTag(a.status)}">${esc(a.statusText)}</span>
-    <dl class="cu-kv">${a.facts.map((f) => `<dt>${esc(String(f[0]).replace(/:$/, ''))}</dt><dd>${esc(f[1])}</dd>`).join('')}
-      ${a.client ? `<dt>חתמו</dt><dd>${esc(a.client.name)}, ${esc(a.client.role)} · ${esc(cuDay(a.client.at))}</dd>` : ''}
-      ${a.owner ? `<dt>חתמת</dt><dd>${esc(cuDay(a.owner.at))}</dd>` : ''}
-      ${a.invoiceEmail ? `<dt>חשבוניות</dt><dd><a href="mailto:${esc(a.invoiceEmail)}" dir="ltr">${esc(a.invoiceEmail)}</a></dd>` : ''}
-      ${a.people.map((p) => `<dt>${p.final ? 'אישור סופי' : 'איש קשר'}</dt><dd>${esc(p.name)} · <a href="mailto:${esc(p.email)}" dir="ltr">${esc(p.email)}</a></dd>`).join('')}</dl>
-    ${a.pays.length ? `<div class="cu-pays">${a.pays.map((p) => `<div class="cu-pay${p.paid ? ' paid' : ''}" data-k="pay${esc(a.id)}-${p.n}"><div class="w"><b>${p.n}. ${esc(p.when)}</b><small>${esc(p.share)} · ${cuNis(p.net)} + מע״מ</small></div><span class="s">${cuNis(p.sum)}</span>
-      <div class="cu-acts"><button class="cu-b${p.paid ? ' on' : ''}" data-cupaid="${esc(a.id)}:${p.n}:${p.paid ? 0 : 1}">${IC.check}${p.paid ? 'התקבל' : 'לסמן שהתקבל'}</button>
-      <a class="cu-b" href="${esc(p.link)}" target="_blank">${IC.out}דרישת תשלום</a><button class="cu-b" data-cucopy="${esc(p.link)}">להעתיק לינק</button></div></div>`).join('')}</div>
-      <p class="hint" style="margin-top:8px">הסכומים כולל מע״מ. "התקבל" מופיע מיד גם בדרישת התשלום.</p>` : ''}</div>`;
-  const brief = (b, i) => `<div class="card" data-k="brief${b.n}"><div class="card-h"><h2>${c.briefs.length > 1 ? `בריף ${i + 1}` : 'הבריף'}</h2></div>
-    <p class="cu-when">${esc(b.title)}${b.at ? ` · התקבל ב-${esc(cuDay(b.at))}` : ''}</p><div class="cu-md">${cuMd(b.md)}</div>
-    <div class="cu-acts" style="margin-top:6px">${b.hasFile ? `<button class="cu-b" data-cufile="${b.n}">להוריד את הקובץ המקורי</button>` : ''}<button class="cu-b warn" data-cudel="${b.n}">להסיר את הבריף</button></div></div>`;
-  paint(`<div class="cu-page"><button class="pill" data-cuback style="justify-self:start">${IC.prev}כל הלקוחות</button>
-    <div class="cu-head">${cuLogo(c)}<div><h1>${esc(c.name)}</h1><p class="hint">לקוח מ-${esc(cuDay(c.createdAt))}</p></div></div>
-    ${c.contracts.map(agreement).join('') || '<div class="card"><div class="card-h"><h2>ההסכם</h2></div><p class="hint">אין עדיין הסכם.</p></div>'}
-    ${c.briefs.map(brief).join('') || '<div class="card"><div class="card-h"><h2>הבריף</h2></div><p class="hint">עוד לא הגיע בריף.</p></div>'}
-    <div class="card" id="cuAdd"><div class="card-h"><h2>${c.briefs.length ? 'בריף נוסף' : 'להוסיף את הבריף'}</h2></div>
-      <p class="hint">קובץ Word כמו שהגיע, או הטקסט מוואטסאפ או מהמייל. נשמר בדיוק במילים שלהם.</p>
-      <form class="cu-form" id="cuBrief" novalidate><input class="cu-in" name="title" placeholder="כותרת (לא חובה)" maxlength="120">
+  const c = CUD, a = c.contracts[0] || null;
+  const of = Math.max(a ? a.videos || 0 : 0, ...c.scripts.map((s) => s.of || 0), c.scripts.length);
+  const tile = (k, icon, label, val, sub = '') => `<button class="cu-tile" data-cusheet="${k}">${IC[icon]}<span class="tl">${label}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+  const pays = a ? a.pays : [], paid = pays.filter((p) => p.paid).length;
+  const fin = a ? a.people.filter((p) => p.final) : [], who = fin.length ? fin : a ? a.people : [];
+  const total = a ? (a.facts.find((f) => /עלות|מחיר|סה"כ|סה״כ/.test(f[0])) || [])[1] || '' : '';
+  const tiles = [
+    tile('deal', 'deal', 'ההסכם', a ? esc(cuShort(a)) : 'אין עדיין', a ? esc([of ? `${of} סרטונים` : '', total].filter(Boolean).join(' · ')) : ''),
+    tile('pays', 'dollar', 'תשלומים', pays.length ? `${paid} מתוך ${pays.length}` : '—', pays.length ? (paid === pays.length ? 'הכל התקבל' : 'שולמו') : 'אחרי החתימה'),
+    tile('people', 'people', 'מי מאשר', who.length ? esc(who.map((p) => p.name).join(', ')) : '—', who.length ? 'מופיע בכל תסריט שלהם' : ''),
+    tile('brief', 'plan', 'הבריף', c.briefs.length ? (c.briefs.length === 1 ? 'בריף אחד' : `${c.briefs.length} בריפים`) : 'עוד לא הגיע', c.briefs[0] ? esc(c.briefs[0].title || '') : ''),
+    tile('notes', 'idea', 'מה למדנו עליהם', (c.notes || []).length ? `${c.notes.length} ${c.notes.length === 1 ? 'דבר' : 'דברים'}` : 'עוד כלום', (c.notes || [])[0] ? esc(c.notes[c.notes.length - 1].text.slice(0, 60)) : ''),
+  ].join('');
+  const byNum = new Map(c.scripts.filter((s) => s.num).map((s) => [s.num, s])), loose = c.scripts.filter((s) => !s.num);
+  const status = (s) => (s.status === 'approved' ? '<span class="tag ok">אושר</span>' : `<span class="tag or">סבב ${s.round} מתוך ${s.rounds}</span>`) + (s.open ? `<span class="tag wh">${s.open} ${s.open === 1 ? 'הערה פתוחה' : 'הערות פתוחות'}</span>` : '');
+  const row = (s, n) => s ? `<div class="cu-scr"><a class="cu-scr-main" href="${esc(s.mine)}"><span class="cu-n">${n || '•'}</span><span class="body"><b>${esc(s.title)}</b><span class="cu-meta">${status(s)}${s.updatedAt ? `<span>עודכן ${esc(cuDay(s.updatedAt))}</span>` : ''}</span></span>${IC.chev}</a>
+      <div class="cu-scr-acts"><button class="cu-b" data-cucopy="${esc(s.link)}">${IC.share}להעתיק את הלינק ללקוח</button><a class="cu-b" href="${esc(s.link)}" target="_blank">${IC.out}כמו שהלקוח רואה</a></div></div>`
+    : `<div class="cu-scr empty-slot"><span class="cu-n">${n}</span><span class="body"><b>תסריט ${n}</b><span class="cu-meta"><span>עוד לא נכתב</span></span></span></div>`;
+  const nums = Array.from({ length: Math.max(of, ...[...byNum.keys()]) }, (_, i) => i + 1);
+  const done = c.scripts.filter((s) => s.status === 'approved').length;
+  paint(`<div class="cu-page"><nav class="cu-crumbs"><button data-cuback>${IC.prev}לקוחות</button><span>/</span><b>${esc(c.name)}</b></nav>
+    <div class="cu-head">${cuLogo(c)}<div><h1>${esc(c.name)}</h1><p class="hint">לקוח מ-${esc(cuDay(c.createdAt))}</p>${a ? `<span class="tag ${cuTag(a.status)}">${esc(cuShort(a))}</span>` : ''}</div></div>
+    <div class="cu-tiles">${tiles}</div>
+    <section class="card cu-scripts"><div class="card-h"><h2>תסריטים</h2>${of ? `<span class="cu-prog">${c.scripts.length} נכתבו · ${done} אושרו · מתוך ${of}</span>` : ''}</div>
+      ${of ? `<div class="cu-bar"><i style="width:${Math.round((c.scripts.length / of) * 100)}%"></i><i class="ok" style="width:${Math.round((done / of) * 100)}%"></i></div>` : ''}
+      <div class="cu-scrs">${nums.map((n) => row(byNum.get(n), n)).join('')}${loose.map((s) => row(s, 0)).join('')}${!nums.length && !loose.length ? '<p class="hint">עוד אין תסריטים. ה-ChatGPT שלך כותב אותם לכאן.</p>' : ''}</div></section>
+    <p class="cu-gpt">ה-ChatGPT שלך קורא את כל זה דרך ה-MCP של השלומיוורס (<code>get_customer ${esc(c.id)}</code>) וכותב לכאן תסריטים (<code>save_script</code>). הלוגו ומי שמאשר נכנסים לכל תסריט לבד.</p></div>`);
+  if (cuOpen && !document.querySelector('.sheet.cu-sh')) cuOpen = null;
+}
+// the windows (cuOpen = the one open now)
+const CU_SH = {
+  deal: (c) => { const a = c.contracts[0]; if (!a) return ['ההסכם', '', '<p class="hint">אין עדיין הסכם. מותג שחותם על הצעה מקבל אותו כאן לבד.</p>'];
+    return ['ההסכם', a.title || '', `<span class="tag ${cuTag(a.status)}">${esc(a.statusText)}</span>
+      <dl class="cu-kv">${a.facts.map((f) => `<dt>${esc(String(f[0]).replace(/:$/, ''))}</dt><dd>${esc(f[1])}</dd>`).join('')}
+        ${a.videos ? `<dt>סרטונים</dt><dd>${a.videos}</dd>` : ''}
+        ${a.client ? `<dt>חתמו</dt><dd>${esc(a.client.name)}${a.client.role ? `, ${esc(a.client.role)}` : ''} · ${esc(cuDay(a.client.at))}</dd>` : ''}
+        ${a.owner ? `<dt>חתמת</dt><dd>${esc(cuDay(a.owner.at))}</dd>` : ''}
+        ${a.invoiceEmail ? `<dt>חשבוניות</dt><dd><a href="mailto:${esc(a.invoiceEmail)}" dir="ltr">${esc(a.invoiceEmail)}</a></dd>` : ''}</dl>
+      ${a.lead ? `<p class="cu-lead">${esc(a.lead)}</p>` : ''}
+      <div class="cu-acts" style="margin-top:12px"><button class="cu-b" data-cusheet="doc">${IC.plan}לקרוא את המסמך</button><a class="cu-b" href="${esc(a.link)}" target="_blank">${IC.out}${a.status === 'done' ? 'המסמך החתום' : 'המסמך'} בלשונית</a><button class="cu-b" data-cucopy="${esc(a.link)}">${IC.share}להעתיק לינק</button></div>`]; },
+  doc: (c) => { const a = c.contracts[0]; return ['המסמך', a ? a.title : '', a ? `<iframe class="cu-doc" src="${esc(a.link)}" title="המסמך"></iframe>` : '']; },
+  pays: (c) => { const a = c.contracts[0], p = a ? a.pays : [];
+    return ['תשלומים', p.length ? `שולמו ${p.filter((x) => x.paid).length} מתוך ${p.length}` : '', p.length ? `<div class="cu-pays">${p.map((x) => `<div class="cu-pay${x.paid ? ' paid' : ''}"><div class="w"><b>${x.n}. ${esc(x.when)}</b><small>${esc(x.share)} · ${cuNis(x.net)} + מע״מ</small></div><span class="s">${cuNis(x.sum)}</span>
+      <div class="cu-acts"><button class="cu-b${x.paid ? ' on' : ''}" data-cupaid="${esc(a.id)}:${x.n}:${x.paid ? 0 : 1}">${IC.check}${x.paid ? 'התקבל' : 'לסמן שהתקבל'}</button>
+      <a class="cu-b" href="${esc(x.link)}" target="_blank">${IC.out}דרישת תשלום</a><button class="cu-b" data-cucopy="${esc(x.link)}">${IC.share}להעתיק לינק</button></div></div>`).join('')}</div>
+      <p class="hint" style="margin-top:10px">הסכומים כולל מע״מ. "התקבל" מופיע מיד גם בדרישת התשלום.</p>` : '<p class="hint">התשלומים מופיעים כאן אחרי שההסכם נשלח.</p>']; },
+  people: (c) => { const a = c.contracts[0], ppl = a ? a.people : [];
+    return ['מי מאשר', 'מההסכם. נכנס לבד לכל תסריט שלהם', `${ppl.length ? `<div class="rows">${ppl.map((p) => `<div class="row cu-person"><span class="cu-ini">${esc((p.name || '?').slice(0, 1))}</span><div class="body"><div class="l1"><b>${esc(p.name)}</b> <span class="tag ${p.final ? 'ok' : ''}">${p.final ? 'אישור סופי' : 'איש קשר'}</span></div>
+      <div class="l2"><a href="mailto:${esc(p.email)}" dir="ltr">${esc(p.email)}</a></div></div><button class="cu-b" data-cucopy="${esc(p.email)}">להעתיק מייל</button></div>`).join('')}</div>` : '<p class="hint">ההסכם לא אומר מי מאשר.</p>'}
+      ${a && a.client ? `<p class="hint" style="margin-top:12px">חתמו על ההסכם: ${esc(a.client.name)}${a.client.role ? `, ${esc(a.client.role)}` : ''}${a.client.company ? ` · ${esc(a.client.company)}` : ''}</p>` : ''}`]; },
+  brief: (c) => ['הבריף', c.briefs.length ? 'במילים שלהם, כמו שהגיע' : '', `${c.briefs.map((b, i) => `<div class="cu-brief"><div class="card-h"><h2>${c.briefs.length > 1 ? `בריף ${i + 1}` : esc(b.title || 'הבריף')}</h2></div>
+      <p class="cu-when">${c.briefs.length > 1 ? `${esc(b.title)} · ` : ''}${b.at ? `התקבל ב-${esc(cuDay(b.at))}` : ''}</p><div class="cu-md">${cuMd(b.md)}</div>
+      <div class="cu-acts">${b.hasFile ? `<button class="cu-b" data-cufile="${b.n}">${IC.download}הקובץ המקורי</button>` : ''}<button class="cu-b warn" data-cudel="${b.n}">להסיר את הבריף</button></div></div>`).join('')}
+    <details class="cu-new" ${c.briefs.length ? '' : 'open'}><summary>${IC.plus}${c.briefs.length ? 'בריף נוסף' : 'להוסיף את הבריף'}</summary>
+      <form class="cu-form" id="cuBrief" novalidate style="margin-top:10px"><p class="hint">קובץ Word כמו שהגיע, או הטקסט מוואטסאפ או מהמייל. נשמר בדיוק במילים שלהם.</p><input class="cu-in" name="title" placeholder="כותרת (לא חובה)" maxlength="120">
         <textarea name="md" placeholder="להדביק כאן את הטקסט של הבריף"></textarea>
         <div class="row2"><span class="cu-b cu-pick">${IC.file}<span id="cuFileName">קובץ Word</span><input type="file" name="docx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></span>
-        <button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form></div>
-    <div class="card" id="cuNotes"><div class="card-h"><h2>מה למדנו עליהם</h2></div>
-      <p class="hint">מה המותג הזה אוהב, מה הוא לא רוצה, מה ביקשו לשנות. ה-ChatGPT שלך שומר כאן כשאתה מבקש, וקורא את זה עם הבריף בכל תסריט שלהם.</p>
-      ${(c.notes || []).length ? `<div class="rows">${c.notes.map((x) => `<div class="row cu-note" data-k="note${x.n}"><div class="body"><div class="l1">${esc(x.text)}</div><div class="l2">${esc(cuDay(x.at))}${x.by ? ` · ${esc(x.by)}` : ''}${x.why ? ` · ${esc(x.why)}` : ''}</div></div><button class="cu-b warn" data-cunotedel="${x.n}">להסיר</button></div>`).join('')}</div>` : ''}
-      <form class="cu-form" id="cuNote" novalidate><textarea name="text" placeholder="משהו שלמדנו עליהם" style="min-height:64px"></textarea>
-        <div class="row2"><button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form></div>
-    ${c.scripts.length ? `<div class="card"><div class="card-h"><h2>תסריטים</h2></div><div class="rows">${c.scripts.map((s) => `<a class="row" data-k="scr${esc(s.id)}" href="${esc(s.link)}" target="_blank"><div class="body"><div class="l1"><b>${esc(s.title)}</b><span class="tag ${s.status === 'approved' ? 'ok' : ''}">${s.status === 'approved' ? 'אושר' : `סבב ${s.round}`}</span></div></div></a>`).join('')}</div></div>` : ''}
-    <p class="cu-gpt">ה-ChatGPT שלך קורא את הבריף, ההסכם ומה שלמדנו דרך ה-MCP של השלומיוורס: <code>get_customer ${esc(c.id)}</code>, וכותב להם תסריטים שמגיעים ישר לכאן ולסטודיו: <code>save_script</code></p></div>`);
+        <button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form></details>`],
+  notes: (c) => ['מה למדנו עליהם', 'מה הם אוהבים, מה לא, מה ביקשו לשנות', `${(c.notes || []).length ? `<div class="rows">${c.notes.map((x) => `<div class="row cu-note"><div class="body"><div class="l1">${esc(x.text)}</div><div class="l2">${esc(cuDay(x.at))}${x.by ? ` · ${esc(x.by)}` : ''}${x.why ? ` · ${esc(x.why)}` : ''}</div></div><button class="cu-b warn" data-cunotedel="${x.n}">להסיר</button></div>`).join('')}</div>` : '<p class="hint">עוד כלום. ה-ChatGPT שלך שומר כאן כשאתה מבקש, וקורא את זה בכל תסריט שלהם.</p>'}
+    <form class="cu-form" id="cuNote" novalidate style="margin-top:12px"><textarea name="text" placeholder="משהו שלמדנו עליהם" style="min-height:64px"></textarea>
+      <div class="row2"><button class="btn main" type="submit">שמירה</button><span class="cu-er"></span></div></form>`],
+};
+function cuSheet(k) {
+  const [title, sub, body] = CU_SH[k](CUD);
+  const html = `<div class="sh-h">${k === 'doc' ? `<button class="x" data-cusheet="deal" aria-label="חזרה">${IC.prev}</button>` : ''}<div class="t"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><button class="x" data-close aria-label="סגירה">${IC.x}</button></div><div class="sh-b">${body}</div>`;
+  const open = document.querySelector('.sheet.cu-sh');
+  if (open && cuOpen === k) { const y = open.querySelector('.sh-b').scrollTop; open.innerHTML = '<div class="grab"></div>' + html; open.querySelector('.sh-b').scrollTop = y; }
+  else if (open) { open.className = `sheet cu-sh on${k === 'doc' ? ' cu-sh-doc' : ''}`; open.innerHTML = '<div class="grab"></div>' + html; }
+  else sheet(html, `cu-sh${k === 'doc' ? ' cu-sh-doc' : ''}`);
+  cuOpen = k;
   const f = $('#cuBrief');
   if (f) f.elements.docx.onchange = () => { const x = f.elements.docx.files[0]; $('#cuFileName').textContent = x ? x.name : 'קובץ Word'; };
 }
-const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); };
+const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); if (cuOpen && document.querySelector('.sheet.cu-sh')) cuSheet(cuOpen); };
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel]');
+  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet]');
   if (!t || tab !== 'customers') return;
+  if (t.dataset.cusheet) { if (CUD) cuSheet(t.dataset.cusheet); return; }
   if (t.dataset.cu) { scrollTo(0, 0); return openCustomer(t.dataset.cu); }
-  if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; scrollTo(0, 0); return draw(); }
+  if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; cuOpen = null; closeSheet(); scrollTo(0, 0); return draw(); }
   if (t.hasAttribute('data-curetry')) { cuErr = null; return openCustomer(cuId); }
-  if (t.dataset.cucopy) { navigator.clipboard.writeText(t.dataset.cucopy).then(() => { t.textContent = 'הועתק'; setTimeout(() => { t.textContent = 'להעתיק לינק'; }, 1500); }, () => {}); return; }
+  if (t.dataset.cucopy) { const was = t.innerHTML; navigator.clipboard.writeText(t.dataset.cucopy).then(() => { t.innerHTML = `${IC.check}הועתק`; setTimeout(() => { if (t.isConnected) t.innerHTML = was; }, 1500); }, () => {}); return; }
   if (t.dataset.cupaid) {
     const [contract, n, on] = t.dataset.cupaid.split(':'); t.disabled = true;
     try { await api('customerPaid', { id: cuId, contract, n: +n, paid: on === '1' }); await cuReload(); } catch (x) { t.disabled = false; }
