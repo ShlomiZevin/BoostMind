@@ -71,9 +71,11 @@ async function telegram(text) {
 // description (the "על הסרטון הזה" box to the customer), pov (the text on the video), caption (the social post's text), end
 // (the end captions / posters after the video - a list, one each)
 const WORDS = { subtitle: (v) => guard.text(v, 200), description: (v) => guard.text(v, 3000, true), pov: (v) => guard.text(v, 400, true), caption: (v) => guard.text(v, 3000, true),
-  end: (v) => (Array.isArray(v) ? v : String(v || '').split(/\n/)).map((x) => guard.text(x, 400, true).trim()).filter(Boolean).slice(0, 10) };
+  // an end caption = {text (any number of lines), see (what is seen there - the picture)}; a plain string = its text
+  end: (v) => endsOf(Array.isArray(v) ? v : String(v || '').split(/\n/)).map((x) => ({ text: guard.text(x.text, 800, true).trim(), see: guard.text(x.see, 800, true).trim() })).filter((x) => x.text || x.see).slice(0, 10) };
+const endsOf = (a) => (a || []).map((x) => (x && typeof x === 'object' ? { text: String(x.text || ''), see: String(x.see || '') } : { text: String(x || ''), see: '' }));
 const wordsIn = (b, cur) => Object.fromEntries(Object.entries(WORDS).map(([k, f]) => [k, b[k] !== undefined && b[k] !== null ? f(b[k]) : (cur && cur[k]) || (k === 'end' ? [] : '')]));
-const wordsOut = (r) => ({ subtitle: r.subtitle || '', description: r.description || '', pov: r.pov || '', caption: r.caption || '', end: r.end || [] });
+const wordsOut = (r) => ({ subtitle: r.subtitle || '', description: r.description || '', pov: r.pov || '', caption: r.caption || '', end: endsOf(r.end) });
 
 // the board as the Storyboard draws it - only the fields it reads, capped
 function cleanBoard(b) {
@@ -252,11 +254,18 @@ function view(id, r, who = {}) {
 
 // a reviewer's save: the Storyboard sends its whole state; only what is this reviewer's is taken -
 // new comments written by them, deleting their own (with the key the page got when it wrote it), and their name in approvals
+// what a comment can be on: a scene, a line, and the words around the script the customer approves too (his ask 2026-12-06) -
+// 'pov' = the text on the video, 'end-<n>' = end caption n (1-based)
+function targetsOf(r) {
+  const quote = new Map(r.board.scenes.flatMap((s) => s.lines.map((l) => [l.id, String(l.text || '').slice(0, 300)])));
+  if (String(r.pov || '').trim()) quote.set('pov', String(r.pov).slice(0, 300));
+  endsOf(r.end).forEach((t, i) => quote.set(`end-${i + 1}`, (t.text || t.see).slice(0, 300)));
+  return { ids: new Set([...r.board.scenes.map((s) => s.id), ...quote.keys()]), quote };
+}
 function merge(r, b) {
   const name = guard.text(b.name, 60);
   if (name.length < 2) throw new Stop('name');
-  const lineIds = new Set(r.board.scenes.flatMap((s) => [s.id, ...s.lines.map((l) => l.id)]));
-  const quoteOf = new Map(r.board.scenes.flatMap((s) => s.lines.map((l) => [l.id, l.text.slice(0, 300)])));
+  const { ids: lineIds, quote: quoteOf } = targetsOf(r);
   const comments = r.comments || [];
   const have = new Set(comments.map((c) => c.id));
   const keys = b.keys && typeof b.keys === 'object' ? b.keys : {};
@@ -408,10 +417,10 @@ async function owner(b) {
       if (b.act === 'resolve' || b.act === 'unresolve') comments = comments.map((c) => (c.id === cid ? { ...c, resolved: b.act === 'resolve' } : c));
       else if (b.act === 'delete') comments = comments.map((c) => (c.id === cid ? { ...c, gone: true } : c));
       else if (b.act === 'add') {
-        const lineIds = new Set(cur.board.scenes.flatMap((s) => [s.id, ...s.lines.map((l) => l.id)]));
+        const { ids: lineIds, quote: quoteOf } = targetsOf(cur);
         const text = guard.text(b.text, 2000, true);
         if (!text || !lineIds.has(b.lineId) || !/^c_[a-z0-9]{4,20}$/.test(cid) || comments.some((c) => c.id === cid)) throw new Stop('bad');
-        const quote = (cur.board.scenes.flatMap((s) => s.lines).find((l) => l.id === b.lineId) || {}).text || '';
+        const quote = quoteOf.get(b.lineId) || '';
         comments.push({ id: cid, lineId: b.lineId, sceneId: guard.text(b.sceneId, 40), author: guard.text(b.author, 60) || 'שלומי', text, createdAt: Date.now(), resolved: false, round: cur.round, quote: quote.slice(0, 300), key: '', owner: true });
       } else throw new Stop('act');
       t.update(ref, { comments, updatedAt: Timestamp.now() });

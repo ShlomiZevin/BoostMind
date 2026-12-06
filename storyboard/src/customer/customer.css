@@ -572,9 +572,45 @@ p.cv-pov-t { display: inline; background: #fff; padding: 4px 8px; border-radius:
 @media (min-width: 1280px) {
   .cv-body.has-meta { max-width: 1440px; grid-template-columns: 290px minmax(0, 1fr) 300px; }
   .cv-body.has-meta .cv-meta { display: block; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
-  .cv-body.has-meta .cv-side .cv-about-d, .cv-body.has-meta .cv-side .cv-around-d { display: none; }
+  .cv-body.has-meta .cv-side .cv-around-d { display: none; }   /* (the about box stays on the left, with the approval - his note) */
 }
 /* "איך זה עובד" - the ? in the top bar opens it; first visit only by itself (2026-12-06) */
 ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: cvs; text-align: start; }
 .cv-help h2 { margin-top: 2px; }
 .cv-chip.cv-q { min-width: 36px; justify-content: center; font-weight: 900; font-size: 1rem; padding-inline: 0; }
+/* comments on the text on the video / end captions (2026-12-06): the button on the dark box, the thread on a white card like the script's */
+.cv-field-talk { margin-top: 10px; display: grid; gap: 8px; justify-items: start; }
+.cv .cv-fcm { height: 32px; min-width: 0; padding: 0 12px; color: rgba(255, 255, 255, .78); background: rgba(255, 255, 255, .06); border: 1px solid var(--cv-line); }
+.cv .cv-fcm .cv-cm-t { display: inline; font-size: .82rem; font-weight: 700; }
+.cv .cv-fcm:hover { color: #fff; background: rgba(255, 106, 31, .2); border-color: rgba(255, 106, 31, .5); }
+.cv .cv-fcm.on { background: var(--cv-accent); color: #fff; border-color: transparent; }
+.cv .cv-fcm.chip { position: absolute; top: 6px; inset-inline-end: 6px; height: 26px; padding: 0 8px; gap: 4px; background: rgba(0, 0, 0, .35); }
+.cv .cv-fcm.chip .cv-cm-t { display: none; }
+.cv-poster:hover .cv-fcm.chip { border-color: rgba(255, 106, 31, .6); }
+.cv-field-thread { width: 100%; margin-top: 10px; background: #fff; color: var(--cv-ink); border-radius: 16px; padding: 12px 12px 4px; }
+.cv-field-thread .cv-thread { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
+
+/* end captions (2026-12-06): each a card - its words (lines kept) and what is seen there; his window to write them */
+.cv-poster span { white-space: pre-line; }
+.cv-see { display: flex; align-items: flex-start; justify-content: center; gap: 4px; margin-top: 6px; color: rgba(255, 255, 255, .62); font-size: .72rem; line-height: 1.35; white-space: pre-line; }
+.cv-see svg { flex: none; margin-top: 1px; color: #ffb98c; }
+.cv-poster { align-content: center; gap: 2px; }
+.cv-ar-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px dashed rgba(255, 106, 31, .5); background: rgba(255, 106, 31, .08); color: #ffb98c; font-weight: 700; font-size: .84rem; cursor: pointer; }
+.cv-ar-btn:hover { background: rgba(255, 106, 31, .18); color: #fff; }
+.cv-modal.cv-endm { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; text-align: start; }
+.cv-endm-list { display: grid; gap: 12px; margin: 14px 0 12px; }
+.cv-endm-item { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid var(--cv-line); }
+.cv-endm-h { display: flex; align-items: center; gap: 8px; }
+.cv-endm-h b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--cv-accent); color: #fff; font-size: .78rem; }
+.cv-endm-h span { font-weight: 800; color: #fff; font-size: .92rem; }
+.cv-endm-acts { margin-inline-start: auto; display: flex; gap: 4px; }
+.cv-endm-acts button { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--cv-line); background: none; color: var(--cv-mute); cursor: pointer; }
+.cv-endm-acts button:first-child:not(:last-child) svg { transform: rotate(180deg); }
+.cv-endm-acts button:hover { color: #fff; border-color: rgba(255, 255, 255, .3); }
+.cv-endm-item label { display: grid; gap: 5px; color: var(--cv-mute); font-size: .8rem; font-weight: 700; }
+.cv-endm-item textarea { width: 100%; resize: vertical; border-radius: 12px; border: 1px solid var(--cv-line); background: rgba(0, 0, 0, .3); color: #fff; font: inherit; font-size: .95rem; line-height: 1.5; padding: 9px 11px; outline: none; }
+.cv-endm-item textarea:focus { border-color: var(--cv-accent); }
+.cv-endm-item textarea::placeholder { color: rgba(255, 255, 255, .32); }
+.cv-endm-add { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--cv-line); background: none; color: #ffb98c; font-weight: 700; cursor: pointer; }
+.cv-endm-f { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 16px; }
+.cv-endm-f .cv-approve { width: auto; padding: 0 26px; }

@@ -78,7 +78,7 @@ function shape(title, text) {
 // words to the customer" - the box beside the script (what this video is about, what the next ones will cover)
 const words = (a) => ({ ...Object.fromEntries(['subtitle', 'description', 'pov', 'caption'].filter((k) => typeof a[k] === 'string').map((k) => [k, a[k].trim()])),
   ...(Array.isArray(a.approvers) ? { approvers: a.approvers.map((x) => String(x).trim()).filter(Boolean).slice(0, 6) } : {}),
-  ...(Array.isArray(a.end) || typeof a.end === 'string' ? { end: [].concat(a.end).flatMap((x) => String(x).split(/\n/)).map((x) => x.trim()).filter(Boolean) } : {}) });
+  ...(Array.isArray(a.end) ? { end: a.end } : typeof a.end === 'string' ? { end: a.end.split(/\n/).map((x) => x.trim()).filter(Boolean) } : {}) });   // (the server shapes each one: {text, see})
 // the text on the video is a field, never a direction (2026-12-06): a "[הטקסט על הסרטון: ...]" line in the text moves to pov
 const POV_LINE = /^\s*[\[(]\s*(?:ה?טקסט על (?:ה)?סרטון|טקסט על המסך|POV)\s*[:：]\s*(.+?)\s*[\])]\s*$/m;
 function liftPov(a) {
@@ -122,7 +122,7 @@ async function read(a) {
   const r = await call({ op: 'get', id: String(a.script_id || '') });
   const open = (r.comments || []).filter((c) => !c.resolved);
   const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
-    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, `POV (the text on the video): ${r.pov || '-'}`, `Caption (the social post text): ${r.caption || '-'}`, `Approvers (who approves it on the customer page): ${(r.approvers || []).join(', ') || '-'}`, `End captions (after the video, one each): ${(r.end || []).length ? r.end.map((x, i) => `${i + 1}. ${x}`).join(' | ') : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, `POV (the text on the video): ${r.pov || '-'}`, `Caption (the social post text): ${r.caption || '-'}`, `Approvers (who approves it on the customer page): ${(r.approvers || []).join(', ') || '-'}`, `End captions (after the video, one each): ${(r.end || []).length ? r.end.map((x, i) => `${i + 1}. ${x.text || ''}${x.see ? ` [seen: ${x.see}]` : ''}`).join(' | ') : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
   if (open.length) {
     out.push(`## Open comments (${open.length})`);
     for (const c of open) out.push(`- ${c.owner ? 'Shlomi' : c.author || 'the customer'}${c.round !== r.round ? ` (round ${c.round})` : ''}, ${when(c.createdAt)}: ${c.text}${c.quote ? `\n  on the line: "${c.quote}"` : ''}`);

@@ -17,7 +17,7 @@ import { lengthHe } from '../components/SceneInfo';
 import { getSceneDuration } from '../hooks/useTiming';
 import { Icon } from '../components/Icon';
 import { LOGO } from '../art';
-import type { Comment, Line, Scene, SpeakerConfig } from '../types';
+import type { Comment, EndCap, Line, Scene, SpeakerConfig } from '../types';
 import './customer.css';
 
 const hasWords = (l: Line) => !!String(l.text || '').trim() || Object.values(l.fields || {}).some((v) => String(v || '').trim());
@@ -63,7 +63,7 @@ export function CustomerPage() {
   // the length = the spoken words only (the first column - a "נראה" cell isn't said)
   const total = data.scenes.reduce((n, sc) => n + getSceneDuration(sc, data.timing, [{ id: 'text', name: '' }], data.speakers), 0);
   const scenes = data.scenes.map((s) => ({ ...s, lines: s.lines.filter(hasWords) })).filter((s) => s.lines.length);
-  const order = scenes.flatMap((s) => s.lines.map((l) => l.id));
+  const order = [...scenes.flatMap((s) => s.lines.map((l) => l.id)), ...fieldIds(data)];  // (+ the text on the video / end captions - they take comments too)
   const open = comments.filter((c) => !c.resolved && !c.owner && order.includes(c.lineId));  // (the customers' own - his replies aren't "comments on the script")
   const noted = order.filter((id) => open.some((c) => c.lineId === id));
   const print = () => setTimeout(() => window.print(), 50);
@@ -73,7 +73,7 @@ export function CustomerPage() {
     if (!noted.length) return;
     jumpRef.current = (jumpRef.current + 1) % noted.length;
     const id = noted[jumpRef.current];
-    const el = document.querySelector(`.cv-line[data-line-id="${id}"]`);
+    const el = [...document.querySelectorAll(`[data-line-id="${id}"]`)].find((x) => (x as HTMLElement).offsetParent);
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     el.classList.remove('flash'); void (el as HTMLElement).offsetWidth; el.classList.add('flash');
@@ -136,10 +136,10 @@ export function CustomerPage() {
         {data.description && <p className="cv-desc cv-print-only">{data.description}</p>}
       </header>
 
-      <div className={`cv-body${own || data.description || data.pov || data.caption || (data.end || []).length ? ' has-meta' : ''}`}>
+      <div className={`cv-body${own || data.pov || data.caption || (data.end || []).length ? ' has-meta' : ''}`}>
         {/* wide desktop: the video's own words on the right of the script, the approval on the left (his ask 2026-12-06) */}
         <aside className="cv-meta" aria-label="על הסרטון">
-          <div className="cv-side-in"><AboutBox where="d" /><AroundBox where="d" /></div>
+          <div className="cv-side-in"><AroundBox where="d" /></div>
         </aside>
         <main className="cv-main">
           <AboutBox where="m" />
@@ -506,7 +506,8 @@ function AboutBox({ where }: { where: 'd' | 'm' }) {
 function AroundBox({ where }: { where: 'd' | 'm' }) {
   const { data, owner, preview, updateMeta } = useCtx();
   const own = owner && !preview;
-  const pov = String(data.pov || '').trim(), caption = String(data.caption || '').trim(), end = (data.end || []).filter((x) => String(x).trim());
+  const [ends, setEnds] = useState(false);
+  const pov = String(data.pov || '').trim(), caption = String(data.caption || '').trim(), end = endsOf(data.end);
   if (!own && !pov && !caption && !end.length) return null;
   return (
     <section className={`cv-around cv-around-${where}`} aria-label="מסביב לסרטון">
@@ -521,20 +522,23 @@ function AroundBox({ where }: { where: 'd' | 'm' }) {
                   : <p className="cv-pov-t">{pov}</p>}
               </div>
             </div>
+            {pov && <FieldTalk id="pov" what="הטקסט על הסרטון" />}
           </div>
         )}
         {(own || end.length > 0) && (
           <div className="cv-ar cv-ar-end">
             <span className="cv-ar-l">כיתובי סיום</span>
-            {end.length > 0 && <ol className="cv-posters">{end.map((t, i) => <li key={i} className="cv-poster"><b>{i + 1}</b><span>{t}</span></li>)}</ol>}
-            {own && <EditText className="cv-ar-ed" value={(data.end || []).join('\n')} label="כיתובי סיום" placeholder="כל שורה = כיתוב או פוסטר אחד אחרי הסרטון" max={2000} onSave={(v) => updateMeta({ end: v.split('\n').map((x) => x.trim()).filter(Boolean) })} />}
+            {end.length > 0 && <ol className="cv-posters">{end.map((t, i) => <li key={i} className="cv-poster"><b>{i + 1}</b>{t.text && <span>{t.text}</span>}{t.see && <small className="cv-see"><Icon n="film" size={12} />{t.see}</small>}<FieldTalk id={`end-${i + 1}`} what={`כיתוב סיום ${i + 1}`} chip /></li>)}</ol>}
+            {end.map((_, i) => <FieldThread key={i} id={`end-${i + 1}`} />)}
+            {own && <button className="cv-ar-btn" onClick={() => setEnds(true)}><Icon n={end.length ? 'pen' : 'plus'} size={15} />{end.length ? 'עריכת כיתובי הסיום' : 'הוספת כיתובי סיום'}</button>}
+            {ends && <EndModal onClose={() => setEnds(false)} />}
           </div>
         )}
         {(own || caption) && (
           <div className="cv-ar cv-ar-post">
             <span className="cv-ar-l">הכיתוב לרשתות</span>
             <div className="cv-post">
-              <div className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b><span>{data.title}</span></div>
+              <div className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b></div>
               {own ? <EditText className="cv-post-t" value={data.caption || ''} label="הכיתוב לרשתות" placeholder="הטקסט של הפוסט, עם האשטגים" max={3000} onSave={(v) => updateMeta({ caption: v })} />
                 : <p className="cv-post-t">{caption.split(/(#[^\s#]+)/).map((x, i) => (x.startsWith('#') ? <em key={i}>{x}</em> : x))}</p>}
             </div>
@@ -542,6 +546,76 @@ function AroundBox({ where }: { where: 'd' | 'm' }) {
         )}
       </div>
     </section>
+  );
+}
+
+// comments on the words around the script (his ask 2026-12-06): the text on the video ('pov') and each end caption
+// ('end-<n>') take comments like a line - the same thread, the same approval round; the server knows these ids (targetsOf)
+const fieldIds = (d: { pov?: string; end?: (EndCap | string)[] }) => [...(String(d.pov || '').trim() ? ['pov'] : []), ...(d.end || []).map((_, i) => `end-${i + 1}`)];
+const FIELD_SCENE = 'around';
+function FieldTalk({ id, what, chip }: { id: string; what: string; chip?: boolean }) {
+  const { activeLineId, setActiveLineId, script } = useCtx();
+  const { unresolved } = useThread(id, FIELD_SCENE);
+  const open = activeLineId === id, n = unresolved.length;
+  const closed = !!script && script.status !== 'open';
+  if (closed && !n) return null;
+  const btn = (
+    <button className={`cv-cm cv-fcm${n ? ' on' : ''}${chip ? ' chip' : ''}`} onClick={() => setActiveLineId(open ? null : id)} aria-expanded={open}
+      aria-label={n ? `${n} הערות על ${what}` : `הערה על ${what}`} title={n ? `הערות על ${what}` : `הערה על ${what}`}>
+      <Icon n="comment" size={15} />{n > 0 ? <b>{n}</b> : <span className="cv-cm-t">הערה</span>}
+    </button>
+  );
+  if (chip) return btn;
+  return <div className="cv-field-talk" data-line-id={id}>{btn}<FieldThread id={id} /></div>;
+}
+function FieldThread({ id }: { id: string }) {
+  const { activeLineId, script } = useCtx();
+  const { unresolved } = useThread(id, FIELD_SCENE);
+  const open = activeLineId === id;
+  const closed = !!script && script.status !== 'open';
+  if (!unresolved.length && !open) return null;
+  return <div className="cv-field-thread" data-line-id={id}><CvThread line={{ id } as Line} sceneId={FIELD_SCENE} open={open} closed={closed} /></div>;
+}
+
+// end captions: {text, see}; an old one is a plain string (its text)
+const endsOf = (a?: (EndCap | string)[]): EndCap[] => (a || []).map((x) => (typeof x === 'string' ? { text: x, see: '' } : { text: x.text || '', see: x.see || '' })).filter((x) => x.text.trim() || (x.see || '').trim());
+// his window for the end captions (his ask 2026-12-06: several lines each + what is seen there): one card per caption
+function EndModal({ onClose }: { onClose: () => void }) {
+  const { data, updateMeta } = useCtx();
+  const [items, setItems] = useState<EndCap[]>(() => { const e = endsOf(data.end); return e.length ? e : [{ text: '', see: '' }]; });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  const set = (i: number, k: keyof EndCap, v: string) => setItems((a) => a.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+  const move = (i: number, d: number) => setItems((a) => { const b = [...a]; const [x] = b.splice(i, 1); b.splice(i + d, 0, x); return b; });
+  const save = () => { updateMeta({ end: items.map((x) => ({ text: x.text.trim(), see: (x.see || '').trim() })).filter((x) => x.text || x.see) }); onClose(); };
+  return (
+    <>
+      <div className="cv-back" onClick={onClose} />
+      <div className="cv-modal cv-endm" role="dialog" aria-modal="true" aria-label="כיתובי סיום">
+        <button className="cv-x" onClick={onClose} aria-label="סגירה"><Icon n="x" size={20} /></button>
+        <h2>כיתובי סיום</h2>
+        <p className="cv-muted">מה מופיע אחרי הסרטון, לפי הסדר: הטקסט, ומה רואים שם.</p>
+        <div className="cv-endm-list">
+          {items.map((x, i) => (
+            <div key={i} className="cv-endm-item">
+              <div className="cv-endm-h"><b>{i + 1}</b><span>כיתוב סיום</span>
+                <span className="cv-endm-acts">
+                  {i > 0 && <button onClick={() => move(i, -1)} aria-label="למעלה" title="למעלה"><Icon n="chevDown" size={15} /></button>}
+                  <button onClick={() => setItems((a) => a.filter((_, j) => j !== i))} aria-label="מחיקה" title="מחיקה"><Icon n="trash" size={15} /></button>
+                </span>
+              </div>
+              <label>הטקסט<textarea rows={3} value={x.text} maxLength={800} placeholder="המילים על המסך - כמה שורות שצריך" onChange={(e) => set(i, 'text', e.target.value)} /></label>
+              <label>מה רואים שם<textarea rows={2} value={x.see || ''} maxLength={800} placeholder="איזו תמונה, מי מופיע, הלוגו..." onChange={(e) => set(i, 'see', e.target.value)} /></label>
+            </div>
+          ))}
+        </div>
+        <button className="cv-endm-add" onClick={() => setItems((a) => [...a, { text: '', see: '' }])}><Icon n="plus" size={15} />עוד כיתוב סיום</button>
+        <div className="cv-endm-f"><button className="cv-link" onClick={onClose}>ביטול</button><button className="cv-approve" onClick={save}>שמירה</button></div>
+      </div>
+    </>
   );
 }
 

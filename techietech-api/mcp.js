@@ -245,7 +245,7 @@ TOOLS.push(
       pov: str('The text on the video (POV / the caption burned on the video, e.g. "האיש ... הזה") - its own field, never a [direction] in the text. Hebrew, one line'),
       caption: str('The social post text (the caption under the post on TikTok / Instagram) - Hebrew, can be a few lines with hashtags'),
       approvers: { type: 'array', items: { type: 'string' }, description: 'Optional: who approves it on the customer page (names). Left out = the final-say people of the customer agreement, set by themselves' },
-      end: { type: 'array', items: { type: 'string' }, description: 'The end captions / posters after the video, one string each, in order (e.g. a call to action, the brand line). Empty array clears them' },
+      end: { type: 'array', items: { type: 'object', properties: { text: str('The words on it - as many lines as needed (Hebrew)'), see: str('What is seen there - the picture / visual (Hebrew)') } }, description: 'The end captions / posters after the video, in order (e.g. a call to action, the brand line), each {text, see}. Empty array clears them' },
       slug: str('Optional: a short English word for the id, e.g. "plumber-ad"') }, []) },
 );
 

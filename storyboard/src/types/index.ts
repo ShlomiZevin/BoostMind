@@ -51,7 +51,7 @@ export interface StoryboardConfig {
   description: string;
   pov?: string;      // a customer script: the text on the video (a field, never a direction - 2026-12-06)
   caption?: string;  // the social post text
-  end?: string[];    // the end captions / posters after the video, in order
+  end?: (EndCap | string)[];  // the end captions / posters after the video, in order (a string = an old one: its text)
   speakers: SpeakerConfig[];
   columns: ColumnConfig[];
   timing: TimingConfig;
@@ -83,3 +83,6 @@ export interface Version {
 }
 
 export type ViewMode = 'edit' | 'review';
+
+// an end caption / poster after the video: its words (any number of lines) and what is seen there (the picture) - 2026-12-06
+export interface EndCap { text: string; see?: string }
