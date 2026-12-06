@@ -156,6 +156,32 @@ async function get(q) {
     contracts, scripts: await scriptsOf(r), createdAt: ms(r.createdAt), updatedAt: ms(r.updatedAt) };
 }
 
+// ---- what a customer's scripts take from it (his ask 2026-12-06: "their logo on every page"; "who approves, from the
+// agreement, already on the page when I send it") - the logo of the newest agreement as a public file (the agreement keeps it
+// as data:, a script page needs an https address; made once per logo, the address kept on the customer), and the approvers =
+// the agreement's people marked as the final say (none marked = all its people)
+const crypto = require('crypto');
+async function forScripts(id) {
+  const r = idOk(id) ? await col().doc(id).get() : null;
+  if (!r || !r.exists) return null;
+  const c = r.data(), a = (c.contracts || []).length ? await agreement(c.contracts[0]) : null;
+  if (!a) return { logo: c.logoUrl || '', approvers: [] };
+  const people = a.people.filter((p) => p.name), fin = people.filter((p) => p.final);
+  const approvers = (fin.length ? fin : people).map((p) => clip(p.name, 60)).slice(0, 6);
+  let logo = /^https:\/\//.test(String(a.logo || '')) ? a.logo : '';
+  const m = !logo && /^data:image\/(png|jpe?g|webp|svg\+xml);base64,(.+)$/.exec(String(a.logo || ''));
+  if (m) {
+    const buf = Buffer.from(m[2], 'base64'), h = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10);
+    const ext = m[1].startsWith('svg') ? 'svg' : m[1].replace('jpeg', 'jpg'), name = `customers/${id}/logo-${h}.${ext}`;
+    logo = `https://storage.googleapis.com/shlomiverse-media/${name}`;
+    if (c.logoUrl !== logo) {
+      await admin.storage().bucket('shlomiverse-media').file(name).save(buf, { contentType: `image/${m[1]}`, resumable: false, metadata: { cacheControl: 'public, max-age=31536000, immutable' } });
+      await col().doc(id).set({ logoUrl: logo }, { merge: true });
+    }
+  }
+  return { logo: logo || c.logoUrl || '', approvers };
+}
+
 // ---- write ----
 async function put(b) {
   const id = String(b.id || '').trim().toLowerCase();
@@ -305,4 +331,4 @@ function text(c) {
 }
 const listText = (rows) => (rows.length ? `${rows.map((r) => `- ${r.id} | ${r.name} | agreement: ${r.statusText} | briefs: ${r.briefs}`).join('\n')}\n\nget_customer <id or name> = the brief and the agreement in full.` : 'No customers yet.');
 
-module.exports = { list, get, find, text, listText, owner, READS, fromContract, docxToMd, addNote, Stop };
+module.exports = { list, get, find, text, listText, owner, READS, fromContract, docxToMd, addNote, forScripts, Stop };

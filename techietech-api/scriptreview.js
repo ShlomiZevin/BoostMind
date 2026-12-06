@@ -19,6 +19,8 @@ const { Timestamp } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const guard = require('./guard');
 const { merge3 } = require('./merge3');
+const { seenLine } = require('./scriptboard');   // a line's "seen" cell as text (boardToText)
+const customers = require('./customers');      // a new script of a customer takes its logo + approvers from the customer's agreement
 
 if (!admin.apps.length) admin.initializeApp();
 const db = () => admin.firestore();
@@ -97,7 +99,7 @@ function boardToText(board, title) {
       if (!text) continue;
       const p = who.get(l.speaker);
       if (l.type === 'direction' || (p && p.isDirection)) out.push(`(${text.replace(/^\(|\)$/g, '')})`);
-      else out.push(p ? `${p.name}: ${text}` : text);
+      else { out.push(p ? `${p.name}: ${text}` : text); const s = seenLine(l); if (s) out.push(s); }  // (its "seen" cell under it - scriptboard.js)
     }
   });
   return out.join('\n') + '\n';
@@ -337,7 +339,13 @@ async function owner(b) {
     meta.by = guard.text(b.by, 40) || (r && r.by) || '';  // who wrote it: 'chatgpt' (the verse MCP's save_script), else the Studio / a session
     meta.of = numOf(b.of) || (r && r.of) || (kin && kin.of) || 0;
     meta.num = numOf(b.num) || (r && r.num) || (!b.test && kin ? kin.next : 0);
-    const approvers = Array.isArray(b.approvers) ? b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6) : (r && r.approvers) || [];
+    let approvers = Array.isArray(b.approvers) ? b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6) : (r && r.approvers) || [];
+    // a customer's script: its logo and who approves come from the customer's agreement when nothing set them (2026-12-06)
+    const cu = meta.customer || meta.cslug;
+    if (cu && (!meta.logo || !approvers.length)) {
+      const f = await customers.forScripts(cu).catch((e) => { console.error('script customer', e.message); return null; });
+      if (f) { if (!meta.logo) meta.logo = f.logo; if (!approvers.length && !Array.isArray(b.approvers)) approvers = f.approvers; }
+    }
     const print = sha(JSON.stringify([round, meta.title, board, text]));
     const rec = { ...meta, board, text, print, round, maxRounds: Number(b.maxRounds) || (r && r.maxRounds) || 2, approvers, scriptKey: guard.text(b.scriptKey, 120) || (r && r.scriptKey) || '',
       status: 'open', approvals: {}, globalApprovals: [], approvedAt: null, approvedBy: [], sentAt: now, updatedAt: now, test: !!b.test,
