@@ -617,3 +617,43 @@ ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; f
 .cv-around-d .cv-poster { padding-top: 38px; }
 .cv-field-thread .cv-keys { display: none; }
 .cv-field-thread .cv-compose-f { flex-wrap: wrap; }
+/* ---- the around card, compact (2026-12-06 - his pick "short summary + windows"): a row per field, the whole thing in a window ---- */
+.cv-around.cv-box { padding: 14px; }
+.cv-ar-sec { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--cv-line); }
+.cv-ar-sec:first-of-type { border-top: 0; padding-top: 2px; }
+.cv-ar-sec .cv-ar-l { margin: 0; }
+.cv-ar-edit { margin-inline-start: auto; font-size: .78rem; padding: 0 6px; min-height: 0; height: 22px; color: #ffb98c; }
+.cv-arow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 6px 8px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .04); color: #fff; font: inherit; font-size: .88rem; text-align: start; cursor: pointer; }
+.cv-arow:hover { background: rgba(255, 106, 31, .14); }
+.cv-arow > svg { flex: none; color: var(--cv-mute); }
+.cv-arow.empty { color: #ffb98c; background: none; border: 1px dashed rgba(255, 106, 31, .4); }
+.cv-clamp1 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.cv-ar-n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--cv-accent); color: #fff; font-size: .74rem; }
+.cv-ar-c { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--cv-accent); color: #fff; font-size: .72rem; font-weight: 800; }
+.cv-mini-phone { flex: none; width: 22px; height: 38px; border-radius: 6px; padding: 2px; background: #0b0b0e; border: 1px solid rgba(255, 255, 255, .2); display: block; }
+.cv-mini-phone i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(170deg, #3a3330, #16120f 60%, #7a3610); position: relative; }
+.cv-mini-phone i::after { content: ''; position: absolute; top: 25%; left: 3px; right: 3px; height: 5px; border-radius: 2px; background: #fff; }
+.cv-mini-post { display: grid; gap: 4px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: #fff; color: var(--cv-ink); font: inherit; font-size: .86rem; line-height: 1.5; text-align: start; cursor: pointer; }
+.cv-mini-post .cv-post-h { margin: 0; } .cv-mini-post .cv-post-h img { width: 24px; height: 24px; }
+.cv-mini-post .empty { color: var(--cv-ink-3); }
+.cv-modal.cv-fm { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; text-align: start; display: grid; gap: 14px; }
+.cv-fm h2 { margin: 0; }
+.cv-fm .cv-phone { max-width: 210px; }
+.cv-poster.cv-poster-big { aspect-ratio: 4 / 5; max-width: 300px; width: 100%; margin: 0 auto; padding: 40px 18px 18px; }
+.cv-poster-big span { font-size: 1.15rem; }
+.cv-fm-see p { margin: 6px 0 0; color: rgba(255, 255, 255, .82); line-height: 1.6; white-space: pre-line; }
+.cv-fm .cv-ar-l { margin-bottom: 0; }
+.cv-fm .cv-ar-l::before { display: none; }
+.cv-fm .cv-ar-btn { justify-self: start; }
+.cv-fm-talk { display: grid; gap: 8px; border-top: 1px solid var(--cv-line); padding-top: 12px; }
+.cv-fm-talk .cv-field-thread { margin-top: 0; }
+/* the window lives inside the compact card - its own sizes win */
+.cv-fm h2 { padding-inline-start: 48px; }
+.cv-fm .cv-poster.cv-poster-big { max-width: 250px; padding: 40px 16px 16px; min-height: 0; aspect-ratio: 4 / 5; }
+.cv-fm .cv-poster.cv-poster-big span { font-size: 1.15rem; line-height: 1.4; }
+.cv-fm .cv-poster.cv-poster-big b { width: 26px; height: 26px; top: 10px; inset-inline-start: 10px; font-size: .8rem; }
+.cv-fm .cv-phone { max-width: 210px; padding: 6px; border-radius: 28px; }
+.cv-fm .cv-phone-in { border-radius: 22px; padding: 26% 10px 0; }
+.cv-fm .cv-pov-t { font-size: .95rem; }
+.cv-fm .cv-post-t { font-size: .95rem; }

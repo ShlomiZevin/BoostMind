@@ -499,83 +499,81 @@ function AboutBox({ where }: { where: 'd' | 'm' }) {
   );
 }
 
-// what goes around the video (the video's "metadata" - desktop: in the side panel under the about box, so it's never missed;
-// phone: under the script) - fields of their own, never directions in the script (his ask 2026-12-06), each drawn as what it
-// is: the text on the video over a phone frame, the end captions as numbered poster cards, the social caption as a post.
-// His page: each edited where it stands (ChatGPT fills them too - save_script pov / caption / end).
+// what goes around the video (his asks 2026-12-06): one short card - a row per field (the text on the video, each end caption,
+// the social caption), cut to a line or two; a tap opens the whole thing in a window with its comments (and his editing).
+// Desktop: the right column; narrower: the left panel; phone: under the script.
 function AroundBox({ where }: { where: 'd' | 'm' }) {
-  const { data, owner, preview, updateMeta } = useCtx();
+  const { data, owner, preview } = useCtx();
   const own = owner && !preview;
+  const [open, setOpen] = useState<string | null>(null);   // 'pov' | 'end-<n>' | 'caption'
   const [ends, setEnds] = useState(false);
   const pov = String(data.pov || '').trim(), caption = String(data.caption || '').trim(), end = endsOf(data.end);
   if (!own && !pov && !caption && !end.length) return null;
   return (
-    <section className={`cv-around cv-around-${where}`} aria-label="מסביב לסרטון">
-      <h2 className="cv-around-h">מסביב לסרטון</h2>
-      <div className="cv-around-grid">
-        {(own || pov) && (
-          <div className="cv-ar cv-ar-pov">
-            <span className="cv-ar-l">הטקסט על הסרטון</span>
-            <div className="cv-phone" aria-hidden={!own}>
-              <div className="cv-phone-in">
-                {own ? <EditText className="cv-pov-t" value={data.pov || ''} label="הטקסט על הסרטון" placeholder="הטקסט שמופיע על הסרטון" max={400} onSave={(v) => updateMeta({ pov: v })} />
-                  : <p className="cv-pov-t">{pov}</p>}
-              </div>
-            </div>
-            {pov && <FieldTalk id="pov" what="הטקסט על הסרטון" />}
-          </div>
-        )}
-        {(own || end.length > 0) && (
-          <div className="cv-ar cv-ar-end">
-            <span className="cv-ar-l">כיתובי סיום</span>
-            {end.length > 0 && <ol className="cv-posters">{end.map((t, i) => <li key={i} className="cv-poster"><b>{i + 1}</b>{t.text && <span>{t.text}</span>}{t.see && <small className="cv-see"><Icon n="film" size={12} />{t.see}</small>}<FieldTalk id={`end-${i + 1}`} what={`כיתוב סיום ${i + 1}`} chip /></li>)}</ol>}
-            {end.map((_, i) => <FieldThread key={i} id={`end-${i + 1}`} />)}
-            {own && <button className="cv-ar-btn" onClick={() => setEnds(true)}><Icon n={end.length ? 'pen' : 'plus'} size={15} />{end.length ? 'עריכת כיתובי הסיום' : 'הוספת כיתובי סיום'}</button>}
-            {ends && <EndModal onClose={() => setEnds(false)} />}
-          </div>
-        )}
-        {(own || caption) && (
-          <div className="cv-ar cv-ar-post">
-            <span className="cv-ar-l">הכיתוב לרשתות</span>
-            <div className="cv-post">
-              <div className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b></div>
-              {own ? <EditText className="cv-post-t" value={data.caption || ''} label="הכיתוב לרשתות" placeholder="הטקסט של הפוסט, עם האשטגים" max={3000} onSave={(v) => updateMeta({ caption: v })} />
-                : <p className="cv-post-t">{caption.split(/(#[^\s#]+)/).map((x, i) => (x.startsWith('#') ? <em key={i}>{x}</em> : x))}</p>}
-            </div>
-          </div>
-        )}
-      </div>
+    <section className={`cv-box cv-around cv-around-${where}`} aria-label="מסביב לסרטון">
+      <h2>מסביב לסרטון</h2>
+      {(own || pov) && <div className="cv-ar-sec"><span className="cv-ar-l">הטקסט על הסרטון</span>
+        <ARow id="pov" onOpen={setOpen} lead={<span className="cv-mini-phone"><i /></span>} text={pov || 'הוספת הטקסט על הסרטון'} empty={!pov} /></div>}
+      {(own || end.length > 0) && <div className="cv-ar-sec"><span className="cv-ar-l">כיתובי סיום{own && end.length > 0 && <button className="cv-link cv-ar-edit" onClick={() => setEnds(true)}>עריכה</button>}</span>
+        {end.map((e, i) => <ARow key={i} id={`end-${i + 1}`} onOpen={setOpen} lead={<b className="cv-ar-n">{i + 1}</b>} text={e.text || e.see || ''} pic={!!e.see} />)}
+        {own && !end.length && <ARow id="" onOpen={() => setEnds(true)} lead={<b className="cv-ar-n">+</b>} text="הוספת כיתובי סיום" empty />}</div>}
+      {(own || caption) && <div className="cv-ar-sec"><span className="cv-ar-l">הכיתוב לרשתות</span>
+        <button className="cv-mini-post" onClick={() => setOpen('caption')}><span className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b></span><span className={`cv-clamp2${caption ? '' : ' empty'}`}>{caption || 'הוספת הכיתוב לרשתות'}</span></button></div>}
+      {open && <FieldModal id={open} onClose={() => setOpen(null)} onEditEnds={() => { setOpen(null); setEnds(true); }} />}
+      {ends && <EndModal onClose={() => setEnds(false)} />}
     </section>
   );
 }
-
-// comments on the words around the script (his ask 2026-12-06): the text on the video ('pov') and each end caption
-// ('end-<n>') take comments like a line - the same thread, the same approval round; the server knows these ids (targetsOf)
-const fieldIds = (d: { pov?: string; end?: (EndCap | string)[] }) => [...(String(d.pov || '').trim() ? ['pov'] : []), ...(d.end || []).map((_, i) => `end-${i + 1}`)];
-const FIELD_SCENE = 'around';
-function FieldTalk({ id, what, chip }: { id: string; what: string; chip?: boolean }) {
-  const { activeLineId, setActiveLineId, script } = useCtx();
-  const { unresolved } = useThread(id, FIELD_SCENE);
-  const open = activeLineId === id, n = unresolved.length;
-  const closed = !!script && script.status !== 'open';
-  if (closed && !n) return null;
-  const btn = (
-    <button className={`cv-cm cv-fcm${n ? ' on' : ''}${chip ? ' chip' : ''}`} onClick={() => setActiveLineId(open ? null : id)} aria-expanded={open}
-      aria-label={n ? `${n} הערות על ${what}` : `הערה על ${what}`} title={n ? `הערות על ${what}` : `הערה על ${what}`}>
-      <Icon n="comment" size={15} />{n > 0 ? <b>{n}</b> : <span className="cv-cm-t">הערה</span>}
+function ARow({ id, onOpen, lead, text, empty, pic }: { id: string; onOpen: (id: string) => void; lead: ReactNode; text: string; empty?: boolean; pic?: boolean }) {
+  const { unresolved } = useThread(id || '-', FIELD_SCENE);
+  return (
+    <button className={`cv-arow${empty ? ' empty' : ''}`} onClick={() => onOpen(id)} data-line-id={id || undefined}>
+      {lead}<span className="cv-clamp1">{text}</span>
+      {pic && <Icon n="film" size={13} />}
+      {unresolved.length > 0 && <span className="cv-ar-c"><Icon n="comment" size={12} />{unresolved.length}</span>}
+      <Icon n="chevLeft" size={15} />
     </button>
   );
-  if (chip) return btn;
-  return <div className="cv-field-talk" data-line-id={id}>{btn}<FieldThread id={id} /></div>;
 }
-function FieldThread({ id }: { id: string }) {
-  const { activeLineId, script } = useCtx();
-  const { unresolved } = useThread(id, FIELD_SCENE);
-  const open = activeLineId === id;
+// the window: the whole field, drawn as what it is, with its comments (the text on the video / end captions); his editing in it
+function FieldModal({ id, onClose, onEditEnds }: { id: string; onClose: () => void; onEditEnds: () => void }) {
+  const { data, owner, preview, updateMeta, script } = useCtx();
+  const own = owner && !preview;
   const closed = !!script && script.status !== 'open';
-  if (!unresolved.length && !open) return null;
-  return <div className="cv-field-thread" data-line-id={id}><CvThread line={{ id } as Line} sceneId={FIELD_SCENE} open={open} closed={closed} /></div>;
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  const n = id.startsWith('end-') ? Number(id.slice(4)) : 0, e = n ? endsOf(data.end)[n - 1] : null;
+  const title = id === 'pov' ? 'הטקסט על הסרטון' : id === 'caption' ? 'הכיתוב לרשתות' : `כיתוב סיום ${n}`;
+  return (
+    <>
+      <div className="cv-back" onClick={onClose} />
+      <div className="cv-modal cv-fm" role="dialog" aria-modal="true" aria-label={title}>
+        <button className="cv-x" onClick={onClose} aria-label="סגירה"><Icon n="x" size={20} /></button>
+        <h2>{title}</h2>
+        {id === 'pov' && <div className="cv-phone"><div className="cv-phone-in">
+          {own ? <EditText className="cv-pov-t" value={data.pov || ''} label="הטקסט על הסרטון" placeholder="הטקסט שמופיע על הסרטון" max={400} onSave={(v) => updateMeta({ pov: v })} />
+            : <p className="cv-pov-t">{data.pov}</p>}</div></div>}
+        {e && <>
+          <div className="cv-poster cv-poster-big"><b>{n}</b>{e.text && <span>{e.text}</span>}</div>
+          {e.see && <div className="cv-fm-see"><span className="cv-ar-l"><Icon n="film" size={13} />מה רואים שם</span><p>{e.see}</p></div>}
+          {own && <button className="cv-ar-btn" onClick={onEditEnds}><Icon n="pen" size={15} />עריכת כיתובי הסיום</button>}
+        </>}
+        {id === 'caption' && <div className="cv-post"><div className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b></div>
+          {own ? <EditText className="cv-post-t" value={data.caption || ''} label="הכיתוב לרשתות" placeholder="הטקסט של הפוסט, עם האשטגים" max={3000} onSave={(v) => updateMeta({ caption: v })} />
+            : <p className="cv-post-t">{String(data.caption || '').split(/(#[^\s#]+)/).map((x, i) => (x.startsWith('#') ? <em key={i}>{x}</em> : x))}</p>}</div>}
+        {id !== 'caption' && <div className="cv-fm-talk"><span className="cv-ar-l"><Icon n="comment" size={13} />הערות</span>
+          <div className="cv-field-thread"><CvThread line={{ id } as Line} sceneId={FIELD_SCENE} open={!closed || own} closed={closed} /></div></div>}
+      </div>
+    </>
+  );
 }
+// comments on the words around the script: the text on the video ('pov') and each end caption ('end-<n>') take comments like a
+// line - the same thread, the same approval round; the server knows these ids (targetsOf)
+const fieldIds = (d: { pov?: string; end?: (EndCap | string)[] }) => [...(String(d.pov || '').trim() ? ['pov'] : []), ...(d.end || []).map((_, i) => `end-${i + 1}`)];
+const FIELD_SCENE = 'around';
 
 // end captions: {text, see}; an old one is a plain string (its text)
 const endsOf = (a?: (EndCap | string)[]): EndCap[] => (a || []).map((x) => (typeof x === 'string' ? { text: x, see: '' } : { text: x.text || '', see: x.see || '' })).filter((x) => x.text.trim() || (x.see || '').trim());
