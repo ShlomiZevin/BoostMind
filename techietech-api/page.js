@@ -263,6 +263,23 @@ exports.versePage = onRequest({ region: 'europe-west1', timeoutSeconds: 300, con
       return;
     } catch (e) { console.error('versePage greeting', req.path, e.message); if (!res.headersSent) res.status(500).send(''); return; }
   }
+  if (kind === 'talk') {   // a conversation he shared from Backstage (chatshare.js)
+    try {
+      const where = guard.ip(req);
+      if (greetBlocked(where)) return res.status(429).send('');
+      const t = file ? null : await require('./chatshare').get(id);
+      let html = await cached('k', `${SITE}/talk/page.html`, 60e3, 'text');
+      if (t) {
+        const first = (t.msgs[0] || {}).q || '';
+        html = inject(html, { title: `שיחה עם ${t.name} · ${NAME}`, desc: first ? `״${one(first, 120)}״` : `שיחה עם ${t.name} בשלומיוורס`, img: t.img }, `${SITE}/talk/${id}`);
+        const json = JSON.stringify(t).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+        html = html.replace('<script id="t-data" type="application/json">null</script>', () => `<script id="t-data" type="application/json">${json}</script>`);
+      } else if (await guard.limit(`greet:miss:${where}`, 30, guard.HOUR)) greetShut.set(where, Date.now() + guard.HOUR);
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=30');   // "stop sharing" takes the page down within half a minute
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      return res.status(t ? 200 : 404).send(html);
+    } catch (e) { console.error('versePage talk', req.path, e.message); if (!res.headersSent) res.status(500).send(''); return; }
+  }
   let html;
   try { html = await cached('t', TEMPLATE, 60e3, 'text'); } catch (e) { res.redirect(302, `/wiki/#${req.path}`); return; }
   try {

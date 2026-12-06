@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שיחה · שלומיוורס</title>
+<meta name="description" content="שיחה עם תושב בשלומיוורס">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="שיחה · שלומיוורס">
+<meta property="og:description" content="שיחה עם תושב בשלומיוורס">
+<meta property="og:url" content="https://shlomiverse.com/">
+<meta property="og:image" content="https://shlomiverse.com/verse/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/verse/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<!-- A conversation shared outside (his ask, 2026-12-06): /talk/<token>, open to whoever has the link. techietech-api/page.js
+     (versePage) serves this file with the conversation's copy in #t-data (techietech-api/chatshare.js - made from Backstage →
+     שיחות → the share button). The visitor is never named: only their words. The chat app's look (chat-story): the visitor's
+     bubbles orange beside the visitor from our world, the resident's dark glass beside their face in an orange ring. -->
+<style>
+  :root { --bg: #0b0b0e; --card: #15151a; --glass: #1f1f24; --line: rgba(255,255,255,.12); --dim: rgba(255,255,255,.62); --acc: #ff6a1f; --acc2: #ff8a3d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; }
+  body { background: radial-gradient(900px 520px at 50% -8%, rgba(255,106,31,.20), transparent 70%), var(--bg); color: #fff; font-family: Heebo, Arial, sans-serif; line-height: 1.55; min-height: 100svh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom)); }
+  .top { display: flex; align-items: center; gap: 10px; height: 52px; }
+  .top a { display: block; flex: none; } .top img { height: 40px; display: block; }
+  .top .ht { min-width: 0; }
+  h1 { font: 900 1.12rem/1.15 Heebo; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .from { color: var(--dim); font-weight: 600; font-size: .84rem; margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 12px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: #fff; text-decoration: none; }
+  .who img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2.5px solid var(--acc); flex: none; }
+  .who span { flex: 1; min-width: 0; } .who b { display: block; font-size: 1.05rem; }
+  .who small { display: block; color: var(--dim); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .day { text-align: center; color: var(--dim); font-size: .8rem; font-weight: 700; margin: 16px 0 6px; }
+  .msg { display: flex; align-items: flex-end; gap: 8px; margin: 10px 0; }
+  .msg.v { flex-direction: row-reverse; }
+  .msg > img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; flex: none; }
+  .msg.r > img { border: 2px solid var(--acc); }
+  .bub { max-width: calc(100% - 48px); padding: 9px 13px 10px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .98rem; }
+  .msg.v .bub { background: var(--acc); color: #fff; border-end-end-radius: 6px; }
+  .msg.r .bub { background: var(--glass); border: 1px solid var(--line); border-end-start-radius: 6px; }
+  .cards { display: grid; gap: 8px; margin: 8px 0 0; white-space: normal; }
+  .cards a { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: #fff; text-decoration: none; }
+  .cards img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: #000; }
+  .cards span { min-width: 0; } .cards b { display: block; font-size: .9rem; line-height: 1.3; }
+  .cards small { display: block; color: var(--dim); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: end; }
+  .cta { display: flex; align-items: center; justify-content: center; height: 52px; margin: 26px 0 0; border-radius: 999px; background: var(--acc); color: #fff; text-decoration: none; font-weight: 800; font-size: 1.02rem; }
+  .home { display: block; text-align: center; margin: 14px 0 0; color: var(--dim); font-weight: 600; text-decoration: none; direction: ltr; }
+  .gone { text-align: center; padding: 60px 10px 20px; }
+  .gone p { font-weight: 800; font-size: 1.1rem; margin: 0 0 6px; } .gone small { color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script id="t-data" type="application/json">null</script>
+<script>
+(function () {
+  var T = null;
+  try { T = JSON.parse(document.getElementById('t-data').textContent); } catch (e) {}
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var top = function (title, sub) { return '<div class="top"><a href="/"><img src="/verse/logo-512.png" alt="שלומיוורס"></a><div class="ht"><h1>' + title + '</h1>' + (sub ? '<p class="from">' + sub + '</p>' : '') + '</div></div>'; };
+  var app = document.getElementById('app');
+  if (!T || !T.msgs) {
+    app.innerHTML = top('שלומיוורס', '') + '<div class="gone"><p>השיחה הזאת כבר לא משותפת</p><small>אבל התושבים כאן, ואפשר לדבר איתם בעצמכם.</small></div><a class="cta" href="/">לשלומיוורס</a>';
+    return;
+  }
+  var first = String(T.name || '').split(' ')[0];
+  var page = '/c/' + encodeURIComponent(T.mode);
+  var dayOf = function (t) { try { return new Date(t).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+  var h = top('שיחה עם ' + esc(T.name), 'בשלומיוורס');
+  h += '<a class="who" href="' + page + '">' + (T.img ? '<img src="' + esc(T.img) + '" alt="">' : '') + '<span><b>' + esc(T.name) + '</b><small>' + esc(T.tagline || '') + '</small></span></a>';
+  var last = '';
+  T.msgs.forEach(function (m) {
+    var d = m.t ? dayOf(m.t) : '';
+    if (d && d !== last) { h += '<div class="day">' + esc(d) + '</div>'; last = d; }
+    if (m.q) h += '<div class="msg v"><img src="/talk/visitor.jpg" alt=""><div class="bub" dir="auto">' + esc(m.q) + '</div></div>';
+    var cards = (m.cards || []).map(function (c) {
+      return '<a href="' + esc(c.url) + '">' + (c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy">' : '') + '<span><b>' + esc(c.title) + '</b>' + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '') + '</span></a>';
+    }).join('');
+    if (m.text || cards) h += '<div class="msg r">' + (T.img ? '<img src="' + esc(T.img) + '" alt="">' : '') + '<div class="bub" dir="auto">' + esc(m.text) + (cards ? '<div class="cards">' + cards + '</div>' : '') + '</div></div>';
+  });
+  h += '<a class="cta" href="' + page + '">דברו עם ' + esc(first) + ' בשלומיוורס</a><a class="home" href="/">shlomiverse.com</a>';
+  app.innerHTML = h;
+})();
+</script>
+</body>
+</html>

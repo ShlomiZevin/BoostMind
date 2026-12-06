@@ -1189,7 +1189,7 @@ let followCache = null;   // how many follow each character (the 'list' op)
 // Backstage's pulse (2026-11-20). The ops that only read; any other op that answers OK is a write, stamped in owner/pulse by
 // its area (the page's areas: list / plans / chars / chatnotes / events / tz / mail / catalog / stars / seen / wishes)
 const OWNER_READS = new Set(['pulse', 'list', 'stats', 'chats', 'meetings', 'stars', 'storyPicks', 'seenMap', 'people', 'hours', 'visits', 'ask', 'costs', 'citizenStats',
-  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'events', 'chatNotes', 'chatThread', 'tzList', 'tzReports',
+  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
   'tzCast', 'mailState', 'mailLog', 'mailSamples', 'mailBounces', 'mailView', ...require('./customers').READS]);
 function pulseArea(op) {
   op = String(op || '');
@@ -1539,6 +1539,7 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
     if (String(op).startsWith('event')) { const r = await require('./siteevents').owner(op, b); if (r) return res.status(r.error ? (r.error === 'event' ? 404 : 400) : 200).json(r); }
     // שיחות: his comments on conversations (chatnotes.js)
     if (/^(chatNote|chatThread|chatMark)/.test(String(op))) { const r = await require('./chatnotes').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
+    if (/^(chatShare|chatUnshare)/.test(String(op))) { const r = await require('./chatshare').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }   // a conversation shared outside: shlomiverse.com/talk/<token> (chatshare.js)
     // only the marks of what he already saw (owner/seen) - the tabs that need nothing else from 'list' (דמויות, תוכניות)
     if (op === 'seenMap') { const [d, i] = await Promise.all([db.collection('owner').doc('seen').get(), db.collection('owner').doc('seenItems').get()]); return res.json({ seen: d.exists ? d.data() : {}, seenItems: i.exists ? i.data() : null }); }
     // each request / comment he really had on his screen, on any device (his ask 2026-11-30) - owner/seenItems: base = everything up

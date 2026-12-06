@@ -188,6 +188,13 @@
         }
       },
       {
+        "source": "/talk/**",
+        "function": {
+          "functionId": "versePage",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/s/**",
         "function": {
           "functionId": "versePage",
