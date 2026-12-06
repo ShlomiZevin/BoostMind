@@ -71,6 +71,12 @@
     .pp-row:hover .pp-del { border-color: rgba(255,255,255,0.12); }
     .pp-del:hover { color: #ff8a7a; border-color: #ff8a7a !important; }
     .pp-empty { padding: 14px 10px; color: #78736d; font-size: 13px; }
+    .pp-tabs { display: flex; gap: 4px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .pp-tab { flex: 1; background: transparent; border: 0; border-bottom: 2px solid transparent; color: #aaa59f; font: 600 12.5px Inter, Assistant, "Segoe UI", sans-serif;
+      padding: 7px 6px 8px; cursor: pointer; }
+    .pp-tab:hover { color: #f2f0ed; }
+    .pp-tab.on { color: #f2f0ed; border-bottom-color: #ff6b57; }
+    .pp-tab span { color: #78736d; font-weight: 500; margin-left: 4px; }
     @media (max-width: 700px) { .studio-top { height: auto !important; flex-wrap: wrap !important; padding: 8px 12px !important; } }`;
   document.head.appendChild(css);
 
@@ -125,11 +131,17 @@
     btn.classList.add('open');
     pop = document.createElement('div');
     pop.className = 'pp-pop';
-    pop.innerHTML = `<input class="pp-search" placeholder="Search" /><div class="pp-list"></div>`;
-    const list = pop.querySelector('.pp-list'), search = pop.querySelector('input');
+    // options with data-tab split the menu into tabs (the Reader: Projects / Scripts); without it - one list, as always
+    const tabOf = (o) => o.dataset.tab || '';
+    const tabs = [...new Set([...sel.options].filter((o) => o.value).map(tabOf))];
+    const cur = sel.options[sel.selectedIndex];
+    let tab = cur && cur.value ? tabOf(cur) : tabs[0];
+    pop.innerHTML = `${tabs.length > 1 ? '<div class="pp-tabs"></div>' : ''}<input class="pp-search" placeholder="Search" /><div class="pp-list"></div>`;
+    const list = pop.querySelector('.pp-list'), search = pop.querySelector('input'), tabBar = pop.querySelector('.pp-tabs');
     const draw = () => {
       const q = search.value.trim().toLowerCase();
-      const opts = [...sel.options].filter((o) => o.value && (!q || `${o.textContent} ${o.dataset.sub || ''}`.toLowerCase().includes(q)));
+      if (tabBar) tabBar.innerHTML = tabs.map((t) => `<button type="button" class="pp-tab ${t === tab ? 'on' : ''}" data-tab="${esc(t)}">${esc(t)}<span>${[...sel.options].filter((o) => o.value && tabOf(o) === t).length}</span></button>`).join('');
+      const opts = [...sel.options].filter((o) => o.value && (!tabBar || tabOf(o) === tab) && (!q || `${o.textContent} ${o.dataset.sub || ''}`.toLowerCase().includes(q)));
       const groups = [];
       const group = (o) => o.dataset.group || (o.dataset.done === '1' ? 'Done' : 'In progress');
       for (const o of opts) { const g = group(o); let G = groups.find((x) => x.name === g); if (!G) groups.push((G = { name: g, items: [] })); G.items.push(o); }
@@ -146,6 +158,7 @@
     };
     draw();
     search.oninput = draw;
+    if (tabBar) tabBar.onclick = (e) => { const b = e.target.closest('.pp-tab'); if (!b) return; tab = b.dataset.tab; draw(); search.focus(); };
     list.onclick = (e) => {
       const row = e.target.closest('.pp-row'); if (!row) return;
       const v = row.dataset.v, o = [...sel.options].find((x) => x.value === v);

@@ -1308,10 +1308,11 @@ async function fillPicker() {  // episodes (their script.txt) and saved scripts 
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const day = (ms) => (ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
   $('ep').innerHTML = '<option value="">—</option>' +   // the same projects as the video editor (studio/bar.js): one project, every tool
-    eps.filter((e) => !e.id.endsWith('-test')).map((e) => `<option value="${esc(e.id)}" data-sub="${esc(e.title)}" data-done="${e.done ? 1 : 0}" data-meta="${esc(e.template || '')} · ${day(e.created)}">${esc(e.id)}</option>`).join('') +
-    // the scripts that aren't a project's: a customer's (the same script as its page on shlomiverse.com/script/) and saved ones
-    (custs.length ? `<optgroup label="Customer scripts">${custs.filter((x) => x.id).map((x) => `<option value="customer:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : '') +
-    (scripts.length ? `<optgroup label="Saved scripts">${scripts.map((x) => `<option value="script:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : '');
+    eps.filter((e) => !e.id.endsWith('-test')).map((e) => `<option value="${esc(e.id)}" data-tab="Projects" data-sub="${esc(e.title)}" data-done="${e.done ? 1 : 0}" data-meta="${esc(e.template || '')} · ${day(e.created)}">${esc(e.id)}</option>`).join('') +
+    // the scripts that aren't a project's: a customer's (the same script as its page on shlomiverse.com/script/) and saved ones -
+    // a tab of their own in the menu (his rule 2026-12-06: never mixed into his projects)
+    (custs.length ? `<optgroup label="Customer scripts">${custs.filter((x) => x.id).map((x) => `<option value="customer:${esc(x.id)}" data-tab="Scripts" data-group="Customer scripts">${esc(x.name)}</option>`).join('')}</optgroup>` : '') +
+    (scripts.length ? `<optgroup label="Saved scripts">${scripts.map((x) => `<option value="script:${esc(x.id)}" data-tab="Scripts" data-group="Saved scripts">${esc(x.name)}</option>`).join('')}</optgroup>` : '');
 }
 (async () => {
   await fillPicker();
