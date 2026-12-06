@@ -57,6 +57,7 @@ async function call(b) {
     if (code === 'changed') throw err('The script changed since you read it (Shlomi or the Studio edited it). Read it again with get_script, put your change on top of THAT text, and save with its rev as base_rev.');
     if (code === 'missing') throw err(`No script "${b.id}" - see list_scripts.`);
     if (code === 'empty') throw err('The script has no lines. Write it as "שם הדמות: הטקסט", a line each (see get_writing_guide).');
+    if (code === 'bad') throw err('The comment could not be saved - read the script again (get_script) and use an element / comment id from it.');
     if (code === 'id') throw err('Bad script id - use the id list_scripts or save_script gave.');
     throw e;
   }
@@ -120,14 +121,71 @@ ${brand ? 'The brand sees nothing until Shlomi sends them the link himself.\n' :
 const when = (t) => (t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Jerusalem', dateStyle: 'medium', timeStyle: 'short' }) : '');
 async function read(a) {
   const r = await call({ op: 'get', id: String(a.script_id || '') });
-  const open = (r.comments || []).filter((c) => !c.resolved);
   const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
     `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, `POV (the text on the video): ${r.pov || '-'}`, `Caption (the social post text): ${r.caption || '-'}`, `Approvers (who approves it on the customer page): ${(r.approvers || []).join(', ') || '-'}`, `End captions (after the video, one each): ${(r.end || []).length ? r.end.map((x, i) => `${i + 1}. ${x.text || ''}${x.see ? ` [seen: ${x.see}]` : ''}`).join(' | ') : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
-  if (open.length) {
-    out.push(`## Open comments (${open.length})`);
-    for (const c of open) out.push(`- ${c.owner ? 'Shlomi' : c.author || 'the customer'}${c.round !== r.round ? ` (round ${c.round})` : ''}, ${when(c.createdAt)}: ${c.text}${c.quote ? `\n  on the line: "${c.quote}"` : ''}`);
-  } else out.push('No open comments.');
+  out.push(commentsText(r));
   return out.join('\n');
+}
+
+// every element of the script a comment can be on, in the page's order (his ask 2026-12-06: ChatGPT reads the comments on each
+// element and phrases his answers): each scene, each line, the text on the video ('pov'), each end caption ('end-<n>')
+function elements(r) {
+  const one = (t) => String(t || '').trim().replace(/\s*\n\s*/g, ' / ').slice(0, 160);
+  const who = new Map(((r.board && r.board.speakers) || []).map((p) => [p.id, p.name]));
+  const els = [];
+  for (const s of (r.board && r.board.scenes) || []) {
+    els.push({ id: s.id, scene: s.id, label: `Scene "${s.title || ''}"` });
+    for (const l of s.lines || []) els.push({ id: l.id, scene: s.id, label: `${l.type === 'direction' ? 'Direction' : who.get(l.speaker) || 'Line'}: "${one(l.text)}"` });
+  }
+  if (String(r.pov || '').trim()) els.push({ id: 'pov', scene: 'around', label: `The text on the video: "${one(r.pov)}"` });
+  (r.end || []).forEach((x, i) => els.push({ id: `end-${i + 1}`, scene: 'around', label: `End caption ${i + 1}: "${one(x.text || x.see)}"` }));
+  return els;
+}
+const whoOf = (c) => (c.owner ? 'Shlomi' : c.author || 'the customer');
+const oneComment = (c, r) => `  - [${c.id}] ${whoOf(c)}, ${when(c.createdAt)}${c.round !== r.round ? ` (round ${c.round})` : ''}${c.resolved ? ' (handled)' : c.owner ? '' : ' (OPEN)'}: ${String(c.text || '').replace(/\s*\n\s*/g, ' / ')}`;
+function commentsText(r) {
+  const all = (r.comments || []).filter((c) => !c.gone).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const open = all.filter((c) => !c.resolved && !c.owner && c.round === r.round).length;
+  if (!all.length) return '## Comments\nNo comments yet. (To comment as Shlomi: comment_on_script with `on` = an element id - a line id from the board, a scene id, "pov" or "end-<n>".)';
+  const out = [`## Comments, by element (${all.length} in all, ${open} open from the customer in this round)`,
+    'Each comment: [comment id] who, when, state. Shlomi answers through comment_on_script (reply_to = the comment id).', ''];
+  const els = elements(r), seen = new Set();
+  for (const e of els) {
+    const on = all.filter((c) => c.lineId === e.id);
+    if (!on.length) continue;
+    out.push(`- On [${e.id}] ${e.label}`, ...on.map((c) => oneComment(c, r)));
+    on.forEach((c) => seen.add(c.id));
+  }
+  const lost = all.filter((c) => !seen.has(c.id));
+  if (lost.length) {
+    out.push('', '- On lines no longer in the script (changed or removed since):');
+    for (const c of lost) out.push(`${oneComment(c, r)}${c.quote ? `\n    was on: "${String(c.quote).slice(0, 200)}"` : ''}`);
+  }
+  return out.join('\n');
+}
+
+// Shlomi's comment, written from his ChatGPT (his ask 2026-12-06: "comment from there on behalf of Shlomi - I read them and
+// phrase them with ChatGPT"): the same comment his web page writes (owner op note/add) - on an element, or under a comment
+// (the same element: a thread is the comments on one element). The customer sees it on their page at once; nothing is sent.
+async function comment(a) {
+  const id = String(a.script_id || '');
+  const text = String(a.text || '').trim();
+  if (!text) throw err('text is empty - the comment Shlomi approved, in Hebrew.');
+  if (text.length > 2000) throw err('The comment is too long (2000 characters at most).');
+  const r = await call({ op: 'get', id });
+  let on = String(a.on || '').trim(), to = null;
+  if (a.reply_to) {
+    to = (r.comments || []).find((c) => c.id === String(a.reply_to).trim());
+    if (!to) throw err(`No comment "${a.reply_to}" on this script - get_script lists them as [comment id].`);
+    on = to.lineId;
+  }
+  if (!on) throw err('Say where: reply_to = a comment id, or on = an element id (both from get_script).');
+  const el = elements(r).find((e) => e.id === on);
+  if (!el) throw err(to ? 'That comment is on a line that is no longer in the script - comment on the line that replaced it (on = its id from get_script).' : `No element "${on}" in this script now - get_script lists them ([id] before each).`);
+  const cid = `c_${Math.random().toString(36).slice(2, 12)}`;
+  await call({ op: 'note', id, act: 'add', comment: cid, lineId: on, sceneId: el.scene, text, author: 'שלומי' });
+  if (to && a.mark_handled && !to.resolved) await call({ op: 'note', id, act: 'resolve', comment: to.id });
+  return `Posted as Shlomi on ${el.label}${to ? `, under ${whoOf(to)}'s comment` : ''} (comment ${cid})${to && a.mark_handled ? ' - and that comment is marked handled' : ''}. ${r.brand ? 'The customer sees it on their page now' : 'It shows on the script page now'}: ${r.link}`;
 }
 
 async function list(a) {
@@ -143,4 +201,4 @@ async function list(a) {
   return `${rows.map((r) => `- ${r.id} | ${r.title} | ${r.brand || 'Shlomiverse sketch'} | ${r.status} | rev ${r.rev} | ${when(r.updatedAt)}${r.comments ? ` | ${r.comments} open comments` : ''}`).join('\n')}\n\nget_script <id> = the text and the comments.`;
 }
 
-module.exports = { save, read, list, paceOf, paceLine };
+module.exports = { save, read, list, comment, paceOf, paceLine };

@@ -173,7 +173,7 @@ learned in earlier sessions). get_character gives a character's sheet - who they
 them, the parody, the dissonance, nuances, catchphrases, and their life (one event per video) - plus family and relations; get_video gives a video's full transcript; list_series /
 list_characters / list_videos give the map; search finds anything by words (Hebrew or English).
 A sponsored video for a brand: get_writing_guide with kind "ad", then get_customer. A script Shlomi wants kept: save_script (it
-shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and their comments.
+shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and every comment on each element; comment_on_script answers as Shlomi (his approved words only).
 
 ## Series
 ${b.worlds.map((w) => `- ${w.id} | ${w.title} | ${w.blurb || ''} | ${castOf(b, w).length} characters`).join('\n')}`;
@@ -208,7 +208,7 @@ const TOOLS = [
     inputSchema: S({ customer: str('Customer id or name, as list_customers shows it') }, ['customer']) },
   { name: 'list_scripts', title: 'Scripts in the verse', description: 'The scripts saved in the verse (written here, in the Studio or on the web), newest first: id, title, customer (or a Shlomiverse sketch), approved or open, rev, open comments. Optionally only one customer\'s.',
     inputSchema: S({ customer: str('Optional: a customer id or name - only their scripts') }) },
-  { name: 'get_script', title: 'Read a script', description: 'A script saved in the verse: its text exactly as the Studio has it, its rev (base_rev for the next save_script), status, and the open comments (the customer\'s and Shlomi\'s, each with the line it is on). Read it before writing a new version.',
+  { name: 'get_script', title: 'Read a script', description: 'A script saved in the verse: its text exactly as the Studio has it, its rev (base_rev for the next save_script), status, the words around it (subtitle, description, the text on the video, the post text, end captions), and every comment by element - each scene, line, the text on the video and each end caption, with its id, and under it each comment (the customer\'s and Shlomi\'s, with its comment id, who, when, open / handled). Read it before writing a new version or answering a comment.',
     inputSchema: S({ script_id: str('The script id (from list_scripts, save_script or get_customer)') }, ['script_id']) },
 ].map((t) => ({ ...t, annotations: RO }));
 // the writes (his ask, 2026-11-17) - only when Shlomi asks for them; show him exactly what will change first
@@ -247,6 +247,12 @@ TOOLS.push(
       approvers: { type: 'array', items: { type: 'string' }, description: 'Optional: who approves it on the customer page (names). Left out = the final-say people of the customer agreement, set by themselves' },
       end: { type: 'array', items: { type: 'object', properties: { text: str('The words on it - as many lines as needed (Hebrew)'), see: str('What is seen there - the picture / visual (Hebrew)') } }, description: 'The end captions / posters after the video, in order (e.g. a call to action, the brand line), each {text, see}. Empty array clears them' },
       slug: str('Optional: a short English word for the id, e.g. "plumber-ad"') }, []) },
+  { name: 'comment_on_script', title: 'Comment on a script as Shlomi', annotations: W,
+    description: 'Post a comment on a script in the verse in Shlomi\'s name - an answer under the customer\'s comment (reply_to = its comment id) or a new comment on one element (on = a line id, a scene id, "pov" = the text on the video, or "end-<n>" = end caption n; all ids from get_script). It shows on the customer\'s script page at once, as Shlomi (nothing is sent to them - they see it when they open the page). ONLY text Shlomi wrote or approved word for word in this conversation: show him the exact Hebrew first. mark_handled also marks the comment you answer as handled.',
+    inputSchema: S({ script_id: str('The script id'), text: str('The comment, exactly as Shlomi approved it (Hebrew)'),
+      reply_to: str('The comment id to answer (from get_script) - the answer goes under it, on the same element'),
+      on: str('Or a new comment on an element: its id from get_script (a line id, a scene id, "pov", "end-1"...)'),
+      mark_handled: { type: 'boolean', description: 'With reply_to: also mark that comment handled' } }, ['script_id', 'text']) },
 );
 
 // ---- new residents and their pictures (his ask, 2026-11-17: "I'm going to add characters to the verse from my GPT session - it
@@ -641,6 +647,7 @@ async function run(b, name, a = {}, key = '') {
     case 'list_scripts': return scripts.list(a);
     case 'get_script': return scripts.read(a);
     case 'save_script': return scripts.save(a);
+    case 'comment_on_script': return scripts.comment(a);
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
     case 'update_caption_style': return captionPut(b, a);
