@@ -546,3 +546,35 @@ p.cv-pov-t { display: inline; background: #fff; padding: 4px 8px; border-radius:
   .cv-phone { max-width: 170px; }
 }
 @media print { .cv-around { break-inside: avoid; } .cv-ar { border-color: #ddd; background: none; } .cv-around-h, .cv-ar-l { color: #333; } }
+/* desktop: the around-the-video fields live in the side panel (his ask 2026-12-06 - "metadata, mustn't be missed"), compact;
+   the panel scrolls by itself so the sticky column never hides its bottom */
+.cv-around-m { display: none; }
+.cv-side { max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; padding-bottom: 4px; }
+.cv-around-d { margin: 0; display: grid; gap: 14px; }
+.cv-around-d .cv-around-h { display: none; }
+.cv-around-d .cv-around-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: 14px; }
+.cv-around-d .cv-ar { grid-area: auto; }
+.cv-around-d .cv-ar { padding: 14px; border-radius: 18px; }
+.cv-around-d .cv-ar-l { margin-bottom: 10px; }
+.cv-around-d .cv-phone { max-width: 156px; border-radius: 24px; padding: 5px; }
+.cv-around-d .cv-phone-in { border-radius: 19px; padding: 22% 6px 0; }
+.cv-around-d .cv-pov-t { font-size: .8rem; }
+.cv-around-d .cv-posters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cv-around-d .cv-poster { aspect-ratio: auto; min-height: 84px; padding: 26px 8px 10px; border-radius: 14px; }
+.cv-around-d .cv-poster span { font-size: .8rem; }
+.cv-around-d .cv-post { padding: 12px; border-radius: 14px; }
+.cv-around-d .cv-post-t { font-size: .88rem; }
+@media (max-width: 959.98px) { .cv-around-m { display: block; } .cv-side { max-height: none; overflow: visible; } }
+@media print { .cv-around-m { display: block; } }
+/* wide desktop (2026-12-06): three columns - right: about the video (the note + the text on the video, end captions, caption),
+   middle: the script, left: approval / setup. Narrower: those boxes sit at the top of the left panel instead. */
+.cv-meta { display: none; }
+@media (min-width: 1280px) {
+  .cv-body.has-meta { max-width: 1440px; grid-template-columns: 290px minmax(0, 1fr) 300px; }
+  .cv-body.has-meta .cv-meta { display: block; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+  .cv-body.has-meta .cv-side .cv-about-d, .cv-body.has-meta .cv-side .cv-around-d { display: none; }
+}
+/* "איך זה עובד" - the ? in the top bar opens it; first visit only by itself (2026-12-06) */
+ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: cvs; text-align: start; }
+.cv-help h2 { margin-top: 2px; }
+.cv-chip.cv-q { min-width: 36px; justify-content: center; font-weight: 900; font-size: 1rem; padding-inline: 0; }

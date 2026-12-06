@@ -47,6 +47,12 @@ export function CustomerPage() {
   const ap = useApproval();
   const [sheet, setSheet] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
+  const [help, setHelp] = useState(false);
+  const closeHelp = () => { setHelp(false); try { localStorage.setItem(HELP_SEEN, '1'); } catch { /* */ } };
+  useEffect(() => {   // the first visit of a customer (not his page, not a closed script): the window opens by itself
+    if (!script || owner || preview || script.status !== 'open') return;
+    try { if (localStorage.getItem(HELP_SEEN) !== '1') setHelp(true); } catch { /* */ }
+  }, [!!script, owner, preview]);  // eslint-disable-line react-hooks/exhaustive-deps
   // the script alone, the comments folded (his ask 2026-12-04) - remembered on this browser; a line's count still opens its thread
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('cv-quiet') === '1'; } catch { return false; } });
   const fold = () => setQuiet((q) => { try { localStorage.setItem('cv-quiet', q ? '0' : '1'); } catch { /* */ } return !q; });
@@ -102,6 +108,7 @@ export function CustomerPage() {
               <Icon n="comment" size={15} /><span className="cv-wide">{quiet ? 'הצגת הערות' : 'הסתרת הערות'}</span>
             </button>
           )}
+          {!closed && <button className="cv-chip cv-q" onClick={() => setHelp(true)} title="איך זה עובד" aria-label="איך זה עובד">?</button>}
           <button className="cv-chip" onClick={print} title="הדפסה או שמירה כ־PDF"><Icon n="print" size={15} /><span className="cv-wide">הדפסה</span></button>
         </div>}
         <div className="cv-logos">
@@ -129,7 +136,11 @@ export function CustomerPage() {
         {data.description && <p className="cv-desc cv-print-only">{data.description}</p>}
       </header>
 
-      <div className="cv-body">
+      <div className={`cv-body${own || data.description || data.pov || data.caption || (data.end || []).length ? ' has-meta' : ''}`}>
+        {/* wide desktop: the video's own words on the right of the script, the approval on the left (his ask 2026-12-06) */}
+        <aside className="cv-meta" aria-label="על הסרטון">
+          <div className="cv-side-in"><AboutBox where="d" /><AroundBox where="d" /></div>
+        </aside>
         <main className="cv-main">
           <AboutBox where="m" />
           <MobileStatus />
@@ -137,14 +148,14 @@ export function CustomerPage() {
             {scenes.map((scene, i) => <CvScene key={scene.id} scene={scene} index={i} total={scenes.length} speakers={data.speakers} closed={closed} />)}
             <div className="cv-end">סוף התסריט</div>
           </article>
-          <AroundBox />
+          <AroundBox where="m" />
           <PrintStatus />
         </main>
         <aside className="cv-side" aria-label={own ? 'הגדרות התסריט' : 'אישור התסריט'}>
           <div className="cv-side-in">
             <AboutBox where="d" />
+            <AroundBox where="d" />
             <StatusBox />
-            {!ap.approved && !own && <NextBox />}
             {noted.length > 0 && (
               <section className="cv-box cv-notes">
                 <span><Icon n="comment" size={16} /><b>{open.length}</b> {open.length === 1 ? 'הערה על התסריט' : 'הערות על התסריט'}</span>
@@ -161,6 +172,7 @@ export function CustomerPage() {
         {own ? <><StatusBox /><SetupBox bare /></> : <><StatusBox bare /><ApproveAction /></>}
       </Sheet>}
       {nameOpen && <NameModal onClose={() => setNameOpen(false)} />}
+      {help && <HelpModal onClose={closeHelp} />}
     </div>
   );
 }
@@ -372,17 +384,30 @@ function StatusBox({ bare }: { bare?: boolean }) {
   );
 }
 
-function NextBox() {
+// "how this works" - a window behind the "?" in the top bar; opens by itself only the first time a customer comes in (his note
+// 2026-12-06: the box in the panel just took room)
+const HELP_SEEN = 'cv-help-seen';
+function HelpModal({ onClose }: { onClose: () => void }) {
   const { named } = useApproval();
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
   return (
-    <section className="cv-box cv-next">
-      <h2><Icon n="info" size={17} />מה עושים כאן?</h2>
-      <ol>
-        <li><span>קוראים את התסריט</span></li>
-        <li><span>לוחצים על שורה כדי להעיר עליה</span></li>
-        <li><span>{named.length > 1 ? 'כשכל המאשרים מאשרים, התסריט עובר לצילום' : 'מאשרים - והתסריט עובר לצילום'}</span></li>
-      </ol>
-    </section>
+    <>
+      <div className="cv-back" onClick={onClose} />
+      <div className="cv-modal cv-help" role="dialog" aria-modal="true" aria-label="איך זה עובד">
+        <button className="cv-x" onClick={onClose} aria-label="סגירה"><Icon n="x" size={20} /></button>
+        <h2>איך זה עובד</h2>
+        <ol className="cv-next">
+          <li><span>קוראים את התסריט</span></li>
+          <li><span>לוחצים על שורה כדי להעיר עליה</span></li>
+          <li><span>{named.length > 1 ? 'כשכל המאשרים מאשרים, התסריט עובר לצילום' : 'מאשרים - והתסריט עובר לצילום'}</span></li>
+        </ol>
+        <button className="cv-approve" onClick={onClose}>הבנתי</button>
+      </div>
+    </>
   );
 }
 
@@ -474,16 +499,17 @@ function AboutBox({ where }: { where: 'd' | 'm' }) {
   );
 }
 
-// what goes around the video - fields of their own, never directions in the script (his ask 2026-12-06), each drawn as what it
+// what goes around the video (the video's "metadata" - desktop: in the side panel under the about box, so it's never missed;
+// phone: under the script) - fields of their own, never directions in the script (his ask 2026-12-06), each drawn as what it
 // is: the text on the video over a phone frame, the end captions as numbered poster cards, the social caption as a post.
 // His page: each edited where it stands (ChatGPT fills them too - save_script pov / caption / end).
-function AroundBox() {
+function AroundBox({ where }: { where: 'd' | 'm' }) {
   const { data, owner, preview, updateMeta } = useCtx();
   const own = owner && !preview;
   const pov = String(data.pov || '').trim(), caption = String(data.caption || '').trim(), end = (data.end || []).filter((x) => String(x).trim());
   if (!own && !pov && !caption && !end.length) return null;
   return (
-    <section className="cv-around" aria-label="מסביב לסרטון">
+    <section className={`cv-around cv-around-${where}`} aria-label="מסביב לסרטון">
       <h2 className="cv-around-h">מסביב לסרטון</h2>
       <div className="cv-around-grid">
         {(own || pov) && (
@@ -535,7 +561,7 @@ function MobileStatus() {
         <span className="cv-mstatus-t"><b>{ap.approved ? 'התסריט אושר' : 'סטטוס אישור'}</b><small>{line}</small></span>
         <span className="cv-chev"><Icon n="chevDown" size={18} /></span>
       </button>
-      {open && <div className="cv-mstatus-b">{!ap.approved && <ApproverList />}{!ap.approved && !own && <NextBox />}{ap.approved && <p className="cv-done-next">תודה! מכאן ממשיכים לצילום.</p>}</div>}
+      {open && <div className="cv-mstatus-b">{!ap.approved && <ApproverList />}{ap.approved && <p className="cv-done-next">תודה! מכאן ממשיכים לצילום.</p>}</div>}
     </section>
   );
 }
