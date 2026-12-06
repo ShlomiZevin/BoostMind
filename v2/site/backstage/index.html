@@ -377,8 +377,9 @@
   .idea-reply-box .chip { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--accent); background: none; color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
   .ask-back { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .6); opacity: 0; transition: opacity .15s; }
   .ask-back.on { opacity: 1; }
-  .ask { width: min(420px, 100%); background: var(--card); border: 1px solid var(--line2); border-radius: 22px; padding: 22px 22px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); text-align: center; transform: translateY(8px) scale(.98); transition: transform .15s; }
+  .ask { width: min(420px, 100%); background: linear-gradient(var(--card2), var(--card2)), var(--bg); border: 1px solid var(--line2); border-radius: 22px; padding: 22px 22px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); text-align: center; transform: translateY(8px) scale(.98); transition: transform .15s; }
   .ask-back.on .ask { transform: none; }
+  .ask-back .ask { background: linear-gradient(var(--card2), var(--card2)), var(--bg); }   /* solid over a conversation (the "ask the data" .ask below is see-through) */
   .ask img { width: 46px; margin-bottom: 8px; }
   .ask p { font-size: 1rem; line-height: 1.55; margin: 0 0 18px; color: var(--text); }
   .ask-acts { display: flex; gap: 8px; justify-content: center; }

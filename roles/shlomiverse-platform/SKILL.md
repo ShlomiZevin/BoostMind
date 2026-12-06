@@ -49,11 +49,12 @@ fix, unless it is a resident's words (Voice) or a video (Studio).
 - **His screens:** `/backstage/` (סקירה with events + "since the event", שיחות, תוכניות, לקוחות, אנשים, דמויות, הוצאות, מיילים...),
   `/stats/`, `/all/` (private index, built by `scripts/all/catalog.py`, served by function `stats`), `/mind/`, `/piko/`,
   `/garden/?k=`, `/studio/` `/shoot/` `/drop/`, `/archive`, `/mcp/<key>` (his ChatGPT - key never in git or text).
-- **Residents' sites** (each needs: catalogSites record, links-page strip, the resident's `site` field, `SITE_NAMES` +
+- **Residents' sites** (each needs: catalogSites record + its `cast` (what each resident is on it - the chat reads it), links-page strip, the resident's `site` field, `SITE_NAMES` +
   Backstage `SITES` if it has a form): ayelet, demokratovich (שערי בג״ץ), dorit, hindsight, homo-useless, yotamverse, techietech
   (+ /techietech/syncs/), ofnat-hani, avi-balloons, neve-tidhar, ksa, friedman, birkat-hashefa, shefa-ad, tziftzif (ציפציפ),
   charadot (ח24), links, shlomi-zevin, micro-comedy. Apps inside the verse: `/syncs`, `/simulation`, `/citizenship`,
-  `/greeting/<id>`.
+  `/greeting/<id>`, `/talk/<token>` (a conversation he shared from Backstage → שיחות → the share button: a copy in Firestore
+  `chatShares`, no visitor identity - chatshare.js + page.js, page `talk/page.html`).
 - **Games:** `public/hani-games/`, `public/<resident>-games/<slug>/` (asaf, demokratovich, lola, night-guy, osnat, rosenblum,
   sagi, yaniv, yotam, techytech) - catalogGames from each `game.json`; online play through `window.VerseNet` (RTDB).
 - **Frozen, never edit here:** Wholos copies (`public/wholos*`, `marketing*`, `matzav*`, brand-strip, meeting-sergio,

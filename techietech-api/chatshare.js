@@ -36,7 +36,14 @@ function answer(a, w) {
     else if (kind === 'char') { const c = w.characters.find((x) => x.id === id); if (c) cards.push({ kind, title: c.name, sub: c.tagline || '', url: `${SITE}/c/${c.id}`, img: c.img || null }); }
     else if (kind === 'site') { const s = w.sites[id]; if (s) cards.push({ kind, title: s.title, sub: s.host || '', url: s.url, img: s.img || null }); }
   }
-  const text = String(a || '').replace(MARK, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  let raw = String(a || '');
+  // the visitor's daily questions ran out (wiki.js 'done'): the answer, then a paragraph about tomorrow's questions and inviting a
+  // friend, then [[invite]] - that paragraph is the chat's, not the conversation: left out
+  if (raw.includes('[[invite]]')) { const ps = raw.split('[[invite]]')[0].trim().split(/\n\s*\n/); if (ps.length > 1) raw = ps.slice(0, -1).join('\n\n'); }
+  // the sign-in wall cut the answer mid-sentence (wiki.js 'signin'): it ends with "…"
+  const cut = raw.includes('[[signin]]');
+  let text = raw.replace(MARK, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (cut && text && !/[.!?…]$/.test(text)) text = text.replace(/[\s—–-]+$/, '') + '…';
   return { text, cards: cards.slice(0, 4) };
 }
 
