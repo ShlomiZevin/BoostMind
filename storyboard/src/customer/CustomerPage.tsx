@@ -105,8 +105,7 @@ export function CustomerPage() {
         <div className="cv-logos">
           {(script.logo || script.brand) && (
             <span className="cv-client">
-              {script.logo && <img className="cv-brand-img" src={script.logo} alt="" />}
-              {script.brand && <span className="cv-brand">{script.brand}</span>}
+              {script.logo ? <img className="cv-brand-img" src={script.logo} alt={script.brand || ''} /> : <span className="cv-brand">{script.brand}</span>}{/* the logo alone when there is one (his ask 2026-12-06) */}
             </span>
           )}
           {(script.logo || script.brand) && <i aria-hidden="true">×</i>}
