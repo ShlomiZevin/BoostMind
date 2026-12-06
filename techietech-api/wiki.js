@@ -92,7 +92,7 @@ const deep = require('./wiki-deep');            // the characters' chain - under
 const about = require('./about');               // the visitor's profile ("ספרו לנו עליכם") - what the characters know about them
 const DEEP_CHAT = true;                         // false = every character back on the one call below
 const fromBrain = (brain, md5) => ({ map: RULES.replace('{{WORLD}}', chain.world(brain)) + '\n\n' + chain.mapText(brain), guide: brain.guide || null, byId: Object.fromEntries(brain.characters.map((c) => [c.id, c])),
-  videos: Object.fromEntries(brain.videos.map((v) => [v.id, v])), games: Object.fromEntries((brain.games || []).map((g) => [g.id, g])), md5 });
+  videos: Object.fromEntries(brain.videos.map((v) => [v.id, v])), games: Object.fromEntries((brain.games || []).map((g) => [g.id, g])), sites: brain.sites || [], md5 });
 let current = fromBrain(bundled, 'bundled');
 let checked = 0;
 async function canonNow() {

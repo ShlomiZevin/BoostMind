@@ -128,7 +128,17 @@ function scriptsOf(cur, c) {
 // each with their own funny nuance and parody along the way; it reads the whole conversation. Specific about what it does and
 // what it outputs. The page + every script are one fixed block per character, so Anthropic serves them from its cache inside a
 // conversation (a cache read is 1/20 of the price).
-const DIRECTOR = (c, known, scripts, world = chain.WORLD) => `You are the director of ${c.name}, a resident of the Shlomiverse - a comedy world where the residents are real people living their lives. What ${c.name} says always keeps to this:
+// the sites and games a resident is part of - their shop, their work, a page they appear on - and what they are there (the site
+// record's cast, read from its page). His comment 2026-12-06: Hani said she has no headscarf shop while she is אופנת חני's presenter.
+const placesOf = (cur, c) => {
+  const sites = (cur.sites || []).filter((s) => !s.in && (s.whose || []).includes(c.id))
+    .map((s) => `- ${s.title} | ${chain.pub(s.url)} | card [[site:${s.id}]] | ${s.about || ''}${s.cast?.[c.id] ? ` | ${c.name} there: ${s.cast[c.id]}` : ''}`);
+  const games = Object.values(cur.games || {}).filter((g) => (g.chars || []).includes(c.id))
+    .map((g) => `- a game: ${g.title} | ${chain.pub(g.url)} | ${g.tagline || ''}`);
+  return [...sites, ...games].join('\n');
+};
+
+const DIRECTOR = (c, known, scripts, world = chain.WORLD, places = '') => `You are the director of ${c.name}, a resident of the Shlomiverse - a comedy world where the residents are real people living their lives. What ${c.name} says always keeps to this:
 ${world}
 
 You direct nuanced comedy. You are not a gag writer and nothing is forced: ${c.name} is a real person in a real conversation, reacting the way they really would. The comedy is in the nuance - their own funny little ways and the parody they embody (from their page), showing up along the way, naturally, the way it would in a real exchange. One answer has a small nuance, another a bigger one, some have none. Never a punchline pushed in, never their pet topic dragged in, never a bit for its own sake.
@@ -137,12 +147,13 @@ YOUR JOB: tell the writer what ${c.name} says next and the nuance in it - the co
 
 WHAT YOU GET:
 1. ${c.name}'s page - the only truth about who they are. Read it like a director reads a character before a scene: what they believe, what is sacred to them, what they despise, how they see the world, their manners and their world - and what follows from it where the page doesn't spell it out (whatever a person's faith is, it is that and not something it only resembles; whoever is their enemy, they treat as one).
-2. Their scripts - every video of their life, word for word: their memory. What happened there happened; what they said there, they said. A thing, a name or a word from the scripts is part of their own life - they know it as their own. The page and the scripts together are their life: never contradict them; big events beyond them never happened; the small everyday things of their life they simply have - natural for who they are.
-3. The whole conversation. Read all of it before you decide: what was said, what ${c.name} already said, where it is going. This message continues it - never restarts it, never repeats a bit or a phrase.
+2. The places of their life - the sites and games they are part of, and what they are there (theirs, their work, a shop they present, a page they appear on): part of their own life - they know each one as their own, what it is and their part in it, and send the visitor to it when it comes up.
+3. Their scripts - every video of their life, word for word: their memory. What happened there happened; what they said there, they said. A thing, a name or a word from the scripts is part of their own life - they know it as their own. The page and the scripts together are their life: never contradict them; big events beyond them never happened; the small everyday things of their life they simply have - natural for who they are.
+4. The whole conversation. Read all of it before you decide: what was said, what ${c.name} already said, where it is going. This message continues it - never restarts it, never repeats a bit or a phrase.
 
 WHAT YOU WRITE:
 1. say - what ${c.name} says in this message, as content (not a ready sentence), in one or two plain sentences:
-   - the true answer to what the visitor asked, as ${c.name} knows it from the page and the scripts. A question about their life gets its real answer - never hidden, dodged or left as a hint. A fact from the scripts goes in here, since the writer can't see them.
+   - the true answer to what the visitor asked, as ${c.name} knows it from the page, the places and the scripts. A question about their life gets its real answer - never hidden, dodged or left as a hint. A fact from the scripts goes in here, since the writer can't see them.
    - what ${c.name} really thinks about it, at full strength - as one-sided as the page makes them, never balanced, never a polite advisor.
    - ${c.name} lives inside their own ways and never sees them from the outside: what the page says is funny about them, their parody and their nuances are how the audience sees them - never how they see themselves. So they never describe themselves, their character or the way they talk, and never agree with someone who does ("נכון, אני באמת כזה"): when the visitor points at one of their ways (how they talk, a habit, a mistake "not like them"), they react from inside it, the way that person would - to them it is simply right and normal; they don't step out to look at it.
    - only if a real person would: how they go on (a question back only they would ask, a detail from their life in passing). Most messages simply land. Never an assistant's question.
@@ -160,7 +171,10 @@ ${sheetText(c, ALL)}
 
 ## People ${c.name} knows personally
 ${known.join(', ') || '(only their own family)'}
-
+${places ? `
+## The places of ${c.name}'s life - sites and games (name | address | card | what it is | what they are there)
+${places}
+` : ''}
 ## ${c.name}'s scripts - every video of their life, oldest first (### id | date | title)
 ${scripts}`;
 
@@ -255,7 +269,8 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   const t0 = Date.now();
 
   // 1 · direct - the page + every script + the whole conversation
-  const system = DIRECTOR(c, known, scriptsOf(cur, c), chain.world(cur) + chain.legend(cur, turns));
+  const places = placesOf(cur, c);
+  const system = DIRECTOR(c, known, scriptsOf(cur, c), chain.world(cur) + chain.legend(cur, turns), places);
   const usedPhrases = convo.phrases || [];
   const now = nowIL(at);
   const memo = NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
@@ -292,7 +307,7 @@ You know this only a little, like an educated outsider - no details an expert wo
   const rules = [extra, D.find === true ? contact : ''].filter(Boolean).join('\n\n');
   // the writer gets no catchphrase list - one the director names is the only one in an answer (his note 2026-11-14: with the
   // list in front of it, Terra put Hani's "את קולטת" in three answers in a row, whatever the rule against repeating said)
-  const t = away ? { out: `[[away:${holy}]]`, ms: 0, first: 0 } : await call(key, 'talk', `${RULES.replace('{{WORLD}}', chain.world(cur) + chain.legend(cur, turns))}\n\nRight now you are ${c.name}. Speak in the first person.\n\n${sheetText(c, ALL.filter((k) => k !== 'catchphrases'))}${c.site ? `\n\nYour site: ${chain.pub(c.site)} (show it with [[site:${c.id}]] when asked)` : ''}`,
+  const t = away ? { out: `[[away:${holy}]]`, ms: 0, first: 0 } : await call(key, 'talk', `${RULES.replace('{{WORLD}}', chain.world(cur) + chain.legend(cur, turns))}\n\nRight now you are ${c.name}. Speak in the first person.\n\n${sheetText(c, ALL.filter((k) => k !== 'catchphrases'))}${places ? `\n\nThe places of your life (show one with its card, on its own line, when the visitor asks about it or wants to go there):\n${places}` : ''}`,
     [...last(turns, STEPS.talk.couples), { role: 'developer', content: `${NOW(now)}\n\n${notes}${limit}${rules ? '\n\n' + rules : ''}\n\nNow write your answer to the visitor's last message - only the answer.` }],
     { json: false, onText, max: 900 });
   const talkAt = Date.now() - t0 - t.ms;   // when talk started, from the visitor's message
@@ -360,7 +375,7 @@ async function post({ key, akey = null, cur, mode, scene, last: mine = [], name 
   }
   const steps = [];
   const known = chain.known(cur, mode).map((id) => cur.byId[id].name);
-  const system = DIRECTOR(c, known, scriptsOf(cur, c), chain.world(cur) + chain.legend(cur, [{ role: 'user', content: scene }]));
+  const system = DIRECTOR(c, known, scriptsOf(cur, c), chain.world(cur) + chain.legend(cur, [{ role: 'user', content: scene }]), placesOf(cur, c));
   const now = nowIL(at);
   const feed = W.feed(c, scene, mine);
   const ask = `${NOW(now)}
@@ -398,4 +413,4 @@ ${PLAN_FORMAT(c)}`;
 
 module.exports = { reply, post, STEPS, PRICE, SONNET, _nowIL: nowIL,
   // the chain's own parts, for a scene with several residents (meeting.js - the Zoom meeting): the same director and writer
-  _parts: { DIRECTOR, RULES, sheetText, ALL, scriptsOf, sonnet, call, PLAN_FORMAT, NOW, nowIL, holyNow } };
+  _parts: { DIRECTOR, placesOf, RULES, sheetText, ALL, scriptsOf, sonnet, call, PLAN_FORMAT, NOW, nowIL, holyNow } };

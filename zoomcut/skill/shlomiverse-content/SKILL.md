@@ -103,7 +103,11 @@ never duplicates.
 **A game:** its `game.json` (make-verse-game skill), the page deployed (`bash scripts/deploy.sh`), then build.py + push.cjs.
 
 **A site / a new page:** deploy the page (`bash scripts/deploy.sh`), then build.py + push.cjs (it reads the page's
-title / picture), then /all/ (CLAUDE.md).
+title / picture), then /all/ (CLAUDE.md). A site that residents are part of (`whose`) also gets its **`cast`** - `{"<resident
+id>": "what they are on it, as the page shows it"}` (owner / employee / the shop's presenter whose photos are on it / the family
+whose tree it is + the facts the page says about them), in English, through `content.mjs put site <id> --file c.json`. The
+residents' chat reads it (the director's "places of their life"); without it they don't know their part in the site (his
+comment 2026-12-06: Hani denied אופנת חני, where she is the presenter). Never shown on the site.
 
 **A resident's app** (2026-11-30, first Noya's): the app page deployed, then `content.mjs put site <id> --file r.json` with `topic: "app"`,
 `whose: ["<resident>"]`, url, title, tagline, about, img (1200x630), host, no `in`. Its card shows on the resident's page above the games, the chat
