@@ -240,6 +240,55 @@ async function greetMiss(req, res, where) {
   }
   return res.status(404).send('');
 }
+
+// ---- a customer's script, shared (his ask 2026-12-06: "make the link relevant with data"): /collab/<customer>/scripts/<n> is the
+// Storyboard page with the script's own preview - its title, "<brand> × שלומיוורס · תסריט N מתוך M", waiting / approved, and a
+// picture of the two logos (made once per customer logo, kept in the media bucket)
+async function collabRec(c, n) {
+  if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(c) || !/^[a-z0-9-]{1,61}$/.test(n)) return null;
+  const admin = require('firebase-admin');
+  if (!admin.apps.length) admin.initializeApp();
+  const s = await admin.firestore().collection('scriptReviews').where('cslug', '==', c).limit(60).get();
+  const live = s.docs.filter((d) => !d.data().off);
+  const d = live.find((x) => String(x.data().num || '') === n) || live.find((x) => x.id === n);
+  return d ? d.data() : null;
+}
+async function collabImage(c, logo) {
+  if (!/^https:\/\//.test(String(logo || ''))) return `${SITE}/verse/logo-512.png`;
+  const h = require('crypto').createHash('sha1').update(logo).digest('hex').slice(0, 10);
+  const name = `customers/${c}/og-${h}.jpg`, url = `https://storage.googleapis.com/shlomiverse-media/${name}`;
+  if (cache[name]) return url;
+  const admin = require('firebase-admin');
+  if (!admin.apps.length) admin.initializeApp();
+  const file = admin.storage().bucket('shlomiverse-media').file(name);
+  if (!(await file.exists())[0]) {
+    const sharp = require('sharp');
+    const get = async (u) => Buffer.from(await (await fetch(u)).arrayBuffer());
+    const T = 300, R = 56;   // the customer's logo on a white rounded tile, the verse's logo beside it, a "×" between
+    const mask = Buffer.from(`<svg width="${T}" height="${T}"><rect width="${T}" height="${T}" rx="${R}" fill="#fff"/></svg>`);
+    const tile = await sharp({ create: { width: T, height: T, channels: 4, background: '#ffffff' } })
+      .composite([{ input: await sharp(await get(logo)).resize(T - 36, T - 36, { fit: 'contain', background: '#ffffff' }).png().toBuffer(), gravity: 'center' }, { input: mask, blend: 'dest-in' }]).png().toBuffer();
+    const verse = await sharp(await get(`${SITE}/verse/logo-512.png`)).resize(T + 40, T + 40, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    const bg = Buffer.from(`<svg width="1200" height="630"><defs><radialGradient id="g" cx="50%" cy="0%" r="85%"><stop offset="0" stop-color="#ff6a1f" stop-opacity=".55"/><stop offset=".55" stop-color="#ff6a1f" stop-opacity=".08"/><stop offset="1" stop-color="#070404" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="#070404"/><rect width="1200" height="630" fill="url(#g)"/><text x="600" y="345" font-family="Arial" font-size="84" fill="#ffffff" fill-opacity=".55" text-anchor="middle">×</text></svg>`);
+    const jpg = await sharp(bg).composite([{ input: tile, left: 1200 / 2 + 70, top: (630 - T) / 2 }, { input: verse, left: 1200 / 2 - 70 - (T + 40), top: (630 - T - 40) / 2 }]).jpeg({ quality: 86 }).toBuffer();
+    await file.save(jpg, { contentType: 'image/jpeg', resumable: false, metadata: { cacheControl: 'public, max-age=31536000, immutable' } });
+  }
+  cache[name] = { v: 1, t: Date.now() };
+  return url;
+}
+async function collabPage(req, res, c, n) {
+  let html = await cached('sb', `${SITE}/storyboard/index.html`, 60e3, 'text');
+  const r = await collabRec(c, n).catch((e) => { console.error('versePage collab', e.message); return null; });
+  if (r) {
+    const brand = r.brand || '', num = r.num ? `תסריט ${r.num}${r.of ? ` מתוך ${r.of}` : ''}` : 'תסריט';
+    const state = r.status === 'approved' ? 'אושר ✓' : 'מחכה לאישור שלכם - קוראים, מעירים ומאשרים';
+    html = inject(html, { title: r.title || 'תסריט', desc: `${brand ? `${brand} × ${NAME} · ` : ''}${num} · ${state}`, img: await collabImage(c, r.logo).catch(() => null) }, `${SITE}/collab/${c}/scripts/${n}`);
+  }
+  res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
+  res.set('Content-Type', 'text/html; charset=utf-8');
+  return res.status(200).send(html);
+}
+
 exports.versePage = onRequest({ region: 'europe-west1', timeoutSeconds: 300, concurrency: 80, maxInstances: 5, memory: '512MiB' }, async (req, res) => {
   const [, kind = '', raw = '', file = ''] = req.path.split('/');
   let id = '';
@@ -262,6 +311,10 @@ exports.versePage = onRequest({ region: 'europe-west1', timeoutSeconds: 300, con
       if (res.statusCode === 404 && await guard.limit(`greet:miss:${where}`, 30, guard.HOUR)) greetShut.set(where, Date.now() + guard.HOUR);
       return;
     } catch (e) { console.error('versePage greeting', req.path, e.message); if (!res.headersSent) res.status(500).send(''); return; }
+  }
+  if (kind === 'collab' && file === 'scripts') {   // a customer's script (the Storyboard page with its own preview)
+    try { return await collabPage(req, res, id, String(req.path.split('/')[4] || '')); }
+    catch (e) { console.error('versePage collab', req.path, e.message); if (!res.headersSent) { try { res.set('Content-Type', 'text/html; charset=utf-8'); res.status(200).send(await cached('sb', `${SITE}/storyboard/index.html`, 60e3, 'text')); } catch { res.status(500).send(''); } } return; }   // no preview - the page still opens
   }
   if (kind === 'talk') {   // a conversation he shared from Backstage (chatshare.js)
     try {

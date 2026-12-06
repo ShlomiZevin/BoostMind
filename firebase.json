@@ -354,7 +354,10 @@
       },
       {
         "source": "/collab/*/scripts{,/**}",
-        "destination": "/storyboard/index.html"
+        "function": {
+          "functionId": "versePage",
+          "region": "europe-west1"
+        }
       },
       {
         "source": "/customers/*/scripts/**",
