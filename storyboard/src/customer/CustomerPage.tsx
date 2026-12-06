@@ -8,6 +8,7 @@
 // page with a few more tools (OwnerTools.tsx) - the title / subtitle / description edited in place, the columns and their
 // cells, the approvers, the customer's details and link, and his hand on every comment. No approve button, no print.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { EditText, SaveState, SetupBox, AddApprover, useApprovers, colsOf, OwnerActs } from './OwnerTools';
 import { numHe } from '../components/ScriptHome';
 import { useCtx } from '../context/StoryboardContext';
@@ -519,8 +520,9 @@ function AroundBox({ where }: { where: 'd' | 'm' }) {
         {own && !end.length && <ARow id="" onOpen={() => setEnds(true)} lead={<b className="cv-ar-n">+</b>} text="הוספת כיתובי סיום" empty />}</div>}
       {(own || caption) && <div className="cv-ar-sec"><span className="cv-ar-l">הכיתוב לרשתות</span>
         <button className="cv-mini-post" onClick={() => setOpen('caption')}><span className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b></span><span className={`cv-clamp2${caption ? '' : ' empty'}`}>{caption || 'הוספת הכיתוב לרשתות'}</span></button></div>}
-      {open && <FieldModal id={open} onClose={() => setOpen(null)} onEditEnds={() => { setOpen(null); setEnds(true); }} />}
-      {ends && <EndModal onClose={() => setEnds(false)} />}
+      {/* the windows go to the page's top level - inside the sticky column the script card painted over them (2026-12-06) */}
+      {open && createPortal(<div className="cv cv-portal"><FieldModal id={open} onClose={() => setOpen(null)} onEditEnds={() => { setOpen(null); setEnds(true); }} /></div>, document.body)}
+      {ends && createPortal(<div className="cv cv-portal"><EndModal onClose={() => setEnds(false)} /></div>, document.body)}
     </section>
   );
 }

@@ -661,3 +661,6 @@ ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; f
 .cv-meta, .cv-side, .cv-side-in > *, .cv-around, .cv-ar-sec, .cv-arow, .cv-mini-post { min-width: 0; max-width: 100%; }
 .cv-meta, .cv-side { overflow-x: hidden; }
 .cv-mini-post .cv-clamp2 { overflow-wrap: anywhere; }
+/* a window rendered at the page's top level keeps the page's look (tokens, font) but adds no block of its own */
+.cv.cv-portal { min-height: 0; padding: 0; background: none; position: static; }
+.cv-fm .cv-poster.cv-poster-big { aspect-ratio: auto; min-height: 260px; overflow: visible; }
