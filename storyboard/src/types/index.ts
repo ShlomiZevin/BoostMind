@@ -49,6 +49,9 @@ export interface StoryboardConfig {
   title: string;
   subtitle: string;
   description: string;
+  pov?: string;      // a customer script: the text on the video (a field, never a direction - 2026-12-06)
+  caption?: string;  // the social post text
+  end?: string[];    // the end captions / posters after the video, in order
   speakers: SpeakerConfig[];
   columns: ColumnConfig[];
   timing: TimingConfig;

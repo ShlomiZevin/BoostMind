@@ -137,6 +137,7 @@ export function CustomerPage() {
             {scenes.map((scene, i) => <CvScene key={scene.id} scene={scene} index={i} total={scenes.length} speakers={data.speakers} closed={closed} />)}
             <div className="cv-end">סוף התסריט</div>
           </article>
+          <AroundBox />
           <PrintStatus />
         </main>
         <aside className="cv-side" aria-label={own ? 'הגדרות התסריט' : 'אישור התסריט'}>
@@ -469,6 +470,51 @@ function AboutBox({ where }: { where: 'd' | 'm' }) {
       <h2><img className="cv-about-mark" src={LOGO} alt="" />על הסרטון הזה</h2>
       {own ? <EditText className="cv-about-t" value={data.description} label="על הסרטון הזה (ללקוח)" placeholder="כמה מילים ללקוח: על מה הסרטון הזה, ומה יבוא בסרטונים הבאים" max={3000} onSave={(v) => updateMeta({ description: v })} />
         : <p className="cv-about-t">{data.description}</p>}
+    </section>
+  );
+}
+
+// what goes around the video - fields of their own, never directions in the script (his ask 2026-12-06), each drawn as what it
+// is: the text on the video over a phone frame, the end captions as numbered poster cards, the social caption as a post.
+// His page: each edited where it stands (ChatGPT fills them too - save_script pov / caption / end).
+function AroundBox() {
+  const { data, owner, preview, updateMeta } = useCtx();
+  const own = owner && !preview;
+  const pov = String(data.pov || '').trim(), caption = String(data.caption || '').trim(), end = (data.end || []).filter((x) => String(x).trim());
+  if (!own && !pov && !caption && !end.length) return null;
+  return (
+    <section className="cv-around" aria-label="מסביב לסרטון">
+      <h2 className="cv-around-h">מסביב לסרטון</h2>
+      <div className="cv-around-grid">
+        {(own || pov) && (
+          <div className="cv-ar cv-ar-pov">
+            <span className="cv-ar-l">הטקסט על הסרטון</span>
+            <div className="cv-phone" aria-hidden={!own}>
+              <div className="cv-phone-in">
+                {own ? <EditText className="cv-pov-t" value={data.pov || ''} label="הטקסט על הסרטון" placeholder="הטקסט שמופיע על הסרטון" max={400} onSave={(v) => updateMeta({ pov: v })} />
+                  : <p className="cv-pov-t">{pov}</p>}
+              </div>
+            </div>
+          </div>
+        )}
+        {(own || end.length > 0) && (
+          <div className="cv-ar cv-ar-end">
+            <span className="cv-ar-l">כיתובי סיום</span>
+            {end.length > 0 && <ol className="cv-posters">{end.map((t, i) => <li key={i} className="cv-poster"><b>{i + 1}</b><span>{t}</span></li>)}</ol>}
+            {own && <EditText className="cv-ar-ed" value={(data.end || []).join('\n')} label="כיתובי סיום" placeholder="כל שורה = כיתוב או פוסטר אחד אחרי הסרטון" max={2000} onSave={(v) => updateMeta({ end: v.split('\n').map((x) => x.trim()).filter(Boolean) })} />}
+          </div>
+        )}
+        {(own || caption) && (
+          <div className="cv-ar cv-ar-post">
+            <span className="cv-ar-l">הכיתוב לרשתות</span>
+            <div className="cv-post">
+              <div className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b><span>{data.title}</span></div>
+              {own ? <EditText className="cv-post-t" value={data.caption || ''} label="הכיתוב לרשתות" placeholder="הטקסט של הפוסט, עם האשטגים" max={3000} onSave={(v) => updateMeta({ caption: v })} />
+                : <p className="cv-post-t">{caption.split(/(#[^\s#]+)/).map((x, i) => (x.startsWith('#') ? <em key={i}>{x}</em> : x))}</p>}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

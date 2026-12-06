@@ -68,7 +68,8 @@ function rebase(base: StoryboardConfig, mine: StoryboardConfig, theirs: Storyboa
     const i = out.speakers.findIndex((x) => x.id === p.id);
     if (i >= 0) out.speakers[i] = p; else out.speakers.push(p);
   }
-  for (const k of ['title', 'subtitle', 'description'] as const) if (base[k] !== mine[k]) (out as any)[k] = mine[k];
+  for (const k of ['title', 'subtitle', 'description', 'pov', 'caption'] as const) if (base[k] !== mine[k]) (out as any)[k] = mine[k];
+  if (JSON.stringify(base.end || []) !== JSON.stringify(mine.end || [])) out.end = mine.end;
   out.approvers = mine.approvers;
   if (JSON.stringify(base.columns || null) !== JSON.stringify(mine.columns || null)) out.columns = mine.columns;  // (his columns setup)
   return out;
@@ -159,7 +160,7 @@ export function useRemoteScript(id: string) {
 
   // his edit (the owner key): the whole board goes up; the server patches the Studio's text with it
   const post = useCallback(async (key: string, data: StoryboardConfig, baseRev: number) => fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Key ${key}` },
-    body: JSON.stringify({ op: 'save', id, from: 'web', baseRev, title: data.title, subtitle: data.subtitle || '', description: data.description || '', approvers: data.approvers || [], board: { speakers: data.speakers, scenes: data.scenes, columns: data.columns } }) }), [id]);
+    body: JSON.stringify({ op: 'save', id, from: 'web', baseRev, title: data.title, subtitle: data.subtitle || '', description: data.description || '', pov: data.pov || '', caption: data.caption || '', end: data.end || [], approvers: data.approvers || [], board: { speakers: data.speakers, scenes: data.scenes, columns: data.columns } }) }), [id]);
   const saveBoard = useCallback(async (): Promise<void> => {
     const key = ownerKey();
     if (!key || !sbRef.current.dirty) return;

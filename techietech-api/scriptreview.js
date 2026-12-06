@@ -67,6 +67,14 @@ async function telegram(text) {
   } catch (e) { console.error('script telegram', e.message); }
 }
 
+// the words around the script - fields of their own, never directions in it (his ask 2026-12-06): subtitle (under the title),
+// description (the "על הסרטון הזה" box to the customer), pov (the text on the video), caption (the social post's text), end
+// (the end captions / posters after the video - a list, one each)
+const WORDS = { subtitle: (v) => guard.text(v, 200), description: (v) => guard.text(v, 3000, true), pov: (v) => guard.text(v, 400, true), caption: (v) => guard.text(v, 3000, true),
+  end: (v) => (Array.isArray(v) ? v : String(v || '').split(/\n/)).map((x) => guard.text(x, 400, true).trim()).filter(Boolean).slice(0, 10) };
+const wordsIn = (b, cur) => Object.fromEntries(Object.entries(WORDS).map(([k, f]) => [k, b[k] !== undefined && b[k] !== null ? f(b[k]) : (cur && cur[k]) || (k === 'end' ? [] : '')]));
+const wordsOut = (r) => ({ subtitle: r.subtitle || '', description: r.description || '', pov: r.pov || '', caption: r.caption || '', end: r.end || [] });
+
 // the board as the Storyboard draws it - only the fields it reads, capped
 function cleanBoard(b) {
   const t = (v, n) => guard.text(v, n, true);
@@ -232,7 +240,7 @@ async function castOf(board) {
 // what the client's page gets: never the comment keys, never the Studio's raw text
 function view(id, r, who = {}) {
   return {
-    id, title: r.title, subtitle: r.subtitle || '', description: r.description || '', brand: r.brand || '', logo: r.logo || '', num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', link: linkOf(id, r),
+    id, title: r.title, ...wordsOut(r), brand: r.brand || '', logo: r.logo || '', num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', link: linkOf(id, r),
     round: r.round, rounds: r.maxRounds || 2, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, approvedBy: r.approvedBy || [],
     sentAt: r.sentAt ? r.sentAt.toMillis() : null,
     ...r.board, approvers: r.approvers || [], approvals: r.approvals || {}, globalApprovals: r.globalApprovals || [],
@@ -329,9 +337,9 @@ async function owner(b) {
     if (!id) id = `${String(b.slug || 'script').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'script'}-${rid(6).toLowerCase()}`;
     const ref = col().doc(id), d = await ref.get(), r = d.exists ? d.data() : null;
     const round = r ? r.round + 1 : 1, now = Timestamp.now();
-    const meta = { title: guard.text(b.title, 160) || (r && r.title) || 'תסריט', subtitle: guard.text(b.subtitle, 200), description: guard.text(b.description, 3000, true),
+    const meta = { title: guard.text(b.title, 160) || (r && r.title) || 'תסריט', ...wordsIn(b, r),
       brand: guard.text(b.brand, 80), logo: /^https:\/\//.test(String(b.logo || '')) ? guard.text(b.logo, 500) : '' };
-    for (const k of ['subtitle', 'description', 'brand', 'logo']) if (!meta[k] && r && r[k]) meta[k] = r[k];
+    for (const k of ['brand', 'logo']) if (!meta[k] && r && r[k]) meta[k] = r[k];
     const kin = await brandOf(meta.brand);  // the same customer's other scripts: their logo, address name, number of scripts
     if (kin) { if (!meta.logo) meta.logo = kin.logo; }
     meta.cslug = slugOk(b.cslug) ? b.cslug : (r && r.cslug) || (kin && kin.cslug) || (slugOk(b.customer) ? b.customer : '');
@@ -377,8 +385,8 @@ async function owner(b) {
         if (!text.endsWith('\n')) text += '\n';
       }
       const approvers = Array.isArray(b.approvers) ? b.approvers.map((n) => guard.text(n, 60)).filter(Boolean).slice(0, 6) : cur.approvers || [];
-      const words2 = { subtitle: typeof b.subtitle === 'string' ? guard.text(b.subtitle, 200) : cur.subtitle || '', description: typeof b.description === 'string' ? guard.text(b.description, 3000, true) : cur.description || '' };
-      if (text === cur.text && title === cur.title && words2.subtitle === (cur.subtitle || '') && words2.description === (cur.description || '') && JSON.stringify(board) === JSON.stringify(cur.board) && JSON.stringify(approvers) === JSON.stringify(cur.approvers || [])) return { rev, same: true };
+      const words2 = wordsIn(b, cur);
+      if (text === cur.text && title === cur.title && JSON.stringify(words2) === JSON.stringify(wordsOut(cur)) && JSON.stringify(board) === JSON.stringify(cur.board) && JSON.stringify(approvers) === JSON.stringify(cur.approvers || [])) return { rev, same: true };
       const up = { text, board, title, approvers, ...words2, rev: rev + 1, updatedAt: Timestamp.now(), editedFrom: web ? 'web' : 'studio',
         print: sha(JSON.stringify([cur.round, title, board, text])) };
       if (words.any) {  // what they approved is the words: a changed line (and its scene) waits for their approval again
@@ -412,7 +420,7 @@ async function owner(b) {
     return out;
   }
   if (b.op === 'get') {  // everything: every round's comments (with the line they were on), for the Reader / the session
-    return { id: b.id, link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
+    return { id: b.id, link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, ...wordsOut(r), brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
       approvedBy: r.approvedBy || [], approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, people: r.people || [], sentAt: r.sentAt ? r.sentAt.toMillis() : null,
       comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board };
   }

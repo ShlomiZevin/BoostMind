@@ -507,3 +507,42 @@
   .cv-otop .cv-chip { width: 40px; height: 40px; padding: 0; justify-content: center; }
   .cv-setup.bare .cv-set-acts { grid-template-columns: 1fr; }
 }
+
+/* ---- מסביב לסרטון (2026-12-06): the text on the video, the end captions, the social caption - each drawn as what it is ---- */
+.cv-around { margin-top: 22px; }
+.cv-around-h { margin: 0 0 12px; font-size: 1.12rem; font-weight: 900; color: #fff; }
+.cv-around-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-areas: "pov end" "pov post"; gap: 14px; align-items: start; }
+.cv-ar { background: var(--cv-glass); border: 1px solid var(--cv-line); border-radius: 22px; padding: 16px; min-width: 0; }
+.cv-ar-pov { grid-area: pov; } .cv-ar-end { grid-area: end; } .cv-ar-post { grid-area: post; }
+.cv-ar-l { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--cv-mute); font-size: .8rem; font-weight: 800; letter-spacing: .02em; }
+.cv-ar-l::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cv-accent); box-shadow: 0 0 10px rgba(255, 106, 31, .8); }
+/* the text on the video: a phone frame, the words as the white label on the picture */
+.cv-phone { width: 100%; max-width: 196px; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 28px; padding: 6px; background: #0b0b0e; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .8); }
+.cv-phone-in { height: 100%; border-radius: 22px; overflow: hidden; display: flex; align-items: flex-start; justify-content: center; padding: 26% 10px 0;
+  background: radial-gradient(120% 70% at 50% 100%, rgba(255, 106, 31, .55), transparent 60%), linear-gradient(170deg, #3a3330, #16120f 70%); }
+.cv .cv-pov-t, .cv-pov-t { margin: 0; width: auto; max-width: 100%; text-align: center; font-weight: 800; font-size: .92rem; line-height: 1.45; color: #111; }
+p.cv-pov-t { display: inline; background: #fff; padding: 4px 8px; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cv .cv-ed.cv-pov-t { background: #fff; border-radius: 10px; padding: 6px 8px; border-bottom: 0; color: #111; }
+.cv .cv-ed.cv-pov-t::placeholder { color: #8a8a8a; font-weight: 700; }
+/* the end captions: numbered poster cards */
+.cv-posters { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.cv-poster { position: relative; aspect-ratio: 4 / 5; border-radius: 16px; padding: 30px 10px 12px; display: grid; place-items: center; text-align: center; overflow: hidden;
+  background: radial-gradient(90% 60% at 50% 0%, rgba(255, 140, 60, .55), transparent 70%), linear-gradient(160deg, #2a1608, #120a05); border: 1px solid rgba(255, 106, 31, .35); }
+.cv-poster b { position: absolute; top: 8px; inset-inline-start: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .74rem; background: var(--cv-accent); color: #fff; }
+.cv-poster span { color: #fff; font-weight: 800; font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+.cv .cv-ed.cv-ar-ed { background: rgba(0, 0, 0, .25); border: 1px dashed var(--cv-line); border-radius: 12px; padding: 8px 10px; color: #fff; font-size: .9rem; }
+/* the social caption: a post */
+.cv-post { background: #fff; color: var(--cv-ink); border-radius: 18px; padding: 14px 16px; }
+.cv-post-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-width: 0; }
+.cv-post-h img { width: 32px; height: 32px; border-radius: 50%; background: #0b0b0e; object-fit: contain; padding: 3px; flex: none; }
+.cv-post-h b { font-size: .9rem; }
+.cv-post-h span { color: var(--cv-ink-3); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cv .cv-post-t, .cv-post-t { margin: 0; font-size: .95rem; line-height: 1.6; white-space: pre-line; color: var(--cv-ink); text-align: start; }
+.cv-post-t em { font-style: normal; color: #1d5fd8; font-weight: 600; }
+.cv .cv-ed.cv-post-t { border-bottom: 1.5px dashed var(--cv-rule); }
+.cv .cv-ed.cv-post-t::placeholder { color: var(--cv-ink-3); }
+@media (max-width: 700px) {
+  .cv-around-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pov" "end" "post"; }
+  .cv-phone { max-width: 170px; }
+}
+@media print { .cv-around { break-inside: avoid; } .cv-ar { border-color: #ddd; background: none; } .cv-around-h, .cv-ar-l { color: #333; } }

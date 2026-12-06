@@ -76,13 +76,22 @@ function shape(title, text) {
 
 // the words around the script on the customer's page (2026-12-06): subtitle = the line under the title; description = "a few
 // words to the customer" - the box beside the script (what this video is about, what the next ones will cover)
-const words = (a) => Object.fromEntries(['subtitle', 'description'].filter((k) => typeof a[k] === 'string').map((k) => [k, a[k].trim()]));
+const words = (a) => ({ ...Object.fromEntries(['subtitle', 'description', 'pov', 'caption'].filter((k) => typeof a[k] === 'string').map((k) => [k, a[k].trim()])),
+  ...(Array.isArray(a.end) || typeof a.end === 'string' ? { end: [].concat(a.end).flatMap((x) => String(x).split(/\n/)).map((x) => x.trim()).filter(Boolean) } : {}) });
+// the text on the video is a field, never a direction (2026-12-06): a "[הטקסט על הסרטון: ...]" line in the text moves to pov
+const POV_LINE = /^\s*[\[(]\s*(?:ה?טקסט על (?:ה)?סרטון|טקסט על המסך|POV)\s*[:：]\s*(.+?)\s*[\])]\s*$/m;
+function liftPov(a) {
+  const m = typeof a.text === 'string' && POV_LINE.exec(a.text);
+  if (!m) return a;
+  return { ...a, text: a.text.replace(POV_LINE, '').replace(/\n{3,}/g, '\n\n'), ...(typeof a.pov === 'string' ? {} : { pov: m[1] }) };
+}
 async function save(a) {
+  a = liftPov(a);
   let cur = null;
   if (a.script_id && !String(a.text || '').trim()) {   // only the words around it (or the title): the script stays as it is
     if (a.base_rev == null) throw err('A change needs base_rev - the rev get_script (or your last save_script) gave.');
     cur = await call({ op: 'get', id: String(a.script_id) });
-    if (!Object.keys(words(a)).length && !a.title) throw err('Nothing to change - give text, title, subtitle or description.');
+    if (!Object.keys(words(a)).length && !a.title) throw err('Nothing to change - give text, title, subtitle, description, pov, caption or end.');
   }
   const { text, title, board } = shape(String(a.title || (cur && cur.title) || '').trim().slice(0, 160), cur ? cur.text : a.text);
   const n = board.scenes.reduce((k, s) => k + s.lines.length, 0);
@@ -112,7 +121,7 @@ async function read(a) {
   const r = await call({ op: 'get', id: String(a.script_id || '') });
   const open = (r.comments || []).filter((c) => !c.resolved);
   const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
-    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, `POV (the text on the video): ${r.pov || '-'}`, `Caption (the social post text): ${r.caption || '-'}`, `End captions (after the video, one each): ${(r.end || []).length ? r.end.map((x, i) => `${i + 1}. ${x}`).join(' | ') : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
   if (open.length) {
     out.push(`## Open comments (${open.length})`);
     for (const c of open) out.push(`- ${c.owner ? 'Shlomi' : c.author || 'the customer'}${c.round !== r.round ? ` (round ${c.round})` : ''}, ${when(c.createdAt)}: ${c.text}${c.quote ? `\n  on the line: "${c.quote}"` : ''}`);
