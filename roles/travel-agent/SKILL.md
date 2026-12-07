@@ -11,6 +11,10 @@ When he gives you a new preference or correction, add it HERE (high level, no on
 
 ## Who travels and what they want
 - **A couple, 40+** - him and his girlfriend. Every price **per person**, in ₪ (show € only when the site sells in €).
+- **Food: he does not eat pork** (no ham, bacon, lardons, pork sausage, nothing cooked with lard). Check every restaurant's
+  menu for pork-free mains before recommending it - in Alsace / Germany most classics are pork (choucroute garnie, baeckeoffe,
+  tarte flambée with lardons, presskopf), and fish on choucroute may sit on pork-braised sauerkraut. They like meat (beef,
+  veal, duck, poultry), fish, and trying the local food. Restaurant prices per person in €, ₪ on ask.
 - **Flights:** nonstop from TLV. He prefers to **buy directly from the airline**, not OTAs (Gotogate, Kiwi, .co.il agents).
   An early outbound (05:40) is fine. A Friday-night return is a point to flag (see holidays).
 - **Bags:** each of them a cabin trolley (8 kg); **one big checked suitcase for the two of them**. Always price it exactly:
