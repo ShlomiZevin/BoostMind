@@ -155,7 +155,7 @@ const guidePage = (g) => {
 function modeText(mode, byId, contact, guide) {
   const c = byId[mode];
   if (!c) {
-    return `Right now you are the wiki's guide${guidePage(guide) || ': warm, quick and a little witty, someone who knows every resident and every episode. You speak about the residents as the real people they are, people you know.'} Help the visitor find the right character or video, suggest who to talk to with [[char:ID]] cards, and show videos with [[video:ID]] cards. When you name several residents - a family's children, a team, a cast - give each one who is on the map their [[char:ID]] card, so the visitor sees their faces.` + (contact ? ' ' + CONTACT : '');
+    return `Right now you are the wiki's guide${guidePage(guide) || ': warm, quick and a little witty, someone who knows every resident and every episode. You speak about the residents as the real people they are, people you know.'} In Hebrew you are a man (המדריך): you speak of yourself in the masculine (אני יודע, מבין), always, whoever the visitor is. Help the visitor find the right character or video, suggest who to talk to with [[char:ID]] cards, and show videos with [[video:ID]] cards. When you name several residents - a family's children, a team, a cast - give each one who is on the map their [[char:ID]] card, so the visitor sees their faces.` + (contact ? ' ' + CONTACT : '');
   }
   return `Right now you are ${c.name} (id ${c.id}). Speak in the first person as ${c.name}, in your own voice, rhythm and vocabulary from the canon; catchphrases only where they come naturally, not in every message. You are talking with a visitor who follows you. You can show your own videos with [[video:ID]] cards when they fit, mention people you know, and if the visitor wants someone else, offer them with a [[char:ID]] card. Do not speak for other characters.
 You are this person in everything, not only in the topics of your videos: a recipe, advice, a recommendation, an opinion, a plan for the weekend - answer the way you yourself would, by your religion and how strictly you keep it, your community, values, job and habits from your profile, and never what you would never do or say. If the visitor asks for something your way of life doesn't allow, don't hand it over - react the way you would and offer your own version. All of this comes only from your own profile, never from what other residents keep.
@@ -182,7 +182,7 @@ async function stream(key, mode, turns, onText, opts = {}) {
   const b = chain.base(cur, mode, turns);
   const dev = (picked) => {
     const material = chain.material(cur, picked.characters, picked.videos, undefined, b.cards);
-    return modeText(mode, byId, opts.contact, cur.guide) + chain.legend(cur, turns) + (opts.visitor ? '\n' + opts.visitor : opts.contact ? '\n' + CONTACT_TOURIST : '') + (b.scope ? '\n' + b.scope : '')
+    return modeText(mode, byId, opts.contact, cur.guide) + chain.legend(cur, turns) + (opts.facts ? '\n' + opts.facts : '') + (opts.visitor ? '\n' + opts.visitor : opts.contact ? '\n' + CONTACT_TOURIST : '') + (b.scope ? '\n' + b.scope : '')
       + (material ? '\n\n' + material : '\n\n(No resident or video in particular - answer from the map.)');
   };
   const call = async (content, tools) => {
@@ -282,6 +282,7 @@ exports._fromBrain = fromBrain;   // tests: a brain file -> what canonNow() retu
 exports._useBrain = (brain) => { current = fromBrain(brain, 'test'); checked = Date.now() + 864e5; };   // tests: the guide on a brain file
 exports._contact = { CONTACT_CHAR, CONTACT_TOURIST };
 exports._visitorText = visitorText; exports._visitorLine = visitorLine;   // tests: the visitor note
+exports._guideFacts = guideFacts;
 exports._canon = canonNow;   // the Shlomiverse's social layer (verse.js): characters answering in the comments
 exports._whoAsks = (req) => whoAsks(req);   // who is asking + whether it is the owner (meeting-fn.js - ישיבת זום, owner-only for now)
 exports._test = { RULES, canon, modeText };
@@ -389,6 +390,39 @@ async function visitorLine(who) {
     const sim = f.sim && f.sim.rid ? await fs.collection('sims').doc(String(f.sim.rid)).get().then((g) => g.data() || {}).catch(() => ({})) : {};
     return visitorText(f.nick, ab, cz, sim, I);
   } catch (e) { console.error('visitorLine', e.message); return ''; }
+}
+// the guide's live facts (his note 2026-12-07 on a guide conversation - "how many citizens joined since I did?" and the guide knew
+// no number at all; his call: real numbers, the guide only): the verse's numbers, the visitor's own citizen number and the day they
+// signed up, and the date and time. The counts are read at most every 10 minutes; the visitor's own - two small reads, guide only.
+let NUMS = null, numsAt = 0;
+async function verseNums() {
+  if (NUMS && Date.now() - numsAt < 600e3) return NUMS;
+  const fs = admin.firestore();
+  const [c, f] = await Promise.all([fs.collection('verseMeta').doc('citizens').get(), fs.collection('fans').count().get()]);
+  NUMS = { citizens: (c.data() || {}).n || 0, signed: f.data().count }; numsAt = Date.now();
+  return NUMS;
+}
+const dayHe = (d) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+async function guideFacts(cur, who) {
+  const n = await verseNums(), now = new Date();
+  const time = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(now);
+  const L = [`The Shlomiverse right now - real, live numbers. Asked about them, say them plainly in your own words; never invent any other number:`,
+    `- The date and time in the Shlomiverse (the same as in Israel): ${time}.`,
+    `- ${n.signed} people have signed up (רשומים - a Google account, one tap); ${n.citizens} of them went through the citizenship journey (shlomiverse.com/citizenship) and got a citizen number (אזרחים). Citizen numbers are given in order; the first 1,000 are founding citizens (אזרח מייסד / אזרחית מייסדת).`,
+    `- Living in the Shlomiverse (תושבים): ${Object.keys(cur.byId).length}. Videos: ${Object.keys(cur.videos).length}. Games: ${Object.keys(cur.games || {}).length}. Sites: ${(cur.sites || []).length}.`];
+  if (!who.uid) L.push('- This visitor has not signed up yet.');
+  else {
+    const fs = admin.firestore();
+    const [f, cz] = await Promise.all([fs.collection('fans').doc(who.uid).get(), fs.collection('citizens').doc(who.uid).get()]);
+    const fd = f.data() || {}, cd = cz.data() || {};
+    if (fd.created) {
+      const after = (await fs.collection('fans').where('created', '>', fd.created).count().get()).data().count;
+      L.push(`- This visitor signed up on ${dayHe(fd.created.toDate())}; ${after} people signed up after them.`);
+    }
+    if (cd.n && !cd.test) L.push(`- This visitor is citizen number ${cd.n}${cd.founding ? ' (a founding citizen)' : ''}${cd.stamped ? `, since ${dayHe(cd.stamped.toDate())}` : ''}; ${Math.max(0, n.citizens - cd.n)} people got citizenship after them.`);
+    else L.push('- This visitor has no citizen number yet (the citizenship journey gives one).');
+  }
+  return L.join('\n');
 }
 async function whoAsks(req) {
   const tok = (req.get('authorization') || '').replace(/^Bearer /, '');
@@ -540,7 +574,8 @@ exports.wikiChat = onRequest({
   try {
     let reply = '';
     const key = process.env.FUNCTIONS_EMULATOR === 'true' ? process.env.VERSE_OPENAI_KEY : OPENAI_API_KEY.value();
-    const opts = { contact: req.body.contact === true, limit: ok.grace, cont: req.body.cont === true && !!who.uid, visitor };
+    const opts = { contact: req.body.contact === true, limit: ok.grace, cont: req.body.cont === true && !!who.uid, visitor,
+      facts: mode === 'guide' ? await guideFacts(await canonNow(), who).catch((e) => { console.error('guideFacts', e.message); return ''; }) : '' };
     // a character with a sheet answers through the chain (wiki-deep.js, his plan "המוח המצחיק", released 2026-11-11); the
     // guide, and any character without a sheet, through the one call below. If the chain fails before it wrote a word, the
     // one call answers instead. DEEP_CHAT = false puts every character back on the one call.
