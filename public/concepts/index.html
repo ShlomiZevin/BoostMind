@@ -44,7 +44,8 @@ button, input { font-family: inherit; }
 .kc-note img { width: 44px; height: 44px; border-radius: 50%; flex: none; background: #1a0e08; object-fit: contain; padding: 4px; border: 1px solid rgba(255,122,26,.4); }
 .kc-note p { margin: 0; color: rgba(255,255,255,.86); white-space: pre-line; text-wrap: pretty; min-width: 0; }
 
-.kc-grid { max-width: 1140px; margin: 28px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 366px)); justify-content: center; gap: 20px; align-items: stretch; }
+.kc-grid { max-width: 1140px; margin: 28px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; align-items: stretch; }
+.kc-grid > .kc-card { flex: 0 1 366px; min-width: 300px; }
 .kc-card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 24px; overflow: hidden; background: rgba(255,255,255,.045); border: 1px solid var(--line);
   transition: border-color .2s, box-shadow .2s; scroll-margin-top: 70px; }
 .kc-card.on { border-color: rgba(255,106,31,.85); box-shadow: 0 0 0 1px rgba(255,106,31,.5), 0 14px 40px -14px rgba(255,106,31,.6); }
@@ -89,7 +90,7 @@ button, input { font-family: inherit; }
 .kc-card:not(.wide) .kc-f.mkt p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* the strip under the cards: general comments + the order, one compact panel */
-.kc-panel { max-width: 860px; margin: 30px auto 0; border-radius: 24px; background: var(--glass); border: 1px solid var(--line); overflow: hidden; }
+.kc-panel { max-width: 1138px; margin: 30px auto 0; border-radius: 24px; background: var(--glass); border: 1px solid var(--line); overflow: hidden; }
 .kc-row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; min-height: 64px; }
 .kc-row + .kc-row, .kc-row + .kc-ord { border-top: 1px solid var(--line); }
 .kc-row h2 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.05rem; font-weight: 800; }
@@ -101,24 +102,27 @@ button, input { font-family: inherit; }
 .kc-pill:hover { background: var(--glass-2); }
 .kc-pill .c { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: rgba(255,255,255,.14); font-size: .74rem; font-weight: 800; }
 .kc-ord { padding: 4px 18px 18px; }
-.kc-slots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
-.kc-slot { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; height: 82px; min-width: 0; padding: 6px 4px; border-radius: 16px;
+.kc-slots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
+.kc-slot { position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; height: 150px; min-width: 0; padding: 12px 10px; border-radius: 20px;
   border: 1.5px dashed rgba(255,255,255,.22); background: transparent; color: #fff; font: inherit; }
-.kc-slot .n { font-size: .7rem; font-weight: 800; color: var(--mute); white-space: nowrap; }
-.kc-slot .l { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--a); font-weight: 900; font-size: 1.05rem; overflow: hidden; }
+.kc-slot .n { font-size: .78rem; font-weight: 800; color: var(--mute); white-space: nowrap; }
+.kc-slot .l { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--a); font-weight: 900; font-size: 1.05rem; overflow: hidden; }
 .kc-slot .l img { width: 100%; height: 100%; object-fit: cover; }
-.kc-slot .e { width: 36px; height: 36px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.28); }
+.kc-slot .e { width: 52px; height: 52px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.28); }
 .kc-slot.next .e { border-color: var(--a); box-shadow: 0 0 0 4px rgba(255,106,31,.14); }
+.kc-slot b { font-size: .86rem; font-weight: 800; line-height: 1.3; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; min-height: 2.6em; }
+.kc-slot b.h { color: #ffb88f; font-weight: 700; }
 .kc-slot.on { border: 1.5px solid rgba(255,106,31,.7); background: rgba(255,106,31,.10); cursor: pointer; }
-.kc-slot.on .b { position: absolute; top: 5px; right: 5px; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; background: #fff; color: #120906; font-size: .66rem; font-weight: 900; }
+.kc-slot.on .b { position: absolute; top: 10px; right: 10px; min-width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; background: #fff; color: #120906; font-size: .66rem; font-weight: 900; }
 .kc-slot.made { border: 1.5px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); }
 .kc-slot.made .l { background: rgba(255,255,255,.14); }
-.kc-slot.made .l svg { width: 16px; height: 16px; }
-.kc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.kc-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--line);
+.kc-slot.made .l svg { width: 20px; height: 20px; }
+.kc-slot.made b { color: rgba(255,255,255,.7); }
+.kc-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.kc-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; height: 46px; padding: 0 8px 0 18px; border-radius: 999px; border: 1px solid var(--line);
   background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .kc-chip:hover { border-color: rgba(255,106,31,.6); }
-.kc-chip .l { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); font-weight: 900; font-size: .86rem; }
+.kc-chip .l { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); font-weight: 900; font-size: .86rem; }
 .kc-chip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kc-chip.on { border-color: var(--a); background: rgba(255,106,31,.14); }
 .kc-chip.on .l { background: var(--a); }
@@ -168,12 +172,17 @@ button, input { font-family: inherit; }
   .kc-hero { padding-top: 22px; }
   .kc-logos { min-height: 64px; gap: 12px; }
   .kc-verse { width: 64px; height: 64px; } .kc-brand-img { width: 56px; height: 56px; border-radius: 14px; }
-  .kc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kc-grid { gap: 16px; }
+  .kc-grid > .kc-card { flex: 1 1 100%; min-width: 0; }
   .kc-panel { margin-top: 24px; border-radius: 20px; }
   .kc-row { padding: 12px 14px; min-height: 60px; }
   .kc-ord { padding: 2px 14px 16px; }
   .kc-slots { gap: 6px; }
-  .kc-slot { height: 74px; border-radius: 14px; }
+  .kc-slot { height: 74px; border-radius: 14px; gap: 4px; padding: 6px 4px; }
+  .kc-slot b { display: none; }
+  .kc-slot.on .b { display: none; }
+  .kc-chip { height: 40px; padding: 0 6px 0 14px; } .kc-chip .l { width: 28px; height: 28px; }
+  .kc-slot.made .l svg { width: 16px; height: 16px; }
   .kc-slot .n { font-size: .62rem; }
   .kc-slot .l, .kc-slot .e { width: 32px; height: 32px; }
   .kc-sheet { align-items: flex-end; padding: 0; }
@@ -269,10 +278,10 @@ button, input { font-family: inherit; }
     const chosen = d.concepts.filter((c) => chosenBy(c.k).length);
     const face = (c) => { const f = Object.values(c.faces || {})[0]; return f ? `<img src="${esc(f)}" alt="">` : esc(c.letter); };
     const slots = [
-      ...made.map((t, i) => `<div class="kc-slot made" title="${esc(t)}"><span class="n">סרטון ${i + 1}</span><span class="l">${I.lock}</span></div>`),
+      ...made.map((t, i) => `<div class="kc-slot made" title="${esc(t)}"><span class="n">סרטון ${i + 1}</span><span class="l">${I.lock}</span><b>${esc(t)}</b></div>`),
       ...Array.from({ length: max }, (_, i) => { const c = byK[ks[i]], n = made.length + i + 1;
-        return c ? `<button class="kc-slot on" data-out="${esc(c.k)}" title="${esc(c.title)} - לחיצה מוציאה"><span class="b">${esc(c.letter)}</span><span class="n">סרטון ${n}</span><span class="l">${face(c)}</span></button>`
-                 : `<div class="kc-slot${i === ks.length ? ' next' : ''}"><span class="n">סרטון ${n}</span><span class="e"></span></div>`; }),
+        return c ? `<button class="kc-slot on" data-out="${esc(c.k)}" title="${esc(c.title)} - לחיצה מוציאה"><span class="b">${esc(c.letter)}</span><span class="n">סרטון ${n}</span><span class="l">${face(c)}</span><b>${esc(c.title)}</b></button>`
+                 : `<div class="kc-slot${i === ks.length ? ' next' : ''}"><span class="n">סרטון ${n}</span><span class="e"></span>${i === ks.length && chosen.length ? '<b class="h">הכיוון הבא</b>' : '<b></b>'}</div>`; }),
     ];
     const status = !chosen.length ? '' : ks.length === max ? `<span class="st ok">${I.check}הסדר נשמר</span>` : `<span class="st">${ks.length} מתוך ${max}</span>`;
     return `<section class="kc-panel">
