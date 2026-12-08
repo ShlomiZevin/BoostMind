@@ -69,6 +69,8 @@ principles - apply them to whatever the game is.
 - Animated buttons (a breathing "play") are "not stable" to Playwright - click them with `{ force: true }` in tests.
 
 ## Art
+- **A sprite cut from a sheet never ends on a straight line through an effect** (Human Invaders, 8 Dec 2026: the agent's hand flash was
+  sliced by the crop edge - "it gets cut right at the edge of the glow"): crop wide and fade the alpha toward the edge the effect crosses.
 - A picture that moves at a joint (a limb bending): paint the WHOLE part straight with a brace / tape on the joint,
   then cut it at the support in code and turn the far side - one painting keeps scale and skin the same, and the
   support hides the seam (מילימטרים, 3 Nov 2026).
@@ -129,6 +131,8 @@ principles - apply them to whatever the game is.
 - The tutorial uses its own fixed content, never spends score, lives or records, and the real game starts clean.
 
 ## Records and stats
+- **The record is kept however a run ends** (Human Invaders, 8 Dec 2026: he quit from the pause menu and saw "השיא שלכם: 0" - it was
+  saved only on game over): save it on game over AND on leaving a run (pause -> menu, pagehide / hidden tab) and after each wave / boss.
 - Best as a plain number under the agreed key (hubs read it); extra data (a time, a date) under its own key.
 - A daily record = the same course for everyone that day (seeded by date).
 - `track('game_start')` when a real round starts (not the tutorial), `track('game_over')` at its end.
