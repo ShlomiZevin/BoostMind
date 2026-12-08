@@ -36,6 +36,26 @@ function Face({ name, src, color }: { name: string; src?: string; color?: string
   return <span className="cv-av"><img src={src} alt="" loading="lazy" onError={() => setBad(true)} /></span>;
 }
 
+// who is in the script, with a link to each one's page on the site - the customer gets to know how they talk before reading (his ask 2026-12-08)
+function CastStrip({ scenes, speakers }: { scenes: Scene[]; speakers: SpeakerConfig[] }) {
+  const { data } = useCtx();
+  const pages = data.pages || {};
+  const names = [...new Set(scenes.flatMap((s) => s.lines.filter((l) => l.type !== 'direction').map((l) => speakers.find((x) => x.id === l.speaker)?.name || '')))].filter((n) => n && pages[n]);
+  if (!names.length) return null;
+  return (
+    <div className="cv-cast">
+      <span className="cv-cast-t">הכירו את הדמויות</span>
+      <div className="cv-cast-row">
+        {names.map((n) => (
+          <a key={n} className="cv-cast-a" href={pages[n]} target="_blank" rel="noopener" title={`הדף של ${n} בשלומיוורס - הסרטונים שלו, ואיך הוא מדבר`}>
+            <Face name={n} src={data.faces?.[n]} color={speakers.find((x) => x.name === n)?.color} /><b>{n}</b><Icon n="chevLeft" size={14} />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function when(t: number) {
   const d = new Date(t), now = new Date();
   const hm = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
@@ -134,6 +154,7 @@ export function CustomerPage() {
           <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
           <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
         </div>
+        <CastStrip scenes={scenes} speakers={data.speakers} />
         {data.description && <p className="cv-desc cv-print-only">{data.description}</p>}
       </header>
 
@@ -212,11 +233,11 @@ function CvLine({ line, sceneId, first, speakers, closed }: { line: Line; sceneI
   return (
     <div className={`cv-line${isDirection ? ' dir' : ''}${n ? ' has' : ''}${open ? ' open' : ''}${sp?.isSilent ? ' silent' : ''}`} data-line-id={line.id}>
       <div className="cv-row" onClick={(e) => {
-        if (!canOpen || (e.target as HTMLElement).closest('button, textarea, input')) return;  // (a tap on the phone too - "לוחצים על שורה כדי להעיר עליה")
+        if (!canOpen || (e.target as HTMLElement).closest('a, button, textarea, input')) return;  // (a tap on the phone too - "לוחצים על שורה כדי להעיר עליה")
         if (String(window.getSelection?.() || '').trim()) return;  // selecting words to copy - not a click on the line
         toggle();
       }}>
-        {isDirection ? <span className="cv-dir-ic" aria-hidden="true"><Icon n="clapper" size={18} /></span> : <Face name={name} src={data.faces?.[name]} color={sp?.color} />}
+        {isDirection ? <span className="cv-dir-ic" aria-hidden="true"><Icon n="clapper" size={18} /></span> : data.pages?.[name] ? <a className="cv-av-a" href={data.pages[name]} target="_blank" rel="noopener" title={`הדף של ${name} בשלומיוורס`} aria-label={`הדף של ${name} בשלומיוורס`}><Face name={name} src={data.faces?.[name]} color={sp?.color} /></a> : <Face name={name} src={data.faces?.[name]} color={sp?.color} />}
         <div className="cv-txt">
           {!isDirection && <b className="cv-who" style={{ color: sp?.color }}>{name}</b>}
           {tog && first && <span className="cv-tog">בו זמנית</span>}

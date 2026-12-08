@@ -59,9 +59,14 @@ button, input { font-family: inherit; }
 .kc-in h3 { margin: 0; font-size: 1.3rem; font-weight: 900; line-height: 1.25; text-wrap: balance; }
 .kc-hook { margin: 6px 0 0; font-weight: 700; color: #ffd2b5; text-wrap: pretty; }
 .kc-what { margin: 8px 0 0; color: rgba(255,255,255,.74); white-space: pre-line; text-wrap: pretty; }
-.kc-cast { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0; }
+.kc-cast { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .kc-cast span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: .92rem; }
 .kc-cast img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+/* a resident with a page on the site: the chip is a link to it - the brand gets to know how they talk (his ask 2026-12-08) */
+.kc-cast a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 3px; padding-inline: 3px 10px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.04); color: #fff; text-decoration: none; font-weight: 700; font-size: .92rem; transition: border-color .15s, background .15s; }
+.kc-cast a svg { width: 13px; height: 13px; color: var(--a); }
+.kc-cast a:hover { border-color: rgba(255,106,31,.6); background: rgba(255,106,31,.1); }
 .kc-line { margin: 14px 0 0; padding: 2px 12px 2px 0; border-right: 3px solid var(--a); font-style: italic; color: #fff; text-wrap: pretty; }
 .kc-f { margin: 14px 0 0; }
 .kc-f b { display: block; font-size: .82rem; color: var(--mute); font-weight: 800; letter-spacing: .01em; }
@@ -242,6 +247,7 @@ button, input { font-family: inherit; }
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
     reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9l5 5-5 5"/><path d="M19 14H10a6 6 0 0 1-6-6V5"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   };
   const toast = (t) => { const d = document.createElement('div'); d.className = 'kc-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
@@ -283,7 +289,8 @@ button, input { font-family: inherit; }
       <div class="kc-in">
         <h3>${esc(c.title)}</h3>
         ${c.hook ? `<p class="kc-hook">${esc(c.hook)}</p>` : ''}
-        ${(c.cast || []).length ? `<div class="kc-cast">${c.cast.map((n) => `<span>${c.faces && c.faces[n] ? `<img src="${esc(c.faces[n])}" alt="">` : ''}${esc(n)}</span>`).join('')}</div>` : ''}
+        ${(c.cast || []).length ? `<div class="kc-cast">${c.cast.map((n) => { const face = c.faces && c.faces[n] ? `<img src="${esc(c.faces[n])}" alt="">` : '', pg = c.pages && c.pages[n];
+          return pg ? `<a href="${esc(pg)}" target="_blank" rel="noopener" title="הדף של ${esc(n)} בשלומיוורס - הסרטונים, ואיך מדברים">${face}${esc(n)}${I.chev}</a>` : `<span>${face}${esc(n)}</span>`; }).join('')}</div>` : ''}
         ${c.what ? `<div class="kc-f what"><b>פירוט</b><p>${esc(w ? c.what : flat(c.what))}</p>${long ? `<button class="kc-more" data-wide="${esc(c.k)}">${w ? 'פחות' : 'לקריאה המלאה'}</button>` : ''}</div>` : ''}
         ${c.line ? `<div class="kc-f quote"><b>ציטוט לדוגמה</b><p>"${esc(c.line)}"</p></div>` : ''}
         ${c.why ? `<div class="kc-f mkt"><b>דגש שיווקי</b><p>${esc(w ? c.why : flat(c.why))}</p></div>` : ''}

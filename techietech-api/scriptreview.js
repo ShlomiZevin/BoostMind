@@ -224,19 +224,21 @@ async function cast() {
     const [s, w] = await Promise.all([db().collection('catalogCharacters').select('name', 'name_en', 'aka', 'pace').get(),
       fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json').then((r) => r.json()).catch(() => null)]);
     const cs = w ? (Array.isArray(w.characters) ? w.characters : Object.entries(w.characters || {}).map(([id, v]) => ({ id, ...v }))) : [];
-    castCache = { at: Date.now(), chars: s.docs.map((d) => ({ id: d.id, ...d.data() })), img: cs.length ? Object.fromEntries(cs.filter((c) => c.img).map((c) => [c.id, c.img])) : castCache.img };
+    castCache = { at: Date.now(), chars: s.docs.map((d) => ({ id: d.id, ...d.data() })), img: cs.length ? Object.fromEntries(cs.filter((c) => c.img).map((c) => [c.id, c.img])) : castCache.img,
+      live: cs.length ? new Set(cs.map((c) => c.id)) : castCache.live };  // live = on the site (a page at /c/<id>)
   } catch (e) { console.error('verseScript cast', e.message); castCache.at = Date.now() - 45e3; }
   return castCache;
 }
 async function castOf(board) {
-  const { chars, img } = await cast(), paces = {}, faces = {};
+  const { chars, img, live } = await cast(), paces = {}, faces = {}, pages = {};
   for (const p of ((board && board.speakers) || []).filter((x) => !x.isDirection && x.name)) {
     const c = chars.find((x) => [x.id, x.name, x.name_en, ...(x.aka || [])].map(nameKey).includes(nameKey(p.name)));
     if (!c) continue;
     if (+(c.pace && c.pace.wpm)) paces[p.name] = Math.round(+c.pace.wpm);
     if (img[c.id]) faces[p.name] = img[c.id];
+    if (live && live.has(c.id)) pages[p.name] = `/c/${c.id}`;   // the resident's page - the customer gets to know how they talk (his ask 2026-12-08)
   }
-  return { paces, faces };
+  return { paces, faces, pages };
 }
 
 // what the client's page gets: never the comment keys, never the Studio's raw text
@@ -248,6 +250,7 @@ function view(id, r, who = {}) {
     ...r.board, approvers: r.approvers || [], approvals: r.approvals || {}, globalApprovals: r.globalApprovals || [],
     timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2, paces: who.paces || {} },  // paces: each character's speaking pace (wpm, by name) - measured in the Studio's Reader, sent by the Studio
     faces: who.faces || {},  // each speaker's face on the site (by name)
+    pages: who.pages || {},  // each speaker's page on the site (by name)
     comments: (r.comments || []).filter((c) => c.round === r.round && !c.gone).map(({ key, gone, ...c }) => c),
   };
 }

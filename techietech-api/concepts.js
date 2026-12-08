@@ -62,10 +62,10 @@ function cleanPlan(plan, concepts) {
 // what the page gets: the concepts with their letter and the cast's faces, the picks
 async function view(id, r) {
   const names = [...new Set((r.concepts || []).flatMap((c) => c.cast || []))];
-  let faces = {};
-  try { faces = names.length ? (await require('./scriptreview').castOf({ speakers: names.map((name) => ({ name })) })).faces : {}; } catch (e) { console.error('concepts faces', e.message); }
+  let faces = {}, pages = {};
+  try { ({ faces, pages } = names.length ? await require('./scriptreview').castOf({ speakers: names.map((name) => ({ name })) }) : { faces: {}, pages: {} }); } catch (e) { console.error('concepts faces', e.message); }
   return { id, title: r.title, intro: r.intro || '', brand: r.brand || '', logo: r.logo || '', cslug: r.cslug, num: r.num, link: linkOf(r), rev: r.rev || 1, updatedAt: ms(r.updatedAt),
-    concepts: (r.concepts || []).map((c, i) => ({ ...c, letter: LETTERS[i] || String(i + 1), faces: Object.fromEntries((c.cast || []).filter((n) => faces[n]).map((n) => [n, faces[n]])) })),
+    concepts: (r.concepts || []).map((c, i) => ({ ...c, letter: LETTERS[i] || String(i + 1), faces: Object.fromEntries((c.cast || []).filter((n) => faces[n]).map((n) => [n, faces[n]])), pages: Object.fromEntries((c.cast || []).filter((n) => pages[n]).map((n) => [n, pages[n]])) })),
     picks: r.picks || {}, plan: (r.plan || []).filter((p) => (r.concepts || []).some((c) => c.k === p.k)), max: maxOf(r), made: r.made || [],
     comments: (r.comments || []).filter((c) => !c.gone).map(({ kh, gone, ...c }) => c) };
 }

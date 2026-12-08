@@ -43,6 +43,17 @@
   background: var(--cv-glass); color: rgba(255, 255, 255, .9); font-weight: 700; font-size: .9rem; white-space: nowrap; }
 .cv-pill svg { color: var(--cv-accent); }
 .cv-pill.on { background: rgba(255, 106, 31, .15); border-color: rgba(255, 106, 31, .55); color: #ffc09a; }
+/* who is in the script - each a link to their page on the site */
+.cv-cast { margin: 20px auto 0; display: grid; justify-items: center; gap: 8px; }
+.cv-cast-t { font-size: .82rem; font-weight: 800; color: var(--cv-mute); }
+.cv-cast-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+.cv-cast-a { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 4px; padding-inline: 4px 12px; border-radius: 999px; border: 1px solid var(--cv-line);
+  background: var(--cv-glass); color: #fff; text-decoration: none; font-weight: 700; font-size: .92rem; white-space: nowrap; transition: border-color .15s, background .15s; }
+.cv-cast-a .cv-av { width: 34px; height: 34px; font-size: .85rem; }
+.cv-cast-a svg { color: var(--cv-accent); }
+.cv-cast-a:hover { border-color: rgba(255, 106, 31, .6); background: rgba(255, 106, 31, .1); }
+.cv-av-a { flex: none; display: block; border-radius: 50%; }
+.cv-av-a:hover .cv-av { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--cv-accent); }
 .cv-desc { max-width: 640px; margin: 16px auto 0; color: rgba(255, 255, 255, .74); font-size: 1rem; white-space: pre-line; text-wrap: pretty; }
 
 /* ---------- the two columns ---------- */
@@ -365,7 +376,7 @@
 @media (pointer: coarse) { .cv-keys { display: none; } }
 
 /* ---------- on paper: the script on white, nothing to press ---------- */
-@media print { .cv-print-only { display: block; color: #333; } .cv-about { display: none !important; } }
+@media print { .cv-print-only { display: block; color: #333; } .cv-about, .cv-cast { display: none !important; } }
 @media print {
   html, body { background: #fff !important; }
   .cv { background: #fff !important; color: #000; padding: 0 !important; min-height: 0; overflow: visible; }

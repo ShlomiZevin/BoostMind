@@ -60,6 +60,7 @@ export interface StoryboardConfig {
   globalApprovals: string[]; // approvers who approved the whole thing
   scenes: Scene[];
   faces?: Record<string, string>;  // a customer script: each speaker's portrait on the site, by speaker NAME (sent by the Studio)
+  pages?: Record<string, string>;  // a customer script: each speaker's page on the site (/c/<id>), by speaker NAME - the customer gets to know them
 }
 
 export interface SpeakerConfig {
