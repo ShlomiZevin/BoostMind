@@ -24,7 +24,18 @@ for (const w of [390, 360]) {
   await wait(2800); await p.evaluate(() => document.getElementById('quiz').scrollIntoView()); await p.screenshot({ path: `${out}${w}-6res.png` });
   await p.type('#aiCName', 'בוט קוד מאשדוד'); await p.click('#aiMake'); await wait(1500);
   await p.evaluate(() => document.getElementById('aiQCard').scrollIntoView({ block: 'center' })); await wait(400); await p.screenshot({ path: `${out}${w}-7card.png` });
-  await p.evaluate(() => document.getElementById('join').scrollIntoView()); await wait(900); await p.screenshot({ path: `${out}${w}-8join.png` });
+  await p.evaluate(() => document.getElementById('join').scrollIntoView()); await wait(1200); await p.screenshot({ path: `${out}${w}-8join.png` });
+  // the enrolment steps (never sent: the signature step is only drawn, not submitted)
+  await p.evaluate(() => document.querySelector('.ai-step[data-step="1"] .ai-next').click()); await wait(900);
+  await p.type('#aiName', 'בוט קוד מאשדוד'); await p.evaluate(() => document.querySelector('#aiBranch .ai-chip').click());
+  await p.screenshot({ path: `${out}${w}-8b-step2.png` });
+  await p.evaluate(() => document.querySelector('.ai-step[data-step="2"] .ai-next').click()); await wait(900);
+  await p.evaluate(() => document.querySelectorAll('#aiDecl input').forEach((c) => { c.checked = true; })); await p.screenshot({ path: `${out}${w}-8c-step3.png` });
+  await p.evaluate(() => document.querySelector('.ai-step[data-step="3"] .ai-next').click()); await wait(900);
+  const bx = await p.evaluate(() => { const r = document.getElementById('aiSig').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  await p.mouse.move(bx[0] + bx[2] * .8, bx[1] + bx[3] * .5); await p.mouse.down();
+  for (let i = 0; i <= 20; i++) await p.mouse.move(bx[0] + bx[2] * (.8 - i * .03), bx[1] + bx[3] * (.5 + Math.sin(i / 2) * .2));
+  await p.mouse.up(); await wait(300); await p.screenshot({ path: `${out}${w}-8d-step4.png` });
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await wait(900); await p.screenshot({ path: `${out}${w}-9foot.png` });
   console.log(w, 'scrollWidth', sw, 'errors', JSON.stringify(errs));
   await p.close();

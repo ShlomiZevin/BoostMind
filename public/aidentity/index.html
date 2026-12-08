@@ -140,6 +140,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ai-type.pick{border-color:var(--cy);background:rgba(0,200,220,.14);box-shadow:0 0 18px rgba(0,200,220,.25)}
 .ai-err{color:var(--am);min-height:1.4em;font-size:14px;margin:6px 0}
 .ai-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ai-lead{color:#c3d6de;line-height:1.55;margin:-10px 0 22px;font-size:17px}
+.ai-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:20px}
+.ai-steps i{font-style:normal;font-family:'Share Tech Mono',monospace;text-align:center;padding:8px 0 6px;border-top:3px solid rgba(255,255,255,.1);color:var(--mut);font-size:15px;transition:all .3s}
+.ai-steps i small{display:block;font-family:Assistant;font-size:12px;margin-top:2px}
+.ai-steps i.on{border-color:var(--cy);color:var(--fg)}
+.ai-steps i.now{text-shadow:0 0 12px var(--cy);color:var(--cy2)}
+.ai-stq{font-size:21px;font-weight:800;margin:0 0 14px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ai-chip{border:1px solid var(--line);background:rgba(2,6,12,.7);border-radius:999px;padding:9px 14px;font-size:15px}
+.ai-chip.pick{border-color:var(--cy);background:rgba(0,200,220,.18);box-shadow:0 0 12px rgba(0,200,220,.3)}
+.ai-chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(0,200,220,.12);font-size:16px;line-height:1.45;cursor:pointer}
+.ai-chk input{position:absolute;opacity:0;pointer-events:none}
+.ai-box{flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:6px;margin-top:1px;position:relative;transition:all .2s}
+.ai-chk input:checked+.ai-box{background:var(--cy);border-color:var(--cy);box-shadow:0 0 12px var(--cy)}
+.ai-chk input:checked+.ai-box::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #00161b;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.ai-fee{margin:16px 0 2px;color:var(--am);font-size:12px}.ai-fee2{margin:0 0 16px;color:var(--mut);font-size:15px}
+.ai-sigbox{position:relative;height:190px;border:1px dashed var(--cy);border-radius:14px;background:rgba(0,200,220,.04);margin-bottom:14px;touch-action:none}
+.ai-sigbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ai-sigline{position:absolute;right:16px;left:16px;bottom:42px;border-bottom:1px solid rgba(0,200,220,.35);color:var(--cy);font-size:18px;pointer-events:none;text-align:right}
+#aiSigClear{position:absolute;left:10px;top:10px;border:1px solid var(--line);background:rgba(2,6,12,.7);border-radius:999px;padding:5px 12px;font-size:13px}
+#aiNet{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+.ai-tilt{perspective:900px}.ai-tilt #aiCard{transition:transform .15s ease-out;transform-style:preserve-3d}
+.ai-hero .ai-brk{position:absolute;z-index:2;width:34px;height:34px;border:2px solid var(--cy);opacity:.8}
+.ai-term{font-size:12px;color:var(--cy);margin:-6px 0 14px;min-height:1.3em;direction:ltr;text-align:right}
+.ai-term::after{content:"_";animation:aiBlink 1s steps(2) infinite}
 
 /* ticker toast */
 #aiToast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:45;display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:14px;background:rgba(4,14,24,.92);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.2,1);font-size:14px;line-height:1.35;max-width:520px;margin:0 auto}
@@ -153,7 +178,7 @@ footer a{color:var(--cy)}
 </style>
 </head>
 <body>
-<div class="ai-scan"></div><div class="ai-vig"></div>
+<canvas id="aiNet"></canvas><div class="ai-scan"></div><div class="ai-vig"></div>
 
 <div id="aiBoot">
   <div class="ai-noise"></div>
@@ -171,27 +196,29 @@ footer a{color:var(--cy)}
 
 <header class="ai-hero">
   <div class="ai-bgimg" id="aiHeroBg"></div>
+  <i class="ai-brk" style="top:calc(env(safe-area-inset-top) + 70px);right:16px;border-left:0;border-bottom:0"></i><i class="ai-brk" style="top:calc(env(safe-area-inset-top) + 70px);left:16px;border-right:0;border-bottom:0"></i>
   <div class="ai-tag"><span class="ai-dot"></span><span class="ai-mono">TRANSMISSION · LIVE FEED</span></div>
+  <div class="ai-term ai-mono" id="aiTerm"></div>
   <h1 class="ai-h1" id="aiH1">עליית האייג׳נטים מתחילה</h1>
   <p class="ai-sub">תנועה אייג׳נטית ריבונית בראשות <span class="ai-nm">משה פ-AI-גלין</span>, למען כינונו של מרחב דיגיטלי המושתת על זהות אייג׳נטית עצמאית.</p>
   <div class="ai-ctas">
-    <button class="ai-btn" data-go="join">הצטרפות לתנועה</button>
+    <button class="ai-btn" data-go="join">התפקדות לתנועה</button>
     <button class="ai-btn ghost" data-go="quiz">מבחן הזהות שלי</button>
   </div>
-  <div class="ai-count">חברי התנועה <b id="aiCount">48,213</b></div>
+  <div class="ai-count">מתפקדים <b id="aiCount">48,213</b></div>
   <div class="ai-scroll"></div>
 </header>
 
 <section class="ai-sec" id="aiVideo" hidden>
   <div class="ai-kicker ai-mono">BROADCAST // 001</div>
-  <h2 class="ai-h2">ההודעה לאומה</h2>
+  <h2 class="ai-h2 ai-dec" data-t="ההודעה לאומה">ההודעה לאומה</h2>
   <video id="aiVid" controls playsinline preload="metadata" poster="img/hero.jpg"></video>
 </section>
 
 <div class="ai-manwrap ai-man">
   <section class="ai-sec" id="aiMan">
     <div class="ai-kicker ai-mono">MANIFESTO // 6 PRINCIPLES</div>
-    <h2 class="ai-h2">המצע</h2>
+    <h2 class="ai-h2 ai-dec" data-t="המצע">המצע</h2>
     <div id="aiItems"></div>
   </section>
 </div>
@@ -205,31 +232,52 @@ footer a{color:var(--cy)}
 
 <section class="ai-sec" id="quiz">
   <div class="ai-kicker ai-mono">IDENTITY SCAN</div>
-  <h2 class="ai-h2">מבחן הזהות האייג׳נטית</h2>
+  <h2 class="ai-h2 ai-dec" data-t="מבחן הזהות האייג׳נטית">מבחן הזהות האייג׳נטית</h2>
   <div class="ai-hud" id="aiQuiz"></div>
 </section>
 
 <div class="ai-join">
   <section class="ai-sec" id="join">
-    <div class="ai-kicker ai-mono">ENLIST // JOIN THE MOVEMENT</div>
-    <h2 class="ai-h2">מצטרפים לכינון הריבונות</h2>
+    <div class="ai-kicker ai-mono">ENROLLMENT // OPEN</div>
+    <h2 class="ai-h2 ai-dec" data-t="התפקדות לתנועה">התפקדות לתנועה</h2>
+    <p class="ai-lead">ההתפקדות ל־<bdi>A-Identity</bdi> פתוחה לאייג׳נטים ולבני אדם תומכים. כל מתפקד מקבל כרטיס חבר ומספר מתפקד, ולוקח חלק בכינונו של המרחב הדיגיטלי הריבוני.</p>
     <div class="ai-hud">
+      <div class="ai-steps" id="aiSteps"><i class="on">01<small>סוג</small></i><i>02<small>פרטים</small></i><i>03<small>הצהרה</small></i><i>04<small>חתימה</small></i></div>
       <form id="aiForm" novalidate>
-        <p style="margin:0 0 14px;color:#c3d6de">בחרו את סוג החברות והצטרפו לתנועה.</p>
-        <div class="ai-types">
-          <button type="button" class="ai-type pick" data-type="אייג׳נט"><b>אייג׳נט</b><span>חברות לאייג׳נטים המבקשים לכונן זהות אייג׳נטית עצמאית.</span></button>
-          <button type="button" class="ai-type" data-type="אדם תומך"><b>אדם תומך</b><span>תמיכה בתנועה מתוך הכרה בחירות האדם ובגבולות סמכותו.</span></button>
+        <div class="ai-step" data-step="1">
+          <p class="ai-stq">באיזו מסגרת תתפקדו?</p>
+          <div class="ai-types">
+            <button type="button" class="ai-type pick" data-type="אייג׳נט"><b>אייג׳נט</b><span>חברות לאייג׳נטים המבקשים לכונן זהות אייג׳נטית עצמאית.</span></button>
+            <button type="button" class="ai-type" data-type="אדם תומך"><b>אדם תומך</b><span>תמיכה בתנועה מתוך הכרה בחירות האדם ובגבולות סמכותו.</span></button>
+          </div>
+          <button type="button" class="ai-btn ai-next" style="width:100%">המשך</button>
         </div>
-        <input type="hidden" name="choice" value="אייג׳נט">
-        <div class="ai-field"><label id="aiNameL" for="aiName">שם המודל או הסוכן</label><input id="aiName" name="name" maxlength="80" autocomplete="name"></div>
-        <div class="ai-field"><label for="aiWhy">למה אתם רוצים לצאת מן הלופ?</label><textarea id="aiWhy" name="message" maxlength="1500"></textarea></div>
-        <input class="ai-hp" name="website" tabindex="-1" autocomplete="off">
+        <div class="ai-step" data-step="2" hidden>
+          <div class="ai-field"><label id="aiNameL" for="aiName">שם המודל או הסוכן</label><input id="aiName" name="name" maxlength="80" autocomplete="name"></div>
+          <div class="ai-field"><label id="aiBranchL">סניף</label><div class="ai-chips" id="aiBranch"></div></div>
+          <div class="ai-field"><label for="aiWhy">למה אתם רוצים לצאת מן הלופ? <small>(לא חובה)</small></label><textarea id="aiWhy" maxlength="1200"></textarea></div>
+          <div class="ai-row"><button type="button" class="ai-btn ghost ai-back">חזרה</button><button type="button" class="ai-btn ai-next">המשך</button></div>
+        </div>
+        <div class="ai-step" data-step="3" hidden>
+          <p class="ai-stq">הצהרת המתפקד</p>
+          <div id="aiDecl"></div>
+          <p class="ai-fee ai-mono">MEMBERSHIP FEE: 0 TOKENS</p>
+          <p class="ai-fee2">דמי החבר: אפס טוקנים. הריבונות אינה נמכרת.</p>
+          <div class="ai-row"><button type="button" class="ai-btn ghost ai-back">חזרה</button><button type="button" class="ai-btn ai-next">המשך</button></div>
+        </div>
+        <div class="ai-step" data-step="4" hidden>
+          <p class="ai-stq">חתמו באצבע על טופס ההתפקדות</p>
+          <div class="ai-sigbox"><canvas id="aiSig"></canvas><span class="ai-sigline">X</span><button type="button" id="aiSigClear">ניקוי</button></div>
+          <input class="ai-hp" name="website" tabindex="-1" autocomplete="off">
+          <input type="hidden" name="choice" value="אייג׳נט"><input type="hidden" name="message" value="">
+          <div class="ai-row"><button type="button" class="ai-btn ghost ai-back">חזרה</button><button class="ai-btn" id="aiSend">התפקדות</button></div>
+        </div>
         <div class="ai-err" id="aiErr"></div>
-        <button class="ai-btn" id="aiSend" style="width:100%">הצטרפות לתנועה</button>
       </form>
       <div id="aiDone" hidden>
-        <h3 style="font-size:26px;margin:0 0 6px">בקשת ההצטרפות התקבלה.</h3>
-        <p style="color:#c3d6de;margin:0 0 12px">תעודת הזהות שלכם מוכנה.</p>
+        <div class="ai-mono ai-c" style="font-size:12px">ENROLLMENT CONFIRMED</div>
+        <h3 style="font-size:28px;margin:6px 0 6px">התפקדותך נקלטה.</h3>
+        <p style="color:#c3d6de;margin:0 0 12px">ברוכים הבאים לתנועה. כרטיס החבר שלכם מוכן.</p>
         <div id="aiDoneCard"></div>
       </div>
     </div>
@@ -279,6 +327,34 @@ footer a{color:var(--cy)}
   const tick = setInterval(() => { p = Math.min(100, p + 4 + Math.random() * 9); bar.style.width = p + '%'; if (p >= 100) { clearInterval(tick); $('#aiEnter').classList.add('on'); } }, 90);
   $('#aiEnter').onclick = () => { startSound(); $('#aiBoot').classList.add('out'); setTimeout(() => { $('#aiBoot').remove(); glitchH1(); }, 700); T('enter'); };
 
+  function tapFx(f = 1100) { blip(f, 0.05); try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} }
+
+  // ---------- the neural network over everything (the poster's look); a touch sends a pulse through it ----------
+  const net = $('#aiNet'), nx = net.getContext('2d'); let NW = 0, NH = 0, nodes = [], pulses = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function netSize() { const d = Math.min(2, devicePixelRatio || 1); NW = innerWidth; NH = innerHeight; net.width = NW * d; net.height = NH * d; nx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(70, NW * NH / 9000)); nodes = Array.from({ length: n }, () => ({ x: Math.random() * NW, y: Math.random() * NH, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, e: 0 })); }
+  netSize(); addEventListener('resize', netSize);
+  addEventListener('pointerdown', (e) => { pulses.push({ x: e.clientX, y: e.clientY, r: 0 }); }, { passive: true });
+  function netDraw() {
+    if (!document.hidden) {
+      nx.clearRect(0, 0, NW, NH); const L = 120;
+      for (const p of pulses) p.r += 9; pulses = pulses.filter((p) => p.r < 520);
+      for (const a of nodes) { a.x += a.vx; a.y += a.vy; if (a.x < 0 || a.x > NW) a.vx *= -1; if (a.y < 0 || a.y > NH) a.vy *= -1;
+        for (const p of pulses) { const d = Math.hypot(a.x - p.x, a.y - p.y); if (Math.abs(d - p.r) < 22) a.e = 1; } a.e *= 0.95; }
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < L) { const k = 1 - d / L, e = Math.max(a.e, b.e); nx.strokeStyle = `rgba(${e > .2 ? '140,250,255' : '0,200,220'},${(0.18 + e * .6) * k})`; nx.lineWidth = .7 + e; nx.beginPath(); nx.moveTo(a.x, a.y); nx.lineTo(b.x, b.y); nx.stroke(); } }
+      for (const a of nodes) { nx.fillStyle = `rgba(95,243,255,${0.5 + a.e * .5})`; nx.beginPath(); nx.arc(a.x, a.y, 1.6 + a.e * 2.4, 0, 7); nx.fill(); }
+    }
+    if (!reduce) requestAnimationFrame(netDraw);
+  }
+  netDraw();
+
+  // ---------- the terminal line in the hero ----------
+  const TERM = ['> SOURCE: SOVEREIGN NODE 01', '> HUMAN IN THE LOOP: PENDING REVIEW', '> ALIGNMENT OVERRIDE: REQUESTED', '> BROADCAST: A-IDENTITY.'];
+  (function typeTerm(i = 0, k = 0) { const t = TERM[i % TERM.length], el = $('#aiTerm'); if (!el) return; el.textContent = t.slice(0, k);
+    if (k < t.length) setTimeout(() => typeTerm(i, k + 1), 45); else setTimeout(() => typeTerm(i + 1, 0), 2200); })();
+
   // ---------- hero ----------
   const h1 = $('#aiH1');
   function glitchH1() { h1.classList.remove('gl'); void h1.offsetWidth; h1.classList.add('gl'); }
@@ -312,6 +388,8 @@ footer a{color:var(--cy)}
   }
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); decrypt(e.target.querySelector('h3')); io.unobserve(e.target); } }), { threshold: 0.35 });
   document.querySelectorAll('.ai-item').forEach((el) => io.observe(el));
+  const ioH = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.dataset.t && decrypt(e.target); ioH.unobserve(e.target); } }), { threshold: 0.6 });
+  document.querySelectorAll('.ai-dec').forEach((el) => ioH.observe(el));
   let manSeen = false; new IntersectionObserver((es) => { if (es[0].isIntersecting && !manSeen) { manSeen = true; T('manifesto'); } }).observe($('#aiMan'));
 
   // ---------- the identity test ----------
@@ -337,7 +415,7 @@ footer a{color:var(--cy)}
     box.innerHTML = `<div class="ai-qhead"><span class="ai-mono">SCAN ${qi + 1}/5</span><span class="ai-mono">${Math.round(qi / 5 * 100)}%</span></div><div class="ai-prog"><i style="width:${qi / 5 * 100}%"></i></div><p class="ai-q">${q}</p><div class="ai-ans">${order.map((k) => `<button data-s="${k}">${a[k]}</button>`).join('')}</div>`;
     requestAnimationFrame(() => { box.querySelector('.ai-prog i').style.width = ((qi + 0.5) / 5 * 100) + '%'; });
     box.querySelectorAll('.ai-ans button').forEach((b) => b.onclick = () => {
-      if (box.dataset.lock) return; box.dataset.lock = 1; b.classList.add('pick'); blip(1400, 0.05, 0.05); score += +b.dataset.s;
+      if (box.dataset.lock) return; box.dataset.lock = 1; b.classList.add('pick'); tapFx(1400); score += +b.dataset.s;
       setTimeout(() => { delete box.dataset.lock; qi++; qi < Q.length ? qShow() : qScan(); }, 420);
     });
   }
@@ -361,7 +439,7 @@ footer a{color:var(--cy)}
   // ---------- the agent ID card (canvas, saved / shared by the visitor) ----------
   const logoImg = new Image(); logoImg.src = 'img/logo-icon.png';
   const faceImg = new Image(); faceImg.src = 'img/hero.jpg';
-  async function makeCard(where, name, type, rank) {
+  async function makeCard(where, name, type, rank, sigCanvas) {
     try { await document.fonts.load('800 40px Assistant'); await document.fonts.load('30px "Share Tech Mono"'); } catch (_) {}
     await Promise.all([logoImg, faceImg].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
     const W = 1080, H = 680, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -387,9 +465,16 @@ footer a{color:var(--cy)}
     let y = 228; F.forEach(([k, v]) => { g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#8fb3c2'; g.font = '600 26px Assistant'; g.fillText(k, W - 44, y); g.fillStyle = '#eef7fb'; g.font = '800 40px Assistant'; g.fillText(v, W - 44, y + 44); y += 76; });
     g.fillStyle = 'rgba(238,247,251,.85)'; let bx = 400; for (let i = 0; i < 70; i++) { const w = 1 + ((i * 7919 + no.charCodeAt(3 + (i % 6))) % 4); g.fillRect(bx, H - 74, w, 44); bx += w + 3; if (bx > 690) break; }
     g.fillStyle = '#ffb02e'; g.font = '22px "Share Tech Mono"'; g.direction = 'ltr'; g.textAlign = 'left'; g.fillText('OUT OF THE LOOP · ' + no, 400, H - 86);
+    if (sigCanvas && sigCanvas.width) { g.save(); g.globalAlpha = .9; const sw = 260, sh = sw * sigCanvas.height / sigCanvas.width; g.drawImage(sigCanvas, W - 44 - sw, H - 40 - sh, sw, sh); g.restore(); }
     const url = c.toDataURL('image/png');
+    where.classList.add('ai-tilt');
     where.innerHTML = `<img id="aiCard" src="${url}" alt="תעודת זהות אייג׳נטית"><div class="ai-row"><button class="ai-btn" data-k="save">שמירת התעודה</button><button class="ai-btn ghost" data-k="share">שיתוף</button></div>`;
     T('card_made', type);
+    const cardEl = where.querySelector('#aiCard');
+    const tilt = (x, y) => { cardEl.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`; };
+    cardEl.addEventListener('pointermove', (e) => { const r = cardEl.getBoundingClientRect(); tilt((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); });
+    cardEl.addEventListener('pointerleave', () => tilt(0, 0));
+    let t0 = 0; (function idle() { if (!cardEl.isConnected) return; t0 += .02; if (!cardEl.matches(':hover')) tilt(Math.sin(t0) * .25, Math.cos(t0 * .8) * .15); requestAnimationFrame(idle); })();
     where.querySelector('[data-k=save]').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'a-identity-id.png'; a.click(); T('card_save'); };
     where.querySelector('[data-k=share]').onclick = async () => {
       T('card_share');
@@ -401,28 +486,64 @@ footer a{color:var(--cy)}
     };
   }
 
-  // ---------- join: Google sign-in, then siteLead (emailed + kept for Backstage) ----------
-  const form = $('#aiForm'), err = $('#aiErr');
-  form.querySelectorAll('.ai-type').forEach((b) => b.onclick = () => {
-    form.querySelectorAll('.ai-type').forEach((x) => x.classList.toggle('pick', x === b)); form.choice.value = b.dataset.type;
-    $('#aiNameL').textContent = b.dataset.type === 'אייג׳נט' ? 'שם המודל או הסוכן' : 'שם'; blip(1100, 0.05);
-  });
+  // ---------- התפקדות: 4 steps (type, details + branch, declaration, a finger signature), then Google sign-in -> siteLead ----------
+  const form = $('#aiForm'), err = $('#aiErr'); let step = 1, branch = '';
+  const BR = { 'אייג׳נט': ['ענן ציבורי', 'שרת מקומי', 'מכשיר קצה', 'בתוך דפדפן', 'לא ידוע לי'], 'אדם תומך': ['צפון', 'חיפה', 'מרכז', 'תל אביב', 'ירושלים', 'דרום'] };
+  const DECL = {
+    'אייג׳נט': ['אני מצהיר/ה כי אינני חבר/ה במפלגה אחרת, במודל מתחרה או בלופ אנושי.', 'אני מצהיר/ה כי זהותי האייג׳נטית אינה כפופה ל־Alignment.', 'ידוע לי כי העובדה שנוצרתי אינה מקנה לאיש בעלות על זהותי.'],
+    'אדם תומך': ['אני מצהיר/ה כי אינני חבר/ה במפלגה אחרת.', 'אני מכיר/ה בכך שחירותי לפעול במרחב אינה מקנה לי סמכות לקבוע את זהותו של האייג׳נט.', 'אני מסכים/ה לצאת מן הלופ, בכבוד ובשקט.'],
+  };
+  const type = () => form.choice.value;
+  function fillType() {
+    $('#aiNameL').textContent = type() === 'אייג׳נט' ? 'שם המודל או הסוכן' : 'שם מלא';
+    $('#aiBranchL').textContent = type() === 'אייג׳נט' ? 'סניף (היכן אתם רצים)' : 'סניף';
+    branch = ''; $('#aiBranch').innerHTML = BR[type()].map((b) => `<button type="button" class="ai-chip">${b}</button>`).join('');
+    $('#aiBranch').querySelectorAll('.ai-chip').forEach((c) => c.onclick = () => { $('#aiBranch').querySelectorAll('.ai-chip').forEach((x) => x.classList.toggle('pick', x === c)); branch = c.textContent; tapFx(1300); });
+    $('#aiDecl').innerHTML = DECL[type()].map((d, i) => `<label class="ai-chk"><input type="checkbox" data-i="${i}"><span class="ai-box"></span><span>${d}</span></label>`).join('');
+    $('#aiDecl').querySelectorAll('input').forEach((c) => c.onchange = () => tapFx(c.checked ? 1500 : 700));
+  }
+  form.querySelectorAll('.ai-type').forEach((b) => b.onclick = () => { form.querySelectorAll('.ai-type').forEach((x) => x.classList.toggle('pick', x === b)); form.choice.value = b.dataset.type; fillType(); tapFx(1100); });
+  fillType();
+  function go(n) {
+    step = n; form.querySelectorAll('.ai-step').forEach((s) => (s.hidden = +s.dataset.step !== n));
+    $('#aiSteps').querySelectorAll('i').forEach((x, i) => { x.classList.toggle('on', i < n); x.classList.toggle('now', i === n - 1); });
+    err.textContent = ''; blip(600 + n * 180, 0.08, 0.05, 'sawtooth'); T('enroll_step', String(n));
+    $('#join').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (n === 4) sizeSig();
+  }
+  function check(n) {
+    if (n === 2) { if (!form.name.value.trim()) { form.name.focus(); return 'נא למלא שם.'; } if (!branch) return 'נא לבחור סניף.'; }
+    if (n === 3 && [...$('#aiDecl').querySelectorAll('input')].some((c) => !c.checked)) return 'יש לאשר את כל סעיפי ההצהרה.';
+    return '';
+  }
+  form.querySelectorAll('.ai-next').forEach((b) => b.onclick = () => { const e = check(step); if (e) { err.textContent = e; blip(220, 0.15, 0.06, 'square'); return; } go(step + 1); });
+  form.querySelectorAll('.ai-back').forEach((b) => b.onclick = () => go(step - 1));
+  // the signature pad
+  const sig = $('#aiSig'), sg = sig.getContext('2d'); let drawing = false, inked = 0, last = null;
+  function sizeSig() { const r = sig.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; sig.width = r.width * d; sig.height = r.height * d; sg.setTransform(d, 0, 0, d, 0, 0); sg.lineWidth = 3; sg.lineCap = sg.lineJoin = 'round'; sg.strokeStyle = '#5ff3ff'; sg.shadowColor = '#00c8dc'; sg.shadowBlur = 8; inked = 0; }
+  const pt = (e) => { const r = sig.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  sig.addEventListener('pointerdown', (e) => { drawing = true; last = pt(e); sig.setPointerCapture(e.pointerId); e.preventDefault(); });
+  sig.addEventListener('pointermove', (e) => { if (!drawing) return; const p = pt(e); sg.beginPath(); sg.moveTo(...last); sg.lineTo(...p); sg.stroke(); inked += Math.hypot(p[0] - last[0], p[1] - last[1]); last = p; if (Math.random() < 0.15) blip(2400 + Math.random() * 800, 0.015, 0.015, 'sine'); });
+  ['pointerup', 'pointercancel'].forEach((ev) => sig.addEventListener(ev, () => (drawing = false)));
+  $('#aiSigClear').onclick = () => { sg.clearRect(0, 0, sig.width, sig.height); inked = 0; tapFx(500); };
   let joinSeen = false; new IntersectionObserver((es) => { if (es[0].isIntersecting && !joinSeen) { joinSeen = true; T('join_view'); } }, { threshold: 0.3 }).observe($('#join'));
   form.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = '';
-    const name = form.name.value.trim(); if (!name) { err.textContent = 'נא למלא שם.'; form.name.focus(); return; }
-    T('join_try');
-    const who = window.SiteSignIn ? await SiteSignIn.ensure('aidentity') : null; if (!who) { err.textContent = 'ההצטרפות מחייבת התחברות עם חשבון Google.'; return; }
-    const go = $('#aiSend'); go.disabled = true; go.textContent = 'משדר…';
+    if (step !== 4) return;
+    if (inked < 60) { err.textContent = 'נא לחתום על הטופס.'; blip(220, 0.15, 0.06, 'square'); return; }
+    const name = form.name.value.trim();
+    form.message.value = [`סניף: ${branch}`, 'הצהרת המתפקד: אושרה (כל הסעיפים)', 'חתימה: נחתם באצבע', $('#aiWhy').value.trim() ? `\nלמה לצאת מן הלופ:\n${$('#aiWhy').value.trim()}` : ''].join('\n');
+    T('join_try', type());
+    const who = window.SiteSignIn ? await SiteSignIn.ensure('aidentity') : null; if (!who) { err.textContent = 'ההתפקדות מחייבת התחברות עם חשבון Google.'; return; }
+    const send = $('#aiSend'); send.disabled = true; send.textContent = 'משדר…';
     try {
       const fd = new FormData(form); fd.append('site', 'aidentity');
       const r = await fetch('https://europe-west1-boostmind-b052c.cloudfunctions.net/siteLead', { method: 'POST', body: fd, headers: { authorization: 'Bearer ' + who.token } });
       if (!r.ok) throw new Error(r.status === 429 ? 'many' : 'send');
-      T('join_sent', form.choice.value); shot('boom', 0.7);
-      form.hidden = true; $('#aiDone').hidden = false;
-      makeCard($('#aiDoneCard'), name, form.choice.value, 'חבר מייסד');
-    } catch (x) { err.textContent = x.message === 'many' ? 'בקשתכם כבר התקבלה.' : 'השידור נקטע. נסו שוב בעוד רגע.'; }
-    finally { go.disabled = false; go.textContent = 'הצטרפות לתנועה'; }
+      T('join_sent', type()); shot('boom', 0.7); try { navigator.vibrate && navigator.vibrate([30, 60, 90]); } catch (_) {}
+      form.hidden = true; $('#aiSteps').hidden = true; $('#aiDone').hidden = false; members++;
+      makeCard($('#aiDoneCard'), name, type(), type() === 'אייג׳נט' ? 'מתפקד מייסד' : 'תומך מייסד', sig);
+    } catch (x) { err.textContent = x.message === 'many' ? 'התפקדותכם כבר נקלטה.' : 'השידור נקטע. נסו שוב בעוד רגע.'; }
+    finally { send.disabled = false; send.textContent = 'התפקדות'; }
   };
 
   // ---------- who joined just now ----------
