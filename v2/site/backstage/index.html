@@ -153,6 +153,24 @@
   .cu-crumbs button { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 700; }
   .cu-crumbs svg { width: 16px; height: 16px; } .cu-crumbs b { color: var(--text); font-weight: 700; }
   .cu-head .hint .tag { vertical-align: middle; margin-inline-start: 4px; }
+  .cu-money { margin: 0; }
+  .cu-money.soon { border-color: rgba(255,106,31,.45); } .cu-money.late { border-color: rgba(255,90,90,.55); }
+  .cu-money .card-h { margin-bottom: 6px; }
+  .cu-late { background: rgba(255,90,90,.16); color: #ff8a8a; }
+  .cu-m-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .cu-m-big b { font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
+  .cu-m-big span { color: var(--dim); font-weight: 700; }
+  .cu-money .cu-bar { margin: 10px 0 8px; height: 8px; border-radius: 4px; }
+  .cu-m-sub { color: var(--dim); font-size: .88rem; } .cu-m-sub b { color: var(--text); font-weight: 900; }
+  .cu-m-kv { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; margin: 16px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .cu-m-kv dt { color: var(--dim); font-size: .88rem; padding-top: 2px; white-space: nowrap; }
+  .cu-m-kv dd { margin: 0; min-width: 0; font-weight: 800; line-height: 1.35; }
+  .cu-m-kv dd small { display: block; color: var(--faint); font-weight: 500; font-size: .78rem; margin-top: 2px; }
+  .cu-money.soon .cu-due, .cu-money.soon .cu-due small { color: #ff9a5c; } .cu-money.late .cu-due, .cu-money.late .cu-due small { color: #ff8a8a; }
+  @media (max-width: 480px) { .cu-m-kv { grid-template-columns: 1fr; gap: 2px; } .cu-m-kv dt { font-size: .8rem; padding-top: 10px; } .cu-m-kv dt:first-child { padding-top: 0; } }
+  .cu-date { font: inherit; font-weight: 800; color: var(--text); background: var(--card2); border: 1px solid var(--line2); border-radius: 10px; padding: 4px 10px; min-height: 34px; color-scheme: dark; max-width: 100%; }
+  .cu-link { color: #ff9a5c; font-weight: 700; text-decoration: underline; font-size: inherit; }
+  .cu-paidat { flex-basis: 100%; display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: .86rem; }
   .cu-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .cu-tile { display: grid; align-content: start; gap: 3px; text-align: start; min-height: 104px; padding: 13px 14px; border-radius: 18px; border: 1px solid var(--line2); background: var(--card); color: var(--text); min-width: 0; transition: border-color .15s, transform .15s; }
   .cu-tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
@@ -1485,6 +1503,39 @@ async function openCustomer(id) {
   if (tab === 'customers' && cuId === id) customerView();
 }
 let cuOpen = null;
+// the money and the dates (his ask 2026-12-08: "when I signed, how long since, how much they paid so far, and by when they must
+// pay it all - they work slowly, and the agreement says they pay by the end of the month even if not every video is out").
+// customers.js moneyOf works the dates out (Israel days 'YYYY-MM-DD'); here: the card at the top + a reminder he copies himself.
+const cuIL = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+const cuDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);   // b - a, in calendar days
+const cuDD = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
+const cuDot = (d) => { const [y, m, x] = d.split('-').map(Number); return `${x}.${m}.${y}`; };
+const cuAgo = (n) => (n <= 0 ? 'היום' : n === 1 ? 'אתמול' : n === 2 ? 'לפני יומיים' : `לפני ${n} ימים`);
+const cuIn = (n) => (n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'בעוד יומיים' : `בעוד ${n} ימים`);
+const CU_WHY = { signed: 'מיום החתימה, עד שתסמן שהתשלום הראשון התקבל', pay1: 'מהיום שהתשלום הראשון התקבל', brief: 'מהיום שהבריף הגיע (אחרי התשלום הראשון)', set: 'קבעת בעצמך' };
+const CU_ALL = { 3: 'שלושת', 4: 'ארבעת', 5: 'חמשת', 6: 'ששת' };
+function cuReminder(m) {
+  return `היי, תזכורת קטנה לגבי התשלום: לפי ההסכם, מלוא הסכום עבור ${CU_ALL[m.videos] ? `${CU_ALL[m.videos]} הסרטונים` : 'הסרטונים'} צריך להיות משולם עד ${cuDot(m.due)}, גם אם עד אז לא כל הסרטונים יפורסמו. `
+    + `עד היום התקבלו ${cuNis(m.paid)} מתוך ${cuNis(m.total)} (כולל מע״מ), כך שנותרו ${cuNis(m.left)}. הסרטונים שנותרו יעמדו לרשותכם עד ${cuDot(m.videosBy)}.`;
+}
+function cuMoney(a, c) {
+  const m = a.money, today = cuIL(Date.now()), since = cuDays(m.signed, today), left = cuDays(today, m.due), worked = cuDays(m.start, today);
+  const done = m.left <= 0, late = !done && left < 0, soon = !done && left >= 0 && left <= 7;
+  const pct = m.total ? Math.round((m.paid / m.total) * 100) : 0;
+  return `<section class="card cu-money${late ? ' late' : soon ? ' soon' : ''}">
+    <div class="card-h"><h2>הכסף והזמנים</h2>${done ? '<span class="tag ok">הכל שולם</span>' : late ? '<span class="tag cu-late">עבר המועד</span>' : ''}</div>
+    <div class="cu-m-big"><b>${cuNis(m.paid)}</b><span>שולמו מתוך ${cuNis(m.total)}</span></div>
+    <div class="cu-bar"><i class="ok" style="width:${pct}%"></i></div>
+    <p class="cu-m-sub">${done ? 'כל הסכום התקבל' : `נשארו <b>${cuNis(m.left)}</b>`} · ${m.paidCount} מתוך ${m.pays} תשלומים · כולל מע״מ</p>
+    <dl class="cu-m-kv">
+      <dt>חתמו</dt><dd>${esc(cuDD(m.signed))}<small>${cuAgo(since)}</small></dd>
+      <dt>תחילת העבודה</dt><dd><input type="date" class="cu-date" data-custart="${esc(a.id)}" value="${m.start}" aria-label="תחילת העבודה"><small>${esc(CU_WHY[m.why] || '')}${worked > 0 ? ` · עברו ${worked} ימים` : ''}${m.why === 'set' ? ` · <button class="cu-link" data-custartreset="${esc(a.id)}">לחשב לבד</button>` : ''}</small></dd>
+      <dt>כל הסכום עד</dt><dd class="cu-due">${esc(cuDD(m.due))}<small>${done ? 'שולם' : late ? `עבר ${cuAgo(-left)}` : cuIn(left)} · חודש מתחילת העבודה, גם אם לא כל הסרטונים יצאו</small></dd>
+      <dt>הסרטונים שנותרו</dt><dd>עד ${esc(cuDD(m.videosBy))}<small>60 יום אחרי מועד התשלום</small></dd>
+    </dl>
+    ${done ? '' : `<div class="cu-acts"><button class="cu-b" data-cucopy="${esc(cuReminder(m))}">${IC.share}להעתיק תזכורת ללקוח</button><button class="cu-b" data-cusheet="pays">${IC.dollar}התשלומים</button></div>`}
+  </section>`;
+}
 // the customer = one page in levels (his ask 2026-12-06: "customers -> the customer -> what we collected, what we agreed, then
 // the scripts; not everything on one page - open things in a window"): the header, tiles that each open a window
 // (ההסכם / תשלומים / מי מאשר / הבריף / מה למדנו), and the scripts on the page itself - script N of M, each opens at
@@ -1513,6 +1564,7 @@ function customerView() {
   const done = c.scripts.filter((s) => s.status === 'approved').length;
   paint(`<div class="cu-page"><nav class="cu-crumbs"><button data-cuback>${IC.prev}לקוחות</button><span>/</span><b>${esc(c.name)}</b></nav>
     <div class="cu-head">${cuLogo(c)}<div><h1>${esc(c.name)}</h1><p class="hint">לקוח מ-${esc(cuDay(c.createdAt))}</p>${a ? `<span class="tag ${cuTag(a.status)}">${esc(cuShort(a))}</span>` : ''}</div></div>
+    ${a && a.money ? cuMoney(a, c) : ''}
     <div class="cu-tiles">${tiles}</div>
     <section class="card cu-scripts"><div class="card-h"><h2>כיוונים</h2>${(c.concepts || []).length ? `<span class="cu-prog">${c.concepts.length === 1 ? 'סט אחד' : `${c.concepts.length} סטים`}</span>` : ''}</div>
       <div class="cu-scrs">${(c.concepts || []).map((k) => `<div class="cu-scr"><a class="cu-scr-main" href="${esc(k.mine)}"><span class="cu-n">${k.num}</span><span class="body"><b>${esc(k.title)}</b><span class="cu-meta"><span>${k.concepts} כיוונים</span>${k.liked.length ? `<span class="tag ok">נבחרו: ${esc(k.liked.join(', '))}</span>` : '<span>עוד לא בחרו</span>'}${k.open ? `<span class="tag">${k.open === 1 ? 'הערה פתוחה' : `${k.open} הערות פתוחות`}</span>` : ''}${k.updatedAt ? `<span>עודכן ${esc(cuDay(k.updatedAt))}</span>` : ''}</span></span>${IC.chev}</a>
@@ -1537,6 +1589,7 @@ const CU_SH = {
   doc: (c) => { const a = c.contracts[0]; return ['המסמך', a ? a.title : '', a ? `<iframe class="cu-doc" src="${esc(a.link)}" title="המסמך"></iframe>` : '']; },
   pays: (c) => { const a = c.contracts[0], p = a ? a.pays : [];
     return ['תשלומים', p.length ? `שולמו ${p.filter((x) => x.paid).length} מתוך ${p.length}` : '', p.length ? `<div class="cu-pays">${p.map((x) => `<div class="cu-pay${x.paid ? ' paid' : ''}"><div class="w"><b>${x.n}. ${esc(x.when)}</b><small>${esc(x.share)} · ${cuNis(x.net)} + מע״מ</small></div><span class="s">${cuNis(x.sum)}</span>
+      ${x.paid ? `<label class="cu-paidat">התקבל ב־<input type="date" class="cu-date" data-cupaidat="${esc(a.id)}:${x.n}" value="${x.paidAt ? cuIL(x.paidAt) : ''}"></label>` : ''}
       <div class="cu-acts"><button class="cu-b${x.paid ? ' on' : ''}" data-cupaid="${esc(a.id)}:${x.n}:${x.paid ? 0 : 1}">${IC.check}${x.paid ? 'התקבל' : 'לסמן שהתקבל'}</button>
       <a class="cu-b" href="${esc(x.link)}" target="_blank">${IC.out}דרישת תשלום</a><button class="cu-b" data-cucopy="${esc(x.link)}">${IC.share}להעתיק לינק</button></div></div>`).join('')}</div>
       <p class="hint" style="margin-top:10px">הסכומים כולל מע״מ. "התקבל" מופיע מיד גם בדרישת התשלום.</p>` : '<p class="hint">התשלומים מופיעים כאן אחרי שההסכם נשלח.</p>']; },
@@ -1567,10 +1620,22 @@ function cuSheet(k) {
   const f = $('#cuBrief');
   if (f) f.elements.docx.onchange = () => { const x = f.elements.docx.files[0]; $('#cuFileName').textContent = x ? x.name : 'קובץ Word'; };
 }
+// the dates he fixes: the start of the work, the day a payment arrived
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (tab !== 'customers' || !t.matches || !t.matches('input[data-custart],input[data-cupaidat]') || !t.value) return;
+  t.disabled = true;
+  try {
+    if (t.dataset.custart) await api('customerStart', { id: cuId, contract: t.dataset.custart, start: t.value });
+    else { const [contract, n] = t.dataset.cupaidat.split(':'); await api('customerPaid', { id: cuId, contract, n: +n, paid: true, at: t.value }); }
+    await cuReload();
+  } catch (x) { t.disabled = false; }
+});
 const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); if (cuOpen && document.querySelector('.sheet.cu-sh')) cuSheet(cuOpen); };
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet]');
+  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet],[data-custartreset]');
   if (!t || tab !== 'customers') return;
+  if (t.dataset.custartreset) { t.disabled = true; try { await api('customerStart', { id: cuId, contract: t.dataset.custartreset, start: '' }); await cuReload(); } catch (x) { t.disabled = false; } return; }
   if (t.dataset.cusheet) { if (CUD) cuSheet(t.dataset.cusheet); return; }
   if (t.dataset.cu) { scrollTo(0, 0); return openCustomer(t.dataset.cu); }
   if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; cuOpen = null; closeSheet(); scrollTo(0, 0); return draw(); }
@@ -2361,7 +2426,7 @@ let avgAnswer = 0.024;
 
 // ---------- סקירה: status at a glance ----------
 const RQ = { site: ['מהאתרים', 'wh', '#7fb4ff'], business: ['עסקים', 'or', '#ff6a1f'], video: ['בקשת סרטון', 'wh', '#f5f4f1'], personal: ['סרטון אישי', 'or', '#ffb36b'], bug: ['משהו לא עובד', 'red', '#ff5a5a'], contact: ['פנייה', '', '#6f6c77'] };
-const SITES = { syncs: 'Syncs', hanoya: 'הנויה', 'hanoya-app': 'האפליקציה של נויה','dr-naomi': 'ד״ר נעמי־ציפורה', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE', other: 'אתר אחר' };
+const SITES = { aidentity: 'A-Identity.', syncs: 'Syncs', hanoya: 'הנויה', 'hanoya-app': 'האפליקציה של נויה','dr-naomi': 'ד״ר נעמי־ציפורה', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE', other: 'אתר אחר' };
 const whoOf = (r) => r.name || r.nick || (r.contact && !/\d{6}/.test(r.contact) ? r.contact.split('@')[0] : '') || 'צופה';
 // time on the site: each visit's length in buckets (the track function's TIME_EDGES), the seconds and the visits per day
 const TIME_EDGES = [5, 10, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900, 1200, 1800, 2700, 3600];
@@ -3031,7 +3096,7 @@ function adsCard(list, unit) {
   const ids = [...new Set([...Object.keys(by), ...Object.keys(taps)])], seen = Object.fromEntries(ids.map((i) => [i, Math.max(by[i] || 0, taps[i] || 0)]));
   return barList('רצועות ובאנרים', seen, `הופעות · ${unit}`, { label: (k) => `${AD[k] || k} (${fmt(taps[k] || 0)} הקשות)`, n: 20 });
 }
-const SITE = { hanoya: 'הנויה', 'noya-games': 'המשחק של נויה', 'dr-naomi': 'ד״ר נעמי־ציפורה', syncs: 'Syncs', links: 'דף הלינקים', wiki: 'שלומיוורס', ayelet: 'איילת השחר', demokratovich: 'שערי בג״ץ', hindsight: 'HINDSIGHT VIP', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'shefa-ad': 'שפע עד', 'birkat-hashefa': 'ברכת השפע', friedman: 'משפחת פרידמן', 'hani-games': 'המשחקייה של חני', 'yaniv-games': 'המשחקים של יניב', 'asaf-games': 'המשחקים של אסף', 'sagi-games': 'המשחקים של שגיא', 'yotam-games': 'המשחקים של יותם', 'osnat-games': 'המשחקים של אסנת', 'rosenblum-games': 'המשחקים של רוזנבלום', 'lola-games': 'המשחקים של לולה', 'techytech-games': 'המשחקים של טקי-טק', 'night-guy-games': 'פסיכופת גינה', 'demokratovich-games': 'המשחקים של הרב דמוקרטוביץ', 'naomi-games': 'המשחקים של נעמי־ציפורה', 'feiglin-games': 'המשחקים של פייגלין', 'homo-useless': 'Homo Useless', techytech: 'Techy-Tech', yotamverse: 'YOTAMVERSE', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', other: 'אחר' };
+const SITE = { aidentity: 'A-Identity.', hanoya: 'הנויה', 'noya-games': 'המשחק של נויה', 'dr-naomi': 'ד״ר נעמי־ציפורה', syncs: 'Syncs', links: 'דף הלינקים', wiki: 'שלומיוורס', ayelet: 'איילת השחר', demokratovich: 'שערי בג״ץ', hindsight: 'HINDSIGHT VIP', dorit: 'דורית מרקורי', 'ofnat-hani': 'אופנת חני', 'shefa-ad': 'שפע עד', 'birkat-hashefa': 'ברכת השפע', friedman: 'משפחת פרידמן', 'hani-games': 'המשחקייה של חני', 'yaniv-games': 'המשחקים של יניב', 'asaf-games': 'המשחקים של אסף', 'sagi-games': 'המשחקים של שגיא', 'yotam-games': 'המשחקים של יותם', 'osnat-games': 'המשחקים של אסנת', 'rosenblum-games': 'המשחקים של רוזנבלום', 'lola-games': 'המשחקים של לולה', 'techytech-games': 'המשחקים של טקי-טק', 'night-guy-games': 'פסיכופת גינה', 'demokratovich-games': 'המשחקים של הרב דמוקרטוביץ', 'naomi-games': 'המשחקים של נעמי־ציפורה', 'feiglin-games': 'המשחקים של פייגלין', 'homo-useless': 'Homo Useless', techytech: 'Techy-Tech', yotamverse: 'YOTAMVERSE', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', other: 'אחר' };
 const GAME = { 'human-invaders': 'Human Invaders (פייגלין)', 'not-precise': 'זה מדויק לי (נויה)', pause: 'השהיית תגובה (נעמי־ציפורה)', 'sixty-one': '61 רוב קואליציוני (דמוקרטוביץ)', millimeters: 'מילימטרים (יניב)', sofa: 'מה אני אגיד לך? (אסף)', 'scooter-snake': 'שמעת על הקורקינט שלי? (שגיא)', pacman: 'פקי-טק (יותם)', deadlock: 'דדלוק (יותם)', 'not-a-cog': 'אתה לא בורג (אסנת)', drill: 'הקטר המאסף (רוזנבלום)', pills: 'התרופות של שמונה (לולה)', meetings: 'אז אנחנו מסונכרנים (טקי-טק)', 'not-the-question': 'לא זו השאלה (טקי-טק)', garden: 'פסיכופת גינה', ketoret: 'מזבח הקטורת', 'nisei-nissim': 'ניסי ניסים!', 'gan-run': '4:20 רצים לגן', 'shekel-tov': 'שקל טוב', yosef: 'יוסף מוקיר שבת', pilai: 'פילאי פלואים', 'shabbat-door': 'דלת של שבת', 'zot-hani': 'זוט חני', 'zot-hani-clip': 'זוט חני - הקליפ' };
 const EV = { sign_in: 'כניסות לחשבון', follow: 'מעקב אחרי דמות', push_optin: 'התראות', comment: 'תגובות', like: 'אהבתי', save: 'שמירות', share: 'שיתופים', download: 'הורדות', st_copy: 'סטיקרים שהועתקו', game: 'משחקים שנפתחו', heart: 'לייקים למשחקים', app_offer: 'הצעות למסך הבית', app_yes: 'רצו לשמור למסך', app_guide: 'מדריך מסך הבית', app_install: 'התקנות (אנדרואיד)', sticker_create: 'סטיקרים', stamp: 'החתמות', story_view: 'צפיות בסטורי', idea: 'רעיונות', vote: 'הצבעות', request: 'פניות', chat_new: 'שיחה חדשה' };
 function barList(title, obj, unit, opts = {}) {

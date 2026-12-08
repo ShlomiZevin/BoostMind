@@ -114,12 +114,38 @@ async function agreement(id) {
   const who = (s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', at: ms(s.at) } : null);
   const pays = c.status === 'draft' ? [] : ((doc.pay || {}).rows || []).map((r, i) => {
     const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT);
-    return { n: i + 1, when: r[0], share: r[1], net, vat, sum: net + vat, paid: !!(c.paid || [])[i], link: `${SITE}/offer/${id}/pay/${i + 1}` };
+    const paid = !!(c.paid || [])[i];
+    return { n: i + 1, when: r[0], share: r[1], net, vat, sum: net + vat, paid, paidAt: paid ? (c.paidAt || [])[i] || null : null, link: `${SITE}/offer/${id}/pay/${i + 1}` };
   });
   return { id, link: `${SITE}/offer/${id}`, status: c.status, statusText: STATUS[c.status] || c.status, version: c.version, brand: c.brand, title: doc.title, lead: doc.lead,
     facts: doc.facts || [], videos: videosOf(doc), client: who(c.client), owner: who(c.owner), invoiceEmail: (c.client && c.client.invoiceEmail) || '', test: !!c.test,
-    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), pays, logo: c.logo || null, doc };
+    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), pays, logo: c.logo || null, doc,
+    workStart: ms(c.workStart) };
 }
+// ---- the money and the dates (his ask 2026-12-08: "when we signed, how long since, how much they paid, and by when they must
+// pay it all" - brands work slowly, and the agreement says the whole sum is due a month from the start of the work even if not
+// every video is out, then 60 more days for the videos left). Start of the work = the first payment and the brief both in hand
+// (the agreement's "within a month of receiving the first payment and the brief"); until payment 1 is marked = the signing day;
+// he can set the start himself (workStart). Dates are Israel calendar days, 'YYYY-MM-DD'.
+const ilDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+function plusDays(d, n) { const [y, m, x] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, x + n)).toISOString().slice(0, 10); }
+function plusMonth(d) {
+  const [y, m, x] = d.split('-').map(Number), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(x, last))).toISOString().slice(0, 10);
+}
+function moneyOf(a, briefs) {
+  if (!a || !a.client || !a.client.at || !a.pays.length) return null;
+  const p1 = a.pays[0], brief = Math.min(...(briefs || []).map((b) => b.at || Infinity));
+  let start, why;
+  if (a.workStart) { start = a.workStart; why = 'set'; }
+  else if (p1.paid && p1.paidAt) { start = Math.max(p1.paidAt, Number.isFinite(brief) ? brief : 0); why = start === p1.paidAt ? 'pay1' : 'brief'; }
+  else { start = a.client.at; why = 'signed'; }
+  const due = plusMonth(ilDay(start)), total = a.pays.reduce((n, p) => n + p.sum, 0), paid = a.pays.filter((p) => p.paid).reduce((n, p) => n + p.sum, 0);
+  return { signed: ilDay(a.client.at), start: ilDay(start), why, due, videosBy: plusDays(due, 60), total, paid, left: total - paid,
+    paidCount: a.pays.filter((p) => p.paid).length, pays: a.pays.length, videos: a.videos || 0 };
+}
+const dayOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNaN(Date.parse(d));
+const dayMs = (d) => { const [y, m, x] = d.split('-').map(Number); return Date.UTC(y, m - 1, x, 10); };   // noon in Israel
 async function scriptsOf(r) {
   const names = [r.name, ...(r.aka || [])].filter(Boolean).slice(0, 10);
   if (!names.length) return [];
@@ -155,6 +181,8 @@ async function get(q) {
   const r = await find(q);
   if (!r) return null;
   const contracts = (await Promise.all((r.contracts || []).map(agreement))).filter(Boolean);
+  const briefAt = (r.briefs || []).map((b) => ({ at: ms(b.at) }));
+  contracts.forEach((a) => { a.money = moneyOf(a, briefAt); });
   return { id: r.id, name: r.name, aka: r.aka || [], logo: (contracts[0] || {}).logo || null, link: page(r.id),
     briefs: (r.briefs || []).map((b) => ({ n: b.n, title: b.title, md: b.md, fileName: b.fileName || '', hasFile: !!b.file, at: ms(b.at) })),
     notes: (r.notes || []).map((x) => ({ n: x.n, text: x.text, why: x.why || '', by: x.by || '', at: ms(x.at) })),
@@ -281,9 +309,20 @@ async function paid(b) {
     const c = (await t.get(ref)).data(), rows = ((JSON.parse(c.docJson).pay || {}).rows || []).length;
     if (!(n >= 1 && n <= rows) || c.status === 'draft') throw new Stop('n');
     const p = Array.from({ length: rows }, (_, i) => !!(c.paid || [])[i]); p[n - 1] = !!b.paid;
-    t.update(ref, { paid: p });
+    const at = Array.from({ length: rows }, (_, i) => (p[i] ? (c.paidAt || [])[i] || null : null));   // the day it arrived (today, or the day he picks)
+    if (b.paid) at[n - 1] = dayOk(b.at) ? dayMs(b.at) : at[n - 1] || Date.now();
+    t.update(ref, { paid: p, paidAt: at });
   });
   await col().doc(r.id).update({ updatedAt: FieldValue.serverTimestamp() });
+  return { ok: true };
+}
+
+// the start of the work, set by him ('' = back to the calculated one)
+async function start(b) {
+  const r = await find(b.id);
+  if (!r || !(r.contracts || []).includes(b.contract)) throw new Stop('missing');
+  if (b.start && !dayOk(b.start)) throw new Stop('start');
+  await db().collection('contracts').doc(b.contract).update({ workStart: b.start ? Timestamp.fromMillis(dayMs(b.start)) : FieldValue.delete() });
   return { ok: true };
 }
 
@@ -291,7 +330,7 @@ async function paid(b) {
 const OPS = {
   customerList: async () => ({ customers: await list() }),
   customerGet: async (b) => { const c = await get(b.id); if (!c) throw new Stop('missing'); c.contracts.forEach((a) => delete a.doc); return c; },
-  customerPut: put, customerBrief: addBrief, customerBriefDel: delBrief, customerBriefFile: briefFile, customerPaid: paid,
+  customerPut: put, customerBrief: addBrief, customerBriefDel: delBrief, customerBriefFile: briefFile, customerPaid: paid, customerStart: start,
   customerNote: addNote, customerNoteDel: delNote,
 };
 async function owner(op, b) {
@@ -329,6 +368,7 @@ function text(c) {
     if (a.videos) out.push(`Videos in this agreement: ${a.videos} (each script is one of them - list_scripts shows which already exist).`);
     if (a.people.length) out.push(`Their people in the process: ${a.people.map((p) => `${p.name}${p.final ? ' (final approval of the scripts)' : ''}`).join(', ')}.`);
     if (a.pays.length) out.push(`Payments: ${a.pays.map((p) => `${p.n}) ${p.when} - ${nis(p.net)} + VAT${p.paid ? ' (received)' : ''}`).join('; ')}.`);
+    if (a.money) out.push(`Work started ${a.money.start}; the whole sum is due by ${a.money.due} even if not every video is out (then the videos left until ${a.money.videosBy}). Paid so far ${nis(a.money.paid)} of ${nis(a.money.total)} incl. VAT.`);
     out.push('', docMd(a.doc), '');
   }
   if (c.scripts.length) out.push('## Their scripts (Shlomiverse Studio ⇄ the customer\'s review page)', ...c.scripts.map((s) => `- ${s.id} | ${s.title} | ${s.status} | round ${s.round} | ${s.link}`), '(get_script <id> = its text and their comments)');
