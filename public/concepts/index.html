@@ -84,7 +84,7 @@ button, input { font-family: inherit; }
 .kc-btn.cm .c { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: rgba(255,255,255,.14); font-size: .78rem; font-weight: 800; }
 .kc-btn.cm.has .c { background: #fff; color: #120906; }
 .kc-btn.cm.open .c { background: var(--a); color: #fff; }
-.kc-more { align-self: flex-start; border: 0; background: none; padding: 0; margin-top: 2px; color: #ffb88f; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.kc-more { display: block; border: 0; background: none; padding: 4px 0; margin-top: 0; color: #ffb88f; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .kc-card:not(.wide) .kc-f.what p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .kc-card:not(.wide) .kc-f.mkt p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -227,6 +227,7 @@ button, input { font-family: inherit; }
   const chosenBy = (k) => (data.picks && data.picks[k]) || [];
   const chosenCount = () => data.concepts.filter((c) => chosenBy(c.k).length).length;
   const maxOf = () => data.max || data.concepts.length;
+  const flat = (t) => String(t || '').replace(/\s*\n+\s*/g, ' ');
   const notesOf = (k) => (data.comments || []).filter((c) => c.k === k);
   const openOf = (k) => notesOf(k).filter((c) => !c.owner && !c.resolved).length;
   async function post(body, owner) {
@@ -243,17 +244,16 @@ button, input { font-family: inherit; }
   function card(c) {
     const who = chosenBy(c.k), on = who.length > 0, faces = Object.values(c.faces || {}), w = wide.has(c.k);
     const pic = c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : faces.length ? `<div class="kc-faces">${faces.slice(0, 3).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</div>` : '';
-    const long = (c.what || '').length > 200 || (c.why || '').length > 150;
+    const long = (c.what || '').length > 180 || /\n/.test(c.what || '') || (c.why || '').length > 150;
     return `<article class="kc-card${on ? ' on' : ''}${w ? ' wide' : ''}" id="k-${esc(c.k)}">
       <div class="kc-pic">${pic}<span class="kc-letter">${esc(c.letter)}</span></div>
       <div class="kc-in">
         <h3>${esc(c.title)}</h3>
         ${c.hook ? `<p class="kc-hook">${esc(c.hook)}</p>` : ''}
         ${(c.cast || []).length ? `<div class="kc-cast">${c.cast.map((n) => `<span>${c.faces && c.faces[n] ? `<img src="${esc(c.faces[n])}" alt="">` : ''}${esc(n)}</span>`).join('')}</div>` : ''}
-        ${c.what ? `<div class="kc-f what"><b>פירוט</b><p>${esc(c.what)}</p></div>` : ''}
+        ${c.what ? `<div class="kc-f what"><b>פירוט</b><p>${esc(w ? c.what : flat(c.what))}</p>${long ? `<button class="kc-more" data-wide="${esc(c.k)}">${w ? 'פחות' : 'לקריאה המלאה'}</button>` : ''}</div>` : ''}
         ${c.line ? `<div class="kc-f quote"><b>ציטוט לדוגמה</b><p>"${esc(c.line)}"</p></div>` : ''}
-        ${c.why ? `<div class="kc-f mkt"><b>דגש שיווקי</b><p>${esc(c.why)}</p></div>` : ''}
-        ${long ? `<button class="kc-more" data-wide="${esc(c.k)}">${w ? 'פחות' : 'לקריאה המלאה'}</button>` : ''}
+        ${c.why ? `<div class="kc-f mkt"><b>דגש שיווקי</b><p>${esc(w ? c.why : flat(c.why))}</p></div>` : ''}
         <div class="kc-foot">
           ${mine ? `<span class="kc-btn done${on ? ' on' : ''}">${on ? I.check + 'נבחר' : 'לא נבחר'}</span>`
                  : `<button class="kc-btn pick${on ? ' on' : ''}" data-k="${esc(c.k)}" aria-pressed="${on}">${on ? I.check + 'נבחר' : 'בחירה בכיוון'}</button>`}
@@ -279,7 +279,7 @@ button, input { font-family: inherit; }
       <div class="kc-row"><h2>${I.note}הערות כלליות</h2>${cmBtn('', 'kc-pill', notesOf('').length ? 'לקריאה' : 'הוספת הערה')}</div>
       <div class="kc-row"><h2>${I.list}סדר הקמפיין</h2>${status}${ks.length ? '<button class="kc-pill" data-reset>איפוס</button>' : ''}</div>
       <div class="kc-ord">
-        <p class="kc-ord-h">${chosen.length ? `לוחצים על הכיוונים לפי הסדר${made.length ? ` - ${esc(made.join(', '))} כבר בדרך` : ''}` : 'קודם בוחרים כיוונים בכרטיסים, ואז מסדרים כאן.'}</p>
+        <p class="kc-ord-h">${made.length ? `${made.length === 1 ? `סרטון 1 הוא ${esc(made[0])}.` : `סרטונים 1 עד ${made.length}: ${esc(made.join(', '))}.`} ` : ''}${chosen.length ? `לוחצים על הכיוונים לפי סדר הסרטונים, מ-${made.length + 1} עד ${made.length + max}.` : 'קודם בוחרים כיוונים בכרטיסים, ואז מסדרים כאן.'}</p>
         <div class="kc-slots" style="--n:${made.length + max}">${slots.join('')}</div>
         ${chosen.length ? `<div class="kc-chips">${chosen.map((c) => { const at = ks.indexOf(c.k);
           return `<button class="kc-chip${at >= 0 ? ' on' : ''}" data-in="${esc(c.k)}" aria-pressed="${at >= 0}"><span class="l">${at >= 0 ? made.length + at + 1 : esc(c.letter)}</span><span class="t">${esc(c.title)}</span></button>`; }).join('')}</div>` : ''}
