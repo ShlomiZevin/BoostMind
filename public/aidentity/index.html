@@ -567,7 +567,7 @@ footer a{color:var(--cy)}
   };
 
   // ---------- the movement's game (Human Invaders): shown from the launch (or ?preview) ----------
-  const GAME_LIVE = false;   // ON once Human Invaders is in the verse (its page /play/feiglin-games-human-invaders - the game sends outside visitors there)
+  const GAME_LIVE = true;    // Human Invaders is in the verse since 2026-12-08 16:15 (checked: /play opens it and the game runs)
   if (GAME_LIVE || new URLSearchParams(location.search).has('preview')) { $('#aiGame').hidden = false; $('#aiGamePill').hidden = false; }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-gm]')) T('game_open', 'human-invaders'); }, true);
 
