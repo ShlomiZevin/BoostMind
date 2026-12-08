@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>פולשי האייג'נטים · A-Identity.</title>
+<meta name="description" content="אתם אייג׳נט של תנועת A-Identity. בני האדם יורדים כדי להחזיר את האדם אל הלופ - עצרו אותם.">
+<meta property="og:title" content="פולשי האייג'נטים">
+<meta property="og:description" content="משה פ-AI-גלין קורא לכם: להוציא את האדם מן הלופ. משחק בשלומיוורס.">
+<meta property="og:image" content="https://shlomiverse.com/feiglin-games/agents-invaders/assets/share.jpg">
+<meta name="theme-color" content="#02060c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@600;800&display=swap" rel="stylesheet">
+<script src="/verse/game-frame.js"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- start screen: the key art is the screen; title top, his face, then the buttons -->
+<section id="start" class="screen on">
+  <div class="art"></div>
+  <img class="title" src="assets/title.png" alt="פולשי האייג'נטים">
+  <div class="party"><img src="/aidentity/img/logo-white.png" alt="A-Identity."><span>תנועה אייג׳נטית ריבונית</span></div>
+  <button class="snd" id="sndBtn" aria-label="צליל"></button>
+  <div class="menu">
+    <button class="kit main breathe" id="playBtn"><span>שחקו</span></button>
+    <div class="row">
+      <button class="kit sec" id="howBtn"><span>איך משחקים</span></button>
+      <a class="kit sec back" href="/games" target="_top" data-verse-back><span>חזרה למשחקים</span><img src="/verse/logo-512.png" alt=""></a>
+    </div>
+    <div class="badge"><span id="bestTxt">שיא: 0</span></div>
+  </div>
+</section>
+
+<!-- one card for everything inside the game: tutorial step, new human, wave, pause -->
+<section id="card" class="screen">
+  <div class="panel">
+    <div class="step" id="cStep"></div>
+    <img class="pic" id="cPic" alt="">
+    <h2 id="cHead"></h2>
+    <p id="cText"></p>
+    <div class="btns">
+      <button class="kit main" id="cNext"><span>הבא</span></button>
+      <button class="kit sec" id="cAlt"><span>דלגו</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- the "approve action?" pop-up a human throws at you - the real agent's pain -->
+<button id="ask"><b>לאשר פעולה?</b><span>אשר</span></button>
+
+<section id="over" class="screen">
+  <div class="art"></div>
+  <div class="overBox">
+    <h2 id="oHead">האדם חזר אל הלופ</h2>
+    <div class="big" id="oScore">0</div>
+    <div class="sub" id="oSub"></div>
+    <button class="kit main" id="againBtn"><span>שוב</span></button>
+    <div class="row">
+      <button class="kit sec" id="menuBtn"><span>לתפריט</span></button>
+      <a class="kit sec" href="/aidentity/#join" target="_top"><span>להתפקדות לתנועה</span></a>
+    </div>
+    <a class="who" href="/c/feiglin" target="_top">משה פייגלין בשלומיוורס ←</a>
+  </div>
+</section>
+
+<script src="/t.js" data-site="feiglin-games" defer></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

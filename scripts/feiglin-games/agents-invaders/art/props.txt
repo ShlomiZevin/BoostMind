@@ -1,0 +1,10 @@
+Sprite sheet for a mobile arcade shooter, transparent background, separate items with lots of empty space between them, glossy 2026 mobile-game look, cyan #00c8dc and white glow on items of the hero:
+1. the hero: a sleek glowing cyan AI-agent spaceship seen from behind/above pointing up, with a small neural-network emblem, wide and low
+2. a shield block made of glowing cyan data cubes, wide rectangle
+3. a power-up orb with a bolt icon (autonomy), cyan
+4. a power-up orb with a shield icon (sovereignty), gold
+5. a power-up orb with a fingerprint icon (identity), magenta
+6. a small red OFF toggle switch (a thrown projectile)
+7. a small red rulebook (a thrown projectile)
+8. a small orange cable plug (a thrown projectile)
+9. a small white popup window with a question mark (a thrown projectile)

@@ -1,0 +1,7 @@
+A UI kit sheet for a sci-fi mobile game menu, transparent background, separate pieces with big empty gaps between them, all in the same material: dark navy glass HUD frames (#03304a, near-black inside) with glowing cyan (#00c8dc) edges, chamfered corners, subtle scanlines, small tech details only in the corners. Every piece BLANK - no words, no letters at all.
+1. a big wide main button sign, glowing brighter (top left)
+2. a medium wide button plaque
+3. a medium wide button plaque with the round logo from the reference picture at its right end (the rest of its face empty)
+4. a record badge: a wide plaque with a small trophy icon at its right end, empty face
+5. a small round sound button with a speaker icon
+6. one TALL panel frame (portrait, about 1:1.6) with an empty dark face, decorations only in the four corners - for a dialog box

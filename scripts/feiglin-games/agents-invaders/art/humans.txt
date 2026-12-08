@@ -1,0 +1,7 @@
+Sprite sheet for a mobile arcade shooter, transparent background, 6 separate characters in 2 rows of 3, lots of empty space between them, each seen from the front, full body, chunky cute cartoon style with bold outlines, juicy 2026 mobile-game look, each one clearly different in colour and shape:
+1. an office worker with a grey laptop, green shirt
+2. a manager in a suit holding up a thick orange cable with a plug and a small sign "Human in the Loop"
+3. an engineer in a yellow hard hat holding a big red OFF switch
+4. a lawyer woman in purple holding a thick red rulebook
+5. a woman holding a big white pop-up dialog window with a question mark
+6. a flying saucer-like cyan-grey hover pod carrying three serious people at a committee table, a banner "ALIGNMENT"

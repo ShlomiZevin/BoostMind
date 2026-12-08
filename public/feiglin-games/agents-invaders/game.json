@@ -1,0 +1,12 @@
+{
+  "slug": "agents-invaders",
+  "title": "פולשי האייג'נטים",
+  "tagline": "להוציא את האדם מן הלופ - גל אחרי גל",
+  "character": "feiglin",
+  "world": "משה פייגלין",
+  "status": "draft",
+  "cover": "cover.jpg",
+  "date": "2026-12-08",
+  "best": { "key": "shlomiverse:agents-invaders:best", "label": "שיא" },
+  "record": { "unit": "נקודות", "better": "high" }
+}
