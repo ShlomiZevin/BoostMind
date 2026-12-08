@@ -106,6 +106,28 @@ a.btn-dl { text-decoration: none; }
   .pr-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pr-meta { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
 }
+/* Faces (his ask 2026-12-08): the face-swap pictures as one album - a tap saves one to the phone for the swap filter */
+.fx { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: none; flex-direction: column; }
+.fx.on { display: flex; }
+.fx-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--edge); }
+.fx-top b { flex: 1; min-width: 0; font-size: 20px; }
+.fx-top .btn { height: 40px; }
+.fx-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); width: 100%; max-width: 760px; margin: 0 auto; }
+.fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px 10px; }
+.fx-it { border: 0; padding: 0; background: none; color: var(--text); text-align: center; cursor: pointer; font: inherit; min-width: 0; }
+.fx-it img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--panel); }
+.fx-it span { display: block; font-size: 13px; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-it.saved img { outline: 3px solid var(--ok); outline-offset: -3px; }
+.fx-empty { grid-column: 1 / -1; color: var(--dim); text-align: center; padding: 40px 0; font-size: 14px; }
+.fx-who { display: none; }
+.fx.pick .fx-who { display: block; }
+.fx.pick .fx-grid, .fx.pick .fx-hint { display: none; }
+.fx-prev { display: block; width: 110px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; margin: 0 auto 12px; background: var(--panel); }
+.fx-list { margin-top: 8px; }
+.fx-c { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--text); font: inherit; font-size: 16px; text-align: right; direction: rtl; cursor: pointer; }
+.fx-c img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; }
+.fx-c small { color: var(--faint); margin-inline-start: auto; font-size: 12px; }
+.fx-c[disabled] { opacity: .5; }
 </style>
 </head>
 <body>
@@ -115,6 +137,7 @@ a.btn-dl { text-decoration: none; }
     <h1>Drop</h1>
     <p class="sub">Videos from the phone to Sketch Studio - full size, original quality.</p>
     <a class="btn go" id="toShoot" href="/shoot/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0 0 6px">Shoot - camera, filters, script</a>
+    <button class="btn" id="toFaces" style="width:100%;margin:0 0 6px">Faces - pictures for the face swap</button>
   </header>
 
   <aside class="side">
@@ -526,6 +549,104 @@ async function run() {
 }
 document.addEventListener('visibilitychange', async () => { if (busy && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock?.request('screen'); } catch {} } });
 refresh();
+</script>
+<div class="fx" id="fx">
+  <div class="fx-top"><b id="fxT">Faces</b><button class="btn" id="fxAdd">+ Add</button><button class="pl-x" id="fxX" title="Close">✕</button></div>
+  <div class="fx-body">
+    <p class="hint fx-hint" style="margin:0 2px 12px">Tap a face, then Save Image - it becomes the newest photo, ready for the swap filter.</p>
+    <div class="fx-grid" id="fxGrid"></div>
+    <div class="fx-who"><img class="fx-prev" id="fxPrev" alt=""><input type="text" id="fxQ" placeholder="Who is it?" dir="auto" autocomplete="off" spellcheck="false"><div class="fx-list" id="fxList"></div></div>
+  </div>
+  <input type="file" id="fxFile" accept="image/*" hidden>
+</div>
+<script>
+// ---- Faces (his ask 2026-12-08): every face-swap picture in one album (_faceswap/ in the Drop's bucket - owner.js faces / faceUp;
+// Backstage → דמויות saves them too). A tap = the phone's share sheet -> "Save Image": it becomes the newest photo, the one the swap
+// filter takes. "+ Add" = a photo, then the resident it is for (a new one replaces theirs). A window of its own over the Drop -
+// the Drop's own flow above is not touched.
+(() => {
+  const FO = import('/studio/owner.js');
+  const WIKI = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
+  const fx = $('fx');
+  let faces = [], chars = null, pickBlob = null, pickUrl = '';
+  const files = {};   // id -> { v, file }: each picture ready as a file, so the share sheet opens inside the tap
+  const title = (t) => { $('fxT').textContent = t; };
+  const back = () => { fx.classList.remove('pick'); title('Faces'); $('fxAdd').hidden = false; };
+  const open = () => { fx.classList.add('on'); back(); load(); };
+  const close = () => (fx.classList.contains('pick') ? back() : fx.classList.remove('on'));
+  async function load() {
+    if (!faces.length) $('fxGrid').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try { faces = (await (await FO).drop.faces()).faces; }
+    catch (e) { $('fxGrid').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw();
+    for (const f of faces) {
+      if (files[f.id] && files[f.id].v === f.updated) continue;
+      fetch(f.url).then((r) => r.blob()).then((b) => { files[f.id] = { v: f.updated, file: new File([b], f.id + '.jpg', { type: 'image/jpeg' }) }; }).catch(() => {});
+    }
+  }
+  function draw() {
+    $('fxGrid').innerHTML = faces.length
+      ? faces.map((f) => `<button class="fx-it" data-fx="${esc(f.id)}"><img src="${esc(f.url)}" alt="" loading="lazy"><span dir="auto">${esc(f.name)}</span></button>`).join('')
+      : '<div class="fx-empty">No faces yet - "+ Add", or save one in Backstage → דמויות.</div>';
+  }
+  async function save(id, el) {
+    const f = faces.find((x) => x.id === id), got = files[id];
+    if (!f) return;
+    if (got && navigator.canShare && navigator.canShare({ files: [got.file] })) {
+      try { await navigator.share({ files: [got.file] }); el.classList.add('saved'); } catch (e) { /* the sheet was closed */ }
+      return;
+    }
+    const a = document.createElement('a');   // no share sheet (a computer): a download
+    a.href = got ? URL.createObjectURL(got.file) : f.url; a.download = id + '.jpg'; a.target = '_blank';
+    document.body.appendChild(a); a.click(); a.remove(); el.classList.add('saved');
+  }
+  // a big phone photo -> a JPEG of at most 1600 px, the way the phone holds it
+  async function jpeg(file, max = 1600) {
+    let src = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+    if (!src) src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+    const k = Math.min(1, max / Math.max(src.width, src.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k);
+    cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+    return new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.92));
+  }
+  function list() {
+    const q = $('fxQ').value.trim().toLowerCase(), has = new Set(faces.map((f) => f.id));
+    const l = chars.filter((c) => !q || c.name.toLowerCase().includes(q) || c.id.includes(q));
+    $('fxList').innerHTML = l.map((c) => `<button class="fx-c" data-fxc="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy"><span>${esc(c.name)}</span>${has.has(c.id) ? '<small>replaces theirs</small>' : ''}</button>`).join('')
+      || '<div class="fx-empty">No one by that name</div>';
+  }
+  async function put(id, el) {
+    const c = chars.find((x) => x.id === id);
+    if (!c || !pickBlob) return;
+    el.disabled = true;
+    try { await (await FO).drop.faceUp({ id, name: c.name, blob: pickBlob }); }
+    catch (e) { el.disabled = false; return alert('Not saved: ' + e.message); }
+    delete files[id]; back(); load();
+  }
+  $('toFaces').onclick = open;
+  $('fxX').onclick = close;
+  $('fxAdd').onclick = () => { $('fxFile').value = ''; $('fxFile').click(); };
+  $('fxFile').onchange = async () => {
+    const file = $('fxFile').files[0];
+    if (!file) return;
+    pickBlob = await jpeg(file).catch(() => null);
+    if (!pickBlob) return alert('Could not read this picture');
+    if (pickUrl) URL.revokeObjectURL(pickUrl);
+    pickUrl = URL.createObjectURL(pickBlob); $('fxPrev').src = pickUrl;
+    fx.classList.add('pick'); title('Who is it?'); $('fxAdd').hidden = true; $('fxQ').value = '';
+    if (!chars) {
+      $('fxList').innerHTML = '<div class="fx-empty">Loading…</div>';
+      try { chars = (await (await fetch(WIKI)).json()).characters.map((c) => ({ id: c.id, name: c.name, img: c.img || '' })).sort((a, b) => a.name.localeCompare(b.name, 'he')); }
+      catch (e) { $('fxList').innerHTML = '<div class="fx-empty">Could not load the residents</div>'; return; }
+    }
+    list();
+  };
+  $('fxQ').oninput = list;
+  fx.addEventListener('click', (e) => {
+    const it = e.target.closest('[data-fx]'); if (it) return save(it.dataset.fx, it);
+    const c = e.target.closest('[data-fxc]'); if (c) put(c.dataset.fxc, c);
+  });
+})();
 </script>
 </body>
 </html>

@@ -68,6 +68,9 @@
   .btn.main { background: var(--accent); border-color: transparent; color: #fff; box-shadow: 0 10px 30px rgba(255,106,31,.35); }
   .btn svg { width: 20px; height: 20px; }
   .btn:disabled { opacity: .5; cursor: default; }
+  .ch-swap { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin: 6px 0 6px; } .ch-swap .l { color: var(--dim); font-weight: 700; flex-basis: 100%; }
+  .ch-swap .btn { height: 42px; } .ch-swap .i { color: var(--dim); font-size: .9rem; } .ch-swap.busy { opacity: .5; pointer-events: none; }
+  .ch-swimg { width: 76px; height: 96px; border-radius: 12px; object-fit: cover; background: var(--card2); border: 1px solid var(--line2); display: block; }
   .ch-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 12px 0 6px; } .ch-filter .l { color: var(--dim); font-weight: 700; } .ch-filter .btn { height: 42px; } .ch-filter .i { color: var(--dim); font-size: .9rem; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px; backdrop-filter: blur(10px); }
   .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -1692,7 +1695,7 @@ function crView() {
     return `<div class="ch-f"><div class="ch-r ${fresh('life') ? 'new' : ''}"><div class="v ch-v"><span class="d"><b>${i + 1}</b><br>${esc(x.d ? dm(x.d) : '')}</span><span>${esc(x.e)}${v ? `<small>${esc(v.title)}</small>` : ''}</span></div>
       <button class="ch-nb ${k ? 'has' : ''}" data-crrow="${esc(a)}">${IC.comment}${k || 'הערה'}</button></div>${crNotesHtml(c, a, crOpenRows.has(a))}</div>`; }).join('');
   paint(`<button class="pill" data-crback>${IC.prev}כל הדמויות</button>
-    <div class="ch-head">${crFace(c)}<div><b>${esc(c.name)}</b><small>${esc(c.world || '')}</small><small>${esc(c.tagline || '')}</small>${c.site ? `<small><a href="${esc(c.site)}" target="_blank">${esc(c.site.replace('https://', ''))}</a></small>` : ''}</div></div>${crFilter(c)}${c.id === CR_GUIDE ? '' : crCaptionHtml(c)}
+    <div class="ch-head">${crFace(c)}<div><b>${esc(c.name)}</b><small>${esc(c.world || '')}</small><small>${esc(c.tagline || '')}</small>${c.site ? `<small><a href="${esc(c.site)}" target="_blank">${esc(c.site.replace('https://', ''))}</a></small>` : ''}</div></div>${crFilter(c)}${c.id === CR_GUIDE ? '' : crSwapHtml(c) + crCaptionHtml(c)}
     ${(c.id === CR_GUIDE ? [] : [['love', 'כמה אהוב'], ['viral', 'כמה ויראלי כרגע']]).map(([f, l]) => `<div class="ch-love"><b>${l}${fresh(f) ? ' <span class="tag ok">עודכן</span>' : ''}</b><div>${Array.from({ length: 10 }, (_, i) => `<button data-crscore="${f}" data-v="${i + 1}" class="${i + 1 <= (c[f] || 0) ? 'on' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
     <div class="ch-sec"><h3>ההערות שלך על ${esc(c.name)}</h3>${crNotesHtml(c, '', true)}</div>
     ${crHasSheet(c) ? `<div class="ch-sec ${fresh('sheet') ? 'fresh' : ''}">${fresh('sheet') ? '<span class="tag ok">הדף עודכן מאז שראית</span>' : ''}
@@ -1705,6 +1708,50 @@ function crView() {
   document.querySelectorAll('[data-ctext]').forEach((ta) => { ta.oninput = () => crKeep(c.id, ta.dataset.ctext, ta.value); });
   const gta = document.querySelector('[data-gtext]'); if (gta) gta.oninput = () => crKeep(c.id, '__greet', gta.value);
   const cta = document.querySelector('[data-ctcap]'); if (cta) cta.oninput = () => crKeep(c.id, '__caption', cta.value);
+  if (c.id !== CR_GUIDE) crSwapWire(c);
+}
+// the face-swap picture (his ask 2026-12-08): for a resident he films with a face-swap filter, the face he swaps in. Saved into the
+// Drop's bucket (charnotes.js charSwap) - the Drop's "Faces" album shows them all on his phone, a tap saves one for the filter
+const SWAPIMG = {}, swapLoading = new Set();
+function crSwapHtml(c) {
+  const img = SWAPIMG[c.id];
+  return `<div class="ch-swap"><span class="l">תמונה לפייס סוואפ</span>${c.swap
+    ? `${img ? `<img class="ch-swimg" src="${img}" alt="">` : '<span class="ch-swimg"></span>'}<button class="btn" data-crswap>החלפה</button><button class="btn" data-crswapdel>הסרה</button>`
+    : `<button class="btn" data-crswap>העלאת תמונה</button><span class="i">לתושבים שמצלמים עם פייס סוואפ - כל התמונות מחכות ב-Drop, באלבום Faces</span>`}
+    <input type="file" accept="image/*" hidden data-crswapfile></div>`;
+}
+function crSwapWire(c) {
+  const fi = document.querySelector('[data-crswapfile]');
+  if (fi) fi.onchange = () => crSwapUp(c.id, fi.files[0]);
+  if (c.swap && SWAPIMG[c.id] == null && !swapLoading.has(c.id)) {
+    swapLoading.add(c.id);
+    api('charSwapImg', { id: c.id }).then((r) => { SWAPIMG[c.id] = r.data || ''; }).catch(() => {}).finally(() => { swapLoading.delete(c.id); if (crId === c.id && SWAPIMG[c.id]) crRedraw(); });
+  }
+}
+// a big phone photo -> a JPEG of at most 1600 px (the way the phone holds it), enough for the filter
+async function swapJpeg(file, max = 1600) {
+  let src = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+  if (!src) src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, max / Math.max(src.width, src.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k);
+  cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.92);
+}
+async function crSwapUp(id, file) {
+  if (!file) return;
+  const box = document.querySelector('.ch-swap'); if (box) box.classList.add('busy');
+  try {
+    const data = await swapJpeg(file), r = await api('charSwap', { id, data });
+    const c = CR.chars.find((x) => x.id === id); if (c) c.swap = r.swap; SWAPIMG[id] = data;
+  } catch (e) { alert('התמונה לא נשמרה - לנסות שוב'); }
+  if (crId === id) crRedraw();
+}
+async function crSwapDel() {
+  const id = crId;
+  if (!(await askBox('להסיר את התמונה לפייס סוואפ? היא תרד גם מהאלבום ב-Drop.', { ok: 'הסרה' }))) return;
+  try { await api('charSwap', { id, clear: true }); const c = CR.chars.find((x) => x.id === id); if (c) delete c.swap; delete SWAPIMG[id]; }
+  catch (e) { alert('לא הוסר - לנסות שוב'); }
+  if (crId === id) crRedraw();
 }
 // "הכיתוב בסרטון" (his ask 2026-12-04): how he writes the text caption on this resident's videos - POV..., "האיש ... הזה", "אף אחד:" +
 // a description. His own note, on the record (content.js 'caption', like the filter): not the voice, never in the chat; the editor
@@ -4000,6 +4047,8 @@ document.addEventListener('click', async (e) => {
   else if (b.dataset.crrow) { const a = b.dataset.crrow; crOpenRows.has(a) && !crDraft(crId, a) ? crOpenRows.delete(a) : crOpenRows.add(a); crRedraw(); }
   else if (b.dataset.cclose) { crOpenRows.delete(b.dataset.cclose); crRedraw(); }   // the draft stays for next time
   else if (b.dataset.crscore) await crScore(b);
+  else if (b.dataset.crswap !== undefined) document.querySelector('[data-crswapfile]')?.click();
+  else if (b.dataset.crswapdel !== undefined) await crSwapDel();
   else if (b.dataset.crcedit !== undefined) { crCapEdit = true; crRedraw(); }
   else if (b.dataset.crccancel !== undefined) { crCapEdit = false; crKeep(crId, '__caption', ''); crRedraw(); }
   else if (b.dataset.crcsave !== undefined) await crCaptionSave(b);

@@ -18,6 +18,7 @@ const FIELDS = ['filter', 'caption', 'name', 'name_en', 'aka', 'world', 'role', 
   'comedy', 'catchphrases', 'writing_rules', 'dont', 'relations', 'site', 'hidden', 'sheet', 'love', 'viral', 'life'];
 
 const note = (d) => ({ id: d.id, ...d.data(), t: ms(d.data().t) });
+const SWAP_BUCKET = 'boostmind-drop';   // the face-swap pictures (charSwap) - the Drop's bucket, read by /drop/'s "Faces"
 
 async function owner(op, b) {
   const notes = db().collection('charNotes');
@@ -70,6 +71,8 @@ async function owner(op, b) {
     const done = ((await db().collection('owner').doc('charsDone').get()).data() || {}).ids || {};
     const greet = await require('./greetvoice').all().catch(() => ({}));   // "איך מברך" - his own area, never in the chat (greetvoice.js)
     for (const c of list) if (greet[c.id]) c.greet = greet[c.id];
+    const [swaps] = await admin.storage().bucket(SWAP_BUCKET).getFiles({ prefix: '_faceswap/' }).catch(() => [[]]);   // the face-swap pictures (charSwap)
+    for (const f of swaps) { const c = list.find((x) => `_faceswap/${x.id}.jpg` === f.name); if (c) c.swap = { t: Date.parse(f.metadata.updated) || 0 }; }
     return {
       chars: list, videos, changed, done,
       worlds: Object.fromEntries((brain.worlds || []).map((w) => [w.title, w.brief || w.blurb || ''])),
@@ -123,6 +126,26 @@ async function owner(op, b) {
     const text = clip(b.text, 4000).trim();
     const r = await require('./content').put(text ? { kind: 'character', id: b.id, caption: text } : { kind: 'character', id: b.id, clear: ['caption'] }, 'backstage');
     return r.error ? r : { ok: true, caption: text };
+  }
+  // the face-swap picture (his ask 2026-12-08): for a resident he films with a face-swap filter, the face he swaps in. Kept in the
+  // Drop's bucket (his account only) so the Drop's "Faces" album lists them all on his phone, a tap saves one as the latest photo for
+  // the filter. The bucket is the one truth: the Drop adds them too (straight, his account); charList reads which are there.
+  // data: a JPEG data URL (Backstage shrinks it); clear: take it off
+  if (op === 'charSwap' || op === 'charSwapImg') {
+    if (!idOk(b.id)) return { error: 'id' };
+    const file = admin.storage().bucket(SWAP_BUCKET).file(`_faceswap/${b.id}.jpg`);
+    if (op === 'charSwapImg') {
+      const [buf] = await file.download().catch(() => [null]);
+      return buf ? { data: 'data:image/jpeg;base64,' + buf.toString('base64') } : { data: null };
+    }
+    if (b.clear) { await file.delete().catch(() => {}); return { ok: true }; }
+    const m = String(b.data || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    const buf = m ? Buffer.from(m[1], 'base64') : null;
+    if (!buf || buf.length < 2000 || buf.length > 7e6) return { error: 'image' };
+    const c = (await db().collection('catalogCharacters').doc(b.id).get()).data();
+    if (!c) return { error: 'char' };
+    await file.save(buf, { contentType: 'image/jpeg', metadata: { cacheControl: 'no-cache', metadata: { name: clip(c.name || b.id, 80), id: b.id } } });
+    return { ok: true, swap: { t: Date.now() } };
   }
   if (op === 'charNoteDone') {   // handled, or open again (his "not yet")
     if (!idOk(String(b.id || '').toLowerCase())) return { error: 'id' };

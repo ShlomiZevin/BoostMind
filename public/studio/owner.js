@@ -164,6 +164,26 @@ export const drop = {
     await gate();
     return (urls[path] ||= await S.getDownloadURL(R(path)));
   },
+  // the face-swap pictures (his ask 2026-12-08): _faceswap/<resident id>.jpg, the resident's name in the file's own metadata - the
+  // Drop's "Faces" album, and Backstage → דמויות saves them too (techietech-api/charnotes.js charSwap). The studio on his PC never
+  // pulls "_" folders, so none of this reaches his projects
+  async faces() {
+    await gate();
+    const l = await S.listAll(R('_faceswap'));
+    const all = await Promise.all(l.items.filter((it) => it.name.endsWith('.jpg')).map(async (it) => {
+      const m = await S.getMetadata(it).catch(() => null);
+      if (!m) return null;
+      const id = it.name.slice(0, -4);
+      return { id, name: m.customMetadata?.name || id, updated: m.updated, url: await S.getDownloadURL(it) };
+    }));
+    return { faces: all.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'he')) };
+  },
+  async faceUp({ id, name, blob }) {   // a JPEG for a resident - a new one replaces theirs
+    await gate();
+    if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(String(id))) throw new Error('id');
+    await S.uploadBytes(R(`_faceswap/${id}.jpg`), blob, { contentType: 'image/jpeg', cacheControl: 'no-cache', customMetadata: { name: String(name || id).slice(0, 80), id } });
+    return { ok: true };
+  },
   // the scripts for Shoot's prompter - the studio keeps them up to date under _scripts/ (render/drop.mjs pushScripts)
   async scripts() {
     await gate();

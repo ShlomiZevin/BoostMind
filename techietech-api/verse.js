@@ -1189,7 +1189,7 @@ let followCache = null;   // how many follow each character (the 'list' op)
 // Backstage's pulse (2026-11-20). The ops that only read; any other op that answers OK is a write, stamped in owner/pulse by
 // its area (the page's areas: list / plans / chars / chatnotes / events / tz / mail / catalog / stars / seen / wishes)
 const OWNER_READS = new Set(['pulse', 'list', 'stats', 'chats', 'meetings', 'stars', 'storyPicks', 'seenMap', 'people', 'hours', 'visits', 'ask', 'costs', 'citizenStats',
-  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
+  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'charSwapImg', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
   'tzCast', 'mailState', 'mailLog', 'mailSamples', 'mailBounces', 'mailView', ...require('./customers').READS]);
 function pulseArea(op) {
   op = String(op || '');
