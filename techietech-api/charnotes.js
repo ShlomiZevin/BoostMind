@@ -147,6 +147,27 @@ async function owner(op, b) {
     await file.save(buf, { contentType: 'image/jpeg', metadata: { cacheControl: 'no-cache', metadata: { name: clip(c.name || b.id, 80), id: b.id } } });
     return { ok: true, swap: { t: Date.now() } };
   }
+  // the camera filters (his ask 2026-12-08: in the Drop, every resident with the filter he films them with, and a quick add) - the
+  // record's own `filter` field ({app, url, name, note}, content.js), so the studio and his ChatGPT keep reading the same one. Opened
+  // to the Drop by his Google sign-in (verse.js DROP_OPS). charFilters: every resident (name + filter); charFilter: set one, clear: off
+  if (op === 'charFilters') {
+    const s = await db().collection('catalogCharacters').select('name', 'filter', 'hidden').get();
+    return { chars: s.docs.map((d) => ({ id: d.id, name: d.get('name') || d.id, filter: d.get('filter') || null, hidden: !!d.get('hidden') }))
+      .filter((c) => !c.hidden || c.filter) };
+  }
+  if (op === 'charFilter') {
+    if (!idOk(b.id)) return { error: 'id' };
+    if (b.clear) { const r = await require('./content').put({ kind: 'character', id: b.id, clear: ['filter'] }, 'drop'); return r.error ? r : { ok: true, filter: null }; }
+    const f = b.filter || {}, url = clip(String(f.url || '').trim(), 500), name = clip(String(f.name || '').trim(), 120), note = clip(String(f.note || '').trim(), 600);
+    if (url && !/^https:\/\/[^\s"'<>]+$/i.test(url)) return { error: 'url' };
+    if (!url && !name) return { error: 'empty' };   // a TikTok filter has no link - its name is enough
+    const host = url ? new URL(url).hostname : '';
+    const app = /snapchat\.com$|snap\.com$/.test(host) ? 'snapchat' : /tiktok\.com$/.test(host) ? 'tiktok' : /instagram\.com$/.test(host) ? 'instagram'
+      : ['snapchat', 'tiktok', 'instagram', 'other'].includes(f.app) ? f.app : 'other';
+    const filter = { app, ...(url ? { url } : {}), ...(name ? { name } : {}), ...(note ? { note } : {}) };
+    const r = await require('./content').put({ kind: 'character', id: b.id, filter }, 'drop');
+    return r.error ? r : { ok: true, filter };
+  }
   if (op === 'charNoteDone') {   // handled, or open again (his "not yet")
     if (!idOk(String(b.id || '').toLowerCase())) return { error: 'id' };
     await notes.doc(b.id).update({ done: b.done !== false });

@@ -19,7 +19,7 @@ h1 { font-size: 26px; margin: 4px 0 2px; letter-spacing: -.01em; }
 .sub { color: var(--dim); margin: 0 0 18px; font-size: 14px; }
 .sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 22px 0 8px; }
 .sec span { text-transform: none; letter-spacing: 0; font-weight: 500; }
-input[type=text], input[type=password], select { width: 100%; height: 46px; padding: 0 12px; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--edge-2); border-radius: 8px; outline: none; }
+input[type=text], input[type=password], input[type=url], select { width: 100%; height: 46px; padding: 0 12px; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--edge-2); border-radius: 8px; outline: none; }
 input:focus, select:focus { border-color: var(--accent); }
 select { appearance: none; -webkit-appearance: none; }
 .row { display: flex; gap: 8px; }
@@ -128,6 +128,24 @@ a.btn-dl { text-decoration: none; }
 .fx-c img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; }
 .fx-c small { color: var(--faint); margin-inline-start: auto; font-size: 12px; }
 .fx-c[disabled] { opacity: .5; }
+.fl-who, .fl-form { display: none; }
+.fx.who .fl-main, .fx.form .fl-main, .fx.form .fl-who { display: none; }
+.fx.who .fl-who, .fx.form .fl-form { display: block; }
+.fl-r { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--edge); }
+.fl-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 2px; color: var(--text); text-decoration: none; direction: rtl; }
+.fl-go img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; }
+.fl-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.fl-t b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-t small { color: var(--dim); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+.fl-ed { flex: none; height: 36px; padding: 0 12px; }
+.fl-head { display: flex; align-items: center; gap: 12px; direction: rtl; margin: 4px 0 18px; }
+.fl-head img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--panel); }
+.fl-head b { font-size: 18px; }
+.fl-lab { display: block; color: var(--dim); font-size: 13px; margin: 12px 2px 6px; }
+.fl-paste { display: flex; gap: 8px; }
+.fl-paste input { flex: 1; min-width: 0; }
+.fl-paste .btn { flex: none; }
+.fl-err { color: #ff8a7a; font-size: 14px; margin: 10px 2px 0; }
 </style>
 </head>
 <body>
@@ -136,8 +154,7 @@ a.btn-dl { text-decoration: none; }
     <a href="/studio/" style="color:var(--dim);font-size:14px;text-decoration:none">‹ Studio</a>
     <h1>Drop</h1>
     <p class="sub">Videos from the phone to Sketch Studio - full size, original quality.</p>
-    <a class="btn go" id="toShoot" href="/shoot/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0 0 6px">Shoot - camera, filters, script</a>
-    <button class="btn" id="toFaces" style="width:100%;margin:0 0 6px">Faces - pictures for the face swap</button>
+    <div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn" id="toFaces" style="flex:1">Faces</button><button class="btn" id="toFilters" style="flex:1">Filters</button></div>
   </header>
 
   <aside class="side">
@@ -645,6 +662,104 @@ refresh();
   fx.addEventListener('click', (e) => {
     const it = e.target.closest('[data-fx]'); if (it) return save(it.dataset.fx, it);
     const c = e.target.closest('[data-fxc]'); if (c) put(c.dataset.fxc, c);
+  });
+})();
+</script>
+<div class="fx" id="fl">
+  <div class="fx-top"><b id="flT">Filters</b><button class="btn" id="flAdd">+ Add</button><button class="pl-x" id="flX" title="Close">✕</button></div>
+  <div class="fx-body">
+    <div class="fl-main">
+      <p class="hint" style="margin:0 2px 12px">Tap a resident to open their filter in the app.</p>
+      <div id="flRows"></div>
+    </div>
+    <div class="fl-who"><input type="text" id="flQ" placeholder="Who is it for?" dir="auto" autocomplete="off" spellcheck="false"><div class="fx-list" id="flList"></div></div>
+    <div class="fl-form">
+      <div class="fl-head"><img id="flImg" alt=""><b id="flName" dir="auto"></b></div>
+      <label class="fl-lab" for="flUrl">The filter's link</label>
+      <div class="fl-paste"><input type="url" id="flUrl" placeholder="https://snapchat.com/t/..." autocomplete="off" spellcheck="false" inputmode="url"><button class="btn" id="flPaste">Paste</button></div>
+      <label class="fl-lab" for="flNm">Its name (optional - a TikTok filter has no link, the name is enough)</label>
+      <input type="text" id="flNm" placeholder="e.g. Comedy Face" dir="auto" autocomplete="off" spellcheck="false">
+      <button class="btn go" id="flSave" style="width:100%;margin-top:16px">Save</button>
+      <button class="btn" id="flDel" style="width:100%;margin-top:8px">Remove the filter</button>
+      <p class="fl-err" id="flErr" hidden></p>
+    </div>
+  </div>
+</div>
+<script>
+// ---- Filters (his ask 2026-12-08): every resident with the camera filter he films them with - the record's own `filter` field
+// (content.js), read and written through verseOwner with his Google sign-in (owner.js filters / filterPut; verse.js DROP_OPS).
+// A tap opens the filter in its app; "+ Add" = the resident, then the link. A window of its own over the Drop, like Faces.
+(() => {
+  const FO = import('/studio/owner.js');
+  const WIKI = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
+  const APP = { snapchat: 'Snapchat', tiktok: 'TikTok', instagram: 'Instagram', other: '' };
+  const fl = $('fl');
+  let chars = [], imgs = null, cur = null;
+  const title = (t) => { $('flT').textContent = t; };
+  const view = (v) => { fl.classList.remove('who', 'form'); if (v) fl.classList.add(v); $('flAdd').hidden = !!v; title(v === 'who' ? 'Who is it for?' : v === 'form' ? 'The filter' : 'Filters'); };
+  const open = () => { fl.classList.add('on'); view(''); load(); };
+  const close = () => (fl.classList.contains('form') || fl.classList.contains('who') ? view('') : fl.classList.remove('on'));
+  const img = (id) => (imgs && imgs[id]) || '';
+  async function load() {
+    if (!chars.length) $('flRows').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try {
+      const [r, w] = await Promise.all([(await FO).drop.filters(), imgs ? null : fetch(WIKI).then((x) => x.json()).catch(() => null)]);
+      if (w) imgs = Object.fromEntries(w.characters.map((c) => [c.id, c.img || '']));
+      chars = r.chars.sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    } catch (e) { $('flRows').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw();
+  }
+  function draw() {
+    const l = chars.filter((c) => c.filter);
+    $('flRows').innerHTML = l.length ? l.map((c) => {
+      const f = c.filter, sub = [APP[f.app] || f.app, f.name].filter(Boolean).join(' · ');
+      const main = `<img src="${esc(img(c.id))}" alt="" loading="lazy"><span class="fl-t"><b dir="auto">${esc(c.name)}</b><small dir="auto">${esc(sub)}</small></span>`;
+      return `<div class="fl-r">${f.url ? `<a class="fl-go" href="${esc(f.url)}" target="_blank" rel="noopener">${main}</a>` : `<div class="fl-go">${main}</div>`}<button class="btn fl-ed" data-fled="${esc(c.id)}">Edit</button></div>`;
+    }).join('') : '<div class="fx-empty">No filters yet - "+ Add".</div>';
+  }
+  function list() {
+    const q = $('flQ').value.trim().toLowerCase();
+    const l = chars.filter((c) => !c.hidden && (!q || c.name.toLowerCase().includes(q) || c.id.includes(q)));
+    $('flList').innerHTML = l.map((c) => `<button class="fx-c" data-flc="${esc(c.id)}"><img src="${esc(img(c.id))}" alt="" loading="lazy"><span>${esc(c.name)}</span>${c.filter ? '<small>has one</small>' : ''}</button>`).join('')
+      || '<div class="fx-empty">No one by that name</div>';
+  }
+  function form(id) {
+    cur = chars.find((c) => c.id === id);
+    if (!cur) return;
+    const f = cur.filter || {};
+    $('flImg').src = img(id); $('flName').textContent = cur.name;
+    $('flUrl').value = f.url || ''; $('flNm').value = f.name || '';
+    $('flDel').hidden = !cur.filter; $('flErr').hidden = true; $('flSave').disabled = false;
+    view('form');
+  }
+  const err = (t) => { $('flErr').textContent = t; $('flErr').hidden = false; };
+  // a shared link often comes inside a sentence ("Check out this Lens ... https://...") - the link alone
+  const link = (s) => ((String(s).match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]).replace(/^http:/i, 'https:');
+  async function save(clear) {
+    if (!cur) return;
+    const url = link($('flUrl').value), name = $('flNm').value.trim();
+    if (!clear && $('flUrl').value.trim() && !url) return err('That is not a link');
+    if (!clear && !url && !name) return err('Paste the link (or give it a name)');
+    if (clear && !confirm(`Remove ${cur.name}'s filter?`)) return;
+    $('flSave').disabled = $('flDel').disabled = true;
+    try {
+      const old = cur.filter || {};
+      const r = await (await FO).drop.filterPut(clear ? { id: cur.id, clear: true } : { id: cur.id, filter: { app: old.app, url, name, note: old.note || '' } });
+      cur.filter = r.filter || null;
+    } catch (e) { $('flSave').disabled = $('flDel').disabled = false; return err('Not saved: ' + e.message); }
+    $('flDel').disabled = false;
+    view(''); draw();
+  }
+  $('toFilters').onclick = open;
+  $('flX').onclick = close;
+  $('flAdd').onclick = () => { $('flQ').value = ''; list(); view('who'); };
+  $('flQ').oninput = list;
+  $('flPaste').onclick = async () => { try { $('flUrl').value = link(await navigator.clipboard.readText()) || $('flUrl').value; } catch (e) { $('flUrl').focus(); } };
+  $('flSave').onclick = () => save(false);
+  $('flDel').onclick = () => save(true);
+  fl.addEventListener('click', (e) => {
+    const ed = e.target.closest('[data-fled]'); if (ed) return form(ed.dataset.fled);
+    const c = e.target.closest('[data-flc]'); if (c) form(c.dataset.flc);
   });
 })();
 </script>

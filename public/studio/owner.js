@@ -74,6 +74,15 @@ const exists = (p) => S.getMetadata(R(p)).then(() => true, (e) => { if (missing(
 const urls = {};
 const forget = (path) => { try { const m = JSON.parse(localStorage.getItem('drop-meta') || '{}'); delete m[path]; localStorage.setItem('drop-meta', JSON.stringify(m)); } catch {} };
 
+const OWNER_API = 'https://europe-west1-boostmind-b052c.cloudfunctions.net/verseOwner';
+async function own(op, body) {
+  const u = await gate();
+  const r = await fetch(`${OWNER_API}?op=${op}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + await u.getIdToken() }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status);
+  return j;
+}
+
 export const drop = {
   // every project with its files, newest first ("_name" folders are the studio's own, never his projects).
   // A file's size / date never change once it is up (names are unique), so they are kept on this device
@@ -184,6 +193,10 @@ export const drop = {
     await S.uploadBytes(R(`_faceswap/${id}.jpg`), blob, { contentType: 'image/jpeg', cacheControl: 'no-cache', customMetadata: { name: String(name || id).slice(0, 80), id } });
     return { ok: true };
   },
+  // the residents' camera filters (his ask 2026-12-08) - on each resident's record (not the bucket), through verseOwner with his
+  // Google sign-in (verse.js DROP_OPS opens only these two ops to it)
+  async filters() { return own('charFilters', {}); },
+  async filterPut({ id, filter, clear }) { return own('charFilter', { id, filter, clear: !!clear }); },
   // the scripts for Shoot's prompter - the studio keeps them up to date under _scripts/ (render/drop.mjs pushScripts)
   async scripts() {
     await gate();

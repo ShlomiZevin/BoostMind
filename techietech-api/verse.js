@@ -1189,7 +1189,7 @@ let followCache = null;   // how many follow each character (the 'list' op)
 // Backstage's pulse (2026-11-20). The ops that only read; any other op that answers OK is a write, stamped in owner/pulse by
 // its area (the page's areas: list / plans / chars / chatnotes / events / tz / mail / catalog / stars / seen / wishes)
 const OWNER_READS = new Set(['pulse', 'list', 'stats', 'chats', 'meetings', 'stars', 'storyPicks', 'seenMap', 'people', 'hours', 'visits', 'ask', 'costs', 'citizenStats',
-  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'charSwapImg', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
+  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'charSwapImg', 'charFilters', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
   'tzCast', 'mailState', 'mailLog', 'mailSamples', 'mailBounces', 'mailView', ...require('./customers').READS]);
 function pulseArea(op) {
   op = String(op || '');
@@ -1242,8 +1242,18 @@ async function ownerLocked(ip) {
   const d = await db.collection('guard').doc(id).get().then((x) => x.data()).catch(() => null);
   return ((d && d.t) || []).filter((t) => now - t < guard.DAY).length >= OWNER_FAILS;
 }
+// the Drop (/drop/ on his phone, his ask 2026-12-08) holds no owner key - it is signed in with his Google account (studio/owner.js).
+// That sign-in opens ONLY these ops: the residents' camera filters (charnotes.js charFilters / charFilter), nothing else
+const DROP_OPS = new Set(['charFilters', 'charFilter']);
 async function ownerOk(req, res) {
   const auth = req.get('authorization') || '';
+  if (DROP_OPS.has(String(req.query.op)) && /^Bearer\s+\S+$/i.test(auth) && auth.length < 4000) {
+    try {
+      const t = await admin.auth().verifyIdToken(auth.replace(/^Bearer\s+/i, ''), true);
+      if (t.email_verified && String(t.email || '').toLowerCase() === TO) return true;
+    } catch (e) { /* refused below */ }
+    res.status(401).json({ error: 'signin' }); return false;
+  }
   if (!auth.startsWith('Key ') || auth.length > 600) { res.status(401).json({ error: 'key' }); return false; }
   const key = auth.slice(4);
   // locally (the emulators only) a test key from .env.local works too, so the page can be tried without his real key
