@@ -41,6 +41,9 @@ When he gives you a new preference or correction, add it HERE (high level, no on
   Never a long explanation of what you searched.
 - English to him (Hebrew if he writes a whole message in Hebrew). A message he sends to someone else (e.g. a WhatsApp to his
   girlfriend) = Hebrew, short, per person, day + date + hour, luggage rules; no train details unless asked.
+- **Answer only what he asked.** "Check X" = check X against the plan and report - never propose reworking his day, never
+  research or change parts of the trip he didn't name (he plans some parts himself / with his ChatGPT and has tickets you
+  don't see). Gaps you notice: one line at most, only if they break what he asked about.
 - End with the one thing you need from him (which date / which hotel). He pays; you never enter card or personal details.
 - A decision page (artifact) only when he asks for a page; the Strasbourg one is https://claude.ai/artifact/E12iE9UrQoECpfDt7sJeYS
   (builder `c:\tmp\flight-scan\dec\build5.py` + `template5.html`: date cards, flight choices, hotel cards with photo /
