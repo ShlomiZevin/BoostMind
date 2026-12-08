@@ -140,6 +140,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ai-type.pick{border-color:var(--cy);background:rgba(0,200,220,.14);box-shadow:0 0 18px rgba(0,200,220,.25)}
 .ai-err{color:var(--am);min-height:1.4em;font-size:14px;margin:6px 0}
 .ai-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ai-game{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(6,17,29,.85);box-shadow:0 0 30px rgba(0,200,220,.18)}
+.ai-game img{width:100%;aspect-ratio:1200/630;object-fit:cover}
+.ai-game-t{display:block;padding:14px 16px 4px}.ai-game-t b{display:block;font-size:24px;direction:ltr;text-align:right}.ai-game-t small{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+.ai-game .ai-btn{margin:12px 16px 16px;width:auto!important}
 .ai-lead{color:#c3d6de;line-height:1.55;margin:-10px 0 22px;font-size:17px}
 .ai-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:20px}
 .ai-steps i{font-style:normal;font-family:'Share Tech Mono',monospace;text-align:center;padding:8px 0 6px;border-top:3px solid rgba(255,255,255,.1);color:var(--mut);font-size:15px;transition:all .3s}
@@ -283,6 +287,18 @@ footer a{color:var(--cy)}
     </div>
   </section>
 </div>
+
+<!-- the movement's game (Human Invaders, public/feiglin-games/human-invaders/ - the Game Creator's): hidden until the launch
+     (GAME_LIVE in the script; ?preview shows it) -->
+<section class="ai-sec" id="aiGame" hidden>
+  <div class="ai-kicker ai-mono">TRAINING SIMULATION // HUMAN INVADERS</div>
+  <h2 class="ai-h2 ai-dec" data-t="הגנו על המרחב הריבוני">הגנו על המרחב הריבוני</h2>
+  <a class="ai-game" href="/feiglin-games/human-invaders/" data-gm>
+    <img src="/feiglin-games/human-invaders/cover.jpg" alt="Human Invaders" loading="lazy">
+    <span class="ai-game-t"><b>Human Invaders</b><small>אתם אייג׳נט. בני האדם מנסים להחזיר את עצמם ללופ.</small></span>
+    <span class="ai-btn" style="width:100%;text-align:center;display:block">לשחק עכשיו</span>
+  </a>
+</section>
 
 <footer>
   <img src="img/logo-white.png" alt="A-Identity.">
@@ -545,6 +561,11 @@ footer a{color:var(--cy)}
     } catch (x) { err.textContent = x.message === 'many' ? 'התפקדותכם כבר נקלטה.' : 'השידור נקטע. נסו שוב בעוד רגע.'; }
     finally { send.disabled = false; send.textContent = 'התפקדות'; }
   };
+
+  // ---------- the movement's game (Human Invaders): shown from the launch (or ?preview) ----------
+  const GAME_LIVE = false;
+  if (GAME_LIVE || new URLSearchParams(location.search).has('preview')) $('#aiGame').hidden = false;
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-gm]')) T('game_open', 'human-invaders'); }, true);
 
   // ---------- who joined just now ----------
   const JOIN = [
