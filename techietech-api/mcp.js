@@ -242,6 +242,8 @@ TOOLS.push(
     inputSchema: S({ title: str('The script\'s title (Hebrew)'), text: str('The WHOLE script text (Hebrew), in the guide\'s format'),
       customer: str('For an ad: the customer id or name (list_customers). Leave out for a regular Shlomiverse sketch'),
       script_id: str('Only for a new version of an existing script: its id'), base_rev: { type: 'integer', description: 'Only with script_id: the rev you read it at' },
+      qr: str('Optional: a public https link to a QR code picture - shown on the LAST end caption (poster). Empty string removes it'),
+      new_round: { type: 'boolean', description: 'Only with script_id: this version starts the NEXT ROUND for the customer (Shlomi says "round 2" / "the second round" / "סבב שני" / "a new round"): the round as it is now is kept, the customer can open it from the page ("the previous round") with its comments, and their approvals start over. Left out = a fix inside the same round' },
       subtitle: str('Optional: the line under the title on the customer page (short, Hebrew)'),
       description: str('Optional: a few words to the customer, shown in a box beside the script - what this video is about and what it focuses on, what later videos will cover (Hebrew, a short paragraph). Empty string clears it'),
       pov: str('The text on the video (POV / the caption burned on the video, e.g. "האיש ... הזה") - its own field, never a [direction] in the text. Hebrew, one line'),

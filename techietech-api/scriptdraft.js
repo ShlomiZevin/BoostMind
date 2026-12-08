@@ -77,7 +77,7 @@ function shape(title, text) {
 
 // the words around the script on the customer's page (2026-12-06): subtitle = the line under the title; description = "a few
 // words to the customer" - the box beside the script (what this video is about, what the next ones will cover)
-const words = (a) => ({ ...Object.fromEntries(['subtitle', 'description', 'pov', 'caption'].filter((k) => typeof a[k] === 'string').map((k) => [k, a[k].trim()])),
+const words = (a) => ({ ...Object.fromEntries(['subtitle', 'description', 'pov', 'caption', 'qr'].filter((k) => typeof a[k] === 'string').map((k) => [k, a[k].trim()])),
   ...(Array.isArray(a.approvers) ? { approvers: a.approvers.map((x) => String(x).trim()).filter(Boolean).slice(0, 6) } : {}),
   ...(Array.isArray(a.end) ? { end: a.end } : typeof a.end === 'string' ? { end: a.end.split(/\n/).map((x) => x.trim()).filter(Boolean) } : {}) });   // (the server shapes each one: {text, see})
 // the text on the video is a field, never a direction (2026-12-06): a "[הטקסט על הסרטון: ...]" line in the text moves to pov
@@ -99,9 +99,13 @@ async function save(a) {
   const n = board.scenes.reduce((k, s) => k + s.lines.length, 0);
   if (a.script_id) {
     if (a.base_rev == null) throw err('A new version needs base_rev - the rev get_script (or your last save_script) gave. Read the script first: it may have been edited since.');
-    const r = await call({ op: 'save', id: String(a.script_id), text, board, title, ...words(a), from: 'studio', baseRev: Number(a.base_rev), by: BY });
-    if (r.same) return `Nothing changed - the script is already exactly this (rev ${r.rev}).`;
+    let base = Number(a.base_rev), nr = null;
+    if (a.new_round) { nr = await call({ op: 'round', id: String(a.script_id), baseRev: base }); base = nr.rev; }  // the round as it was is kept first
+    const r = await call({ op: 'save', id: String(a.script_id), text, board, title, ...words(a), from: 'studio', baseRev: base, by: BY });
     const g = await call({ op: 'get', id: String(a.script_id) });
+    if (nr) return `Round ${nr.round} started - round ${nr.round - 1} is kept and the customer can open it from the page with its comments; their approvals start over. ${r.same ? 'The script itself is unchanged' : `This version: rev ${r.rev}, ${n} lines, ${await lengthOf(board)}`}. ${g.link}
+Next version (same round): save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
+    if (r.same) return `Nothing changed - the script is already exactly this (rev ${r.rev}).`;
     return `Saved - a new version of "${title}" (rev ${r.rev}, ${n} lines, ${await lengthOf(board)}). Shlomi sees it now in the Studio's Reader and at ${g.link}.\nNext version: save_script with script_id "${a.script_id}" and base_rev ${r.rev}.`;
   }
   let brand = '', cid = '', of;
@@ -122,7 +126,10 @@ const when = (t) => (t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/J
 async function read(a) {
   const r = await call({ op: 'get', id: String(a.script_id || '') });
   const out = [`# ${r.title}`, `Script id: ${r.id} | ${r.brand ? `customer: ${r.brand}` : 'a Shlomiverse sketch'} | ${r.status === 'approved' ? `APPROVED${(r.approvedBy || []).length ? ` by ${r.approvedBy.join(', ')}` : ''}` : 'open'} | round ${r.round} | rev ${r.rev} (base_rev for your next save_script) | ${r.link}`,
-    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, `POV (the text on the video): ${r.pov || '-'}`, `Caption (the social post text): ${r.caption || '-'}`, `Approvers (who approves it on the customer page): ${(r.approvers || []).join(', ') || '-'}`, `End captions (after the video, one each): ${(r.end || []).length ? r.end.map((x, i) => `${i + 1}. ${x.text || ''}${x.see ? ` [seen: ${x.see}]` : ''}`).join(' | ') : '-'}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+    `Length: ${r.board && r.board.scenes ? await lengthOf(r.board) : '-'}`, `Subtitle (the line under the title): ${r.subtitle || '-'}`, `Description (the box to the customer beside the script): ${r.description || '-'}`, `POV (the text on the video): ${r.pov || '-'}`, `Caption (the social post text): ${r.caption || '-'}`, `Approvers (who approves it on the customer page): ${(r.approvers || []).join(', ') || '-'}`, `End captions (after the video, one each): ${(r.end || []).length ? r.end.map((x, i) => `${i + 1}. ${x.text || ''}${x.see ? ` [seen: ${x.see}]` : ''}`).join(' | ') : '-'}`,
+    `QR on the last end caption: ${r.qr || '-'}`,
+    `From the customer (their box on the page): ${r.fromBrand ? `link for the comment under the post: ${r.fromBrand.link || '-'} | their text for the post: ${String(r.fromBrand.caption || '-').replace(/\s+/g, ' ')} (by ${r.fromBrand.by})` : '-'}`,
+    `Round ${r.round}${(r.past || []).length ? ` - earlier rounds kept for the customer: ${r.past.map((p) => p.n).join(', ')}` : ''}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
   out.push(commentsText(r));
   return out.join('\n');
 }

@@ -70,12 +70,25 @@ async function telegram(text) {
 // the words around the script - fields of their own, never directions in it (his ask 2026-12-06): subtitle (under the title),
 // description (the "על הסרטון הזה" box to the customer), pov (the text on the video), caption (the social post's text), end
 // (the end captions / posters after the video - a list, one each)
-const WORDS = { subtitle: (v) => guard.text(v, 200), description: (v) => guard.text(v, 3000, true), pov: (v) => guard.text(v, 400, true), caption: (v) => guard.text(v, 3000, true),
+const WORDS = { qr: (v) => (/^https:\/\//.test(String(v || '')) ? guard.text(v, 500) : ''),  // a QR picture shown on the LAST end caption (his ask 2026-12-08)
+  subtitle: (v) => guard.text(v, 200), description: (v) => guard.text(v, 3000, true), pov: (v) => guard.text(v, 400, true), caption: (v) => guard.text(v, 3000, true),
   // an end caption = {text (any number of lines), see (what is seen there - the picture)}; a plain string = its text
   end: (v) => endsOf(Array.isArray(v) ? v : String(v || '').split(/\n/)).map((x) => ({ text: guard.text(x.text, 800, true).trim(), see: guard.text(x.see, 800, true).trim() })).filter((x) => x.text || x.see).slice(0, 10) };
 const endsOf = (a) => (a || []).map((x) => (x && typeof x === 'object' ? { text: String(x.text || ''), see: String(x.see || '') } : { text: String(x || ''), see: '' }));
 const wordsIn = (b, cur) => Object.fromEntries(Object.entries(WORDS).map(([k, f]) => [k, b[k] !== undefined && b[k] !== null ? f(b[k]) : (cur && cur[k]) || (k === 'end' ? [] : '')]));
-const wordsOut = (r) => ({ subtitle: r.subtitle || '', description: r.description || '', pov: r.pov || '', caption: r.caption || '', end: endsOf(r.end) });
+const wordsOut = (r) => ({ subtitle: r.subtitle || '', description: r.description || '', pov: r.pov || '', caption: r.caption || '', end: endsOf(r.end), qr: r.qr || '' });
+// the customer's own box (his ask 2026-12-08): the link they want in the comment under the post, and their text for the post
+const brandOut = (r) => (r.fromBrand ? { link: r.fromBrand.link || '', caption: r.fromBrand.caption || '', by: r.fromBrand.by || '', at: r.fromBrand.at && r.fromBrand.at.toMillis ? r.fromBrand.at.toMillis() : null } : null);
+
+// the previous rounds (his ask 2026-12-08: the customer sees round 1 once round 2 is up): when a round ends, the script as it
+// was then - its board, title and words around it - is kept in rounds[] beside its text; boards only for the last 3 (size)
+function keepRound(r, now) {
+  const had = (r.rounds || []).find((x) => x.n === r.round);  // (its 'at' = when it was sent)
+  const snap = { n: r.round, at: (had && had.at) || r.sentAt || now, print: r.print || '', text: r.text || '', title: r.title || '', board: r.board || null, ...wordsOut(r) };
+  const list = [...(r.rounds || []).filter((x) => x.n !== r.round), snap].sort((a, b) => a.n - b.n).slice(-10);
+  return list.map((x, i) => (i < list.length - 3 ? { n: x.n, at: x.at, print: x.print, text: x.text } : x));
+}
+const pastOf = (r) => (r.rounds || []).filter((x) => x.n < r.round && x.board).map((x) => ({ n: x.n, at: x.at && x.at.toMillis ? x.at.toMillis() : null }));
 
 // the board as the Storyboard draws it - only the fields it reads, capped
 function cleanBoard(b) {
@@ -251,6 +264,8 @@ function view(id, r, who = {}) {
     timing: { wordsPerSecond: 3, minDialogueSec: 1, minDirectionSec: 2, paces: who.paces || {} },  // paces: each character's speaking pace (wpm, by name) - measured in the Studio's Reader, sent by the Studio
     faces: who.faces || {},  // each speaker's face on the site (by name)
     pages: who.pages || {},  // each speaker's page on the site (by name)
+    past: pastOf(r),  // earlier rounds the page can show (GET ?round=n)
+    fromBrand: brandOut(r),
     comments: (r.comments || []).filter((c) => c.round === r.round && !c.gone).map(({ key, gone, ...c }) => c),
   };
 }
@@ -295,6 +310,27 @@ function merge(r, b) {
   const ga = (r.globalApprovals || []).filter((n) => n !== name);
   if (Array.isArray(b.globalApprovals) && b.globalApprovals.includes(name)) ga.push(name);
   return { name, fresh, comments: [...comments, ...fresh], approvals, globalApprovals: ga };
+}
+
+// the customer's box: the link for the comment + their text for the post - any of them may fill it; the last save stands
+async function brandWords(b, req) {
+  if (await guard.limit(`script:brand:${guard.ip(req)}`, 40, guard.HOUR)) throw new Stop('slow', 429);
+  const name = guard.text(b.name, 60), link = guard.text(b.link, 500).trim(), caption = guard.text(b.caption, 3000, true).trim();
+  if (name.length < 2) throw new Stop('name');
+  if (link && !/^https?:\/\/\S+$/i.test(link)) throw new Stop('link');
+  const ref = col().doc(String(b.id || ''));
+  const out = await db().runTransaction(async (t) => {
+    const d = idOk(b.id) ? await t.get(ref) : null;
+    if (!d || !d.exists || d.data().off) throw new Stop('missing', 404);
+    const r = d.data(), was = brandOut(r) || {};
+    if (was.link === link && was.caption === caption) return { r, same: true };
+    const fromBrand = { link, caption, by: name, at: Timestamp.now() };
+    t.update(ref, { fromBrand, updatedAt: Timestamp.now() });
+    return { r: { ...r, fromBrand }, same: false };
+  });
+  if (!out.same && !out.r.test) await telegram(`${name} (${out.r.brand || 'לקוח'}) עדכנו את הקישור לתגובה / הטקסט לפוסט ב"${out.r.title}"
+${SITE}/script/${b.id}`);
+  return { fromBrand: brandOut(out.r) };
 }
 
 async function review(b, req) {
@@ -369,7 +405,7 @@ async function owner(b) {
     const print = sha(JSON.stringify([round, meta.title, board, text]));
     const rec = { ...meta, board, text, print, round, maxRounds: Number(b.maxRounds) || (r && r.maxRounds) || 2, approvers, scriptKey: guard.text(b.scriptKey, 120) || (r && r.scriptKey) || '',
       status: 'open', approvals: {}, globalApprovals: [], approvedAt: null, approvedBy: [], sentAt: now, updatedAt: now, test: !!b.test,
-      rounds: [...((r && r.rounds) || []), { n: round, at: now, print, text }].slice(-10), comments: (r && r.comments) || [], off: false };
+      rounds: [...(r ? keepRound(r, now) : []), { n: round, at: now, print, text }].slice(-10), comments: (r && r.comments) || [], off: false };
     if (!r) { rec.createdAt = now; rec.rev = 1; } else rec.rev = (r.rev || 1) + 1;
     await ref.set(rec, { merge: true });
     return { id, round, link: linkOf(id, rec) };
@@ -378,6 +414,18 @@ async function owner(b) {
   const d = idOk(b.id) ? await ref.get() : null;
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
+  if (b.op === 'round') {  // the next round, from his page or ChatGPT (save_script new_round): the round as it is now is kept for the
+    // customer to look back at; approvals start over; the new version is saved after it (op save) - the comments stay with their round
+    const out = await db().runTransaction(async (t) => {
+      const cur = (await t.get(ref)).data(), rev = cur.rev || 1, now = Timestamp.now();
+      if (b.baseRev != null && Number(b.baseRev) !== rev) throw new Stop('changed', 409);
+      const round = (cur.round || 1) + 1;
+      t.update(ref, { rounds: keepRound(cur, now), round, status: 'open', approvals: {}, globalApprovals: [], approvedAt: null, approvedBy: [],
+        rev: rev + 1, updatedAt: now, print: sha(JSON.stringify([round, cur.title, cur.board, cur.text])) });
+      return { round, rev: rev + 1 };
+    });
+    return out;
+  }
   if (b.op === 'save') {  // the script changed - in the Studio (text + its board) or on the web (the board): one record, a new rev
     const out = await db().runTransaction(async (t) => {
       const cur = (await t.get(ref)).data(), rev = cur.rev || 1;
@@ -434,7 +482,7 @@ async function owner(b) {
   if (b.op === 'get') {  // everything: every round's comments (with the line they were on), for the Reader / the session
     return { id: b.id, link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, ...wordsOut(r), brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
       approvedBy: r.approvedBy || [], approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, people: r.people || [], sentAt: r.sentAt ? r.sentAt.toMillis() : null,
-      comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board };
+      comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board, fromBrand: brandOut(r), past: pastOf(r) };
   }
   if (b.op === 'set') {  // approvers / title / open again / off (hide the link)
     const up = {};
@@ -450,6 +498,7 @@ async function owner(b) {
       if (other && other.id !== b.id) throw new Stop('taken', 409);
     }
     if (typeof b.off === 'boolean') up.off = b.off;
+    if (typeof b.qr === 'string') { up.qr = WORDS.qr(b.qr); up.updatedAt = Timestamp.now(); }  // the QR on the last end caption
     if (b.paces && typeof b.paces === 'object') {  // the Studio: each speaker's pace from the characters (the length the customer sees)
       up.paces = Object.fromEntries(Object.entries(b.paces).slice(0, 30).map(([n, w]) => [guard.text(n, 60), Math.round(+w)]).filter(([n, w]) => n && w >= 60 && w <= 600));
       up.updatedAt = admin.firestore.FieldValue.serverTimestamp();
@@ -476,7 +525,15 @@ async function handler(req, res) {
         if (await guard.limit(`script:miss:${guard.ip(req)}`, 40, guard.HOUR)) return res.status(429).json({ error: 'slow' });
         return res.status(404).json({ error: 'missing' });
       }
-      return res.json(view(id, d.data(), await castOf(d.data().board)));
+      const r = d.data(), n = Number(req.query.round);
+      if (n) {  // an earlier round, as it was: the script, the words around it and that round's comments (read-only)
+        const x = (r.rounds || []).find((y) => y.n === n && y.board);
+        if (!x || n >= r.round) return res.status(404).json({ error: 'missing' });
+        const who = await castOf(x.board);
+        return res.json({ id, n, at: x.at && x.at.toMillis ? x.at.toMillis() : null, title: x.title, ...x.board, subtitle: x.subtitle || '', description: x.description || '', pov: x.pov || '', caption: x.caption || '', end: endsOf(x.end),
+          faces: who.faces, pages: who.pages, comments: (r.comments || []).filter((c) => c.round === n && !c.gone).map(({ key, gone, ...c }) => c) });
+      }
+      return res.json(view(id, r, await castOf(r.board)));
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const b = req.body || {};
@@ -485,6 +542,7 @@ async function handler(req, res) {
       return res.json(await owner(b));
     }
     if (b.op === 'review') return res.json(await review(b, req));
+    if (b.op === 'brand') return res.json(await brandWords(b, req));
     return res.status(400).json({ error: 'op' });
   } catch (e) {
     if (e instanceof Stop) return res.status(e.status).json({ error: e.message });

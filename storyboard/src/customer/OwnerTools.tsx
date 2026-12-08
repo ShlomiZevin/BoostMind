@@ -109,7 +109,8 @@ function ColName({ col, onSave }: { col: ColumnConfig; onSave: (name: string) =>
 }
 
 export function SetupBox({ bare }: { bare?: boolean }) {
-  const { data, script, updateMeta, setInfo } = useCtx();
+  const { data, script, updateMeta, setInfo, nextRound } = useCtx();
+  const [askRound, setAskRound] = useState(false);
   const cols = colsOf(data.columns);
   const [ask, setAsk] = useState<{ next: ColumnConfig[]; n: number } | null>(null);
   const [adding, setAdding] = useState(false);
@@ -184,6 +185,15 @@ export function SetupBox({ bare }: { bare?: boolean }) {
       ) : <button className="cv-add" onClick={() => setAdding(true)}><Icon n="plus" size={14} />עמודה</button>)}
       <p className="cv-hint"><Icon n="pen" size={14} />עריכת הטקסט - ברידר בסטודיו</p>
 
+      <div className="cv-set-l">סבב</div>
+      {askRound ? (
+        <div className="cv-ask" role="alert">
+          <span>לפתוח את סבב {script.round + 1}? סבב {script.round} נשמר כמו שהוא, הלקוח יוכל לפתוח אותו עם ההערות, והאישורים מתחילים מחדש.</span>
+          <button className="danger" onClick={() => { setAskRound(false); nextRound(); }}>לפתוח</button>
+          <button onClick={() => setAskRound(false)}>ביטול</button>
+        </div>
+      ) : <button className="cv-add" onClick={() => setAskRound(true)}><Icon n="round" size={14} />פתיחת סבב {script.round + 1}</button>}
+
       <details className="cv-det">
         <summary><span>פרטי הלקוח</span><small>{[script.brand, script.num ? `תסריט ${script.num}${script.of ? ` מתוך ${script.of}` : ''}` : ''].filter(Boolean).join(' · ')}</small><Icon n="chevDown" size={16} /></summary>
         <div className="cv-det-b">
@@ -194,6 +204,7 @@ export function SetupBox({ bare }: { bare?: boolean }) {
             <InfoField label="מתוך" num value={script.of ? String(script.of) : ''} onSave={(v) => setInfo({ of: Number(v) || 0 })} />
           </div>
           <InfoField label="לוגו (קישור)" value={script.logo || ''} ltr placeholder="https://" onSave={(v) => setInfo({ logo: v })} />
+          <InfoField label="QR בכיתוב הסיום האחרון (קישור לתמונה)" value={data.qr || ''} ltr placeholder="https://" onSave={(v) => setInfo({ qr: v })} />
         </div>
       </details>
 

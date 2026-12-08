@@ -60,7 +60,10 @@ export interface StoryboardConfig {
   globalApprovals: string[]; // approvers who approved the whole thing
   scenes: Scene[];
   faces?: Record<string, string>;  // a customer script: each speaker's portrait on the site, by speaker NAME (sent by the Studio)
-  pages?: Record<string, string>;  // a customer script: each speaker's page on the site (/c/<id>), by speaker NAME - the customer gets to know them
+  pages?: Record<string, string>;
+  past?: { n: number; at: number | null }[];
+  qr?: string;  // a QR picture on the last end caption
+  fromBrand?: { link: string; caption: string; by: string; at: number | null } | null;  // the customer's own box: the link for the comment + their text for the post  // a customer script: earlier rounds the page can open (read-only)  // a customer script: each speaker's page on the site (/c/<id>), by speaker NAME - the customer gets to know them
 }
 
 export interface SpeakerConfig {

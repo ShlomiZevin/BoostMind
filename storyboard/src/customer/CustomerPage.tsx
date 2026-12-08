@@ -56,6 +56,85 @@ function CastStrip({ scenes, speakers }: { scenes: Scene[]; speakers: SpeakerCon
   );
 }
 
+// an earlier round, read-only (his ask 2026-12-08): the script as it was then, each line with that round's comments under it,
+// and a mark on a line that changed or left since; the words around it at the end
+type Past = { n: number; at: number | null; title: string; subtitle: string; scenes: Scene[]; speakers: SpeakerConfig[]; columns: { id: string; name: string }[];
+  pov: string; caption: string; end: (EndCap | string)[]; faces: Record<string, string>; pages: Record<string, string>; comments: Comment[] };
+function PastRound({ n, onClose }: { n: number; onClose: () => void }) {
+  const { data, script } = useCtx();
+  const [p, setP] = useState<Past | null>(null);
+  const [err, setErr] = useState(false);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+  }, [onClose]);
+  useEffect(() => {
+    if (!script?.sid) return;
+    fetch(`/script-api?id=${encodeURIComponent(script.sid)}&round=${n}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r))).then(setP).catch(() => setErr(true));
+  }, [n, script?.sid]);
+  const nowText = new Map(data.scenes.flatMap((s) => s.lines.map((l) => [l.id, String(l.text || '').trim()])));
+  const cols = (p?.columns || []).length ? p!.columns : [{ id: 'text', name: '' }];
+  const val = (l: Line, id: string, i: number) => String((i === 0 ? l.text || l.fields?.[id] : l.fields?.[id]) || '').trim();
+  const day = p?.at ? new Date(p.at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : '';
+  const ends = endsOf(p?.end);
+  const notes = (id: string) => (p?.comments || []).filter((c) => c.lineId === id);
+  const Note = ({ c }: { c: Comment }) => (
+    <div className={`cv-c${c.owner ? ' own' : ''}`}>
+      {c.owner ? <span className="cv-av cv-av-verse"><img src={LOGO} alt="" /></span> : <Initial name={c.author} />}
+      <div className="cv-c-b"><div className="cv-c-h"><b>{c.author}</b>{c.owner && <span className="cv-tag">שלומיוורס</span>}<time>{when(c.createdAt)}</time>{c.resolved && <span className="cv-past-ok"><Icon n="check" size={12} />טופל</span>}</div><p>{c.text}</p></div>
+    </div>
+  );
+  return createPortal(<div className="cv cv-portal">
+    <div className="cv-past" role="dialog" aria-modal="true" aria-label={`סבב ${n}`}>
+      <div className="cv-past-bar">
+        <div><b>סבב {n}</b><span>{day ? `כפי שנשלח ב־${day} · ` : ''}לקריאה בלבד</span></div>
+        <button className="cv-past-back" onClick={onClose}>לסבב {script?.round}<Icon n="chevLeft" size={15} /></button>
+      </div>
+      <div className="cv-past-in">
+        {err ? <p className="cv-past-msg">לא הצלחנו לטעון את סבב {n}.</p> : !p ? <p className="cv-past-msg">טוען...</p> : <>
+          <h1>{p.title}</h1>
+          {p.subtitle && <p className="cv-sub">{p.subtitle}</p>}
+          <article className="cv-card cv-past-card">
+            {p.scenes.map((sc, si) => (
+              <section key={sc.id} className="cv-scene">
+                <header className="cv-scene-h"><span className="cv-scene-n">סצנה {si + 1}{p.scenes.length > 1 ? ` מתוך ${p.scenes.length}` : ''}</span><h2>{sc.title}</h2></header>
+                {sc.lines.filter(hasWords).map((l) => {
+                  const dir = l.type === 'direction', sp = p.speakers.find((x) => x.id === l.speaker), name = dir ? 'בימוי' : sp?.name || '';
+                  const was = String(l.text || '').trim(), now = nowText.get(l.id);
+                  const mark = now === undefined ? 'ירדה' : now !== was ? 'השתנתה' : '';
+                  const ns = notes(l.id);
+                  return (
+                    <div key={l.id} className={`cv-line${dir ? ' dir' : ''}${ns.length ? ' has' : ''}`}>
+                      <div className="cv-row">
+                        {dir ? <span className="cv-dir-ic" aria-hidden="true"><Icon n="clapper" size={18} /></span> : <Face name={name} src={p.faces?.[name]} color={sp?.color} />}
+                        <div className="cv-txt">
+                          {!dir && <b className="cv-who" style={{ color: sp?.color }}>{name}</b>}
+                          {mark && <span className={`cv-past-mk${now === undefined ? ' gone' : ''}`}>{mark} בסבב {script?.round}</span>}
+                          {cols.map((c, i) => { const v = val(l, c.id, i); return v ? <p key={c.id} className="cv-say">{cols.length > 1 && i > 0 ? <span className="cv-col">{c.name}: </span> : null}{v}</p> : null; })}
+                        </div>
+                      </div>
+                      {ns.length > 0 && <div className="cv-thread open cv-past-th">{ns.map((c) => <Note key={c.id} c={c} />)}</div>}
+                    </div>
+                  );
+                })}
+              </section>
+            ))}
+            <div className="cv-end">סוף התסריט · סבב {n}</div>
+          </article>
+          {(p.pov || ends.length > 0 || p.caption) && (
+            <section className="cv-past-around">
+              {p.pov && <div><span className="cv-ar-l">הטקסט על הסרטון</span><p>{p.pov}</p>{notes('pov').map((c) => <Note key={c.id} c={c} />)}</div>}
+              {ends.map((e, i) => <div key={i}><span className="cv-ar-l">כיתוב סיום {i + 1}{(p as Past & { qr?: string }).qr && i === ends.length - 1 ? ' · עם QR' : ''}</span><p>{e.text || e.see}</p>{notes(`end-${i + 1}`).map((c) => <Note key={c.id} c={c} />)}</div>)}
+              {p.caption && <div><span className="cv-ar-l">הכיתוב לרשתות</span><p>{p.caption}</p></div>}
+            </section>
+          )}
+        </>}
+      </div>
+    </div></div>, document.body);
+}
+
 function when(t: number) {
   const d = new Date(t), now = new Date();
   const hm = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
@@ -69,6 +148,7 @@ export function CustomerPage() {
   const [sheet, setSheet] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
   const [help, setHelp] = useState(false);
+  const [pastN, setPastN] = useState(0);  // an earlier round open (read-only)
   const closeHelp = () => { setHelp(false); try { localStorage.setItem(HELP_SEEN, '1'); } catch { /* */ } };
   useEffect(() => {   // the first visit of a customer (not his page, not a closed script): the window opens by itself
     if (!script || owner || preview || script.status !== 'open') return;
@@ -151,6 +231,9 @@ export function CustomerPage() {
         {!own && data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
         <div className="cv-pills">
           <span className="cv-pill on"><Icon n="round" size={15} />סבב {script.round}{script.round <= script.rounds ? ` מתוך ${script.rounds}` : ''}</span>
+          {[...(data.past || [])].reverse().map((p) => (
+            <button key={p.n} className="cv-pill cv-pill-past" onClick={() => setPastN(p.n)} title={`התסריט כפי שהיה בסבב ${p.n}, עם ההערות שלו`}><Icon n="clock" size={15} />סבב {p.n}<Icon n="chevLeft" size={14} /></button>
+          ))}
           <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
           <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
         </div>
@@ -161,7 +244,7 @@ export function CustomerPage() {
       <div className={`cv-body${own || data.pov || data.caption || (data.end || []).length ? ' has-meta' : ''}`}>
         {/* wide desktop: the video's own words on the right of the script, the approval on the left (his ask 2026-12-06) */}
         <aside className="cv-meta" aria-label="על הסרטון">
-          <div className="cv-side-in"><AroundBox where="d" /></div>
+          <div className="cv-side-in"><AroundBox where="d" /><BrandBox where="d" /></div>
         </aside>
         <main className="cv-main">
           <AboutBox where="m" />
@@ -171,12 +254,14 @@ export function CustomerPage() {
             <div className="cv-end">סוף התסריט</div>
           </article>
           <AroundBox where="m" />
+          <BrandBox where="m" />
           <PrintStatus />
         </main>
         <aside className="cv-side" aria-label={own ? 'הגדרות התסריט' : 'אישור התסריט'}>
           <div className="cv-side-in">
             <AboutBox where="d" />
             <AroundBox where="d" />
+            <BrandBox where="d" />
             <StatusBox />
             {noted.length > 0 && (
               <section className="cv-box cv-notes">
@@ -195,6 +280,7 @@ export function CustomerPage() {
       </Sheet>}
       {nameOpen && <NameModal onClose={() => setNameOpen(false)} />}
       {help && <HelpModal onClose={closeHelp} />}
+      {pastN > 0 && <PastRound n={pastN} onClose={() => setPastN(0)} />}
     </div>
   );
 }
@@ -537,7 +623,7 @@ function AroundBox({ where }: { where: 'd' | 'm' }) {
       {(own || pov) && <div className="cv-ar-sec"><span className="cv-ar-l">הטקסט על הסרטון</span>
         <ARow id="pov" onOpen={setOpen} lead={<span className="cv-mini-phone"><i /></span>} text={pov || 'הוספת הטקסט על הסרטון'} empty={!pov} /></div>}
       {(own || end.length > 0) && <div className="cv-ar-sec"><span className="cv-ar-l">כיתובי סיום{own && end.length > 0 && <button className="cv-link cv-ar-edit" onClick={() => setEnds(true)}>עריכה</button>}</span>
-        {end.map((e, i) => <ARow key={i} id={`end-${i + 1}`} onOpen={setOpen} lead={<b className="cv-ar-n">{i + 1}</b>} text={e.text || e.see || ''} pic={!!e.see} />)}
+        {end.map((e, i) => <ARow key={i} id={`end-${i + 1}`} onOpen={setOpen} lead={<b className="cv-ar-n">{i + 1}</b>} text={e.text || e.see || ''} pic={!!e.see} qr={!!data.qr && i === end.length - 1} />)}
         {own && !end.length && <ARow id="" onOpen={() => setEnds(true)} lead={<b className="cv-ar-n">+</b>} text="הוספת כיתובי סיום" empty />}</div>}
       {(own || caption) && <div className="cv-ar-sec"><span className="cv-ar-l">הכיתוב לרשתות</span>
         <button className="cv-mini-post" onClick={() => setOpen('caption')}><span className="cv-post-h"><img src={LOGO} alt="" /><b>shlomiverse</b></span><span className={`cv-clamp2${caption ? '' : ' empty'}`}>{caption || 'הוספת הכיתוב לרשתות'}</span></button></div>}
@@ -547,12 +633,76 @@ function AroundBox({ where }: { where: 'd' | 'm' }) {
     </section>
   );
 }
-function ARow({ id, onOpen, lead, text, empty, pic }: { id: string; onOpen: (id: string) => void; lead: ReactNode; text: string; empty?: boolean; pic?: boolean }) {
+// the customer's own box (his ask 2026-12-08): the link they want in the comment under the post, and their own text for the post -
+// they write it here, he gets it on Telegram and in ChatGPT (get_script); on his page it is read-only with copy buttons
+function BrandBox({ where }: { where: 'd' | 'm' }) {
+  const { data, owner, preview, script, reviewerName, setReviewerName } = useCtx();
+  const own = owner && !preview;
+  const fb = data.fromBrand || null;
+  const [link, setLink] = useState(fb?.link || '');
+  const [cap, setCap] = useState(fb?.caption || '');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<typeof fb>(fb);
+  const [err, setErr] = useState('');
+  const [copied, setCopied] = useState('');
+  useEffect(() => { setSaved(fb); if (!busy) { setLink(fb?.link || ''); setCap(fb?.caption || ''); } }, [fb?.at]);  // eslint-disable-line react-hooks/exhaustive-deps
+  if (!script) return null;
+  const closed = script.status !== 'open';
+  const who = reviewerName || name.trim();
+  const dirty = link.trim() !== (saved?.link || '') || cap.trim() !== (saved?.caption || '');
+  const copy = (k: string, v: string) => navigator.clipboard?.writeText(v).then(() => { setCopied(k); setTimeout(() => setCopied(''), 1800); }).catch(() => { /* */ });
+  const save = async () => {
+    setErr('');
+    if (link.trim() && !/^https?:\/\/\S+$/i.test(link.trim())) { setErr('הקישור צריך להתחיל ב־https://'); return; }
+    if (who.length < 2) { setErr('כתבו את השם שלכם'); return; }
+    setBusy(true);
+    try {
+      const r = await fetch('/script-api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'brand', id: script.sid, name: who, link: link.trim(), caption: cap.trim() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) setErr(j.error === 'link' ? 'הקישור צריך להתחיל ב־https://' : 'לא נשמר - נסו שוב.');
+      else { setSaved(j.fromBrand); if (!reviewerName) setReviewerName(who); }
+    } catch { setErr('אין חיבור - נסו שוב.'); }
+    setBusy(false);
+  };
+  if (own || preview) {
+    if (!fb || (!fb.link && !fb.caption)) return own ? (
+      <section className={`cv-box cv-brand cv-brand-${where}`}><h2><Icon n="link" size={16} />מהלקוח לפוסט</h2><p className="cv-brand-empty">כאן הלקוח מוסיף את הקישור לתגובה מתחת לפוסט ואת הטקסט שלו לפוסט. עוד לא מילאו.</p></section>) : null;
+    return (
+      <section className={`cv-box cv-brand cv-brand-${where}`}>
+        <h2><Icon n="link" size={16} />מהלקוח לפוסט</h2>
+        {fb.link && <div className="cv-brand-f"><span className="cv-ar-l">הקישור לתגובה</span><div className="cv-brand-ro"><a href={fb.link} target="_blank" rel="noopener" dir="ltr">{fb.link}</a><button className="cv-link" onClick={() => copy('l', fb.link)}>{copied === 'l' ? 'הועתק' : 'העתקה'}</button></div></div>}
+        {fb.caption && <div className="cv-brand-f"><span className="cv-ar-l">הטקסט שלהם לפוסט</span><div className="cv-brand-ro"><p>{fb.caption}</p><button className="cv-link" onClick={() => copy('c', fb.caption)}>{copied === 'c' ? 'הועתק' : 'העתקה'}</button></div></div>}
+        <p className="cv-brand-by">{fb.by}{fb.at ? ` · ${when(fb.at)}` : ''}</p>
+      </section>
+    );
+  }
+  if (closed && !fb) return null;
+  return (
+    <section className={`cv-box cv-brand cv-brand-${where}`}>
+      <h2><Icon n="link" size={16} />מכם לפוסט</h2>
+      <p className="cv-brand-hint">הקישור שתרצו בתגובה מתחת לפוסט, והטקסט שלכם לפוסט - נכניס אותם כמו שהם.</p>
+      <label className="cv-brand-f"><span className="cv-ar-l">קישור לתגובה מתחת לפוסט</span>
+        <input className="cv-mini" dir="ltr" value={link} disabled={closed} maxLength={500} placeholder="https://" onChange={(e) => setLink(e.target.value)} /></label>
+      <label className="cv-brand-f"><span className="cv-ar-l">הטקסט שלכם לפוסט</span>
+        <textarea className="cv-mini cv-brand-ta" value={cap} disabled={closed} maxLength={3000} rows={4} placeholder="הטקסט שתרצו שיופיע בפוסט" onChange={(e) => setCap(e.target.value)} /></label>
+      {!closed && !reviewerName && dirty && <label className="cv-brand-f"><span className="cv-ar-l">השם שלכם</span><input className="cv-mini" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /></label>}
+      {err && <p className="cv-brand-err">{err}</p>}
+      {!closed && <div className="cv-brand-act">
+        {saved && !dirty ? <span className="cv-brand-ok"><Icon n="check" size={14} />נשמר{saved.by ? ` · ${saved.by}` : ''}</span> : <span />}
+        <button className="cv-send" disabled={!dirty || busy} onClick={save}>{busy ? 'שומר...' : 'שמירה'}</button>
+      </div>}
+    </section>
+  );
+}
+
+function ARow({ id, onOpen, lead, text, empty, pic, qr }: { id: string; onOpen: (id: string) => void; lead: ReactNode; text: string; empty?: boolean; pic?: boolean; qr?: boolean }) {
   const { unresolved } = useThread(id || '-', FIELD_SCENE);
   return (
     <button className={`cv-arow${empty ? ' empty' : ''}`} onClick={() => onOpen(id)} data-line-id={id || undefined}>
       {lead}<span className="cv-clamp1">{text}</span>
       {pic && <Icon n="film" size={13} />}
+      {qr && <span className="cv-qr-tag">QR</span>}
       {unresolved.length > 0 && <span className="cv-ar-c"><Icon n="comment" size={12} />{unresolved.length}</span>}
       <Icon n="chevLeft" size={15} />
     </button>
@@ -580,7 +730,8 @@ function FieldModal({ id, onClose, onEditEnds }: { id: string; onClose: () => vo
           {own ? <EditText className="cv-pov-t" value={data.pov || ''} label="הטקסט על הסרטון" placeholder="הטקסט שמופיע על הסרטון" max={400} onSave={(v) => updateMeta({ pov: v })} />
             : <p className="cv-pov-t">{data.pov}</p>}</div></div>}
         {e && <>
-          <div className="cv-poster cv-poster-big"><b>{n}</b>{e.text && <span>{e.text}</span>}</div>
+          <div className="cv-poster cv-poster-big"><b>{n}</b>{e.text && <span>{e.text}</span>}{data.qr && n === endsOf(data.end).length && <img className="cv-qr" src={data.qr} alt="QR" />}</div>
+          {data.qr && n === endsOf(data.end).length && <p className="cv-qr-note"><Icon n="check" size={13} />הקוד מופיע על הפוסטר הזה</p>}
           {e.see && <div className="cv-fm-see"><span className="cv-ar-l"><Icon n="film" size={13} />מה רואים שם</span><p>{e.see}</p></div>}
           {own && <button className="cv-ar-btn" onClick={onEditEnds}><Icon n="pen" size={15} />עריכת כיתובי הסיום</button>}
         </>}

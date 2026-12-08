@@ -11,7 +11,7 @@ import { useStoryboard } from './useStoryboard';
 import { StoryboardConfig, Comment } from '../types';
 
 const API = '/script-api';
-export interface ScriptMeta { rev?: number; updatedAt?: number | null; round: number; rounds: number; status: string; approvedAt: number | null; approvedBy: string[]; brand: string; logo: string; sentAt: number | null; num?: number; of?: number; cslug?: string; link?: string; error?: string }
+export interface ScriptMeta { rev?: number; updatedAt?: number | null; round: number; rounds: number; status: string; approvedAt: number | null; approvedBy: string[]; brand: string; logo: string; sentAt: number | null; num?: number; of?: number; cslug?: string; link?: string; error?: string; sid?: string }
 
 // a short message at the bottom of the page (App renders it) - never a browser alert in front of a customer
 export function toast(text: string) { window.dispatchEvent(new CustomEvent('sb-toast', { detail: text })); }
@@ -97,7 +97,7 @@ export function useRemoteScript(id: string) {
     baseRef.current = JSON.parse(JSON.stringify(board));
     revRef.current = rev || 1;
     seenRef.current = updatedAt ?? null;
-    setMeta({ rev, updatedAt, round, rounds, status, approvedAt, approvedBy: approvedBy || [], brand, logo, sentAt, num, of, cslug, link });
+    setMeta({ rev, updatedAt, round, rounds, status, approvedAt, approvedBy: approvedBy || [], brand, logo, sentAt, num, of, cslug, link, sid: _id });
   }, []);
 
   // typing in a line right now (a line's words are taken on blur) - a reload would pull it from under him
@@ -212,5 +212,20 @@ export function useRemoteScript(id: string) {
     } catch { toast('אין חיבור - נסו שוב.'); return false; }
   }, [id, getIt]);
 
-  return { ...sb, loaded, saving, meta, saveAs, saveBoard, note, owner, setInfo };
+  // his "next round": the round as it is now is kept (the customer can open it), approvals start over (op round)
+  const nextRound = useCallback(async () => {
+    const key = ownerKey();
+    if (!key) return false;
+    if (sbRef.current.dirty) await saveBoard();
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Key ${key}` }, body: JSON.stringify({ op: 'round', id, baseRev: revRef.current }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { toast(j.error === 'changed' ? 'התסריט עודכן הרגע - נסו שוב.' : 'לא נשמר - נסו שוב.'); return false; }
+      apply(await getIt());
+      toast(`נפתח סבב ${j.round} - הסבב הקודם נשמר והלקוח יכול לפתוח אותו.`);
+      return true;
+    } catch { toast('אין חיבור - נסו שוב.'); return false; }
+  }, [id, apply, getIt, saveBoard]);
+
+  return { ...sb, loaded, saving, meta, saveAs, saveBoard, note, owner, setInfo, nextRound };
 }
