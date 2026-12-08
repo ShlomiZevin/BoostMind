@@ -13,7 +13,7 @@ const store = { get: (k, d) => { try { return localStorage.getItem(LS + k) ?? d;
 // ---------- pictures ----------
 const IMG = {};
 // pictures are cached by the site for a day - bump this whenever a picture changes so phones load the new one
-const ASSET_V = 7;
+const ASSET_V = 8;
 ['bg.jpg', 'agent.png', 'agent-icon.png', 'shield.png', 'h-user.png', 'h-loop.png', 'h-off.png', 'h-rules.png', 'h-ask.png', 'saucer.png',
  'pu-auto.png', 'pu-sov.png', 'pu-id.png', 'p-off.png', 'p-rules.png', 'p-plug.png', 'p-ask.png',
  'bg-s1.jpg', 'bg-s2.jpg', 'bg-s3.jpg', 'bg-s4.jpg', 'h-captcha.png', 'h-inject.png', 'h-red.png', 'h-it.png', 'h-erase.png', 'h-intern.png',
@@ -426,7 +426,7 @@ function update(dt) {
   if (S.fireT <= 0 && S.align <= 0 && !S.frozen && S.beam <= 0 && S.boot <= 0) {
     S.fireT = (S.auto > 0 ? .26 : .34) * (S.gpu > 0 ? .5 : 1) * Math.pow(.8, pk('rate'));
     const spread = S.ctx > 0 ? [-2, -1, 0, 1, 2] : S.auto > 0 ? [-1, 0, 1] : [0];
-    const pierce = (S.fine > 0 ? 3 : 0) + (pk('pierce') ? 1 : 0), hx0 = S.x + L.shipW * .22, hy0 = S.y - L.agentH * .55;
+    const pierce = (S.fine > 0 ? 3 : 0) + (pk('pierce') ? 1 : 0), hx0 = S.x + L.agentH * .24, hy0 = S.y - L.agentH * .45;
     const shoot = (x, s) => bullets.push({ x, y: hy0, vx: s * 140 * U, vy: -720 * U, pierce, hits: [] });
     spread.forEach((s) => { if (pk('twin') && spread.length === 1) { shoot(hx0 - 7 * U, s); shoot(hx0 + 7 * U, s); } else shoot(hx0 + s * 14 * U, s); });
     if (S.multi > 0) [-1, 1].forEach((d) => bullets.push({ x: S.x + d * 58 * U, y: S.y - 30 * U, vx: 0, vy: -700 * U, pierce, hits: [], drone: true }));
