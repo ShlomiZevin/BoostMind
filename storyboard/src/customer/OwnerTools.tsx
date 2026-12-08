@@ -204,6 +204,7 @@ export function SetupBox({ bare }: { bare?: boolean }) {
             <InfoField label="מתוך" num value={script.of ? String(script.of) : ''} onSave={(v) => setInfo({ of: Number(v) || 0 })} />
           </div>
           <InfoField label="לוגו (קישור)" value={script.logo || ''} ltr placeholder="https://" onSave={(v) => setInfo({ logo: v })} />
+          <InfoField label="אורך בשניות (ריק = מחושב מהמילים)" num value={data.lengthSec ? String(data.lengthSec) : ''} onSave={(v) => setInfo({ lengthSec: Number(v) || 0 })} />
           <InfoField label="QR בכיתוב הסיום האחרון (קישור לתמונה)" value={data.qr || ''} ltr placeholder="https://" onSave={(v) => setInfo({ qr: v })} />
         </div>
       </details>

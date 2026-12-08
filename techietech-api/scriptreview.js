@@ -266,6 +266,7 @@ function view(id, r, who = {}) {
     pages: who.pages || {},  // each speaker's page on the site (by name)
     past: pastOf(r),  // earlier rounds the page can show (GET ?round=n)
     fromBrand: brandOut(r),
+    lengthSec: r.lengthSec || 0,  // his set length - else the page estimates it from the words
     comments: (r.comments || []).filter((c) => c.round === r.round && !c.gone).map(({ key, gone, ...c }) => c),
   };
 }
@@ -498,6 +499,7 @@ async function owner(b) {
       if (other && other.id !== b.id) throw new Stop('taken', 409);
     }
     if (typeof b.off === 'boolean') up.off = b.off;
+    if (b.lengthSec != null) { up.lengthSec = Math.max(0, Math.min(3600, Math.round(+b.lengthSec) || 0)); up.updatedAt = Timestamp.now(); }  // a set length (a scene of parallel talk the estimate can't know); 0 = estimated
     if (typeof b.qr === 'string') { up.qr = WORDS.qr(b.qr); up.updatedAt = Timestamp.now(); }  // the QR on the last end caption
     if (b.paces && typeof b.paces === 'object') {  // the Studio: each speaker's pace from the characters (the length the customer sees)
       up.paces = Object.fromEntries(Object.entries(b.paces).slice(0, 30).map(([n, w]) => [guard.text(n, 60), Math.round(+w)]).filter(([n, w]) => n && w >= 60 && w <= 600));

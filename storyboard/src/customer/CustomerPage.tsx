@@ -265,7 +265,7 @@ export function CustomerPage() {
         {!own && data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
         <div className="cv-pills">
           <RoundPick round={script.round} of={script.rounds} past={data.past || []} onPick={setPastN} />
-          <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
+          <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(data.lengthSec || total)}</span>
           <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
         </div>
         <CastStrip scenes={scenes} speakers={data.speakers} />
