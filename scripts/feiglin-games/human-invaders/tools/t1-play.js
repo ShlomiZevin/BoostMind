@@ -29,6 +29,8 @@ const sizes = process.env.ALL ? [['se', 320, 568], ['small', 360, 640], ['iphone
     await p.screenshot({ path: OUT + name + '-3-newhuman.png' });
     await p.tap('#cNext', { force: true }); await p.waitForTimeout(5000);
     await p.screenshot({ path: OUT + name + '-4-wave2.png' });
+    await p.evaluate(() => { const sh = AGENTS.shields[0]; for (let k = 0; k < 5; k++) AGENTS.shots.push({ t: 'plug', x: sh.x, y: sh.y - 40 - k * 30, vy: 400, rot: 0 }); });
+    await p.waitForTimeout(700); await p.screenshot({ path: OUT + name + '-4b-shield.png' });
     // lose: drop the formation onto the agents
     await p.evaluate(() => { AGENTS.G.lives = 1; }); await p.evaluate(() => { const S = AGENTS.G.ship; AGENTS.shots.push({ t: 'off', x: S.x, y: S.y - 30, vy: 200, rot: 0 }); });
     await p.waitForTimeout(3200); await p.screenshot({ path: OUT + name + '-5-over.png' });

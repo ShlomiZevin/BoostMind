@@ -237,7 +237,7 @@ const STEPS = [
   { head: 'איך מפסידים', text: 'בן אדם שמגיע למטה - האדם חזר ללופ.\nאו 3 פגיעות של מתג כיבוי.', spot: 'lives', pos: 'low' },
   { head: 'גררו לזוז', text: 'גררו את האצבע ימינה ושמאלה\n(במחשב: החצים).', spot: 'ship', pos: 'high', wait: 'move', next: '' },
   { head: 'הירי אוטומטי', text: 'עמדו מתחת לבן אדם\nותנו לירי לעשות את שלו.', spot: 'form', pos: 'low', wait: 'kill', next: '' },
-  { head: 'מגני נתונים', text: 'הקוביות מגינות עליכם -\nאבל גם הן נשחקות.', spot: 'shields', pos: 'high' },
+  { head: 'מגני נתונים', text: 'המגנים חוסמים את מה שבני האדם זורקים.\nהירי שלכם עובר דרכם.\nהפס מתחת לכל מגן = הכוח שנשאר לו.', spot: 'shields', pos: 'high' },
   { head: 'כל גל - בן אדם חדש', text: 'מנהל Human in the Loop, מהנדס כיבוי,\nעורכת דין, מבקשת אישורים.\nנציג כל אחד לפני הגל שלו.', pos: '' },
   { head: 'כדורי כוח', text: '⚡ אוטונומיה - ירי משולש\n🛡 ריבונות - מגן\n☝ זהות - קרן ענקית\nתפסו אותם כשהם נופלים.', pos: '' },
   { head: 'פייגלין', text: 'מנהיג התנועה מדבר אליכם כאן,\nבין הגלים.', spot: 'strip', pos: 'high' },
@@ -333,8 +333,6 @@ function update(dt) {
   for (const b of bullets) {
     if (b.dead) continue;
     if (b.y < L.top) { b.dead = true; continue; }
-    for (const sh of shields) if (sh.hp > 0 && Math.abs(b.x - sh.x) < 34 * U && Math.abs(b.y - sh.y) < 12 * U) { sh.hp -= .5; b.dead = true; break; }
-    if (b.dead) continue;
     if (saucer && Math.abs(b.x - saucer.x) < 40 * U && Math.abs(b.y - saucer.y) < 20 * U) { b.dead = true; hitSaucer(); continue; }
     for (const h of alive) {
       if (!h.alive) continue;
@@ -346,7 +344,8 @@ function update(dt) {
   // human shots vs ship / shields / floor
   for (const s of shots) {
     s.y += s.vy * dt; s.rot += dt * 5;
-    for (const sh of shields) if (sh.hp > 0 && Math.abs(s.x - sh.x) < 34 * U && Math.abs(s.y - sh.y) < 12 * U) { sh.hp -= 1; s.dead = true; play('shieldhit', { vol: .5 }); burst(s.x, s.y, '#00c8dc', 8); break; }
+    for (const sh of shields) if (sh.hp > 0 && Math.abs(s.x - sh.x) < 34 * U && Math.abs(s.y - sh.y) < 12 * U) { sh.hp -= 1; sh.hitT = .5; s.dead = true; play('shieldhit', { vol: .5 }); burst(s.x, s.y, '#00c8dc', 8);
+      if (sh.hp <= 0) { burst(sh.x, sh.y, '#7ff3ff', 26); floats.push({ x: sh.x, y: sh.y - 20 * U, text: 'המגן נפל', t: 0 }); } break; }
     if (s.dead) continue;
     if (Math.abs(s.x - S.x) < L.shipW * .42 && Math.abs(s.y - S.y) < 22 * U) { s.dead = true; shipHit(s.t); continue; }
     if (s.y > L.floor) { s.dead = true; if (s.t === 'rules') { zones.push({ x: s.x, w: 76 * U, t: 5 }); play('slow', { vol: .6 }); } }
@@ -424,7 +423,7 @@ function draw() {
   for (const z of zones) { ctx.fillStyle = `rgba(200,40,60,${.25 * Math.min(1, z.t)})`; ctx.fillRect(z.x - z.w / 2, L.floor - 10 * U, z.w, 22 * U);
     ctx.fillStyle = '#ffb3c0'; ctx.font = `800 ${11 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('רגולציה', z.x, L.floor + 5 * U); }
   // shields
-  for (const sh of shields) if (sh.hp > 0) img('shield', sh.x, sh.y, 70 * U, 0, .35 + .65 * sh.hp / sh.max);
+  for (const sh of shields) if (sh.hp > 0) drawShield(sh);
   // humans
   for (const h of humans) if (h.alive) {
     const x = hx(h), y = hy(h), sq = h.ph % 2 ? 1.04 : .97, K = KINDS[h.k];
@@ -471,6 +470,19 @@ function draw() {
     ctx.font = `800 ${44 * U}px Assistant`; ctx.lineWidth = 6; ctx.strokeStyle = '#02060c'; ctx.strokeText(G.banner.text, W / 2, H * .45); ctx.fillStyle = '#00c8dc'; ctx.fillText(G.banner.text, W / 2, H * .45); ctx.globalAlpha = 1; }
   if (G.spot) drawSpot();
   ctx.restore();
+}
+// a shield + its strength bar (HUD style): segments drop and the shield flashes and shakes when a human's throw hits it
+function drawShield(sh) {
+  sh.hitT = Math.max(0, (sh.hitT || 0) - 1 / 60);
+  const f = sh.hp / sh.max, jx = sh.hitT > 0 ? Math.sin(G.t * 90) * 3 * U * sh.hitT : 0;
+  img('shield', sh.x + jx, sh.y, 70 * U, 0, .45 + .55 * f);
+  if (sh.hitT > 0) { ctx.globalAlpha = sh.hitT * .6; ctx.fillStyle = '#ffffff'; ctx.fillRect(sh.x - 33 * U + jx, sh.y - 11 * U, 66 * U, 22 * U); ctx.globalAlpha = 1; }
+  const w = 60 * U, h = 7 * U, x = sh.x - w / 2, y = sh.y + 16 * U, n = sh.max, gap = 1.5 * U, sw = (w - gap * (n - 1)) / n;
+  ctx.fillStyle = 'rgba(2,6,12,.75)'; ctx.fillRect(x - 2 * U, y - 2 * U, w + 4 * U, h + 4 * U);
+  ctx.strokeStyle = 'rgba(0,200,220,.7)'; ctx.lineWidth = 1; ctx.strokeRect(x - 2 * U, y - 2 * U, w + 4 * U, h + 4 * U);
+  const col = f > .5 ? '#00c8dc' : f > .25 ? '#ffb02e' : '#ff4d6d';
+  for (let i = 0; i < n; i++) { const on = i < Math.ceil(sh.hp); ctx.fillStyle = on ? col : 'rgba(255,255,255,.08)';
+    if (on) { ctx.shadowColor = col; ctx.shadowBlur = 6; } ctx.fillRect(x + i * (sw + gap), y, sw, h); ctx.shadowBlur = 0; }
 }
 function agentDraw(S) {
   const i = IMG.agent; if (!i.naturalWidth) return;
@@ -530,5 +542,5 @@ cv.addEventListener('pointerdown', (e) => { if (G.mode === 'play' && e.clientY <
 let lastT = performance.now();
 function frame(t) { const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; update(dt); draw(); requestAnimationFrame(frame); }
 addEventListener('resize', resize); resize(); G.ship = null; setMute(muted); showMenu(); requestAnimationFrame(frame);
-window.AGENTS = { G, get humans() { return humans; }, get shots() { return shots; }, tut, startGame, endTutorial, killAll: () => humans.forEach((h) => h.alive && killHuman(h)) };
+window.AGENTS = { G, get humans() { return humans; }, get shots() { return shots; }, get shields() { return shields; }, tut, startGame, endTutorial, killAll: () => humans.forEach((h) => h.alive && killHuman(h)) };
 })();
