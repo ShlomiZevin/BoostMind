@@ -258,6 +258,10 @@ def site_cards(series, chars, raw):
     by_url, owners = {}, {}
 
     def read(url, fallback):
+        if isinstance(url, dict):  # a record may hold its site as {url, ...}
+            url = url.get('url') or ''
+        if not isinstance(url, str) or not url:
+            return None
         url = url.replace('https://boostmind-b052c.web.app', PUBLIC).rstrip('/') + '/'
         if 'techytech.web.app' in url or url == PUBLIC + '/techietech/':
             url, path = 'https://techytech.web.app', 'techietech'
