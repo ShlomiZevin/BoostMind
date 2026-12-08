@@ -173,7 +173,7 @@ learned in earlier sessions). get_character gives a character's sheet - who they
 them, the parody, the dissonance, nuances, catchphrases, and their life (one event per video) - plus family and relations; get_video gives a video's full transcript; list_series /
 list_characters / list_videos give the map; search finds anything by words (Hebrew or English).
 A sponsored video for a brand: get_writing_guide with kind "ad", then get_customer. A script Shlomi wants kept: save_script (it
-shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and every comment on each element; comment_on_script answers as Shlomi (his approved words only). Before scripts, a brand may get concept suggestions: save_concepts / get_concepts / set_concept_picture.
+shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and every comment on each element; comment_on_script answers as Shlomi (his approved words only). Before scripts, a brand may get concept suggestions: save_concepts / get_concepts / set_concept_picture / comment_on_concepts.
 
 ## Series
 ${b.worlds.map((w) => `- ${w.id} | ${w.title} | ${w.blurb || ''} | ${castOf(b, w).length} characters`).join('\n')}`;
@@ -260,7 +260,13 @@ TOOLS.push(
     inputSchema: S({ customer: str('For a new set: the customer id or name'), concepts_id: str('For a change: the set id'), base_rev: { type: 'integer', description: 'With concepts_id: the rev you read it at' },
       title: str('The page title (Hebrew), e.g. "כמה כיוונים לשיתוף הפעולה"'), intro: str('Shlomi\'s short note on top (Hebrew, a few lines)'),
       concepts: { type: 'array', maxItems: 10, items: { type: 'object', properties: { id: str('Only when changing an existing concept: its id from get_concepts (keeps the brand\'s choice on it). Left out = a new concept'), title: str('כותרת - a short name (2-5 Hebrew words)'), hook: str('תיאור - the idea in one or two sentences (Hebrew)'), what: str('פירוט - what happens, in detail (Hebrew, a short paragraph)'), cast: { type: 'array', items: { type: 'string' }, description: 'The residents in it (names as in the verse) - their faces show on the card' }, line: str('ציטוט לדוגמה - optional: one sample line from the video (Hebrew)'), why: str('דגש שיווקי - the marketing point: what it shows about the brand / product and why it sells (Hebrew, one to three lines)') }, required: ['title'] }, description: 'The concepts, in the order shown (א, ב, ג...)' },
-      plan: { type: 'array', items: { type: 'object', properties: { concept: str('The concept id or letter (א, ב...)'), note: str('Optional: a word on that video') }, required: ['concept'] }, description: 'The order: video 1, 2, 3... = which concept. Empty array clears it' } }, []) },
+      plan: { type: 'array', items: { type: 'object', properties: { concept: str('The concept id or letter (א, ב...)'), note: str('Optional: a word on that video') }, required: ['concept'] }, description: 'The order of the next videos: which concept in each (the brand can also set it on its page). Empty array clears it' },
+      videos_to_order: { type: 'integer', description: 'How many videos are left to order in this collab - the order has that many slots and the brand can choose at most that many directions' },
+      made_videos: { type: 'array', items: { type: 'string' }, description: 'Titles of videos already made in this collab - shown as the first, fixed slots of the order' } }, []) },
+  { name: 'comment_on_concepts', title: 'Comment on concept suggestions as Shlomi', annotations: W,
+    description: 'Post a comment on a concept set in Shlomi\'s name - an answer under the brand\'s comment (reply_to = its comment id from get_concepts), or a new comment on one concept (concept = its id or letter) or on the whole set (neither). It shows on the brand\'s page at once, as Shlomi (nothing is sent to them). ONLY text Shlomi wrote or approved word for word in this conversation: show him the exact Hebrew first. mark_handled also marks the comment you answer as handled.',
+    inputSchema: S({ concepts_id: str('The set id'), text: str('The comment, exactly as Shlomi approved it (Hebrew)'), reply_to: str('The comment id to answer'),
+      concept: str('Or a new comment on one concept: its id or letter'), mark_handled: { type: 'boolean', description: 'With reply_to: also mark that comment handled' } }, ['concepts_id', 'text']) },
   { name: 'set_concept_picture', title: 'Put a picture on a concept', annotations: W, _meta: { 'openai/fileParams': ['image'] },
     description: 'Put a picture on one concept card (a still of the scene - wide, 16:9; cropped to it). Pass the image from this conversation in `image` (generated or attached), or a public https link in `image_url`. ONLY a picture Shlomi approved.',
     inputSchema: S({ concepts_id: str('The set id'), concept: str('The concept id or letter (א, ב...)'), image: { type: 'object', additionalProperties: true, description: 'The picture from this conversation (generated or attached)' }, image_url: str('Instead of image: a public https link') }, ['concepts_id', 'concept']) },
@@ -662,6 +668,7 @@ async function run(b, name, a = {}, key = '') {
     case 'get_concepts': return require('./concepts').mcpGet(a);
     case 'save_concepts': return require('./concepts').mcpSave(a);
     case 'set_concept_picture': return require('./concepts').mcpPicture(a);
+    case 'comment_on_concepts': return require('./concepts').mcpComment(a);
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
     case 'update_caption_style': return captionPut(b, a);

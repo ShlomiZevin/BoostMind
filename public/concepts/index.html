@@ -11,7 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <!-- Concept suggestions for a customer (his ask 2026-12-08): directions for the whole collab, shown before any script. Each card:
      כותרת, תיאור, the cast, פירוט, ציטוט לדוגמה (optional), דגש שיווקי; one button - the company picks the direction (saved at once,
-     no name asked: it's a company). Data: verseConcepts (/concept-api, techietech-api/concepts.js); written by his ChatGPT through the
+     no name asked: it's a company), at most `max`; comments on each concept and on the whole set (theirs + his answers, his
+     ask same day - "like the script"); at the bottom the order: squares of the chosen concepts -> the next video slots. Data: verseConcepts (/concept-api, techietech-api/concepts.js); written by his ChatGPT through the
      verse MCP. /collab/<c>/concepts/<n> = theirs, /customers/<c>/concepts/<n> = his (with his key: what was chosen, the link to copy). -->
 <style>
 :root { color-scheme: dark; --a: #ff6a1f; --a-h: #ff7d3b; --glass: rgba(255,255,255,.055); --glass-2: rgba(255,255,255,.09); --line: rgba(255,255,255,.12); --mute: rgba(255,255,255,.62); }
@@ -41,17 +42,6 @@ button, input { font-family: inherit; }
   background: linear-gradient(160deg, rgba(255,122,26,.16), rgba(255,122,26,.04) 60%), var(--glass); border: 1px solid rgba(255,122,26,.38); }
 .kc-note img { width: 44px; height: 44px; border-radius: 50%; flex: none; background: #1a0e08; object-fit: contain; padding: 4px; border: 1px solid rgba(255,122,26,.4); }
 .kc-note p { margin: 0; color: rgba(255,255,255,.86); white-space: pre-line; text-wrap: pretty; min-width: 0; }
-
-.kc-plan { max-width: 860px; margin: 22px auto 0; padding: 16px 18px; border-radius: 22px; background: var(--glass); border: 1px solid var(--line); }
-.kc-plan h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
-.kc-plan h2 svg { color: var(--a); }
-.kc-plan ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.kc-plan li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); cursor: pointer; }
-.kc-plan li:hover { background: var(--glass-2); }
-.kc-plan .v { flex: none; font-size: .82rem; font-weight: 800; color: var(--mute); width: 64px; }
-.kc-plan .l { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--a); font-weight: 900; }
-.kc-plan .t { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kc-plan .n { color: var(--mute); font-size: .9rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .kc-grid { max-width: 1140px; margin: 28px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 366px)); justify-content: center; gap: 20px; align-items: stretch; }
 .kc-card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 24px; overflow: hidden; background: rgba(255,255,255,.045); border: 1px solid var(--line);
@@ -86,6 +76,65 @@ button, input { font-family: inherit; }
 .kc-btn.pick.on:hover { background: var(--a-h); }
 .kc-btn.done { cursor: default; } .kc-btn.done.on { background: rgba(255,106,31,.15); border-color: rgba(255,106,31,.55); color: #ffc09a; }
 .kc-btn[disabled] { opacity: .55; cursor: default; }
+/* comments: theirs and his answers, under each card and for the whole set */
+.kc-notes { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.kc-msg { padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); min-width: 0; }
+.kc-msg.me { background: rgba(255,106,31,.10); border-color: rgba(255,106,31,.32); }
+.kc-msg.re { margin-right: 18px; }
+.kc-msg.done { opacity: .72; }
+.kc-msg-h { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: .82rem; color: var(--mute); }
+.kc-msg-h b { color: #fff; font-size: .88rem; font-weight: 800; }
+.kc-msg-h img { width: 20px; height: 20px; border-radius: 50%; background: #1a0e08; object-fit: contain; padding: 2px; }
+.kc-msg-h em { font-style: normal; font-weight: 800; font-size: .74rem; color: #9be3b0; background: rgba(80,200,120,.14); border-radius: 999px; padding: 1px 8px; }
+.kc-msg p { margin: 4px 0 0; white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; color: rgba(255,255,255,.9); font-size: .95rem; line-height: 1.55; }
+.kc-msg-a { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.kc-sm { border: 1px solid var(--line); background: transparent; color: rgba(255,255,255,.82); border-radius: 999px; font-size: .82rem; font-weight: 700; min-height: 32px; padding: 0 12px; cursor: pointer; }
+.kc-sm:hover { background: var(--glass-2); }
+.kc-sm.go { background: var(--a); border-color: var(--a); color: #fff; }
+.kc-add { justify-self: start; display: inline-flex; align-items: center; gap: 7px; border: 1px dashed rgba(255,255,255,.28); background: transparent; color: rgba(255,255,255,.85);
+  border-radius: 999px; font-weight: 700; font-size: .9rem; min-height: 40px; padding: 0 16px; cursor: pointer; }
+.kc-add:hover { border-color: var(--a); color: #fff; }
+.kc-write { display: grid; gap: 8px; }
+.kc-write textarea { width: 100%; min-height: 96px; resize: vertical; border-radius: 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); color: #fff;
+  font: inherit; font-size: 16px; line-height: 1.5; padding: 10px 12px; }
+.kc-write textarea:focus { outline: none; border-color: var(--a); }
+.kc-write div { display: flex; gap: 8px; }
+.kc-sec { max-width: 860px; margin: 34px auto 0; padding: 18px; border-radius: 24px; background: var(--glass); border: 1px solid var(--line); }
+.kc-sec h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.2rem; font-weight: 900; }
+.kc-sec h2 svg { color: var(--a); width: 22px; height: 22px; }
+.kc-sec > p { margin: 4px 0 0; color: var(--mute); font-size: .95rem; text-wrap: pretty; }
+.kc-sec .kc-notes { border-top: 0; padding-top: 0; }
+
+/* the order: slots (the videos) and squares (the chosen concepts) */
+.kc-slots { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; }
+.kc-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; min-height: 132px; padding: 12px 8px;
+  border-radius: 18px; border: 1.5px dashed rgba(255,255,255,.24); background: transparent; color: #fff; font: inherit; text-align: center; }
+.kc-slot .n { font-size: .78rem; font-weight: 800; color: var(--mute); }
+.kc-slot .e { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; border: 1.5px dashed rgba(255,255,255,.3); color: rgba(255,255,255,.45); font-weight: 800; }
+.kc-slot .l { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--a); font-weight: 900; font-size: 1.1rem; flex: none; }
+.kc-slot b { font-size: .86rem; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.kc-slot.on { border: 1.5px solid rgba(255,106,31,.75); background: rgba(255,106,31,.10); cursor: pointer; }
+.kc-slot.on:hover { background: rgba(255,106,31,.18); }
+.kc-slot.made { border: 1.5px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); }
+.kc-slot.made .l { background: rgba(255,255,255,.16); }
+.kc-slot .x { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.45); color: rgba(255,255,255,.8); }
+.kc-slot .x svg { width: 12px; height: 12px; }
+.kc-tiles-h { margin: 20px 0 0; font-size: .9rem; font-weight: 800; color: var(--mute); }
+.kc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 8px 0 0; }
+.kc-tile { position: relative; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden; border: 2px solid var(--line); background: radial-gradient(120% 120% at 50% 0%, #3a1a08, #120906 70%);
+  padding: 0; cursor: pointer; color: #fff; font: inherit; text-align: right; transition: border-color .15s, transform .15s; }
+.kc-tile:hover { border-color: rgba(255,106,31,.6); }
+.kc-tile:active { transform: scale(.97); }
+.kc-tile.on { border-color: var(--a); box-shadow: 0 0 0 1px var(--a), 0 10px 30px -12px rgba(255,106,31,.7); }
+.kc-tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kc-tile .fc { position: absolute; inset: 0 0 34% 0; display: flex; align-items: center; justify-content: center; }
+.kc-tile .fc img { width: 42%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; border: 2px solid #120906; margin: 0 -8px; }
+.kc-tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,4,4,.95) 0%, rgba(7,4,4,.55) 38%, transparent 62%); }
+.kc-tile .l { position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--a); font-weight: 900; }
+.kc-tile .at { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 10px; border-radius: 999px; background: #fff; color: #120906; font-weight: 900; font-size: .78rem; }
+.kc-tile b { position: absolute; inset: auto 10px 10px 10px; z-index: 1; font-size: .92rem; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.kc-order-f { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--mute); font-size: .9rem; min-height: 32px; flex-wrap: wrap; }
+.kc-order-f .ok { color: #9be3b0; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
 .kc-empty { max-width: 520px; margin: 80px auto; text-align: center; color: var(--mute); }
 
 .kc-toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 10px 18px; border-radius: 999px; background: #2a160b; border: 1px solid rgba(255,106,31,.5);
@@ -95,7 +144,13 @@ button, input { font-family: inherit; }
   .kc-logos { min-height: 64px; gap: 12px; }
   .kc-verse { width: 64px; height: 64px; } .kc-brand-img { width: 56px; height: 56px; border-radius: 14px; }
   .kc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .kc-plan .v { width: 54px; }
+  .kc-sec { padding: 16px 14px; margin-top: 28px; }
+  .kc-slots { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .kc-slot { flex-direction: row; min-height: 58px; padding: 8px 12px; text-align: right; gap: 10px; }
+  .kc-slot .n { width: 56px; flex: none; }
+  .kc-slot b { -webkit-line-clamp: 2; flex: 1; }
+  .kc-slot .x { position: static; flex: none; }
+  .kc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 </style>
 </head>
@@ -111,12 +166,22 @@ button, input { font-family: inherit; }
   const key = store.get('owner-key');
   const mine = !!(m && m[1] === 'customers' && key);
   let data = null, name = store.get('sb-reviewer-name'), busy = false;
+  // the page's own secret: it lets them delete their own comments; the ids it wrote are kept here too
+  let ckey = store.get('kc-ckey');
+  if (!/^[a-z0-9]{16,40}$/.test(ckey)) { ckey = Array.from(crypto.getRandomValues(new Uint8Array(24)), (x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); store.set('kc-ckey', ckey); }
+  const myIds = new Set((() => { try { return JSON.parse(store.get('kc-my-notes') || '[]'); } catch { return []; } })());
+  let open = null;   // the open composer: {k, to}
+  const drafts = {};
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const I = {
     check: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
     list: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    note: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    lock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   };
   const toast = (t) => { const d = document.createElement('div'); d.className = 'kc-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+  const when = (t) => { try { return new Date(t).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 
   async function load() {
     const q = qid ? `id=${encodeURIComponent(qid)}` : m ? `c=${m[2]}&n=${m[3]}` : '';
@@ -129,8 +194,39 @@ button, input { font-family: inherit; }
   }
   function fail(t) { app.innerHTML = `<div class="kc-empty">${esc(t)}</div>`; }
   const chosenBy = (k) => (data.picks && data.picks[k]) || [];
+  const chosenCount = () => data.concepts.filter((c) => chosenBy(c.k).length).length;
+  async function post(body, owner) {
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', ...(owner ? { authorization: `Key ${key}` } : {}) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; throw e; }
+    return j;
+  }
 
-  // a card: כותרת, תיאור, the cast, פירוט, ציטוט לדוגמה (optional), דגש שיווקי - and one button: the company picks this direction
+  // ---- comments: theirs + his answers (an answer sits under the comment it answers) ----
+  function msg(c, i, rows) {
+    const acts = [], under = c.to && rows.some((x) => x.id === c.to);
+    if (mine) {
+      if (!c.owner) acts.push(`<button class="kc-sm" data-reply="${esc(c.id)}" data-k="${esc(c.k)}">תגובה</button>`, `<button class="kc-sm" data-act="${c.resolved ? 'unresolve' : 'resolve'}" data-cid="${esc(c.id)}">${c.resolved ? 'לא טופל' : 'טופל'}</button>`);
+      acts.push(`<button class="kc-sm" data-act="delete" data-cid="${esc(c.id)}">מחיקה</button>`);
+    } else if (!c.owner && myIds.has(c.id)) acts.push(`<button class="kc-sm" data-del="${esc(c.id)}">מחיקה</button>`);
+    return `<div class="kc-msg${c.owner ? ' me' : ''}${under ? ' re' : ''}${c.resolved ? ' done' : ''}">
+      <div class="kc-msg-h">${c.owner ? `<img src="${LOGO}" alt="">` : ''}<b>${esc(c.owner ? 'שלומי' : c.author)}</b><span>${esc(when(c.at))}</span>${c.resolved ? '<em>טופל</em>' : ''}</div>
+      <p>${esc(c.text)}</p>${acts.length ? `<div class="kc-msg-a">${acts.join('')}</div>` : ''}</div>${open && open.to === c.id ? composer(c.k, c.id) : ''}`;
+  }
+  function composer(k, to) {
+    const id = to || `k:${k}`;
+    return `<div class="kc-write" data-wk="${esc(k)}" data-wto="${esc(to || '')}"><textarea data-draft="${esc(id)}" placeholder="${to ? 'התגובה שלך…' : k ? 'מה דעתכם על הכיוון הזה?' : 'הערה על הכיוונים, על שיתוף הפעולה…'}">${esc(drafts[id] || '')}</textarea>
+      <div><button class="kc-sm go" data-send>${to ? 'שליחת התגובה' : 'שליחת ההערה'}</button><button class="kc-sm" data-cancel>ביטול</button></div></div>`;
+  }
+  function notes(k) {
+    const all = (data.comments || []).filter((c) => c.k === k).sort((x, y) => x.at - y.at);
+    const ids = new Set(all.map((c) => c.id));
+    const rows = all.filter((c) => !c.to || !ids.has(c.to)).flatMap((c) => [c, ...all.filter((x) => x.to === c.id)]);
+    const writing = open && !open.to && open.k === k;
+    return `<div class="kc-notes">${rows.map(msg).join('')}${writing ? composer(k) : `<button class="kc-add" data-write="${esc(k)}">${I.note}${rows.length ? 'עוד הערה' : 'הוספת הערה'}</button>`}</div>`;
+  }
+
+  // a card: כותרת, תיאור, the cast, פירוט, ציטוט לדוגמה (optional), דגש שיווקי, one button (the company picks this direction), the comments
   function card(c) {
     const who = chosenBy(c.k), on = who.length > 0, faces = Object.values(c.faces || {});
     const pic = c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : faces.length ? `<div class="kc-faces">${faces.slice(0, 3).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</div>` : '';
@@ -147,13 +243,35 @@ button, input { font-family: inherit; }
           ${mine ? `<span class="kc-btn done${on ? ' on' : ''}">${on ? I.check + `נבחר${who.length ? ` · ${esc(who.join(', '))}` : ''}` : 'לא נבחר'}</span>`
                  : `<button class="kc-btn pick${on ? ' on' : ''}" data-k="${esc(c.k)}" aria-pressed="${on}" title="${on ? 'לחיצה מבטלת את הבחירה' : ''}">${on ? I.check + 'נבחר' : 'בחירה בכיוון הזה'}</button>`}
         </div>
+        ${notes(c.k)}
       </div>
     </article>`;
   }
+
+  // ---- the order: the videos already made (fixed), then max slots filled from the chosen concepts' squares ----
+  function orderSec(byK) {
+    const d = data, made = d.made || [], max = d.max || d.concepts.length, ks = (d.plan || []).map((p) => p.k).filter((k) => byK[k]);
+    const chosen = d.concepts.filter((c) => chosenBy(c.k).length);
+    const slots = [
+      ...made.map((t, i) => `<div class="kc-slot made"><span class="n">סרטון ${i + 1}</span><span class="l">${I.lock}</span><b>${esc(t)}</b></div>`),
+      ...Array.from({ length: max }, (_, i) => { const c = byK[ks[i]], n = made.length + i + 1;
+        return c ? `<button class="kc-slot on" data-out="${esc(c.k)}" title="לחיצה מוציאה מהסדר"><span class="n">סרטון ${n}</span><span class="l">${esc(c.letter)}</span><b>${esc(c.title)}</b><span class="x">${I.x}</span></button>`
+                 : `<div class="kc-slot"><span class="n">סרטון ${n}</span><span class="e">${i === ks.length ? '+' : ''}</span></div>`; }),
+    ];
+    const tile = (c) => { const at = ks.indexOf(c.k), faces = Object.values(c.faces || {});
+      const bg = c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : faces.length ? `<span class="fc">${faces.slice(0, 2).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</span>` : '';
+      return `<button class="kc-tile${at >= 0 ? ' on' : ''}" data-in="${esc(c.k)}" aria-pressed="${at >= 0}">${bg}<span class="l">${esc(c.letter)}</span>${at >= 0 ? `<span class="at">סרטון ${made.length + at + 1}</span>` : ''}<b>${esc(c.title)}</b></button>`; };
+    return `<section class="kc-sec kc-order" id="order"><h2>${I.list}סדר הקמפיין</h2>
+      <p>${chosen.length ? `לוחצים על הריבועים לפי הסדר - כל לחיצה מכניסה כיוון לסרטון הבא, לחיצה נוספת מוציאה. ${max === 1 ? 'נשאר סרטון אחד' : `נשארו ${max} סרטונים`}.` : 'קודם בוחרים כיוונים למעלה, ואז מסדרים כאן את הסרטונים.'}</p>
+      <div class="kc-slots" style="--n:${made.length + max}">${slots.join('')}</div>
+      ${chosen.length ? `<div class="kc-tiles-h">הכיוונים שבחרתם</div><div class="kc-tiles">${chosen.map(tile).join('')}</div>
+      <div class="kc-order-f">${ks.length === max ? `<span class="ok">${I.check}הסדר נשמר</span>` : `<span>${ks.length} מתוך ${max}</span>`}${ks.length ? '<button class="kc-sm" data-reset>מתחילים מחדש</button>' : ''}</div>` : ''}
+    </section>`;
+  }
+
   function render() {
     const d = data, byK = Object.fromEntries(d.concepts.map((c) => [c.k, c]));
     document.title = `${d.title} · ${d.brand ? d.brand + ' × ' : ''}שלומיוורס`;
-    const plan = (d.plan || []).filter((p) => byK[p.k]);
     app.innerHTML = `
       ${mine ? `<div class="kc-mine">התצוגה שלך - הלקוח רואה את הדף בלי השורה הזו <button id="copy">העתקת הקישור ללקוח</button></div>` : ''}
       <header class="kc-hero">
@@ -161,26 +279,77 @@ button, input { font-family: inherit; }
         <h1>${esc(d.title)}</h1>
       </header>
       ${d.intro ? `<div class="kc-note"><img src="${LOGO}" alt=""><p>${esc(d.intro)}</p></div>` : ''}
-      ${plan.length ? `<section class="kc-plan"><h2>${I.list}הסדר שסיכמנו</h2><ol>${plan.map((p, i) => `<li data-go="${esc(p.k)}"><span class="v">סרטון ${i + 1}</span><span class="l">${esc(byK[p.k].letter)}</span><span class="t">${esc(byK[p.k].title)}</span>${p.note ? `<span class="n">· ${esc(p.note)}</span>` : ''}</li>`).join('')}</ol></section>` : ''}
-      <main class="kc-grid">${d.concepts.map(card).join('')}</main>`;
+      <main class="kc-grid">${d.concepts.map(card).join('')}</main>
+      <section class="kc-sec"><h2>${I.note}הערות כלליות</h2><p>על הכיוונים כולם, על שיתוף הפעולה, כל מה שלא שייך לכרטיס אחד.</p>${notes('')}</section>
+      ${orderSec(byK)}`;
+    if (open) { const t = app.querySelector('.kc-write textarea'); if (t) t.focus({ preventScroll: true }); }
   }
-  // the company picks a direction (no name asked - it's a company, his ask 2026-12-08); a name their script page already knows goes along for him
+
+  // the company picks a direction (no name asked - it's a company); at most max of them
   async function choose(k) {
     if (busy) return;
-    const on = !chosenBy(k).length;
+    const on = !chosenBy(k).length, max = data.max || data.concepts.length;
+    if (on && chosenCount() >= max) return toast(`אפשר לבחור עד ${max} כיוונים - מבטלים אחד קודם`);
     busy = true;
-    data.picks = { ...data.picks, [k]: on ? [name || data.brand] : [] }; render();   // at once; the server's answer replaces it
-    try {
-      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'pick', id: data.id, k, name, on }) });
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json(); data.picks = j.picks; render();
-      toast(on ? 'הבחירה נשמרה' : 'הבחירה בוטלה');
-    } catch { toast('לא נשמר - נסו שוב'); await load(); }
+    const was = { picks: data.picks, plan: data.plan };
+    data.picks = { ...data.picks, [k]: on ? [name || data.brand] : [] };
+    if (!on) data.plan = (data.plan || []).filter((p) => p.k !== k);
+    render();
+    try { data = await post({ op: 'pick', id: data.id, k, name, on }); render(); toast(on ? 'הבחירה נשמרה' : 'הבחירה בוטלה'); }
+    catch (e) { Object.assign(data, was); render(); toast(e.code === 'max' ? `אפשר לבחור עד ${max} כיוונים` : 'לא נשמר - נסו שוב'); }
     busy = false;
   }
+  async function setOrder(ks) {
+    if (busy) return;
+    busy = true;
+    const was = data.plan, max = data.max || data.concepts.length;
+    data.plan = ks.map((k) => ({ k, note: '' })); render();
+    try { data = await post({ op: 'order', id: data.id, ks }); render(); if (ks.length === max) toast('הסדר נשמר'); }
+    catch { data.plan = was; render(); toast('לא נשמר - נסו שוב'); }
+    busy = false;
+  }
+  async function send(box) {
+    if (busy) return;
+    const k = box.dataset.wk, to = box.dataset.wto, ta = box.querySelector('textarea'), text = ta.value.trim();
+    if (!text) return ta.focus();
+    busy = true; box.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    try {
+      if (mine) data = await post({ op: 'note', id: data.id, act: 'add', k, to, text }, true);
+      else {
+        const j = await post({ op: 'comment', id: data.id, k, text, name, ckey });
+        if (j.cid) { myIds.add(j.cid); store.set('kc-my-notes', JSON.stringify([...myIds].slice(-200))); }
+        data = j;
+      }
+      delete drafts[ta.dataset.draft]; open = null; busy = false; render();
+      toast(mine ? 'התגובה עלתה' : 'ההערה נשמרה - תודה!');
+    } catch { busy = false; box.querySelectorAll('button').forEach((b) => (b.disabled = false)); toast('לא נשמר - נסו שוב'); }
+  }
+  async function act(body, owner, done) {
+    if (busy) return;
+    busy = true;
+    try { data = await post(body, owner); render(); if (done) toast(done); } catch { toast('לא נשמר - נסו שוב'); }
+    busy = false;
+  }
+
+  app.addEventListener('input', (e) => { const t = e.target.closest('[data-draft]'); if (t) drafts[t.dataset.draft] = t.value; });
   app.addEventListener('click', async (e) => {
-    const b = e.target.closest('.pick'); if (b) return choose(b.dataset.k);
-    const g = e.target.closest('[data-go]'); if (g) { const el = document.getElementById('k-' + g.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const t = (s) => e.target.closest(s);
+    let b;
+    if ((b = t('.pick'))) return choose(b.dataset.k);
+    if ((b = t('[data-write]'))) { open = { k: b.dataset.write, to: '' }; return render(); }
+    if ((b = t('[data-reply]'))) { open = { k: b.dataset.k, to: b.dataset.reply }; return render(); }
+    if (t('[data-cancel]')) { open = null; return render(); }
+    if ((b = t('[data-send]'))) return send(b.closest('.kc-write'));
+    if ((b = t('[data-act]'))) { if (b.dataset.act === 'delete' && !confirm('למחוק את ההערה?')) return; return act({ op: 'note', id: data.id, act: b.dataset.act, cid: b.dataset.cid }, true); }
+    if ((b = t('[data-del]'))) { if (!confirm('למחוק את ההערה שלך?')) return; return act({ op: 'uncomment', id: data.id, cid: b.dataset.del, ckey }, false, 'ההערה נמחקה'); }
+    if ((b = t('[data-in]'))) {
+      const ks = (data.plan || []).map((p) => p.k), k = b.dataset.in, max = data.max || data.concepts.length;
+      if (ks.includes(k)) return setOrder(ks.filter((x) => x !== k));
+      if (ks.length >= max) return toast(`כל ${max} הסרטונים כבר בסדר - מוציאים אחד קודם`);
+      return setOrder([...ks, k]);
+    }
+    if ((b = t('[data-out]'))) return setOrder((data.plan || []).map((p) => p.k).filter((x) => x !== b.dataset.out));
+    if (t('[data-reset]')) return setOrder([]);
     if (e.target.id === 'copy') { try { await navigator.clipboard.writeText(data.link); toast('הקישור הועתק'); } catch { prompt('הקישור ללקוח:', data.link); } }
   });
   load();
