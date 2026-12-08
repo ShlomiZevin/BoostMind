@@ -1048,6 +1048,7 @@ too short to loop.
   the actual problem first (muffled? ringing? codec "watery" top?) and fix that; one fixed loudness gain for the whole
   video (no level riding); never let processing eat a word (RNNoise ate an "אה" and a last word) - transcribe before /
   after.
+- **Ops gotchas (feiglin-agent-1, 2026-12-08):** (1) an end card with `pin: "end"` added in the same ops batch BEFORE a `project.duration` change was squeezed to 1 frame at the new end (black end card) - set the duration first, or re-set the card's `from` / `dur` after; check its item in `GET /api/p/<id>`. (2) Hebrew through Python on Windows: never `print()` JSON into a file with a shell redirect (cp1255 -> '�' in the project / script); write files with `encoding="utf-8"` and send bodies as UTF-8 bytes.
 - **The ending:** end on the last word. A character / company site goes on a **full-screen poster on black** right on
   that word (logo, the hook - e.g. "מחפשים עובדים!" - the site, the URL big and clear), held ~4 s. No Zoom tail.
 - **Story posters - ONLY when he asks** (2026-10-23 he wanted them with every video; 2026-11-24 he took that back: no
