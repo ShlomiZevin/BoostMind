@@ -6,7 +6,7 @@
 import { T } from './copy.js';
 import { esc, track } from './ui.js';
 
-export const AID_PANEL = false;           // OFF until the video's launch (his call 2026-12-08: "turn it off, we wait for the launch"); true = on (it takes the band before Syncs / the drop video)
+export const AID_PANEL = true;            // ON since the video's launch (2026-12-08); false = the band goes back to Syncs / the drop video
 const VIDEO = 'feiglin-agent-1';           // the video's id on the verse (its button shows by itself once it is published)
 const SITE = '/aidentity/';
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
