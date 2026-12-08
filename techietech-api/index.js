@@ -21,7 +21,7 @@ const CORS = [/^https:\/\/boostmind-b052c(--[\w-]+)?\.web\.app$/, /^https:\/\/(w
 // Sending anything from a Shlomiverse site needs a Google account (his rule, 2026-11-01: he wants the email of everyone
 // who plays with his sites). The page signs in with the Shlomiverse's Firebase Auth (public/verse/site-signin.js) and
 // sends its ID token; the person is kept in siteUsers and the request in `requests` - both show in /backstage/.
-const SITE_NAMES = { syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי',
+const SITE_NAMES = { aidentity: 'A-Identity.', syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי',
   'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE' };
 // Security (his ask after the 22.11 scripted probe - 11 CVs with shell-injection file names from 5 fresh accounts, because the old
 // limit counted per instance in memory): every send is counted in Firestore across instances (guard.js) per account, per address
@@ -171,8 +171,10 @@ exports.techietechApply = onRequest({
 //   /demokratovich/ - a question for the rabbi's Q&A, or a donation pledge (Kehilat Shaarei Bagatz)
 //   /neve-tidhar/ - a message to the school office (המקיף נווה תדהר - Rosenblum's and Esther's school)
 //   /dr-naomi/   - Dr. Naomi-Tzipora's clinic: a first meeting, the organisations program, a lecture, a signed book, DoulaSense AI's waitlist
+//   /aidentity/  - joining A-Identity. (Feiglin-agent's party, feiglin-agent-1): an agent or a human supporter
 //   /hanoya/     - Noya Shenkar's podcast site: personal sessions, the workshop, a lecture, an interview, the journal
 const SITES = {
+  aidentity: { from: 'A-Identity. - תנועה אייג׳נטית ריבונית', subject: (f) => `A-Identity. | הצטרפות: ${f.choice || 'חבר'} · ${f.name}`, choice: 'סוג חברות', page: '/aidentity/' },
   hanoya: { from: 'נויה שנקר - הנויה', subject: (f) => `הנויה | ${f.choice || 'פנייה'} · ${f.name}`, choice: 'נושא', page: '/hanoya/' },
   ayelet: { from: 'איילת השחר - האתר', subject: (f) => `איילת השחר | בקשה ל${f.choice || 'טיפול'} · ${f.name}`, choice: 'טיפול', page: '/ayelet/' },
   hindsight: { from: 'HINDSIGHT VIP', subject: (f) => `HINDSIGHT VIP | הצטרפות ל-${f.choice || 'קבוצה'} · ${f.name}`, choice: 'מסלול', page: '/hindsight/' },
