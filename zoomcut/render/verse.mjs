@@ -6,8 +6,9 @@
 //      settings), made here into episodes/<id>/work/web/ (free, no cloud)
 //   3. both files up through upload sessions the API opens (the studio never writes the media bucket itself)
 //   4. the record: cast (the characters who list the video + the project's own), the words (captions.txt, else the
-//      script), the series. No title / teaser sent - the API's Terra writes them the first time and keeps them after
-//      (a new cut of a published video keeps its title, its date and anything fixed in /backstage/). A character
+//      script), the series, and the TITLE = his hook on the video, letter for letter (hookOf - his rule, words.md "פוב",
+//      2026-12-08). No teaser sent - the API's Terra writes it (and a title, only for a video with no hook) the first time
+//      and keeps them after (a new cut of a published video keeps its date and anything fixed in /backstage/). A character
 //      born in this video (no copy in scripts/wiki/copy.json yet) first gets its page: publish_site.py --characters
 //      (Terra's copy, build, push)
 // Key: VERSE_PUBLISH_KEY (studio-keys -> zoomcut/.env), sent as 'authorization: Key <key>' (a Bearer is taken by
@@ -85,6 +86,20 @@ export function onScreenOf(dir) {
   const p = readJson(path.join(dir, 'project.json'), {});
   const t = (p.layers || []).filter((l) => l.kind === 'text' && !l.hidden).flatMap((l) => (l.items || []).filter((i) => !i.hidden && i.text).map((i) => String(i.text).replace(/\{clock\}/g, '').trim()));
   return [...new Set(t.filter(Boolean))].join('\n');
+}
+
+// his hook - the פוב / "אף אחד:" / "הבחור הזה ש..." text on the video, letter for letter - is the video's title on the
+// Shlomiverse (his rule, words.md "פוב"; 2026-12-08, feiglin-agent-1: Terra's title had replaced it - "update whatever code
+// overrides the texts in the verse"). The hook = a text item marked `hook`, else the first item of a `pov`-style text layer;
+// the earliest one on the timeline. None = no title sent (Terra writes one, as before).
+export function hookOf(dir) {
+  const p = readJson(path.join(dir, 'project.json'), {});
+  const texts = (p.layers || []).filter((l) => l.kind === 'text' && !l.hidden);
+  const items = (pick) => texts.flatMap((l) => (l.items || []).filter((i) => !i.hidden && String(i.text || '').trim() && pick(l, i)));
+  const hooks = items((l, i) => i.hook === true);
+  const pool = hooks.length ? hooks : items((l, i) => (i.style || l.props?.style) === 'pov');
+  const first = pool.sort((a, b) => (a.from || 0) - (b.from || 0))[0];
+  return first ? String(first.text).replace(/\{clock\}/g, '').replace(/\s*\n\s*/g, ' ').trim().slice(0, 300) : '';
 }
 
 // the cast: characters whose profile lists the video + the project's own list + who he picked in Send ("On the
@@ -178,7 +193,7 @@ export async function toVerse({ id, dir, ROOT, key, port, log = () => {}, dryRun
   // signed-out viewer; a layered project without a split sends null (clears an old one)
   const pj = readJson(path.join(dir, 'project.json'), null), drop = pj?.layers ? dropOf(pj) : undefined;
   if (drop) log(`  · the socials version drops at ${drop.at.toFixed(1)} s - signed out on the Shlomiverse, the signal drops there too`);
-  const out = await api({ op: 'video', id, ...(drop !== undefined ? { drop } : {}), ...(/^https:\/\/(www\.)?instagram\.com\//.test(igUrl) ? { ig: igUrl } : {}), ...(cast.length ? { cast } : {}), transcript: sentWords(dir, Object.fromEntries((await verseDb.characters().catch(() => [])).map((c) => [c.id, c.name]))), ...(onScreenOf(dir) ? { onScreen: onScreenOf(dir) } : {}), ...(cfg.series ? { series: cfg.series } : {}), source: 'studio', ...(dryRun ? { dryRun: true } : {}) });
+  const out = await api({ op: 'video', id, ...(drop !== undefined ? { drop } : {}), ...(/^https:\/\/(www\.)?instagram\.com\//.test(igUrl) ? { ig: igUrl } : {}), ...(cast.length ? { cast } : {}), transcript: sentWords(dir, Object.fromEntries((await verseDb.characters().catch(() => [])).map((c) => [c.id, c.name]))), ...(onScreenOf(dir) ? { onScreen: onScreenOf(dir) } : {}), ...(cfg.series ? { series: cfg.series } : {}), ...(hookOf(dir) ? { title: hookOf(dir) } : {}), source: 'studio', ...(dryRun ? { dryRun: true } : {}) });
   if (dryRun) { log(`✔ dry run: "${out.video?.title || ''}" - cast ${out.castBy || '?'}: ${(out.video?.cast || []).join(', ') || 'nobody'} - nothing written`); return out; }
   const live = await api({ op: 'get', id });
   if (!live.live) throw new Error(`written, but ${id} is hidden on the site (/backstage/ סרטונים shows it)`);
