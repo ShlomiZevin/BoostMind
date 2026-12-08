@@ -63,6 +63,14 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   useEffect(() => { const t = setInterval(() => { if (outsideOk.current()) outsideFn.current(); }, 2000); return () => clearInterval(t); }, [ep]);
   const project = L.live;
   const player = useRef<PlayerRef>(null);
+  // PLAYING IS WHAT HE ASKED FOR (2026-12-08, feiglin-agent-1 stopped by itself 9-14 times in 30 s): the player's seekTo
+  // while playing pauses it and resumes it through a React state a render later - on a heavy page (film effects over
+  // 28 layers) the picture fell behind, the sound clock below sought it many times a second, and a resume got lost: the
+  // player sat paused. So the editor remembers whether HE (or the editor on purpose) paused - `want` - and a pause
+  // nobody asked for is taken back. Every play / pause in here goes through these two.
+  const want = useRef(false);
+  const playP = () => { want.current = true; player.current?.play(); };
+  const pauseP = () => { want.current = false; player.current?.pause(); };
   const frameEl = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -88,6 +96,8 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
       if (cf != null && pl?.isPlaying()) {  // (the picture on the sound as HEARD: the clock minus the audio output's delay)
         const c: any = (window as any).__zcCtx, heard = cf - ((c?.baseLatency || 0) + (c?.outputLatency || 0)) * soundClock.perSec;
         const d = heard - pl.getCurrentFrame();
+        // (every frame it is off, never rate-limited: the player's resume after a seek can start from the frame before
+        // it and undo it - limited to 4 a second the picture fell 3 s behind; tried 2026-12-08)
         if (Math.abs(d) > 3) { pl.seekTo(Math.round(heard)); seeks++; }
       }
       id = requestAnimationFrame(tick);
@@ -110,7 +120,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   };
   const playOnly = (s: Sel = sel) => {
     const key = s?.item ? `${s.layer}|${s.item}` : null;
-    if (soloRef.current) { const was = soloRef.current.key; player.current?.pause(); endSolo(); if (was === key) return; }
+    if (soloRef.current) { const was = soloRef.current.key; pauseP(); endSolo(); if (was === key) return; }
     const l = key && project?.layers.find((x: any) => x.id === s!.layer), it = l?.items?.find((x: any) => x.id === s!.item);
     if (!l || !it) return;
     const keep = new Set([key]);
@@ -130,12 +140,12 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
     soloRef.current = { key: key!, end: it.from + it.dur };
     setSoloKey(key);
     seek(it.from);
-    setTimeout(() => player.current?.play(), 30);  // (after the draft is in: the sound schedules without the others)
+    setTimeout(playP, 30);  // (after the draft is in: the sound schedules without the others)
   };
   // ▶ above a block: the clip's own file in Media's window, without the other layers - a picture, a video / sound
   // from where the clip starts in it, a text's words
   const [opened, setOpened] = useState<Sel>(null);
-  const openClip = (s: Sel) => { player.current?.pause(); setOpened(s); };
+  const openClip = (s: Sel) => { pauseP(); setOpened(s); };
   const openedView = () => {
     const l = opened?.item && project?.layers.find((x: any) => x.id === opened.layer), it = l?.items?.find((x: any) => x.id === opened!.item);
     if (!l || !it) return null;
@@ -173,11 +183,18 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
     let paT = 0;
     const fu = (e: any) => {
       setFrame(e.detail.frame);
-      if (soloRef.current && e.detail.frame >= soloRef.current.end) { player.current?.pause(); endSolo(); }  // (one clip alone: it ends where the clip does)
-    }, pl = () => { clearTimeout(paT); setPlaying(true); },
-      pa = () => { clearTimeout(paT); paT = window.setTimeout(() => { if (!player.current?.isPlaying()) { setPlaying(false); endSolo(); } }, 60); };
-    p.addEventListener('frameupdate', fu); p.addEventListener('play', pl); p.addEventListener('pause', pa);
-    return () => { p.removeEventListener('frameupdate', fu); p.removeEventListener('play', pl); p.removeEventListener('pause', pa); };
+      if (soloRef.current && e.detail.frame >= soloRef.current.end) { pauseP(); endSolo(); }  // (one clip alone: it ends where the clip does)
+    }, pl = () => { clearTimeout(paT); want.current = true; setPlaying(true); },
+      // a pause nobody asked for (want still on - the player's own, around a seek) is taken back if it is still a pause
+      // a moment later; one that was asked for stops the sound as before
+      pa = () => { clearTimeout(paT); paT = window.setTimeout(() => {
+        const q = player.current; if (!q || q.isPlaying()) return;
+        if (want.current && q.getCurrentFrame() < (totalRef.current || 1) - 1) { q.play(); return; }
+        want.current = false; setPlaying(false); endSolo();
+      }, 120); },
+      en = () => { want.current = false; };  // (the end of the video: it stays stopped there)
+    p.addEventListener('frameupdate', fu); p.addEventListener('play', pl); p.addEventListener('pause', pa); p.addEventListener('ended', en);
+    return () => { p.removeEventListener('frameupdate', fu); p.removeEventListener('play', pl); p.removeEventListener('pause', pa); p.removeEventListener('ended', en); };
   }, [!!project]);
 
   const fps = project?.canvas.fps || 30;
@@ -188,6 +205,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   const ver = project && splitAt(project) != null ? version : 'verse';
   const shown = useMemo(() => project && versionOf(project, ver), [project, ver]);
   const total = shown?.duration || 1;
+  const totalRef = useRef(total); totalRef.current = total;
   useEffect(() => { if (frame > total - 1) { const g = Math.max(0, total - 1); player.current?.seekTo(g); setFrame(g); } }, [total]);
   const speed = project?.speed || 1;
   const seek = (f: number) => { const g = Math.max(0, Math.min(total - 1, Math.round(f))); soundJump(g); player.current?.seekTo(g); setFrame(g); };
@@ -197,7 +215,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   // play / pause; at the video's end Play stays there (the player went back to the start - his note, 2026-11-10)
   const toggle = () => {
     const pl = player.current; if (!pl) return;
-    if (pl.isPlaying()) pl.pause(); else if (pl.getCurrentFrame() < total - 1) pl.play();
+    if (pl.isPlaying() || want.current) pauseP(); else if (pl.getCurrentFrame() < total - 1) playP();
   };
   // a caption picked + the playhead moved onto another caption of its row = that one in the panel (his ask, 2026-11-03:
   // "when I'm on captions and moving the time, put the caption I'm standing on in the property window"); not while
@@ -224,7 +242,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
     if (n) openNote(n); else setNoteOpen(null);
   };
   const openNote = (n: Note | null, at?: number, end?: number) => {  // (end: a new note on a stretch - Shift+drag on the ruler)  // (at: a new note there - the ruler's note button at its line)
-    player.current?.pause();
+    pauseP();
     if (n) { seek(n.at); setNoteOpen({ note: n, isNew: false }); }
     else { if (at != null) seek(at); setNoteOpen({ note: newNote(at ?? frame, end), isNew: true }); }
   };
@@ -277,7 +295,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
         const n = l?.items?.length || 0;
         if (l) ask({ title: `Delete the layer "${l.name || l.id}"?`, text: `${n ? `${n} clip${n === 1 ? '' : 's'} go${n === 1 ? 'es' : ''} with it. ` : ''}Ctrl+Z brings it back.`, ok: 'Delete' })
           .then((yes) => { if (yes) { L.send([{ op: 'layer.remove', id: l.id }], { label: 'delete layer' }); setSel(null); } });
-      } else if (e.key === 'Escape' && soloRef.current) { player.current?.pause(); endSolo(); }
+      } else if (e.key === 'Escape' && soloRef.current) { pauseP(); endSolo(); }
       else if (e.key === 'Escape') { setSel(null); setLine(null); }
     };
     addEventListener('keydown', k);

@@ -335,8 +335,15 @@ end must show at once, with the real footage there.
   **Slow is not stuck** (2026-12-01, haredit-7, 46 copies): the 0.6 s counts only while fewer than 4 other copies seek or
   load, never before the file's metadata (6 s at most, whatever else goes on). And waiting copies queue, at most 4 seeking
   at once, the nearest first; what is on screen never waits. Before, all 46 seeking at load were called stuck (89-242
-  times) and skipped ahead for the whole page: 37% of the frames played were off, up to 1 s; after: 0. A project whose
+  times) and skipped ahead for the whole page: 35% of the frames played were off, up to 1 s; after: 0. A project whose
   takes aren't on this computer loads no video at all: it is no test of playback.
+  **Playing = what he asked for** (2026-12-08, feiglin-agent-1: it stopped by itself 9-14 times in 30 s). While playing,
+  the picture is kept on the sound's clock with the player's `seekTo`, and a seekTo while playing pauses the player and
+  resumes it a render later. On a heavy page (film effects over many layers - hiding the effect rows made it 0) a resume
+  got lost and the player sat paused. LayersEditor now keeps `want` (set only by `playP` / `pauseP` - every play / pause
+  in the editor goes through them, and the video's end clears it): a pause nobody asked for is resumed after 120 ms.
+  Don't rate-limit those seeks: limited to 4 a second, the player's resume undid them and the picture fell 3 s behind.
+  After: 0 stops in 40 s, the picture ~8 frames behind the sound as before, his Space still pauses, the end stays stopped.
 - **Cut changes = `lesson.py --replan`** (~1.5 s: plan + subtitles + overlay / fx timing + sound stems). Sounds moved
   = `--stems`. Layout, look, voice, music, keep desk, cut-out on/off, eye switch, text, filters are drawn live and saved.
 - **Sounds and music are layers like the video:** drag to move, drag ends (`trim_in`, `len`); music `start` / `end` /
