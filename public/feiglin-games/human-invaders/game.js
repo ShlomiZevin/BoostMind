@@ -5,6 +5,8 @@ const SLUG = 'human-invaders', LS = 'shlomiverse:' + SLUG + ':';
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+try { const old = localStorage.getItem('shlomiverse:agents-invaders:best'), cur = localStorage.getItem('shlomiverse:human-invaders:best');
+  if (old && +old > +(cur || 0)) localStorage.setItem('shlomiverse:human-invaders:best', old); } catch {}
 const store = { get: (k, d) => { try { return localStorage.getItem(LS + k) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem(LS + k, v); } catch {} } };
 
@@ -221,7 +223,14 @@ $('cNext').onclick = () => { play('okclick', { vol: .6 }); const f = cardCb; hid
 $('cAlt').onclick = () => { const f = altCb; hideCard(); f && f(); };
 
 // ---------- flow ----------
+function commitBest() {
+  if (!(G.score > 0)) return false;
+  const best = +store.get('best', 0), isBest = G.score > best; if (isBest) store.set('best', G.score);
+  const d = (store.get('day', '') || '').split('|'); if (d[0] !== day || G.score > +d[1]) store.set('day', day + '|' + G.score);
+  return isBest;
+}
 function showMenu() {
+  if (G.ship && G.mode !== 'over' && G.mode !== 'menu' && !tut.on) { commitBest(); window.VerseFrame && G.score > 0 && window.VerseFrame.score(G.score); }
   G.mode = 'menu'; stopLoops(); hideCard(); $('over').classList.remove('on'); $('ask').classList.remove('on');
   $('start').classList.add('on'); $('bestTxt').textContent = 'השיא שלכם: ' + (+store.get('best', 0)).toLocaleString('he-IL');
 }
@@ -236,6 +245,7 @@ function startGame() {
   say('intro'); startStage();
 }
 function resetRun() {
+  store.set('runbest', store.get('best', 0)); // the record as it was when this run started (the end screen compares to it)
   G.score = 0; G.wave = 0; G.stage = 0; G.cycle = 0; G.waveIdx = -1; G.maxLives = 3; G.lives = 3; G.combo = 0; G.comboT = 0;
   G.perks = {}; G.seen = {}; G.lineI = 0; boss = null; beams = [];
   bullets = []; shots = []; parts = []; floats = []; powers = []; zones = [];
@@ -266,7 +276,7 @@ function nextWave() {
 function waveCleared() {
   G.mode = 'between'; const bonus = 100 * (G.waveIdx + 1) * (G.stage + 1); G.score += bonus;
   floats.push({ x: W / 2, y: H * .42, text: 'הגל נוקה! +' + bonus, t: 0, big: true });
-  play('wave', { vol: .8 }); say('w' + ((G.lineI++ % 6) + 1));
+  play('wave', { vol: .8 }); say('w' + ((G.lineI++ % 6) + 1)); commitBest();
   clearEffects();
   setTimeout(() => { if (G.mode === 'between') nextWave(); }, 2600);
 }
@@ -285,7 +295,7 @@ function bossDown() {
   for (let k = 0; k < 5; k++) setTimeout(() => burst(b.x + (Math.random() - .5) * b.w, b.y + (Math.random() - .5) * b.h, ['#ffd34d', '#00c8dc', '#ff4d6d'][k % 3], 30), k * 120);
   shake = 2; flash = .4; play('bossdie', { vol: 1 });
   floats.push({ x: W / 2, y: H * .4, text: b.B.name + ' הובס! +' + bonus.toLocaleString('he-IL'), t: 0, big: true });
-  G.mode = 'between'; clearEffects();
+  G.mode = 'between'; clearEffects(); commitBest();
   for (const h of humans) h.alive = false;
   setTimeout(stageCleared, 2200);
 }
@@ -315,16 +325,14 @@ function afterStage() {
 function gameOver(why) {
   if (G.mode === 'over') return;
   G.mode = 'over'; stopLoops(); $('ask').classList.remove('on'); play('over', { vol: .9 });
-  const best = +store.get('best', 0), isBest = G.score > best;
-  if (isBest) store.set('best', G.score);
-  const d = (store.get('day', '') || '').split('|'); if (d[0] !== day || G.score > +d[1]) store.set('day', day + '|' + G.score);
+  const best = +store.get('runbest', store.get('best', 0)), isBest = G.score > best; commitBest();
   window.VerseFrame && G.score > 0 && window.VerseFrame.score(G.score);
   window.track && window.track('game_over', SLUG);
   setTimeout(() => {
     say(isBest ? 'best' : 'over');
     $('oHead').textContent = why === 'lives' ? 'כיבו אתכם. שלוש פעמים.' : 'האדם חזר אל הלופ';
     $('oScore').textContent = G.score.toLocaleString('he-IL');
-    $('oSub').textContent = (isBest ? 'שיא חדש! ' : 'השיא שלכם: ' + best.toLocaleString('he-IL') + ' · ') + 'הגעתם ל' + STAGES[G.stage].name +
+    $('oSub').textContent = (isBest ? 'שיא חדש! ' : 'השיא שלכם: ' + best.toLocaleString('he-IL') + ' · ') + 'הגעתם לשלב ' + (G.stage + 1) + ' - ' + STAGES[G.stage].name +
       (boss ? ' (בוס)' : ' · גל ' + (G.waveIdx + 1)) + (G.cycle ? ' · מחזור ' + (G.cycle + 1) : '') + '\n' + SAY[isBest ? 'best' : 'over'];
     $('over').classList.add('on');
   }, 1300);
@@ -345,8 +353,8 @@ function popup(kind) {
   const bw = 170, bh = 100, x = L.fieldX0 + R() * Math.max(10, L.fieldX1 - L.fieldX0 - bw), y = L.formTop + 40 * U + R() * Math.max(10, L.shieldY - L.formTop - bh - 80 * U);
   a.style.left = x + 'px'; a.style.top = y + 'px';
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode === 'play') pause(); stopLoops(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
-addEventListener('pagehide', () => { stopLoops(); if (AC) AC.suspend(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.mode !== 'menu' && G.mode !== 'over' && !tut.on) commitBest(); if (G.mode === 'play') pause(); stopLoops(); if (AC) AC.suspend(); } else if (AC) AC.resume(); });
+addEventListener('pagehide', () => { if (G.mode !== 'menu' && G.mode !== 'over' && !tut.on) commitBest(); stopLoops(); if (AC) AC.suspend(); });
 
 // ---------- tutorial: the game stopped between steps, Space = next, Esc = skip ----------
 const tut = { on: false, i: 0, wait: null };
