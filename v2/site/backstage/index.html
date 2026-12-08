@@ -1305,7 +1305,7 @@ async function boot() {
 }
 
 // ---------- the frame: sidebar (desktop), tab bar (phone) ----------
-const TABS = [['overview', 'סקירה', 'home'], ['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['plans', 'תוכניות', 'plan'], ['customers', 'לקוחות', 'deal'], ['chars', 'דמויות', 'cast'], ['chats', 'שיחות', 'comment'], ['people', 'אנשים', 'people'], ['ideas', 'רעיונות', 'idea'], ['content', 'תוכן', 'content'], ['videos', 'סרטונים', 'video'], ['publish', 'פרסום', 'story'], ['mail', 'מיילים', 'mail'], ['tz', 'ציפציפ', 'spark'], ['costs', 'הוצאות', 'dollar']];
+const TABS = [['overview', 'סקירה', 'home'], ['customers', 'לקוחות', 'deal'], ['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['plans', 'תוכניות', 'plan'], ['chars', 'דמויות', 'cast'], ['chats', 'שיחות', 'comment'], ['people', 'אנשים', 'people'], ['ideas', 'רעיונות', 'idea'], ['content', 'תוכן', 'content'], ['videos', 'סרטונים', 'video'], ['publish', 'פרסום', 'story'], ['mail', 'מיילים', 'mail'], ['tz', 'ציפציפ', 'spark'], ['costs', 'הוצאות', 'dollar']];
 const TITLE = { ...Object.fromEntries(TABS.map(([k, l]) => [k, l])), more: 'עוד' };   // more = the phone's menu of the rest
 // the numbers on the menu = what is NEW since he last opened that part (his ask: "can I make the mark disappear?") - opening
 // פניות / רעיונות / תוכן / סרטונים clears it; something new brings it back. Kept on the server (owner/seen), so one look clears
@@ -1403,7 +1403,7 @@ const badges = () => ({
   // and no "עודכן מאז שראית" tag or filter on the list (his ask 2026-12-01); a character he opens still marks its changed parts in green
 });
 const PHONE = [['overview', 'סקירה', 'home'], ['chats', 'שיחות', 'comment'], ['plans', 'תוכניות', 'plan'], ['people', 'אנשים', 'people'], ['more', 'עוד', 'more']];
-const IN_MORE = ['comments', 'requests', 'greetings', 'chars', 'ideas', 'content', 'videos', 'publish', 'mail', 'tz', 'costs'];
+const IN_MORE = ['customers', 'comments', 'requests', 'greetings', 'chars', 'ideas', 'content', 'videos', 'publish', 'mail', 'tz', 'costs'];
 // the frame is drawn once and then patched: the active tab, the numbers, the refresh button turning
 function frame() {
   const badge = badges(), phoneTab = IN_MORE.includes(tab) ? 'more' : tab, sp = refreshing ? ' spin' : '';
@@ -1445,7 +1445,7 @@ const isPhone = () => matchMedia('(max-width: 900px)').matches;
 // the phone's "עוד": what doesn't fit in five tabs
 function more() {
   const b = badges();
-  paint(`<div class="menu-list">${[['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['customers', 'לקוחות: ההסכם, התשלומים, הבריף', 'deal'], ['chars', 'דמויות: פרופיל, מה מצחיק, משפטי מחץ', 'cast'], ['tz', 'ציפציפ · ח24: הציוצים, הדיווחים, המתגים', 'spark'], ['ideas', 'רעיונות: הקיר של הצופים', 'idea'], ['content', 'תוכן: הכל יחד, סטיקרים', 'content'], ['videos', 'סרטונים: כל הסרטונים, להסתיר / להחזיר', 'video'], ['publish', 'פרסום: סטורי, סרטון חדש', 'story'], ['mail', 'מיילים: מה נשלח ומה יישלח', 'mail'], ['costs', 'הוצאות: כמה עולה ה-AI', 'dollar']].map(([k, l, i]) =>
+  paint(`<div class="menu-list">${[['customers', 'לקוחות: ההסכם, התשלומים, התסריטים', 'deal'], ['comments', 'תגובות', 'comment'], ['requests', 'פניות', 'inbox'], ['greetings', 'ברכות אישיות', 'sticker'], ['chars', 'דמויות: פרופיל, מה מצחיק, משפטי מחץ', 'cast'], ['tz', 'ציפציפ · ח24: הציוצים, הדיווחים, המתגים', 'spark'], ['ideas', 'רעיונות: הקיר של הצופים', 'idea'], ['content', 'תוכן: הכל יחד, סטיקרים', 'content'], ['videos', 'סרטונים: כל הסרטונים, להסתיר / להחזיר', 'video'], ['publish', 'פרסום: סטורי, סרטון חדש', 'story'], ['mail', 'מיילים: מה נשלח ומה יישלח', 'mail'], ['costs', 'הוצאות: כמה עולה ה-AI', 'dollar']].map(([k, l, i]) =>
     `<button data-tab="${k}">${IC[i]}<span>${l}</span>${b[k] ? `<em>${b[k]}</em>` : ''}</button>`).join('')}
     <a class="btn" href="/all/" target="_blank" style="justify-content:center">${IC.globe}כל הדפים שלי</a></div>`);
 }
