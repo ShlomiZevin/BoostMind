@@ -112,15 +112,16 @@ async function agreement(id) {
   if (!d || !d.exists || d.data().off) return null;
   const c = d.data(), doc = JSON.parse(c.docJson);
   const who = (s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', at: ms(s.at) } : null);
+  const after = [0, ...String(c.payAfter || '2,3').split(',').map(Number)];   // payment 1 at signing, then after video a1, a2 (contract.cjs --pay-after)
   const pays = c.status === 'draft' ? [] : ((doc.pay || {}).rows || []).map((r, i) => {
     const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT);
     const paid = !!(c.paid || [])[i];
-    return { n: i + 1, when: r[0], share: r[1], net, vat, sum: net + vat, paid, paidAt: paid ? (c.paidAt || [])[i] || null : null, link: `${SITE}/offer/${id}/pay/${i + 1}` };
+    return { n: i + 1, when: r[0], share: r[1], net, vat, sum: net + vat, paid, after: after[i] || 0, paidAt: paid ? (c.paidAt || [])[i] || null : null, link: `${SITE}/offer/${id}/pay/${i + 1}` };
   });
   return { id, link: `${SITE}/offer/${id}`, status: c.status, statusText: STATUS[c.status] || c.status, version: c.version, brand: c.brand, title: doc.title, lead: doc.lead,
     facts: doc.facts || [], videos: videosOf(doc), client: who(c.client), owner: who(c.owner), invoiceEmail: (c.client && c.client.invoiceEmail) || '', test: !!c.test,
     people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), pays, logo: c.logo || null, doc,
-    workStart: ms(c.workStart) };
+    workStart: ms(c.workStart), payBy: c.payBy || '', videosDone: c.videosDone || 0 };
 }
 // ---- the money and the dates (his ask 2026-12-08: "when we signed, how long since, how much they paid, and by when they must
 // pay it all" - brands work slowly, and the agreement says the whole sum is due a month from the start of the work even if not
@@ -140,9 +141,9 @@ function moneyOf(a, briefs) {
   if (a.workStart) { start = a.workStart; why = 'set'; }
   else if (p1.paid && p1.paidAt) { start = Math.max(p1.paidAt, Number.isFinite(brief) ? brief : 0); why = start === p1.paidAt ? 'pay1' : 'brief'; }
   else { start = a.client.at; why = 'signed'; }
-  const due = plusMonth(ilDay(start)), total = a.pays.reduce((n, p) => n + p.sum, 0), paid = a.pays.filter((p) => p.paid).reduce((n, p) => n + p.sum, 0);
+  const due = a.payBy || plusMonth(ilDay(start)), total = a.pays.reduce((n, p) => n + p.sum, 0), paid = a.pays.filter((p) => p.paid).reduce((n, p) => n + p.sum, 0);
   return { signed: ilDay(a.client.at), start: ilDay(start), why, due, videosBy: plusDays(due, 60), total, paid, left: total - paid,
-    paidCount: a.pays.filter((p) => p.paid).length, pays: a.pays.length, videos: a.videos || 0 };
+    paidCount: a.pays.filter((p) => p.paid).length, pays: a.pays.length, videos: a.videos || 0, done: a.videosDone || 0, fixed: !!a.payBy };
 }
 const dayOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNaN(Date.parse(d));
 const dayMs = (d) => { const [y, m, x] = d.split('-').map(Number); return Date.UTC(y, m - 1, x, 10); };   // noon in Israel
@@ -326,11 +327,21 @@ async function start(b) {
   return { ok: true };
 }
 
+// how many of the agreement's videos are out (he counts them on the card; the payments after video N follow it)
+async function videosDone(b) {
+  const r = await find(b.id);
+  if (!r || !(r.contracts || []).includes(b.contract)) throw new Stop('missing');
+  const n = Number(b.done);
+  if (!(Number.isInteger(n) && n >= 0 && n <= 20)) throw new Stop('done');
+  await db().collection('contracts').doc(b.contract).update({ videosDone: n });
+  return { ok: true };
+}
+
 // Backstage → לקוחות and scripts/customers/customer.mjs (verseOwner, owner key)
 const OPS = {
   customerList: async () => ({ customers: await list() }),
   customerGet: async (b) => { const c = await get(b.id); if (!c) throw new Stop('missing'); c.contracts.forEach((a) => delete a.doc); return c; },
-  customerPut: put, customerBrief: addBrief, customerBriefDel: delBrief, customerBriefFile: briefFile, customerPaid: paid, customerStart: start,
+  customerPut: put, customerBrief: addBrief, customerBriefDel: delBrief, customerBriefFile: briefFile, customerPaid: paid, customerStart: start, customerVideos: videosDone,
   customerNote: addNote, customerNoteDel: delNote,
 };
 async function owner(op, b) {
@@ -368,7 +379,7 @@ function text(c) {
     if (a.videos) out.push(`Videos in this agreement: ${a.videos} (each script is one of them - list_scripts shows which already exist).`);
     if (a.people.length) out.push(`Their people in the process: ${a.people.map((p) => `${p.name}${p.final ? ' (final approval of the scripts)' : ''}`).join(', ')}.`);
     if (a.pays.length) out.push(`Payments: ${a.pays.map((p) => `${p.n}) ${p.when} - ${nis(p.net)} + VAT${p.paid ? ' (received)' : ''}`).join('; ')}.`);
-    if (a.money) out.push(`Work started ${a.money.start}; the whole sum is due by ${a.money.due} even if not every video is out (then the videos left until ${a.money.videosBy}). Paid so far ${nis(a.money.paid)} of ${nis(a.money.total)} incl. VAT.`);
+    if (a.money) out.push(`Videos out so far: ${a.money.done} of ${a.money.videos}. Work started ${a.money.start}; the whole sum is due by ${a.money.due} even if not every video is out (then the videos left until ${a.money.videosBy}). Paid so far ${nis(a.money.paid)} of ${nis(a.money.total)} incl. VAT.`);
     out.push('', docMd(a.doc), '');
   }
   if (c.scripts.length) out.push('## Their scripts (Shlomiverse Studio ⇄ the customer\'s review page)', ...c.scripts.map((s) => `- ${s.id} | ${s.title} | ${s.status} | round ${s.round} | ${s.link}`), '(get_script <id> = its text and their comments)');

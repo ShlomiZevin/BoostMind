@@ -153,21 +153,27 @@
   .cu-crumbs button { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 700; }
   .cu-crumbs svg { width: 16px; height: 16px; } .cu-crumbs b { color: var(--text); font-weight: 700; }
   .cu-head .hint .tag { vertical-align: middle; margin-inline-start: 4px; }
-  .cu-money { margin: 0; }
-  .cu-money.soon { border-color: rgba(255,106,31,.45); } .cu-money.late { border-color: rgba(255,90,90,.55); }
-  .cu-money .card-h { margin-bottom: 6px; }
-  .cu-late { background: rgba(255,90,90,.16); color: #ff8a8a; }
-  .cu-m-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .cu-m-big b { font-size: 1.9rem; font-weight: 900; line-height: 1.1; }
-  .cu-m-big span { color: var(--dim); font-weight: 700; }
-  .cu-money .cu-bar { margin: 10px 0 8px; height: 8px; border-radius: 4px; }
-  .cu-m-sub { color: var(--dim); font-size: .88rem; } .cu-m-sub b { color: var(--text); font-weight: 900; }
-  .cu-m-kv { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; margin: 16px 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .cu-m-kv dt { color: var(--dim); font-size: .88rem; padding-top: 2px; white-space: nowrap; }
-  .cu-m-kv dd { margin: 0; min-width: 0; font-weight: 800; line-height: 1.35; }
-  .cu-m-kv dd small { display: block; color: var(--faint); font-weight: 500; font-size: .78rem; margin-top: 2px; }
-  .cu-money.soon .cu-due, .cu-money.soon .cu-due small { color: #ff9a5c; } .cu-money.late .cu-due, .cu-money.late .cu-due small { color: #ff8a8a; }
-  @media (max-width: 480px) { .cu-m-kv { grid-template-columns: 1fr; gap: 2px; } .cu-m-kv dt { font-size: .8rem; padding-top: 10px; } .cu-m-kv dt:first-child { padding-top: 0; } }
+  .cu-money { margin: 0; display: grid; gap: 14px; }
+  .cu-money.late { border-color: rgba(255,90,90,.55); }
+  .cu-m-rows { display: grid; }
+  .cu-m-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .cu-m-row > span { color: var(--dim); font-weight: 700; white-space: nowrap; }
+  .cu-due > b small { display: block; }
+  .cu-m-row > b { font-size: 1.12rem; font-weight: 900; text-align: end; }
+  .cu-m-row > b small { color: var(--dim); font-size: .86rem; font-weight: 700; }
+  .cu-money.late .cu-due > b, .cu-money.late .cu-due > b small { color: #ff8a8a; }
+  .cu-m-step { display: inline-flex; align-items: center; gap: 10px; }
+  .cu-m-step .cu-b { width: 36px; padding: 0; justify-content: center; font-size: 1.2rem; }
+  .cu-m-step .cu-b:disabled { opacity: .35; }
+  .cu-m-t { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .cu-m-t th { color: var(--faint); font-size: .76rem; font-weight: 700; text-align: start; padding: 0 6px 6px; }
+  .cu-m-t td { padding: 11px 6px; border-top: 1px solid var(--line); font-weight: 700; vertical-align: middle; }
+  .cu-m-t td:nth-child(2) { white-space: nowrap; } .cu-m-t td:nth-child(2) { font-weight: 900; } .cu-st { white-space: nowrap; }
+  .cu-m-t td:last-child { text-align: end; }
+  .cu-m-t tr { cursor: pointer; } .cu-m-t tr.paid td:not(:last-child) { color: var(--dim); }
+  .cu-m-t tr.next td { background: rgba(255,106,31,.07); } .cu-m-t tr.next td:first-child { border-start-start-radius: 10px; border-end-start-radius: 10px; } .cu-m-t tr.next td:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
+  .cu-st { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: .8rem; font-weight: 800; color: var(--dim); background: var(--card2); line-height: 1.35; }
+  .cu-st.ok { color: #8ee6a6; background: rgba(107,214,138,.14); } .cu-st.now { color: #ff9a5c; background: rgba(255,106,31,.16); } .cu-st.late { color: #ff8a8a; background: rgba(255,90,90,.16); }
   .cu-date { font: inherit; font-weight: 800; color: var(--text); background: var(--card2); border: 1px solid var(--line2); border-radius: 10px; padding: 4px 10px; min-height: 34px; color-scheme: dark; max-width: 100%; }
   .cu-link { color: #ff9a5c; font-weight: 700; text-decoration: underline; font-size: inherit; }
   .cu-paidat { flex-basis: 100%; display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: .86rem; }
@@ -1506,35 +1512,30 @@ async function openCustomer(id) {
 let cuOpen = null;
 // the money and the dates (his ask 2026-12-08: "when I signed, how long since, how much they paid so far, and by when they must
 // pay it all - they work slowly, and the agreement says they pay by the end of the month even if not every video is out").
-// customers.js moneyOf works the dates out (Israel days 'YYYY-MM-DD'); here: the card at the top + a reminder he copies himself.
+// customers.js moneyOf works the dates out (Israel days 'YYYY-MM-DD'); here: the card at the top.
 const cuIL = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
 const cuDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);   // b - a, in calendar days
-const cuDD = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 const cuDot = (d) => { const [y, m, x] = d.split('-').map(Number); return `${x}.${m}.${y}`; };
-const cuAgo = (n) => (n <= 0 ? 'היום' : n === 1 ? 'אתמול' : n === 2 ? 'לפני יומיים' : `לפני ${n} ימים`);
-const cuIn = (n) => (n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'בעוד יומיים' : `בעוד ${n} ימים`);
-const CU_WHY = { signed: 'מיום החתימה, עד שתסמן שהתשלום הראשון התקבל', pay1: 'מהיום שהתשלום הראשון התקבל', brief: 'מהיום שהבריף הגיע (אחרי התשלום הראשון)', set: 'קבעת בעצמך' };
-const CU_ALL = { 3: 'שלושת', 4: 'ארבעת', 5: 'חמשת', 6: 'ששת' };
-function cuReminder(m) {
-  return `היי, תזכורת קטנה לגבי התשלום: לפי ההסכם, מלוא הסכום עבור ${CU_ALL[m.videos] ? `${CU_ALL[m.videos]} הסרטונים` : 'הסרטונים'} צריך להיות משולם עד ${cuDot(m.due)}, גם אם עד אז לא כל הסרטונים יפורסמו. `
-    + `עד היום התקבלו ${cuNis(m.paid)} מתוך ${cuNis(m.total)} (כולל מע״מ), כך שנותרו ${cuNis(m.left)}. הסרטונים שנותרו יעמדו לרשותכם עד ${cuDot(m.videosBy)}.`;
-}
+// his note 2026-12-08 ("not readable - no extra text"): when we signed, how many videos are out, the payment table (after which
+// video, how much, paid or not, the next one), and the date the whole sum is due. Nothing else.
 function cuMoney(a, c) {
-  const m = a.money, today = cuIL(Date.now()), since = cuDays(m.signed, today), left = cuDays(today, m.due), worked = cuDays(m.start, today);
-  const done = m.left <= 0, late = !done && left < 0, soon = !done && left >= 0 && left <= 7;
-  const pct = m.total ? Math.round((m.paid / m.total) * 100) : 0;
-  return `<section class="card cu-money${late ? ' late' : soon ? ' soon' : ''}">
-    <div class="card-h"><h2>הכסף והזמנים</h2>${done ? '<span class="tag ok">הכל שולם</span>' : late ? '<span class="tag cu-late">עבר המועד</span>' : ''}</div>
-    <div class="cu-m-big"><b>${cuNis(m.paid)}</b><span>שולמו מתוך ${cuNis(m.total)}</span></div>
-    <div class="cu-bar"><i class="ok" style="width:${pct}%"></i></div>
-    <p class="cu-m-sub">${done ? 'כל הסכום התקבל' : `נשארו <b>${cuNis(m.left)}</b>`} · ${m.paidCount} מתוך ${m.pays} תשלומים · כולל מע״מ</p>
-    <dl class="cu-m-kv">
-      <dt>חתמו</dt><dd>${esc(cuDD(m.signed))}<small>${cuAgo(since)}</small></dd>
-      <dt>תחילת העבודה</dt><dd><input type="date" class="cu-date" data-custart="${esc(a.id)}" value="${m.start}" aria-label="תחילת העבודה"><small>${esc(CU_WHY[m.why] || '')}${worked > 0 ? ` · עברו ${worked} ימים` : ''}${m.why === 'set' ? ` · <button class="cu-link" data-custartreset="${esc(a.id)}">לחשב לבד</button>` : ''}</small></dd>
-      <dt>כל הסכום עד</dt><dd class="cu-due">${esc(cuDD(m.due))}<small>${done ? 'שולם' : late ? `עבר ${cuAgo(-left)}` : cuIn(left)} · חודש מתחילת העבודה, גם אם לא כל הסרטונים יצאו</small></dd>
-      <dt>הסרטונים שנותרו</dt><dd>עד ${esc(cuDD(m.videosBy))}<small>60 יום אחרי מועד התשלום</small></dd>
-    </dl>
-    ${done ? '' : `<div class="cu-acts"><button class="cu-b" data-cucopy="${esc(cuReminder(m))}">${IC.share}להעתיק תזכורת ללקוח</button><button class="cu-b" data-cusheet="pays">${IC.dollar}התשלומים</button></div>`}
+  const m = a.money, today = cuIL(Date.now()), left = cuDays(today, m.due);
+  const allPaid = m.left <= 0, late = !allPaid && left < 0, next = a.pays.find((p) => !p.paid);
+  const more = (n) => (n === 1 ? 'עוד סרטון אחד' : `עוד ${n} סרטונים`);
+  const state = (p) => p.paid ? `<span class="cu-st ok">שולם${p.paidAt ? ` ${cuDot(cuIL(p.paidAt)).replace(/\.\d{4}$/, '')}` : ''}</span>`
+    : late ? '<span class="cu-st late">באיחור</span>'
+    : m.done >= p.after ? '<span class="cu-st now">לגבות עכשיו</span>'
+    : p === next ? `<span class="cu-st">${more(p.after - m.done)}</span>` : '';
+  return `<section class="card cu-money${late ? ' late' : ''}">
+    <div class="cu-m-rows">
+      <div class="cu-m-row"><span>חתמו</span><b>${cuDot(m.signed)}</b></div>
+      <div class="cu-m-row"><span>סרטונים שיצאו</span><b class="cu-m-step"><button class="cu-b" data-cuvid="${esc(a.id)}:${m.done - 1}" aria-label="פחות"${m.done <= 0 ? ' disabled' : ''}>−</button><span>${m.done} מתוך ${m.videos}</span><button class="cu-b" data-cuvid="${esc(a.id)}:${m.done + 1}" aria-label="עוד"${m.done >= m.videos ? ' disabled' : ''}>+</button></b></div>
+      <div class="cu-m-row"><span>שולם</span><b>${cuNis(m.paid)} <small>מתוך ${cuNis(m.total)}</small></b></div>
+      <div class="cu-m-row cu-due"><span>תשלום מלא עד</span><b>${cuDot(m.due)} <small>${allPaid ? 'הכל שולם' : late ? `עבר לפני ${-left} ימים` : left === 0 ? 'היום' : `עוד ${left} ימים`}</small></b></div>
+    </div>
+    <table class="cu-m-t"><thead><tr><th>מתי</th><th>כולל מע״מ</th><th></th></tr></thead><tbody>
+      ${a.pays.map((p) => `<tr class="${p.paid ? 'paid' : p === next ? 'next' : ''}" data-cusheet="pays"><td><b>${p.n}.</b>&nbsp;${p.after ? `אחרי סרטון&nbsp;${p.after}` : 'בחתימה'}</td><td>${cuNis(p.sum)}</td><td>${state(p)}</td></tr>`).join('')}
+    </tbody></table>
   </section>`;
 }
 // the customer = one page in levels (his ask 2026-12-06: "customers -> the customer -> what we collected, what we agreed, then
@@ -1634,8 +1635,9 @@ document.addEventListener('change', async (e) => {
 });
 const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); if (cuOpen && document.querySelector('.sheet.cu-sh')) cuSheet(cuOpen); };
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet],[data-custartreset]');
+  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet],[data-custartreset],[data-cuvid]');
   if (!t || tab !== 'customers') return;
+  if (t.dataset.cuvid) { const [contract, n] = t.dataset.cuvid.split(':'); t.disabled = true; try { await api('customerVideos', { id: cuId, contract, done: +n }); await cuReload(); } catch (x) { t.disabled = false; } return; }
   if (t.dataset.custartreset) { t.disabled = true; try { await api('customerStart', { id: cuId, contract: t.dataset.custartreset, start: '' }); await cuReload(); } catch (x) { t.disabled = false; } return; }
   if (t.dataset.cusheet) { if (CUD) cuSheet(t.dataset.cusheet); return; }
   if (t.dataset.cu) { scrollTo(0, 0); return openCustomer(t.dataset.cu); }
