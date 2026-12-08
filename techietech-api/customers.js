@@ -332,7 +332,7 @@ function text(c) {
     out.push('', docMd(a.doc), '');
   }
   if (c.scripts.length) out.push('## Their scripts (Shlomiverse Studio ⇄ the customer\'s review page)', ...c.scripts.map((s) => `- ${s.id} | ${s.title} | ${s.status} | round ${s.round} | ${s.link}`), '(get_script <id> = its text and their comments)');
-  if ((c.concepts || []).length) out.push('## Concept sets shown to them (directions for the collab)', ...c.concepts.map((x) => `- ${x.id} | ${x.title} | ${x.concepts} concepts${x.liked.length ? ` | they liked: ${x.liked.join(', ')}` : ''} | ${x.link}`), '(get_concepts <id> = the concepts, their likes and the order)');
+  if ((c.concepts || []).length) out.push('## Concept sets shown to them (directions for the collab)', ...c.concepts.map((x) => `- ${x.id} | ${x.title} | ${x.concepts} concepts${x.liked.length ? ` | they chose: ${x.liked.join(', ')}` : ''} | ${x.link}`), '(get_concepts <id> = the concepts, what they chose and the order)');
   return out.join('\n');
 }
 const listText = (rows) => (rows.length ? `${rows.map((r) => `- ${r.id} | ${r.name} | agreement: ${r.statusText} | briefs: ${r.briefs}`).join('\n')}\n\nget_customer <id or name> = the brief and the agreement in full.` : 'No customers yet.');

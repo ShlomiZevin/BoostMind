@@ -1,7 +1,8 @@
 // Concepts for a customer (his ask, 2026-12-08: "we realized that maybe better for next time to have first concept suggestions...
 // I rather have it organized"): a set of directions for the whole collab - not for one video - that Shlomi shows the brand before
-// any script. Light on purpose (the script is the heavy page): the brand reads the concepts, taps "אהבתי את זה" on the ones they
-// like (by their name, saved at once, he gets a Telegram), and talks about them on WhatsApp - no comment threads.
+// any script. Light on purpose (the script is the heavy page): a card per concept - כותרת (title), תיאור (hook), פירוט (what),
+// דגש שיווקי (why), ציטוט לדוגמה (line, optional), the cast - and ONE button: the company picks the direction ("נבחר"; saved at
+// once, no name asked - it's a company, his ask same day; he gets a Telegram). No comments, no likes by person.
 //   Firestore conceptSets/<id>: {customer, cslug, brand, logo, num (the set's number for this customer: /collab/<c>/concepts/<n>),
 //   title, intro, concepts [{k, title, hook, what, cast [names], line, why, img}], picks {k: [names]}, people, rev, by, off, test,
 //   plan [{k, note}] - the order, once they liked one or a few (his ask, same day): video 1, 2, 3... = which concept, shown on top}
@@ -19,7 +20,6 @@ const db = () => admin.firestore();
 const col = () => db().collection('conceptSets');
 const SITE = 'https://shlomiverse.com';
 const OWNER_KEY_SHA256 = require('./owner.json').ownerKeySha256;
-const WA = '972545567213';   // his WhatsApp - "לדבר על זה" opens a chat with him (the number is his public business line)
 const idOk = (s) => /^[a-z0-9][a-z0-9-]{3,60}$/.test(String(s || ''));
 const slugOk = (s) => /^[a-z0-9][a-z0-9-]{1,39}$/.test(String(s || ''));
 const rid = (n = 6) => crypto.randomBytes(n).toString('base64url').replace(/[-_]/g, '').toLowerCase().slice(0, n);
@@ -58,7 +58,7 @@ async function view(id, r) {
   const names = [...new Set((r.concepts || []).flatMap((c) => c.cast || []))];
   let faces = {};
   try { faces = names.length ? (await require('./scriptreview').castOf({ speakers: names.map((name) => ({ name })) })).faces : {}; } catch (e) { console.error('concepts faces', e.message); }
-  return { id, title: r.title, intro: r.intro || '', brand: r.brand || '', logo: r.logo || '', cslug: r.cslug, num: r.num, link: linkOf(r), wa: WA, rev: r.rev || 1, updatedAt: ms(r.updatedAt),
+  return { id, title: r.title, intro: r.intro || '', brand: r.brand || '', logo: r.logo || '', cslug: r.cslug, num: r.num, link: linkOf(r), rev: r.rev || 1, updatedAt: ms(r.updatedAt),
     concepts: (r.concepts || []).map((c, i) => ({ ...c, letter: LETTERS[i] || String(i + 1), faces: Object.fromEntries((c.cast || []).filter((n) => faces[n]).map((n) => [n, faces[n]])) })),
     picks: r.picks || {}, plan: (r.plan || []).filter((p) => (r.concepts || []).some((c) => c.k === p.k)) };
 }
@@ -68,11 +68,10 @@ async function byAddress(c, n) {
   return s.docs.find((d) => !d.data().off && String(d.data().num) === String(n)) || null;
 }
 
-// the brand's tap: their name on a concept (or off it). Saved at once, he hears about a like on Telegram.
+// the company's tap: this direction is chosen (or not any more). Saved at once, he hears about it on Telegram. The name their
+// script page knows goes along when there is one (for him); none = the brand's name
 async function pick(b, req) {
   if (await guard.limit(`concepts:pick:${guard.ip(req)}`, 120, guard.HOUR)) throw new Stop('slow', 429);
-  const name = guard.text(b.name, 60).trim();
-  if (name.length < 2) throw new Stop('name');
   const ref = col().doc(String(b.id || ''));
   let note = '';
   const out = await db().runTransaction(async (t) => {
@@ -80,11 +79,11 @@ async function pick(b, req) {
     if (!d || !d.exists || d.data().off) throw new Stop('missing', 404);
     const r = d.data(), c = (r.concepts || []).find((x) => x.k === String(b.k || ''));
     if (!c) throw new Stop('concept');
-    const picks = { ...(r.picks || {}) }, list = (picks[c.k] || []).filter((n) => n !== name);
-    if (b.on) list.push(name);
-    if (list.length) picks[c.k] = list; else delete picks[c.k];
-    const was = (r.picks || {})[c.k] || [];
-    if (b.on && !was.includes(name)) note = `${name} אהב/ה את הכיוון "${c.title}" (${r.brand || r.cslug})`;
+    const typed = guard.text(b.name, 60).trim(), name = typed.length >= 2 ? typed : r.brand || 'הלקוח';
+    const picks = { ...(r.picks || {}) }, was = picks[c.k] || [];
+    if (b.on) picks[c.k] = [...new Set([...was, name])]; else delete picks[c.k];   // off = the company un-picks it (whoever picked)
+    if (b.on && !was.length) note = `${r.brand || r.cslug} בחרו בכיוון "${c.title}"${typed.length >= 2 ? ` (${typed})` : ''}`;
+    else if (!b.on && was.length) note = `${r.brand || r.cslug} ביטלו את הבחירה בכיוון "${c.title}"`;
     t.update(ref, { picks, people: [...new Set([...(r.people || []), name])].slice(0, 30), updatedAt: Timestamp.now() });
     return { ...r, picks };
   });
@@ -211,18 +210,18 @@ async function mcpGet(a) {
     const cu = await customers.find(a.customer);
     if (!cu) throw uerr(MCP_ERR.customer);
     const { sets } = await run({ op: 'list', customer: cu.id });
-    return sets.length ? `${sets.map((s) => `- ${s.id} | ${s.title} | ${s.concepts} concepts | rev ${s.rev}${s.liked.length ? ` | they liked: ${s.liked.join(', ')}` : ''} | ${s.link}`).join('\n')}\n\nget_concepts with concepts_id = the concepts in full.` : `No concept sets for ${cu.name} yet - save_concepts makes one.`;
+    return sets.length ? `${sets.map((s) => `- ${s.id} | ${s.title} | ${s.concepts} concepts | rev ${s.rev}${s.liked.length ? ` | they chose: ${s.liked.join(', ')}` : ''} | ${s.link}`).join('\n')}\n\nget_concepts with concepts_id = the concepts in full.` : `No concept sets for ${cu.name} yet - save_concepts makes one.`;
   }
   const r = await run({ op: 'get', id: String(a.concepts_id) });
   const by = (k) => r.concepts.find((c) => c.k === k);
   const out = [`# ${r.title}`, `Concepts id: ${r.id} | ${r.brand} | rev ${r.rev} (base_rev for your next save_concepts) | the brand's page: ${r.link} | Shlomi's: ${r.mine}`,
     `Intro (Shlomi's note on top): ${r.intro || '-'}`, ''];
   for (const c of r.concepts) {
-    const liked = r.picks[c.k] || [];
-    out.push(`## ${c.letter}. ${c.title}  [id: ${c.k}]`, `Hook: ${c.hook || '-'}`, `What happens: ${c.what || '-'}`, `Cast: ${(c.cast || []).join(', ') || '-'}`, `Sample line: ${c.line || '-'}`, `Why it works: ${c.why || '-'}`,
-      `Picture: ${c.img ? 'yes' : 'none (set_concept_picture)'}`, `Liked by: ${liked.length ? liked.join(', ') : 'nobody yet'}`, '');
+    const chosen = r.picks[c.k] || [];
+    out.push(`## ${c.letter}. ${c.title}  [id: ${c.k}]`, `Description (תיאור, hook): ${c.hook || '-'}`, `Details (פירוט, what): ${c.what || '-'}`, `Marketing point (דגש שיווקי, why): ${c.why || '-'}`, `Sample quote (ציטוט לדוגמה, line): ${c.line || '-'}`, `Cast: ${(c.cast || []).join(', ') || '-'}`,
+      `Picture: ${c.img ? 'yes' : 'none (set_concept_picture)'}`, `Chosen by the brand: ${chosen.length ? `YES (${chosen.join(', ')})` : 'no'}`, '');
   }
-  out.push(`## The order (which concept in which video)`, r.plan.length ? r.plan.map((p, i) => `Video ${i + 1}: ${by(p.k).letter}. ${by(p.k).title}${p.note ? ` - ${p.note}` : ''}`).join('\n') : 'Not set yet (set it with save_concepts plan, once they liked one or a few).');
+  out.push(`## The order (which concept in which video)`, r.plan.length ? r.plan.map((p, i) => `Video ${i + 1}: ${by(p.k).letter}. ${by(p.k).title}${p.note ? ` - ${p.note}` : ''}`).join('\n') : 'Not set yet (set it with save_concepts plan, once they chose one or a few).');
   return out.join('\n');
 }
 // the cast must be residents of the verse (their faces show on the card): any name not found is said back to ChatGPT

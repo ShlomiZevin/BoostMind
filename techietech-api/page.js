@@ -330,7 +330,7 @@ async function conceptsPage(req, res, c, n) {
   const d = await require('./concepts').byAddress(c, n).catch((e) => { console.error('versePage concepts', e.message); return null; });
   if (d) {
     const r = d.data(), list = r.concepts || [], titles = list.map((x) => x.title).filter(Boolean);
-    const desc = `${r.brand ? `${r.brand} × ${NAME} · ` : ''}${list.length} כיוונים לשיתוף הפעולה${titles.length ? `: ${titles.join(' · ')}` : ''}${(r.plan || []).length ? ' · הסדר סוכם' : ' · סמנו לב על מה שאהבתם'}`;
+    const desc = `${r.brand ? `${r.brand} × ${NAME} · ` : ''}${list.length} כיוונים לשיתוף הפעולה${titles.length ? `: ${titles.join(' · ')}` : ''}${(r.plan || []).length ? ' · הסדר סוכם' : ' · לבחירת הכיוונים'}`;
     html = inject(html, { title: r.title || 'כיוונים לשיתוף הפעולה', desc, img: await conceptsImage(c, r).catch((e) => { console.error('versePage concepts img', e.message); return null; }) }, `${SITE}/collab/${c}/concepts/${n}`);
   }
   res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
