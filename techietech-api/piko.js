@@ -419,13 +419,29 @@ function mp4Info(buf) {
 }
 
 const signed = async (path) => (path ? (await bucket().file(path).getSignedUrl({ action: 'read', expires: Date.now() + 6 * 3600e3 }))[0] : null);
+// the gallery's small picture (2026-12-08, his iPhone: tiles came up black until he opened them - 40 full-size pictures,
+// some multi-MB PNGs, in one grid is more than Safari keeps drawn). 480 px wide WebP (keeps a sticker's transparency),
+// made when a picture is saved; older jobs get theirs the first time the list shows them (once - noThumb on a failure)
+const thumbSrc = (j) => (j.kind === 'video' ? j.inputs?.start || j.inputs?.end : j.path) || null;
+async function makeThumb(id, src) {
+  const [buf] = await bucket().file(src).download();
+  const out = await require('sharp')(buf, { failOn: 'none' }).rotate().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer();
+  const path = `piko/thumbs/${id}.webp`;
+  await bucket().file(path).save(out, { contentType: 'image/webp', resumable: false, metadata: { cacheControl: 'private, max-age=86400' } });
+  return path;
+}
+async function ensureThumb(ref, j) {
+  if (j.thumb || j.noThumb || j.status !== 'done' || !thumbSrc(j)) return j;
+  try { const thumb = await makeThumb(ref.id, thumbSrc(j)); await ref.update({ thumb }); return { ...j, thumb }; }
+  catch (e) { console.warn('piko thumb', ref.id, e.message); await ref.update({ noThumb: true }).catch(() => {}); return j; }
+}
 // a job as the API shows it: what was asked, where it stands, the file, what it cost
 async function view(id, j, full) {
   return {
     id, kind: j.kind, status: j.status, prompt: j.prompt, params: j.params, by: j.by, client: j.client,
     progress: j.progress ?? null, error: j.error || null, created: ms(j.t), done: j.done || null, batch: j.batch || null,
     usd: j.usd ?? null, estimate: j.estimate ?? null, clear: !!j.clear, w: j.w || null, h: j.h || null, dur: j.dur || null,
-    url: await signed(j.path), library: j.libraryId || null,
+    url: await signed(j.path), thumb: j.thumb ? await signed(j.thumb) : null, library: j.libraryId || null,
     poster: j.kind === 'video' && (j.inputs?.start || j.inputs?.end) ? await signed(j.inputs.start || j.inputs.end) : null,
     ...(full ? { inputs: Object.fromEntries(await Promise.all(Object.entries(j.inputs || {}).map(async ([k, v]) => [k, Array.isArray(v) ? await Promise.all(v.map(signed)) : await signed(v)]))) } : {}),
   };
@@ -549,7 +565,10 @@ async function route(req, res) {
     if (req.query.before && Number.isFinite(+req.query.before)) q = q.startAfter(admin.firestore.Timestamp.fromMillis(+req.query.before));
     const snap = await q.limit(n + 20).get();
     const docs = snap.docs.filter((d) => !d.data().hidden).slice(0, n);
-    return res.json({ jobs: await Promise.all(docs.map((d) => view(d.id, d.data()))), more: snap.docs.length > n });
+    // small pictures missing (jobs from before thumbs): made now, 4 at a time - only once per job
+    const rows = docs.map((d) => d.data());
+    for (let i = 0; i < docs.length; i += 4) await Promise.all(docs.slice(i, i + 4).map(async (d, k) => { rows[i + k] = await ensureThumb(d.ref, rows[i + k]); }));
+    return res.json({ jobs: await Promise.all(docs.map((d, k) => view(d.id, rows[k]))), more: snap.docs.length > n });
   }
   return res.status(404).json({ error: 'route' });
 }
@@ -575,7 +594,8 @@ exports.pikoWork = onDocumentCreated({ document: `${JOBS}/{id}`, region: REGION,
       const refs = await Promise.all((job.inputs?.refs || []).map(loadInput));
       const out = await image(job, refs);
       const saved = await save(job, out.buf, 'image', { w: out.w, h: out.h, clear: out.clear });
-      await ref.update({ status: 'done', ...saved, ...(out.clear ? { clear: true } : {}), usd: out.usd, done: Date.now(), progress: 100 });
+      const thumb = await makeThumb(ref.id, saved.path).catch(() => null);
+      await ref.update({ status: 'done', ...saved, ...(thumb ? { thumb } : {}), ...(out.clear ? { clear: true } : {}), usd: out.usd, done: Date.now(), progress: 100 });
       if (job.by && job.by !== 'owner') await ag.spend(dayArea(job), out.usd);
     } else {
       const inputs = {};

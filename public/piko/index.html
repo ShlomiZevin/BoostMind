@@ -520,7 +520,7 @@ function runList() {
   const open = st.jobs.filter(live);
   if (st.view !== 'job') return open;
   const j = st.jobs.find((x) => x.id === st.job);
-  return open.filter((x) => x.id !== j?.id && !(j?.batch && x.batch === j.batch));
+  return open.filter((x) => x.id !== j?.id);
 }
 function runningCards(list) {
   return list.map((j) => `<button class="running" data-open="${j.id}" data-live="${j.id}">
@@ -646,8 +646,8 @@ function vMake() {
 function vJob() {
   const j = st.jobs.find((x) => x.id === st.job);
   if (!j) return '<div class="empty">לא נמצא</div>';
-  const group = j.batch ? st.jobs.filter((x) => x.batch === j.batch) : [j];
-  return `<p class="ptxt">${IC.spark}<span dir="auto">${esc(j.prompt)}</span></p>${group.map(block).join('<div class="batchgap"></div>')}<div class="runs" id="runs">${runningCards(runList())}</div>`;
+  // only the picture he tapped - never its whole batch (his ask, 2026-12-08)
+  return `<p class="ptxt">${IC.spark}<span dir="auto">${esc(j.prompt)}</span></p>${block(j)}<div class="runs" id="runs">${runningCards(runList())}</div>`;
 }
 function block(j) {
   const isV = j.kind === 'video';
@@ -671,10 +671,10 @@ function block(j) {
 }
 
 function tile(j) {
-  const pic = j.kind === 'video' ? (j.poster || '') : (j.url || '');
+  const pic = j.thumb || (j.kind === 'video' ? (j.poster || '') : (j.url || ''));
   const when = new Date(j.created || Date.now());
   const day = when.toDateString() === new Date().toDateString() ? 'היום' : when.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
-  return `<button class="tile" data-open="${j.id}" data-tile="${j.id}"><div class="th${j.clear ? ' chk' : ''}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ''}
+  return `<button class="tile" data-open="${j.id}" data-tile="${j.id}"><div class="th${j.clear ? ' chk' : ''}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy" decoding="async" onerror="pikoStale()">` : ''}
     ${j.kind === 'image' && j.status === 'done' ? `<span class="badge">${mName(j.params?.model)}</span>` : ''}
     ${j.kind === 'video' && j.status === 'done' ? `<span class="badge">${IC.play}0:${String(Math.round(j.dur || j.params?.duration || 0)).padStart(2, '0')}</span>` : ''}
     ${live(j) ? `<span class="st" data-live="${j.id}">${j.kind === 'video' ? 'מכין…' : 'מצייר…'} <span class="pct">${pct(j)}</span></span>` : j.status === 'failed' ? '<span class="st">לא הצליח</span>' : ''}</div>
@@ -711,7 +711,7 @@ function wire() {
   const all = (s, fn) => V.querySelectorAll(s).forEach((b) => (b.onclick = (e) => fn(b, e)));
   if (st.view === 'job') {   // the result is open: get its file(s) now, so share / save open at once
     const cur = st.jobs.find((x) => x.id === st.job);
-    if (cur) st.jobs.filter((x) => x.status === 'done' && (x.id === cur.id || (cur.batch && x.batch === cur.batch))).forEach((x) => { fileOf(x).catch(() => {}); if (x.clear) stickerOf(x).catch(() => {}); });
+    if (cur) st.jobs.filter((x) => x.status === 'done' && x.id === cur.id).forEach((x) => { fileOf(x).catch(() => {}); if (x.clear) stickerOf(x).catch(() => {}); });
   }
   all('[data-mode]', (b) => { st.mode = b.dataset.mode; keep(); render(); });
   all('[data-vmodel]', (b) => { st.video.model = b.dataset.vmodel; keep(); render(); });
@@ -809,10 +809,14 @@ async function share(j, save) {
 function askDelete(j) {
   const el = sheet(`<h3>להוריד מהגלריה?</h3><p>זה יורד מהרשימה כאן. בספריית השלומיוורס הקובץ נשאר.</p><div class="row"><button data-no>ביטול</button><button class="danger" data-yes>${IC.trash} להוריד</button></div>`);
   el.querySelector('[data-yes]').onclick = async () => { el.remove(); try { await api('DELETE', '/jobs/' + j.id); st.jobs = st.jobs.filter((x) => x.id !== j.id);
-      const rest = j.batch && st.jobs.find((x) => x.batch === j.batch); if (rest) { st.job = rest.id; render(); } else show('gallery'); } catch (e) { toast(e.message); } };
+      show('gallery'); } catch (e) { toast(e.message); } };
 }
+let jobsAt = 0, staleAt = 0;
+window.pikoStale = () => { if (Date.now() - staleAt < 60e3) return; staleAt = Date.now(); refreshJobs(); };
+async function refreshJobs() { try { await loadJobs(); if (st.view !== 'make') render(); } catch { /* next time */ } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && jobsAt && Date.now() - jobsAt > 4 * 3600e3) refreshJobs(); });
 async function loadJobs() {
-  const r = await api('GET', '/jobs?limit=40');
+  const r = await api('GET', '/jobs?limit=40'); jobsAt = Date.now();
   st.jobs = r.jobs; st.more = r.more;
   // pictures in the draft that were made here: their links were signed hours ago - take the fresh ones
   const fresh = (p) => { if (!p?.job) return p; const j = st.jobs.find((x) => x.id === p.job); return j?.url ? { ...p, src: j.url } : p; };
