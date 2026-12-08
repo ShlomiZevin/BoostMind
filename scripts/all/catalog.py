@@ -31,7 +31,7 @@ FOLDER = {
     'yotamverse': 'characters', 'techietech': 'characters', 'dorit': 'characters', 'ofnat-hani': 'characters', 'avi-balloons': 'characters', 'neve-tidhar': 'characters', 'ksa': 'characters', 'dr-naomi': 'characters', 'hanoya': 'characters',
     'friedman': 'characters', 'birkat-hashefa': 'characters', 'shefa-ad': 'characters', 'syncs': 'verse', 'greeting': 'verse',
     'studio': 'tools', 'shoot': 'tools', 'drop': 'tools',
-    'sketch-studio': 'tools', 'karaoke': 'tools', 'sticker-lab': 'tools', 'storyboard': 'tools', 'noam-leads': 'tools',
+    'sketch-studio': 'tools', 'karaoke': 'tools', 'sticker-lab': 'tools', 'storyboard': 'tools', 'concepts': 'tools', 'noam-leads': 'tools',
     'wholos': 'wholos', 'wholos-app': 'wholos', 'matzav': 'wholos', 'matzav-app': 'wholos', 'marketing-hub': 'wholos',
     'brand-strip': 'wholos', 'uploads': 'wholos', 'meeting-sergio': 'wholos', 'trial-options': 'wholos', 'wellbeing': 'wholos',
     'boostart': 'boostart', 'bancs-ogen': 'proposals', 'claude-guide': 'proposals',
