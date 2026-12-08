@@ -1275,6 +1275,13 @@ narrator, an off-screen line, a voice-over) is performed like an actor's take:
   CAPS = stress.
 - **`voice_settings {stability ~0.35, similarity_boost 0.75}`** - lower stability = more emotional range (0.85 was the
   robotic one); leave style at 0; don't trust speed on v3/v4 - fix the pace in the editor.
+- **EVERY AI RECORDING IS SPED UP - on top of the video's own speed-up** (his general rule, longevity-1 2026-12-08: "so it
+  sounds more human, speed up their rhythm, regardless of me always speeding up the video itself - a general instruction
+  for working with AI recordings"). Generated voices come out slow; at the project's 1.2x they still drag. The voice's row
+  gets `tempo` ~1.3 (pitch kept, live - "Extra speed" in the Row window; Naomi's host was 1.35, Noya's ~1.85), and each
+  clip trimmed to its speech (in = first sound - 0.05 s, end = last + 0.12 s). Clip length on the timeline = source
+  seconds x 30 / tempo (an audio clip plays at the project speed like everything - never x the project speed).
+  His male interviewer voices: HE Nimrod / HE Itamar (longevity-1).
 - **Check every clip by ear and with speech-to-text** (`zoomcut/models/he-turbo`): every word right, no tag read aloud (a
   tag spoken = that voice can't do that delivery - pick another voice). Re-take what stumbles: vowel marks on a misread
   word, or reword. Make 2-3 takes and pick the most human one.

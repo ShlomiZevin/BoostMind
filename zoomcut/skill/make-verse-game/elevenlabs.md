@@ -54,6 +54,10 @@ Key: `ELEVENLABS_API_KEY` in `zoomcut/.env`. Worked example: `scripts/naomi-game
 - `voice_settings: { stability: 0.5, similarity_boost: 0.75 }` for a clear professional voice (0.35 for a big emotional scene).
   **Lower stability = more emotional range (and more glitches); high (0.8+) = monotone** - that was the robotic take.
 - `style` stays 0; `speed` and `use_speaker_boost` are not reliable on v4 - leave them out (slow the delivery with tags/dashes).
+- **Speed every AI recording up afterwards** (his general rule, 2026-12-08: "so it sounds more human, speed up their rhythm" -
+  even when the video itself is sped up): generated voices are slower than people talk. In a video: the row's `tempo` ~1.3,
+  pitch kept (edit-video SKILL.md); in a game / page: a pitch-kept copy (`ffmpeg -af atempo=1.3`) or `playbackRate` with
+  `preservesPitch`. Trim the silence before / after each line too.
 - `seed` (0-4294967295) for a repeatable take (best effort). For a long voice-over split into parts, send `previous_text` /
   `next_text` (or `previous_request_ids`, same model) so the parts flow.
 - Output: `?output_format=mp3_44100_128` (default). Each identical request can be regenerated 2 times free - make 2-3 takes of an
