@@ -140,6 +140,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ai-type.pick{border-color:var(--cy);background:rgba(0,200,220,.14);box-shadow:0 0 18px rgba(0,200,220,.25)}
 .ai-err{color:var(--am);min-height:1.4em;font-size:14px;margin:6px 0}
 .ai-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ai-gamepill[hidden]{display:none}
+.ai-gamepill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:14px;padding:9px 14px;border-radius:999px;border:1px solid rgba(0,200,220,.55);background:rgba(2,6,12,.6);color:#e6fbff;text-decoration:none;font-size:15px;font-weight:700;box-shadow:0 0 14px rgba(0,200,220,.2)}
+.ai-gamepill .ai-mono{font-size:11px;color:#02060c;background:var(--cy);padding:2px 7px;border-radius:999px}
 .ai-game{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(6,17,29,.85);box-shadow:0 0 30px rgba(0,200,220,.18)}
 .ai-game img{width:100%;aspect-ratio:1200/630;object-fit:cover}
 .ai-game-t{display:block;padding:14px 16px 4px}.ai-game-t b{display:block;font-size:24px;direction:ltr;text-align:right}.ai-game-t small{display:block;color:var(--mut);font-size:15px;margin-top:4px}
@@ -209,6 +212,7 @@ footer a{color:var(--cy)}
     <button class="ai-btn" data-go="join">התפקדות לתנועה</button>
     <button class="ai-btn ghost" data-go="quiz">מבחן הזהות שלי</button>
   </div>
+  <a class="ai-gamepill" id="aiGamePill" href="/feiglin-games/human-invaders/" data-gm hidden><span class="ai-mono">NEW</span> המשחק של התנועה: <bdi>Human Invaders</bdi> ←</a>
   <div class="ai-count">מתפקדים <b id="aiCount">48,213</b></div>
   <div class="ai-scroll"></div>
 </header>
@@ -563,8 +567,8 @@ footer a{color:var(--cy)}
   };
 
   // ---------- the movement's game (Human Invaders): shown from the launch (or ?preview) ----------
-  const GAME_LIVE = false;
-  if (GAME_LIVE || new URLSearchParams(location.search).has('preview')) $('#aiGame').hidden = false;
+  const GAME_LIVE = false;   // ON once Human Invaders is in the verse (its page /play/feiglin-games-human-invaders - the game sends outside visitors there)
+  if (GAME_LIVE || new URLSearchParams(location.search).has('preview')) { $('#aiGame').hidden = false; $('#aiGamePill').hidden = false; }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-gm]')) T('game_open', 'human-invaders'); }, true);
 
   // ---------- who joined just now ----------
