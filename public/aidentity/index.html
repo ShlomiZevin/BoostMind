@@ -385,7 +385,7 @@ footer a{color:var(--cy)}
     const d = new Date(), date = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
     const F = [['שם', name], ['סוג חברות', type], ['דרגת זהות', rank], ['מספר תעודה', no], ['תאריך הנפקה', date]];
     let y = 228; F.forEach(([k, v]) => { g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#8fb3c2'; g.font = '600 26px Assistant'; g.fillText(k, W - 44, y); g.fillStyle = '#eef7fb'; g.font = '800 40px Assistant'; g.fillText(v, W - 44, y + 44); y += 76; });
-    g.fillStyle = 'rgba(238,247,251,.85)'; let bx = 400; for (let i = 0; i < 70; i++) { const w = 1 + ((i * 7919 + no.charCodeAt(4 + (i % 6))) % 4); g.fillRect(bx, H - 74, w, 44); bx += w + 3; if (bx > 690) break; }
+    g.fillStyle = 'rgba(238,247,251,.85)'; let bx = 400; for (let i = 0; i < 70; i++) { const w = 1 + ((i * 7919 + no.charCodeAt(3 + (i % 6))) % 4); g.fillRect(bx, H - 74, w, 44); bx += w + 3; if (bx > 690) break; }
     g.fillStyle = '#ffb02e'; g.font = '22px "Share Tech Mono"'; g.direction = 'ltr'; g.textAlign = 'left'; g.fillText('OUT OF THE LOOP · ' + no, 400, H - 86);
     const url = c.toDataURL('image/png');
     where.innerHTML = `<img id="aiCard" src="${url}" alt="תעודת זהות אייג׳נטית"><div class="ai-row"><button class="ai-btn" data-k="save">שמירת התעודה</button><button class="ai-btn ghost" data-k="share">שיתוף</button></div>`;

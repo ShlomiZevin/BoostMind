@@ -11,6 +11,7 @@ for (const w of [390, 360]) {
   const p = await b.newPage(); const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   await p.setViewport({ width: w, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await p.evaluateOnNewDocument(() => { try { localStorage.setItem('ck-seen', '1'); } catch (_) {} });
   await p.goto(url, { waitUntil: 'load' });
   await wait(2400); await p.screenshot({ path: `${out}${w}-0boot.png` });
   await p.click('#aiEnter'); await wait(1200); await p.screenshot({ path: `${out}${w}-1hero.png` });
