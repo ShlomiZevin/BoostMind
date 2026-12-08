@@ -6,7 +6,7 @@
 import { T } from './copy.js';
 import { esc, track } from './ui.js';
 
-export const AID_PANEL = true;            // false = the band goes back to the Syncs panel / the drop video
+export const AID_PANEL = false;           // OFF until the video's launch (his call 2026-12-08: "turn it off, we wait for the launch"); true = on (it takes the band before Syncs / the drop video)
 const VIDEO = 'feiglin-agent-1';           // the video's id on the verse (its button shows by itself once it is published)
 const SITE = '/aidentity/';
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
@@ -22,6 +22,7 @@ let seen = false;
 export function aidPanel() {
   const P = T.aidPanel, vid = hasVideo();
   if (!seen) { seen = true; track('aid_panel_view', vid ? 'video' : 'site'); }
+  requestAnimationFrame(() => requestAnimationFrame(fitAid));
   return `<div class="aidb" role="group" aria-label="${esc(P.aria)}">
     ${NET}<i class="aidb-scan"></i>
     <a class="aidb-face" href="${SITE}" data-aidb="face" aria-hidden="true" tabindex="-1"><img src="/aidentity/img/hero.jpg" alt="" loading="lazy"></a>
@@ -36,4 +37,13 @@ export function aidPanel() {
   </div>`;
 }
 
+// every line always whole (his note 2026-12-08, iPhone: "התפקדו" lost its last letter): a line wider than its place shrinks until it fits
+function fitAid() {
+  document.querySelectorAll('.aidb-flip > span, .aidb-brand').forEach((s) => {
+    s.style.fontSize = ''; let f = parseFloat(getComputedStyle(s).fontSize) || 16;
+    for (let i = 0; i < 20 && s.scrollWidth > s.clientWidth + 0.5 && f > 10; i++) { f -= 0.5; s.style.fontSize = f + 'px'; }
+  });
+}
+addEventListener('resize', () => { if (document.querySelector('.aidb')) fitAid(); });
+document.fonts && document.fonts.ready.then(() => { if (document.querySelector('.aidb')) fitAid(); });
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-aidb]'); if (a) track('aid_panel_open', a.dataset.aidb); }, true);
