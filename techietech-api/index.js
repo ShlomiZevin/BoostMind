@@ -295,3 +295,4 @@ exports.verseNetSweep = require('./net').verseNetSweep;
 exports.verseContract = require('./contract').verseContract;
 // a script a brand reads, comments on and approves (shlomiverse.com/script/<id>), fed by Shlomiverse Studio - see scriptreview.js
 exports.verseScript = require('./scriptreview').verseScript;
+exports.verseConcepts = require('./concepts').verseConcepts;   // concept suggestions for a customer (concepts.js, /collab/<c>/concepts/<n>)

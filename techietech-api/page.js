@@ -289,6 +289,55 @@ async function collabPage(req, res, c, n) {
   return res.status(200).send(html);
 }
 
+// ---- a customer's concept suggestions, shared (his ask 2026-12-08: "the right social link - image, title and description"):
+// /collab/<customer>/concepts/<n> = the concepts page with the set's title, "<brand> × שלומיוורס · N כיוונים: <their titles>",
+// and a picture: the two logos over the concepts' own pictures (no pictures yet = the two logos alone). Made once per set of
+// pictures, kept in the media bucket. No words drawn in the picture (the server has no Hebrew font) - the words are the preview's.
+async function conceptsImage(c, r) {
+  const pics = (r.concepts || []).map((x) => x.img).filter((u) => /^https:\/\/storage\.googleapis\.com\/shlomiverse-media\//.test(String(u || ''))).slice(0, 3);
+  if (!pics.length) return collabImage(c, r.logo);
+  const h = require('crypto').createHash('sha1').update(JSON.stringify([r.logo || '', pics])).digest('hex').slice(0, 10);
+  const name = `customers/${c}/og-concepts-${h}.jpg`, url = `https://storage.googleapis.com/shlomiverse-media/${name}`;
+  if (cache[name]) return url;
+  const admin = require('firebase-admin');
+  if (!admin.apps.length) admin.initializeApp();
+  const file = admin.storage().bucket('shlomiverse-media').file(name);
+  if (!(await file.exists())[0]) {
+    const sharp = require('sharp');
+    const get = async (u) => Buffer.from(await (await fetch(u)).arrayBuffer());
+    const W = 1200, H = 630, GAP = 18, PAD = 40, top = 210, ph = H - top - PAD, pw = Math.min(Math.round(ph * 16 / 9), Math.floor((W - 2 * PAD - GAP * (pics.length - 1)) / pics.length));
+    const round = (w, hh, rr) => Buffer.from(`<svg width="${w}" height="${hh}"><rect width="${w}" height="${hh}" rx="${rr}" fill="#fff"/></svg>`);
+    const cards = await Promise.all(pics.map(async (u) => sharp(await sharp(await get(u)).resize(pw, ph, { fit: 'cover' }).png().toBuffer()).composite([{ input: round(pw, ph, 26), blend: 'dest-in' }]).png().toBuffer()));
+    const T = 130, layers = [];
+    if (/^https:\/\//.test(String(r.logo || ''))) {
+      const tile = await sharp({ create: { width: T, height: T, channels: 4, background: '#ffffff' } })
+        .composite([{ input: await sharp(await get(r.logo)).resize(T - 18, T - 18, { fit: 'contain', background: '#ffffff' }).png().toBuffer(), gravity: 'center' }, { input: round(T, T, 28), blend: 'dest-in' }]).png().toBuffer();
+      layers.push({ input: tile, left: W / 2 + 40, top: 40 });
+    }
+    const verse = await sharp(await get(`${SITE}/verse/logo-512.png`)).resize(T + 20, T + 20, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    layers.push({ input: verse, left: layers.length ? W / 2 - 40 - (T + 20) : (W - T - 20) / 2, top: 30 });
+    const row = pics.length * pw + GAP * (pics.length - 1), x0 = Math.round((W - row) / 2);
+    cards.forEach((b, i) => layers.push({ input: b, left: x0 + i * (pw + GAP), top }));
+    const bg = Buffer.from(`<svg width="${W}" height="${H}"><defs><radialGradient id="g" cx="50%" cy="0%" r="85%"><stop offset="0" stop-color="#ff6a1f" stop-opacity=".55"/><stop offset=".55" stop-color="#ff6a1f" stop-opacity=".08"/><stop offset="1" stop-color="#070404" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#070404"/><rect width="${W}" height="${H}" fill="url(#g)"/>${layers.length > 1 + pics.length ? `<text x="${W / 2}" y="125" font-family="Arial" font-size="54" fill="#ffffff" fill-opacity=".55" text-anchor="middle">×</text>` : ''}</svg>`);
+    const jpg = await sharp(bg).composite(layers).jpeg({ quality: 84 }).toBuffer();
+    await file.save(jpg, { contentType: 'image/jpeg', resumable: false, metadata: { cacheControl: 'public, max-age=31536000, immutable' } });
+  }
+  cache[name] = { v: 1, t: Date.now() };
+  return url;
+}
+async function conceptsPage(req, res, c, n) {
+  let html = await cached('kc', `${SITE}/concepts/index.html`, 60e3, 'text');
+  const d = await require('./concepts').byAddress(c, n).catch((e) => { console.error('versePage concepts', e.message); return null; });
+  if (d) {
+    const r = d.data(), list = r.concepts || [], titles = list.map((x) => x.title).filter(Boolean);
+    const desc = `${r.brand ? `${r.brand} × ${NAME} · ` : ''}${list.length} כיוונים לשיתוף הפעולה${titles.length ? `: ${titles.join(' · ')}` : ''}${(r.plan || []).length ? ' · הסדר סוכם' : ' · סמנו לב על מה שאהבתם'}`;
+    html = inject(html, { title: r.title || 'כיוונים לשיתוף הפעולה', desc, img: await conceptsImage(c, r).catch((e) => { console.error('versePage concepts img', e.message); return null; }) }, `${SITE}/collab/${c}/concepts/${n}`);
+  }
+  res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
+  res.set('Content-Type', 'text/html; charset=utf-8');
+  return res.status(200).send(html);
+}
+
 exports.versePage = onRequest({ region: 'europe-west1', timeoutSeconds: 300, concurrency: 80, maxInstances: 5, memory: '512MiB' }, async (req, res) => {
   const [, kind = '', raw = '', file = ''] = req.path.split('/');
   let id = '';
@@ -315,6 +364,10 @@ exports.versePage = onRequest({ region: 'europe-west1', timeoutSeconds: 300, con
   if (kind === 'collab' && file === 'scripts') {   // a customer's script (the Storyboard page with its own preview)
     try { return await collabPage(req, res, id, String(req.path.split('/')[4] || '')); }
     catch (e) { console.error('versePage collab', req.path, e.message); if (!res.headersSent) { try { res.set('Content-Type', 'text/html; charset=utf-8'); res.status(200).send(await cached('sb', `${SITE}/storyboard/index.html`, 60e3, 'text')); } catch { res.status(500).send(''); } } return; }   // no preview - the page still opens
+  }
+  if (kind === 'collab' && file === 'concepts') {   // a customer's concept suggestions (the concepts page with its own preview)
+    try { return await conceptsPage(req, res, id, String(req.path.split('/')[4] || '')); }
+    catch (e) { console.error('versePage concepts', req.path, e.message); if (!res.headersSent) { try { res.set('Content-Type', 'text/html; charset=utf-8'); res.status(200).send(await cached('kc', `${SITE}/concepts/index.html`, 60e3, 'text')); } catch { res.status(500).send(''); } } return; }
   }
   if (kind === 'talk') {   // a conversation he shared from Backstage (chatshare.js)
     try {

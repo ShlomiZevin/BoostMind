@@ -493,4 +493,5 @@ async function handler(req, res) {
 exports.handler = handler;
 exports.owner = owner;  // the verse MCP (mcp.js save_script / get_script / list_scripts) - same ops, same rules, already past its own key check
 exports._test = { boardToText, reconcile, cleanBoard, changedWords };
+exports.castOf = castOf; exports.telegram = telegram;   // the concepts page (concepts.js): the cast's faces, his Telegram
 exports.verseScript = onRequest({ region: 'europe-west1', maxInstances: 2, memory: '256MiB', timeoutSeconds: 30 }, handler);

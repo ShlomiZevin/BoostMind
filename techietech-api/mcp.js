@@ -173,7 +173,7 @@ learned in earlier sessions). get_character gives a character's sheet - who they
 them, the parody, the dissonance, nuances, catchphrases, and their life (one event per video) - plus family and relations; get_video gives a video's full transcript; list_series /
 list_characters / list_videos give the map; search finds anything by words (Hebrew or English).
 A sponsored video for a brand: get_writing_guide with kind "ad", then get_customer. A script Shlomi wants kept: save_script (it
-shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and every comment on each element; comment_on_script answers as Shlomi (his approved words only).
+shows at once in his Studio and at shlomiverse.com/script/); list_scripts / get_script read the scripts and every comment on each element; comment_on_script answers as Shlomi (his approved words only). Before scripts, a brand may get concept suggestions: save_concepts / get_concepts / set_concept_picture.
 
 ## Series
 ${b.worlds.map((w) => `- ${w.id} | ${w.title} | ${w.blurb || ''} | ${castOf(b, w).length} characters`).join('\n')}`;
@@ -210,6 +210,8 @@ const TOOLS = [
     inputSchema: S({ customer: str('Optional: a customer id or name - only their scripts') }) },
   { name: 'get_script', title: 'Read a script', description: 'A script saved in the verse: its text exactly as the Studio has it, its rev (base_rev for the next save_script), status, the words around it (subtitle, description, the text on the video, the post text, end captions), and every comment by element - each scene, line, the text on the video and each end caption, with its id, and under it each comment (the customer\'s and Shlomi\'s, with its comment id, who, when, open / handled). Read it before writing a new version or answering a comment.',
     inputSchema: S({ script_id: str('The script id (from list_scripts, save_script or get_customer)') }, ['script_id']) },
+  { name: 'get_concepts', title: 'Concept suggestions for a brand', description: 'The concept sets Shlomi shows a brand before scripts (directions for the whole collab, not one video): with a customer = the list of their sets; with concepts_id = every concept in full (its id and letter, hook, what happens, cast, sample line, why it works, picture), who of the brand liked each, and the order (which concept in which video). Read it before changing a set.',
+    inputSchema: S({ concepts_id: str('A concept set id (from the list)'), customer: str('Or a customer id / name - their concept sets') }) },
 ].map((t) => ({ ...t, annotations: RO }));
 // the writes (his ask, 2026-11-17) - only when Shlomi asks for them; show him exactly what will change first
 const W = { readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: false };
@@ -253,6 +255,15 @@ TOOLS.push(
       reply_to: str('The comment id to answer (from get_script) - the answer goes under it, on the same element'),
       on: str('Or a new comment on an element: its id from get_script (a line id, a scene id, "pov", "end-1"...)'),
       mark_handled: { type: 'boolean', description: 'With reply_to: also mark that comment handled' } }, ['script_id', 'text']) },
+  { name: 'save_concepts', title: 'Save concept suggestions for a brand', annotations: W,
+    description: 'Save a set of concepts (directions for the whole collab - not one video) that Shlomi shows a brand on its own page before any script: a card each, with a picture, the cast, a sample line; the brand taps "אהבתי את זה" on the ones they like and talks to Shlomi on WhatsApp. New set = customer + concepts; a change = concepts_id + base_rev and only what changes (concepts, when given, replace the whole list - keep each existing one\'s id). plan = the order once they liked one or a few: which concept in which video, shown on top of their page. The brand sees nothing until Shlomi sends the link. ONLY when Shlomi says to save.',
+    inputSchema: S({ customer: str('For a new set: the customer id or name'), concepts_id: str('For a change: the set id'), base_rev: { type: 'integer', description: 'With concepts_id: the rev you read it at' },
+      title: str('The page title (Hebrew), e.g. "כמה כיוונים לשיתוף הפעולה"'), intro: str('Shlomi\'s short note on top (Hebrew, a few lines)'),
+      concepts: { type: 'array', maxItems: 10, items: { type: 'object', properties: { id: str('Only when changing an existing concept: its id from get_concepts (keeps the likes on it). Left out = a new concept'), title: str('A short name (2-5 Hebrew words)'), hook: str('One line: the idea in a sentence'), what: str('What happens - a short paragraph (Hebrew)'), cast: { type: 'array', items: { type: 'string' }, description: 'The residents in it (names as in the verse) - their faces show on the card' }, line: str('One sample line from the video (Hebrew)'), why: str('Why it works for the brand - one or two lines') }, required: ['title'] }, description: 'The concepts, in the order shown (א, ב, ג...)' },
+      plan: { type: 'array', items: { type: 'object', properties: { concept: str('The concept id or letter (א, ב...)'), note: str('Optional: a word on that video') }, required: ['concept'] }, description: 'The order: video 1, 2, 3... = which concept. Empty array clears it' } }, []) },
+  { name: 'set_concept_picture', title: 'Put a picture on a concept', annotations: W, _meta: { 'openai/fileParams': ['image'] },
+    description: 'Put a picture on one concept card (a still of the scene - wide, 16:9; cropped to it). Pass the image from this conversation in `image` (generated or attached), or a public https link in `image_url`. ONLY a picture Shlomi approved.',
+    inputSchema: S({ concepts_id: str('The set id'), concept: str('The concept id or letter (א, ב...)'), image: { type: 'object', additionalProperties: true, description: 'The picture from this conversation (generated or attached)' }, image_url: str('Instead of image: a public https link') }, ['concepts_id', 'concept']) },
 );
 
 // ---- new residents and their pictures (his ask, 2026-11-17: "I'm going to add characters to the verse from my GPT session - it
@@ -648,6 +659,9 @@ async function run(b, name, a = {}, key = '') {
     case 'get_script': return scripts.read(a);
     case 'save_script': return scripts.save(a);
     case 'comment_on_script': return scripts.comment(a);
+    case 'get_concepts': return require('./concepts').mcpGet(a);
+    case 'save_concepts': return require('./concepts').mcpSave(a);
+    case 'set_concept_picture': return require('./concepts').mcpPicture(a);
     case 'get_greeting_voice': return greetVoice(b, a, 'get');
     case 'update_greeting_voice': return greetVoice(b, a, 'put');
     case 'update_caption_style': return captionPut(b, a);

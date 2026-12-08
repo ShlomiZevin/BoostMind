@@ -158,7 +158,7 @@ async function get(q) {
   return { id: r.id, name: r.name, aka: r.aka || [], logo: (contracts[0] || {}).logo || null, link: page(r.id),
     briefs: (r.briefs || []).map((b) => ({ n: b.n, title: b.title, md: b.md, fileName: b.fileName || '', hasFile: !!b.file, at: ms(b.at) })),
     notes: (r.notes || []).map((x) => ({ n: x.n, text: x.text, why: x.why || '', by: x.by || '', at: ms(x.at) })),
-    contracts, scripts: await scriptsOf(r), createdAt: ms(r.createdAt), updatedAt: ms(r.updatedAt) };
+    contracts, scripts: await scriptsOf(r), concepts: await require('./concepts').ofCustomer(r.id).catch(() => []), createdAt: ms(r.createdAt), updatedAt: ms(r.updatedAt) };
 }
 
 // ---- what a customer's scripts take from it (his ask 2026-12-06: "their logo on every page"; "who approves, from the
@@ -332,6 +332,7 @@ function text(c) {
     out.push('', docMd(a.doc), '');
   }
   if (c.scripts.length) out.push('## Their scripts (Shlomiverse Studio ⇄ the customer\'s review page)', ...c.scripts.map((s) => `- ${s.id} | ${s.title} | ${s.status} | round ${s.round} | ${s.link}`), '(get_script <id> = its text and their comments)');
+  if ((c.concepts || []).length) out.push('## Concept sets shown to them (directions for the collab)', ...c.concepts.map((x) => `- ${x.id} | ${x.title} | ${x.concepts} concepts${x.liked.length ? ` | they liked: ${x.liked.join(', ')}` : ''} | ${x.link}`), '(get_concepts <id> = the concepts, their likes and the order)');
   return out.join('\n');
 }
 const listText = (rows) => (rows.length ? `${rows.map((r) => `- ${r.id} | ${r.name} | agreement: ${r.statusText} | briefs: ${r.briefs}`).join('\n')}\n\nget_customer <id or name> = the brief and the agreement in full.` : 'No customers yet.');

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>כיוונים · שלומיוורס</title>
+<meta property="og:title" content="כיוונים · שלומיוורס">
+<link rel="icon" href="/verse/logo-160.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Concept suggestions for a customer (his ask 2026-12-08): directions for the whole collab, shown before any script. The brand
+     likes the ones they want (their name, saved at once) and talks about them on WhatsApp. Data: verseConcepts (/concept-api,
+     techietech-api/concepts.js); written by his ChatGPT through the verse MCP. /collab/<c>/concepts/<n> = theirs,
+     /customers/<c>/concepts/<n> = his (with his key: who liked what, the link to copy). Same look as the script page (.cv). -->
+<style>
+:root { color-scheme: dark; --a: #ff6a1f; --a-h: #ff7d3b; --glass: rgba(255,255,255,.055); --glass-2: rgba(255,255,255,.09); --line: rgba(255,255,255,.12); --mute: rgba(255,255,255,.62); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #070404; color: #fff; font-family: 'Heebo', sans-serif; direction: rtl; }
+button, input { font-family: inherit; }
+.kc {
+  min-height: 100vh; padding: 0 16px 72px; overflow-x: clip; direction: rtl; color: #fff; font: 16px/1.6 'Heebo', sans-serif;
+  background: radial-gradient(1100px 520px at 50% -160px, rgba(255,106,31,.30), rgba(255,106,31,.06) 55%, transparent 75%), #070404; }
+.kc button { font-family: inherit; }
+.kc :focus-visible { outline: 2.5px solid var(--a); outline-offset: 2px; }
+.ico { width: 18px; height: 18px; flex: none; vertical-align: middle; }
+
+.kc-mine { position: sticky; top: 0; z-index: 30; margin: 0 -16px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 14px; background: #3a1a08; color: #ffd9bd; font-size: .92rem; font-weight: 700; }
+.kc-mine button { border: 0; border-radius: 999px; background: var(--a); color: #fff; font-weight: 700; font-size: .9rem; padding: 0 16px; min-height: 36px; cursor: pointer; }
+
+.kc-hero { max-width: 1140px; margin: 0 auto; padding: 30px 0 0; text-align: center; }
+.kc-logos { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 84px; margin: 0 0 14px; }
+.kc-logos i { font-style: normal; font-size: 26px; font-weight: 300; color: rgba(255,255,255,.5); }
+.kc-verse { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 6px 22px rgba(255,106,31,.35)); }
+.kc-brand-img { width: 68px; height: 68px; border-radius: 18px; background: #fff; padding: 6px; object-fit: contain; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+.kc-brand { font-weight: 900; font-size: 1.6rem; }
+.kc-tag { display: inline-block; margin: 0 0 8px; padding: 3px 12px; border-radius: 999px; background: rgba(255,106,31,.15); border: 1px solid rgba(255,106,31,.5);
+  color: #ffc09a; font-weight: 800; font-size: .95rem; }
+.kc-hero h1 { margin: 0; font-weight: 900; font-size: clamp(1.75rem, 4.6vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.kc-sub { margin: 6px 0 0; color: var(--mute); font-size: 1.05rem; text-wrap: balance; }
+
+.kc-note { max-width: 860px; margin: 22px auto 0; display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255,122,26,.16), rgba(255,122,26,.04) 60%), var(--glass); border: 1px solid rgba(255,122,26,.38); }
+.kc-note img { width: 44px; height: 44px; border-radius: 50%; flex: none; background: #1a0e08; object-fit: contain; padding: 4px; border: 1px solid rgba(255,122,26,.4); }
+.kc-note p { margin: 0; color: rgba(255,255,255,.86); white-space: pre-line; text-wrap: pretty; min-width: 0; }
+
+.kc-plan { max-width: 860px; margin: 22px auto 0; padding: 16px 18px; border-radius: 22px; background: var(--glass); border: 1px solid var(--line); }
+.kc-plan h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
+.kc-plan h2 svg { color: var(--a); }
+.kc-plan ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kc-plan li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); cursor: pointer; }
+.kc-plan li:hover { background: var(--glass-2); }
+.kc-plan .v { flex: none; font-size: .82rem; font-weight: 800; color: var(--mute); width: 64px; }
+.kc-plan .l { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--a); font-weight: 900; }
+.kc-plan .t { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kc-plan .n { color: var(--mute); font-size: .9rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.kc-grid { max-width: 1140px; margin: 28px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 366px)); justify-content: center; gap: 20px; align-items: stretch; }
+.kc-card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 24px; overflow: hidden; background: rgba(255,255,255,.045); border: 1px solid var(--line);
+  transition: border-color .2s, box-shadow .2s; scroll-margin-top: 70px; }
+.kc-card.on { border-color: rgba(255,106,31,.85); box-shadow: 0 0 0 1px rgba(255,106,31,.5), 0 14px 40px -14px rgba(255,106,31,.6); }
+.kc-pic { position: relative; aspect-ratio: 16 / 9; background: radial-gradient(120% 120% at 50% 0%, #3a1a08, #120906 70%); overflow: hidden; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.kc-pic > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.kc-faces { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.kc-faces img { width: 34%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; border: 3px solid #120906; margin: 0 -14px; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+.kc-letter { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--a);
+  font-weight: 900; font-size: 1.3rem; box-shadow: 0 6px 18px rgba(255,106,31,.5); }
+.kc-in { flex: 1; display: flex; flex-direction: column; padding: 16px 18px 18px; min-width: 0; }
+.kc-in h3 { margin: 0; font-size: 1.3rem; font-weight: 900; line-height: 1.25; text-wrap: balance; }
+.kc-hook { margin: 6px 0 0; font-weight: 700; color: #ffd2b5; text-wrap: pretty; }
+.kc-what { margin: 8px 0 0; color: rgba(255,255,255,.74); white-space: pre-line; text-wrap: pretty; }
+.kc-cast { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0; }
+.kc-cast span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: .92rem; }
+.kc-cast img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+.kc-line { margin: 14px 0 0; padding: 2px 12px 2px 0; border-right: 3px solid var(--a); font-style: italic; color: #fff; text-wrap: pretty; }
+.kc-why { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+.kc-why b { display: block; font-size: .85rem; color: var(--mute); font-weight: 800; }
+.kc-why p { margin: 2px 0 0; color: rgba(255,255,255,.82); font-size: .95rem; text-wrap: pretty; }
+.kc-acts { margin-top: auto; padding-top: 16px; display: flex; gap: 10px; }
+.kc-btn { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--glass); color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer; text-decoration: none; transition: background .15s; white-space: nowrap; }
+.kc-btn:hover { background: var(--glass-2); }
+.kc-btn.like.on { background: var(--a); border-color: var(--a); }
+.kc-btn.like.on:hover { background: var(--a-h); }
+.kc-btn[disabled] { opacity: .55; cursor: default; }
+.kc-who { margin: 8px 0 0; text-align: center; font-size: .85rem; color: #ffc09a; font-weight: 600; min-height: 1.3em; }
+.kc-empty { max-width: 520px; margin: 80px auto; text-align: center; color: var(--mute); }
+
+.kc-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.66); }
+.kc-modal form { width: min(420px, 100%); padding: 22px; border-radius: 24px; background: #160c08; border: 1px solid var(--line); text-align: center; }
+.kc-modal h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 900; }
+.kc-modal p { margin: 0 0 14px; color: var(--mute); font-size: .95rem; }
+.kc-modal input { width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: #fff; font: inherit; font-size: 1rem; }
+.kc-modal .row { display: flex; gap: 10px; margin-top: 14px; }
+.kc-modal .row button { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: #fff; font-weight: 700; cursor: pointer; }
+.kc-modal .row .go { background: var(--a); border-color: var(--a); }
+.kc-toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 10px 18px; border-radius: 999px; background: #2a160b; border: 1px solid rgba(255,106,31,.5);
+  color: #ffd9bd; font-weight: 700; font-size: .92rem; max-width: calc(100% - 32px); }
+@media (max-width: 520px) {
+  .kc-hero { padding-top: 22px; }
+  .kc-logos { min-height: 64px; gap: 12px; }
+  .kc-verse { width: 64px; height: 64px; } .kc-brand-img { width: 56px; height: 56px; border-radius: 14px; }
+  .kc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kc-plan .v { width: 54px; }
+}
+</style>
+</head>
+<body>
+<div class="kc" id="app"><div class="kc-empty">טוען…</div></div>
+<script>
+(() => {
+  const API = '/concept-api', LOGO = '/verse/logo-160.png';
+  const app = document.getElementById('app');
+  const m = location.pathname.match(/^\/(collab|customers)\/([a-z0-9-]{2,40})\/concepts\/(\d{1,3})\/?$/);
+  const qid = new URLSearchParams(location.search).get('id');
+  const store = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  const key = store.get('owner-key');
+  const mine = !!(m && m[1] === 'customers' && key);
+  let data = null, name = store.get('sb-reviewer-name'), busy = false;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const I = {
+    heart: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    heartF: '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    chat: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>',
+    list: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  };
+  const toast = (t) => { const d = document.createElement('div'); d.className = 'kc-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+
+  async function load() {
+    const q = qid ? `id=${encodeURIComponent(qid)}` : m ? `c=${m[2]}&n=${m[3]}` : '';
+    if (!q) return fail('הקישור לא שלם.');
+    try {
+      const r = await fetch(`${API}?${q}`, { cache: 'no-store' });
+      if (!r.ok) return fail(r.status === 404 ? 'הדף הזה לא נמצא. אולי הקישור השתנה - כדאי לבקש קישור חדש.' : 'משהו לא נטען. נסו לרענן.');
+      data = await r.json(); render();
+    } catch { fail('משהו לא נטען. נסו לרענן.'); }
+  }
+  function fail(t) { app.innerHTML = `<div class="kc-empty">${esc(t)}</div>`; }
+  const likedBy = (k) => (data.picks && data.picks[k]) || [];
+
+  function card(c) {
+    const who = likedBy(c.k), on = !mine && name && who.includes(name), faces = Object.values(c.faces || {});
+    const pic = c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : faces.length ? `<div class="kc-faces">${faces.slice(0, 3).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</div>` : '';
+    const wa = `https://wa.me/${data.wa}?text=${encodeURIComponent(`היי שלומי, לגבי הכיוון "${c.title}" - `)}`;
+    return `<article class="kc-card${who.length ? ' on' : ''}" id="k-${esc(c.k)}">
+      <div class="kc-pic">${pic}<span class="kc-letter">${esc(c.letter)}</span></div>
+      <div class="kc-in">
+        <h3>${esc(c.title)}</h3>
+        ${c.hook ? `<p class="kc-hook">${esc(c.hook)}</p>` : ''}
+        ${c.what ? `<p class="kc-what">${esc(c.what)}</p>` : ''}
+        ${(c.cast || []).length ? `<div class="kc-cast">${c.cast.map((n) => `<span>${c.faces && c.faces[n] ? `<img src="${esc(c.faces[n])}" alt="">` : ''}${esc(n)}</span>`).join('')}</div>` : ''}
+        ${c.line ? `<p class="kc-line">"${esc(c.line)}"</p>` : ''}
+        ${c.why ? `<div class="kc-why"><b>למה זה עובד</b><p>${esc(c.why)}</p></div>` : ''}
+        <div class="kc-acts">
+          ${mine ? `<span class="kc-btn" aria-disabled="true">${who.length ? I.heartF : I.heart}${who.length ? `אהבו (${who.length})` : 'עוד לא סימנו'}</span>`
+                 : `<button class="kc-btn like${on ? ' on' : ''}" data-k="${esc(c.k)}" aria-pressed="${on}">${on ? I.heartF + 'אהבתם את זה' : I.heart + 'אהבתי את זה'}</button>`}
+          <a class="kc-btn" href="${wa}" target="_blank" rel="noopener">${I.chat}לדבר על זה</a>
+        </div>
+        <p class="kc-who">${who.length ? `אהבו: ${esc(who.join(', '))}` : ''}</p>
+      </div>
+    </article>`;
+  }
+  function render() {
+    const d = data, byK = Object.fromEntries(d.concepts.map((c) => [c.k, c]));
+    document.title = `${d.title} · ${d.brand ? d.brand + ' × ' : ''}שלומיוורס`;
+    const plan = (d.plan || []).filter((p) => byK[p.k]);
+    app.innerHTML = `
+      ${mine ? `<div class="kc-mine">התצוגה שלך - הלקוח רואה את הדף בלי השורה הזו <button id="copy">העתקת הקישור ללקוח</button></div>` : ''}
+      <header class="kc-hero">
+        <div class="kc-logos">${d.logo ? `<img class="kc-brand-img" src="${esc(d.logo)}" alt="${esc(d.brand)}">` : `<span class="kc-brand">${esc(d.brand)}</span>`}<i>×</i><img class="kc-verse" src="${LOGO}" alt="שלומיוורס"></div>
+        <span class="kc-tag">${d.concepts.length} כיוונים לשיתוף הפעולה</span>
+        <h1>${esc(d.title)}</h1>
+        <p class="kc-sub">${mine ? 'הלבבות שלהם מופיעים על כל כרטיס' : 'אהבתם כיוון? סמנו לב - אפשר כמה. ועל כל אחד אפשר לדבר איתי בוואטסאפ'}</p>
+      </header>
+      ${d.intro ? `<div class="kc-note"><img src="${LOGO}" alt=""><p>${esc(d.intro)}</p></div>` : ''}
+      ${plan.length ? `<section class="kc-plan"><h2>${I.list}הסדר שסיכמנו</h2><ol>${plan.map((p, i) => `<li data-go="${esc(p.k)}"><span class="v">סרטון ${i + 1}</span><span class="l">${esc(byK[p.k].letter)}</span><span class="t">${esc(byK[p.k].title)}</span>${p.note ? `<span class="n">· ${esc(p.note)}</span>` : ''}</li>`).join('')}</ol></section>` : ''}
+      <main class="kc-grid">${d.concepts.map(card).join('')}</main>`;
+  }
+  function askName() {
+    return new Promise((done) => {
+      const w = document.createElement('div'); w.className = 'kc-modal';
+      w.innerHTML = `<form><h2>איך קוראים לך?</h2><p>כדי שנדע מי אהב/ה מה</p><input name="n" maxlength="60" autocomplete="name" required><div class="row"><button type="button" class="no">ביטול</button><button class="go">המשך</button></div></form>`;
+      document.body.appendChild(w);
+      const f = w.querySelector('form'), inp = f.n; inp.value = name || ''; setTimeout(() => inp.focus(), 30);
+      const close = (v) => { w.remove(); done(v); };
+      f.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (v.length >= 2) close(v); };
+      f.querySelector('.no').onclick = () => close('');
+      w.onclick = (e) => { if (e.target === w) close(''); };
+    });
+  }
+  async function like(k) {
+    if (busy) return;
+    if (!name) { const n = await askName(); if (!n) return; name = n; store.set('sb-reviewer-name', n); }
+    const on = !likedBy(k).includes(name);
+    busy = true;
+    data.picks = { ...data.picks, [k]: on ? [...likedBy(k), name] : likedBy(k).filter((x) => x !== name) }; render();   // at once; the server's answer replaces it
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'pick', id: data.id, k, name, on }) });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); data.picks = j.picks; render();
+      if (on) toast('נשמר - שלומי רואה את זה');
+    } catch { toast('לא נשמר - נסו שוב'); await load(); }
+    busy = false;
+  }
+  app.addEventListener('click', async (e) => {
+    const b = e.target.closest('.like'); if (b) return like(b.dataset.k);
+    const g = e.target.closest('[data-go]'); if (g) { const el = document.getElementById('k-' + g.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (e.target.id === 'copy') { try { await navigator.clipboard.writeText(data.link); toast('הקישור הועתק'); } catch { prompt('הקישור ללקוח:', data.link); } }
+  });
+  load();
+})();
+</script>
+</body>
+</html>

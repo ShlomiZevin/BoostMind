@@ -102,6 +102,13 @@
         }
       },
       {
+        "source": "/concept-api",
+        "function": {
+          "functionId": "verseConcepts",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/script-api",
         "function": {
           "functionId": "verseScript",
@@ -362,6 +369,17 @@
       {
         "source": "/customers/*/scripts/**",
         "destination": "/storyboard/index.html"
+      },
+      {
+        "source": "/collab/*/concepts{,/**}",
+        "function": {
+          "functionId": "versePage",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/customers/*/concepts/**",
+        "destination": "/concepts/index.html"
       },
       {
         "source": "/customers{,/**}",
