@@ -726,3 +726,21 @@ ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; f
 @media (min-width: 1280px) { .cv-body.has-meta .cv-side .cv-brand-d { display: none; } }
 @media print { .cv-brand { display: none !important; } }
 .cv-poster:has(.cv-qr) { align-content: center; }
+
+/* the round pill with its list of rounds */
+.cv-rp { position: relative; display: inline-flex; }
+.cv-rp-btn { cursor: pointer; font: inherit; font-weight: 700; font-size: .9rem; }
+.cv-rp-btn:hover, .cv-rp-btn.open { background: rgba(255, 106, 31, .26); border-color: rgba(255, 106, 31, .8); }
+.cv-rp-btn .ico:last-child { transition: transform .15s; }
+.cv-rp-btn.open .ico:last-child { transform: rotate(180deg); }
+.cv-rp-menu { position: absolute; top: calc(100% + 8px); inset-inline-start: 0; z-index: 30; width: 230px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 18px;
+  background: #1c1311; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 40px rgba(0, 0, 0, .55); display: grid; gap: 4px; text-align: right; }
+.cv-rp-t { padding: 4px 10px 6px; color: var(--cv-mute); font-size: .76rem; font-weight: 800; }
+.cv-rp-i { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 0; background: transparent; color: #fff;
+  font: inherit; text-align: right; cursor: pointer; }
+.cv-rp-i:hover { background: rgba(255, 255, 255, .07); }
+.cv-rp-i b { font-size: .95rem; font-weight: 900; }
+.cv-rp-i span { color: var(--cv-mute); font-size: .8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-rp-i .ico { color: var(--cv-mute); }
+.cv-rp-i.on { background: rgba(255, 106, 31, .14); }
+.cv-rp-i.on .ico { color: var(--cv-accent); }

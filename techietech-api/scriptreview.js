@@ -420,7 +420,7 @@ async function owner(b) {
       const cur = (await t.get(ref)).data(), rev = cur.rev || 1, now = Timestamp.now();
       if (b.baseRev != null && Number(b.baseRev) !== rev) throw new Stop('changed', 409);
       const round = (cur.round || 1) + 1;
-      t.update(ref, { rounds: keepRound(cur, now), round, status: 'open', approvals: {}, globalApprovals: [], approvedAt: null, approvedBy: [],
+      t.update(ref, { rounds: [...keepRound(cur, now), { n: round, at: now }].slice(-10), round, sentAt: now, status: 'open', approvals: {}, globalApprovals: [], approvedAt: null, approvedBy: [],
         rev: rev + 1, updatedAt: now, print: sha(JSON.stringify([round, cur.title, cur.board, cur.text])) });
       return { round, rev: rev + 1 };
     });

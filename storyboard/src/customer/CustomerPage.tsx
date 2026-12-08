@@ -56,6 +56,40 @@ function CastStrip({ scenes, speakers }: { scenes: Scene[]; speakers: SpeakerCon
   );
 }
 
+// the round pill: one pill; with earlier rounds it opens a short list - the current round, then each earlier one (his ask 2026-12-08)
+function RoundPick({ round, of, past, onPick }: { round: number; of: number; past: { n: number; at: number | null }[]; onPick: (n: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', off); window.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', off); window.removeEventListener('keydown', esc); };
+  }, [open]);
+  const label = <>סבב {round}{round <= of ? ` מתוך ${of}` : ''}</>;
+  if (!past.length) return <span className="cv-pill on"><Icon n="round" size={15} />{label}</span>;
+  const day = (t: number | null) => (t ? new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : '');
+  return (
+    <div className="cv-rp" ref={ref}>
+      <button className={`cv-pill on cv-rp-btn${open ? ' open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" title="מעבר בין הסבבים">
+        <Icon n="round" size={15} />{label}<Icon n="chevDown" size={15} />
+      </button>
+      {open && (
+        <div className="cv-rp-menu" role="menu">
+          <span className="cv-rp-t">הסבבים של התסריט</span>
+          <button role="menuitem" className="cv-rp-i on" onClick={() => setOpen(false)}><b>סבב {round}</b><span>הנוכחי</span><Icon n="check" size={15} /></button>
+          {[...past].reverse().map((p) => (
+            <button key={p.n} role="menuitem" className="cv-rp-i" onClick={() => { setOpen(false); onPick(p.n); }}>
+              <b>סבב {p.n}</b><span>{day(p.at) ? `נשלח ב־${day(p.at)}` : 'עם ההערות'}</span><Icon n="chevLeft" size={15} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // an earlier round, read-only (his ask 2026-12-08): the script as it was then, each line with that round's comments under it,
 // and a mark on a line that changed or left since; the words around it at the end
 type Past = { n: number; at: number | null; title: string; subtitle: string; scenes: Scene[]; speakers: SpeakerConfig[]; columns: { id: string; name: string }[];
@@ -230,10 +264,7 @@ export function CustomerPage() {
         ) : <h1>{data.title}</h1>}
         {!own && data.subtitle && <p className="cv-sub">{data.subtitle}</p>}
         <div className="cv-pills">
-          <span className="cv-pill on"><Icon n="round" size={15} />סבב {script.round}{script.round <= script.rounds ? ` מתוך ${script.rounds}` : ''}</span>
-          {[...(data.past || [])].reverse().map((p) => (
-            <button key={p.n} className="cv-pill cv-pill-past" onClick={() => setPastN(p.n)} title={`התסריט כפי שהיה בסבב ${p.n}, עם ההערות שלו`}><Icon n="clock" size={15} />סבב {p.n}<Icon n="chevLeft" size={14} /></button>
-          ))}
+          <RoundPick round={script.round} of={script.rounds} past={data.past || []} onPick={setPastN} />
           <span className="cv-pill"><Icon n="clock" size={15} />{lengthHe(total)}</span>
           <span className="cv-pill"><Icon n="layers" size={15} />{scenes.length === 1 ? 'סצנה אחת' : `${scenes.length} סצנות`}</span>
         </div>
