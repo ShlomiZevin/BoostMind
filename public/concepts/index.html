@@ -35,8 +35,6 @@ button, input { font-family: inherit; }
 .kc-verse { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 6px 22px rgba(255,106,31,.35)); }
 .kc-brand-img { width: 68px; height: 68px; border-radius: 18px; background: #fff; padding: 6px; object-fit: contain; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
 .kc-brand { font-weight: 900; font-size: 1.6rem; }
-.kc-tag { display: inline-block; margin: 0 0 8px; padding: 3px 12px; border-radius: 999px; background: rgba(255,106,31,.15); border: 1px solid rgba(255,106,31,.5);
-  color: #ffc09a; font-weight: 800; font-size: .95rem; }
 .kc-hero h1 { margin: 0; font-weight: 900; font-size: clamp(1.75rem, 4.6vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 
 .kc-note { max-width: 860px; margin: 22px auto 0; display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 22px;
@@ -160,7 +158,6 @@ button, input { font-family: inherit; }
       ${mine ? `<div class="kc-mine">התצוגה שלך - הלקוח רואה את הדף בלי השורה הזו <button id="copy">העתקת הקישור ללקוח</button></div>` : ''}
       <header class="kc-hero">
         <div class="kc-logos">${d.logo ? `<img class="kc-brand-img" src="${esc(d.logo)}" alt="${esc(d.brand)}">` : `<span class="kc-brand">${esc(d.brand)}</span>`}<i>×</i><img class="kc-verse" src="${LOGO}" alt="שלומיוורס"></div>
-        <span class="kc-tag">${d.concepts.length} כיוונים לשיתוף הפעולה</span>
         <h1>${esc(d.title)}</h1>
       </header>
       ${d.intro ? `<div class="kc-note"><img src="${LOGO}" alt=""><p>${esc(d.intro)}</p></div>` : ''}
