@@ -7,6 +7,7 @@
 import { T } from './copy.js';
 import { esc, abs, track } from './ui.js';
 import { SYNCS_PANEL, syncsPanel } from './syncspanel.js';
+import { AID_PANEL, aidPanel } from './aidpanel.js';
 
 const DAYS = 7;
 const MEDIA = 'https://storage.googleapis.com/shlomiverse-media/wiki/';
@@ -14,7 +15,7 @@ const NOSIG = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="16" w
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
 
 // the band is taken (the Syncs panel, or a drop video this week) - the simulation band steps aside
-export const bandTaken = () => SYNCS_PANEL || !!liveVideo();
+export const bandTaken = () => AID_PANEL || SYNCS_PANEL || !!liveVideo();
 
 // the newest drop video from the last 7 days (the list is newest first), or null
 export function liveVideo() {
@@ -28,6 +29,8 @@ export function mountLive() {
   const el = document.getElementById('live-band');
   if (!el) return false;
   // the Syncs panel has the band (his ask 2026-11-25) - syncspanel.js; SYNCS_PANEL = false gives it back to the drop video
+  // the A-Identity strip has the band first (his ask 2026-12-08, feiglin-agent-1) - aidpanel.js; AID_PANEL = false gives it back
+  if (AID_PANEL) { const k = 'aid' + (typeof W !== 'undefined' && W.videos ? W.videos.length : 0); if (el.dataset.v !== k || !el.firstElementChild) { el.dataset.v = k; el.innerHTML = aidPanel(); } return true; }
   if (SYNCS_PANEL) { if (el.dataset.v !== 'syncs' || !el.firstElementChild) { el.dataset.v = 'syncs'; el.innerHTML = syncsPanel(); } return true; }
   const v = liveVideo();
   if (!v) { el.innerHTML = ''; return false; }
