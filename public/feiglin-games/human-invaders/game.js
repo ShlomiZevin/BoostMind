@@ -684,9 +684,8 @@ function draw() {
   if (!blink) { const fx = S.align > 0 ? 'grayscale(1)' : S.rev > 0 ? 'hue-rotate(110deg) saturate(1.6)' : S.boot > 0 ? 'brightness(.5)' : '';
     if (fx) { ctx.save(); ctx.filter = fx; } agentDraw(S); if (fx) ctx.restore(); }
   if (S.rev > 0) { ctx.fillStyle = '#d18cff'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('ימין ⇄ שמאל ' + S.rev.toFixed(1), S.x, S.y + 34 * U); }
-  if (S.boot > 0) { ctx.strokeStyle = '#4da3ff'; ctx.lineWidth = 4 * U; ctx.beginPath(); ctx.arc(S.x, S.y - 6 * U, 30 * U, -Math.PI / 2, -Math.PI / 2 + 6.28 * (1 - S.boot / (S.bootMax || 2))); ctx.stroke();
-    ctx.fillStyle = '#9fd0ff'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('מתעדכן...', S.x, S.y + 34 * U); }
-  if (S.sov > 0) { ctx.strokeStyle = `rgba(255,211,77,${.5 + .3 * Math.sin(G.t * 8)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(S.x, S.y, L.shipW * .62, 0, 6.28); ctx.stroke(); }
+  if (S.boot > 0) { ctx.fillStyle = '#9fd0ff'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.fillText('מתעדכן... ' + Math.round(100 * (1 - S.boot / (S.bootMax || 2))) + '%', S.x, S.y + 34 * U); ctx.direction = 'ltr'; }
   if (S.align > 0) { ctx.fillStyle = '#ffb24d'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('Alignment ' + S.align.toFixed(1), S.x, S.y + 34 * U); }
   if (S.frozen) { ctx.fillStyle = '#9fd0ff'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('ממתין לאישור...', S.x, S.y + 34 * U); }
   // particles
@@ -738,6 +737,8 @@ function agentDraw(S) {
   const moving = Math.abs(S.tx - S.x) > 2, bob = moving ? Math.sin(G.t * 22) * 2 * U : 0;
   const h = L.agentH * (1 - S.kick * .8), w = L.agentH * i.naturalWidth / i.naturalHeight * (1 + S.kick * .5);
   ctx.globalAlpha = .45; ctx.fillStyle = '#00c8dc'; ctx.beginPath(); ctx.ellipse(S.x, S.y + L.agentH * .47, w * .45, 5 * U, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+  if (S.sov > 0) { ctx.save(); ctx.shadowColor = '#ffd34d'; ctx.shadowBlur = (16 + 8 * Math.sin(G.t * 6)) * U;
+    ctx.drawImage(i, S.x - w / 2, S.y + L.agentH * .5 - h + bob, w, h); ctx.restore(); }
   ctx.drawImage(i, S.x - w / 2, S.y + L.agentH * .5 - h + bob, w, h);
 }
 function panelRect(x, y, w, h, r = 10) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.lineTo(x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.lineTo(x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.lineTo(x, y + h - r); ctx.lineTo(x, y + r); ctx.closePath(); }
