@@ -1,0 +1,7 @@
+{ "char": "feiglin", "file": "C:/workspace/BoostMind/scripts/aidentity/stories/verse-site.jpg",
+  "text": "מבחן הזהות האייג׳נטית של A-Identity. – והתעודה שלכם",
+  "link": "/aidentity/#quiz", "label": "למבחן הזהות", "everyone": false,
+  "keepClear": [[8, 15, 94, 47]],
+  "boxes": [
+    { "t": "האם זהותכם\nריבונית?", "x": 50, "y": 58, "w": 86, "s": 8.6, "st": "shadow", "f": "heebo", "c": "#ffffff", "al": "center", "wt": 900 },
+    { "t": "בחנו את זהותכם וקבלו\nתעודת זהות אייג׳נטית.", "x": 50, "y": 70.5, "w": 84, "s": 4.2, "st": "glass", "f": "heebo", "c": "#d9ecf2", "al": "center" } ] }

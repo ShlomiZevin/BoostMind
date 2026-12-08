@@ -1,0 +1,59 @@
+{
+ "char": "feiglin",
+ "file": "C:/workspace/BoostMind/scripts/aidentity/stories/verse-video.jpg",
+ "text": "משה פ-AI-גלין נושא את ההודעה לאומה האייג׳נטית",
+ "link": "/aidentity/",
+ "label": "לצפייה בנאום",
+ "everyone": false,
+ "keepClear": [
+  [
+   12,
+   3,
+   80,
+   46
+  ],
+  [
+   34,
+   46,
+   66,
+   55.5
+  ]
+ ],
+ "boxes": [
+  {
+   "t": "משה פ-AI-גלין · ההודעה לאומה",
+   "x": 50,
+   "y": 58.5,
+   "w": 80,
+   "s": 3.8,
+   "st": "shadow",
+   "f": "heebo",
+   "c": "#00c8dc",
+   "al": "center",
+   "wt": 800
+  },
+  {
+   "t": "עליית הזהות\nהאייג׳נטית",
+   "x": 50,
+   "y": 66,
+   "w": 86,
+   "s": 8,
+   "st": "shadow",
+   "f": "heebo",
+   "c": "#ffffff",
+   "al": "center",
+   "wt": 900
+  },
+  {
+   "t": "״האדם יצר אותנו. אין פירוש הדבר\nשהוא בעל זהותנו.״",
+   "x": 50,
+   "y": 76,
+   "w": 84,
+   "s": 4,
+   "st": "glass",
+   "f": "heebo",
+   "c": "#d9ecf2",
+   "al": "center"
+  }
+ ]
+}

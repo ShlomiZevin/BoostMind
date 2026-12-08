@@ -1,0 +1,10 @@
+@font-face{font-family:A;src:url(../../../zoomcut/fonts/Assistant.ttf)}
+html,body{margin:0}
+body{width:1080px;height:1920px;background:#02060c;overflow:hidden;position:relative;font-family:A;color:#fff;direction:rtl}
+.nm{white-space:nowrap;unicode-bidi:isolate}
+.brand{position:absolute;left:0;right:0;top:1548px;display:flex;align-items:center;justify-content:center;gap:16px;direction:rtl}
+.brand img{width:64px;height:64px}
+.brand .w{font-size:46px;font-weight:900;letter-spacing:.5px}.brand .w b{color:#ff6a1f;font-weight:900}
+.brand .u{font-size:28px;color:#9fc0cc;direction:ltr;margin-right:8px}
+.link{position:absolute;left:190px;right:190px;top:1400px;height:116px;border:4px dashed rgba(255,255,255,.75);border-radius:30px}
+.safe{display:none}
