@@ -127,6 +127,7 @@ export const AudioInspector: React.FC<InspectorProps> = (P) => {
         <Slider label="Room size" v={roomInVoice ? v('roomSize', 1.6) : fx.roomSize ?? 1.6} min={0.4} max={3} step={0.1} def={1.6} fmt={(x) => `${x.toFixed(1)} s`}
           onChange={(x, c) => (roomInVoice ? setVoice({ roomSize: x }, c) : setFx({ roomSize: x }, c))} disabled={!(roomInVoice ? v('room', 0) : fx.room)} />
         {fx.filter === 'echo' && <Slider label="Echo strength" v={fx.echo ?? 1} min={0} max={2} step={0.05} def={1} fmt={(x) => `${Math.round(x * 100)}%`} onChange={(x, c) => setFx({ echo: x }, c)} />}
+        {fx.filter === 'robot' && <Slider label="Robot strength" v={fx.robot ?? 0.75} min={0} max={1} step={0.05} def={0.75} fmt={(x) => `${Math.round(x * 100)}%`} onChange={(x, c) => setFx({ robot: x }, c)} />}
         {kind === 'voice' && <>
           <Slider label="Speaker echo" v={v('pa', 0)} min={0} max={1} step={0.05} def={0} fmt={pct0} onChange={(x, c) => setVoice({ pa: x }, c)} />
           <Slider label="Clearer words" v={voice ? v('presence', 0) : eff.presence} min={-6} max={8} step={0.5} def={0} fmt={sdb}

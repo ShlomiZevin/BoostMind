@@ -4,6 +4,7 @@
 //
 //   fx: { filter: 'phone' | 'speakerphone' | 'speaker' | 'thought' | 'echo' | 'muffled' | 'robot' | null,
 //         echo: 0..2 (the echo filter's hall - 1 = as tuned), room: 0..1 + roomSize (his room around it),
+//         robot: 0..1 (the robot filter's strength = the monotone voice's mix; unset = 0.75, as tuned on adam-1),
 //         pitch: semitones (timing kept), level: dB (the filter's own level step - set once by the builder),
 //         soften: true (a shouted line made easier on the ear: pipeline/audio.soften - less 2-5 kHz, the top rounded,
 //         the peaks evened out, the level kept) }
@@ -210,6 +211,7 @@ const pitchNode = (n: FxNodes) => {
   return n.pitch;
 };
 
+const robotScaled = (amount: number): Stage[] => FILTERS.robot.stages.map((s) => ('mono' in s ? { mono: Math.max(0, Math.min(1, amount)) } as Stage : s));
 const echoScaled =(amount: number): Stage[] => FILTERS.echo.stages.map((s) => ('echo' in s ? { echo: [s.echo[0], s.echo[1], s.echo[2], s.echo[3].map((d) => Math.min(0.95, d * amount))] } as Stage : s));
 
 /** fx settings -> the chain (glide = live: changes glide ~40 ms; the filter's stages are swapped when it changes). */
@@ -218,11 +220,11 @@ export function applyFx(n: FxNodes, fx: any, glide = true) {
   const set = (p: AudioParam, v: number) => (glide ? p.setTargetAtTime(v, at, 0.04) : (p.value = v));
   fx = fx || {};
   const f = fx.filter && FILTERS[fx.filter] ? fx.filter : null;
-  const sig = `${f}|${f === 'echo' ? +(fx.echo ?? 1) : ''}|${fx.soften ? 1 : 0}`;
+  const sig = `${f}|${f === 'echo' ? +(fx.echo ?? 1) : ''}|${f === 'robot' ? +(fx.robot ?? 0.75) : ''}|${fx.soften ? 1 : 0}`;
   if (sig !== n.sig) {  // the filter changed: new stages between chainIn and chainOut
     n.chainIn.disconnect();
     let last: AudioNode = n.chainIn, failed = false;
-    const stages = [...(fx.soften ? SOFTEN : []), ...(f ? (f === 'echo' && fx.echo != null ? echoScaled(+fx.echo) : FILTERS[f].stages) : [])];
+    const stages = [...(fx.soften ? SOFTEN : []), ...(f ? (f === 'echo' && fx.echo != null ? echoScaled(+fx.echo) : f === 'robot' && fx.robot != null ? robotScaled(+fx.robot) : FILTERS[f].stages) : [])];
     for (const s of stages) {
       const st = stage(ctx, s); last.connect(st.in); last = st.out; failed ||= !!st.failed;
       if (fx.soften && s === SOFTEN[0]) { const sh = ctx.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 7000; sh.gain.value = -5; last.connect(sh); last = sh; }
