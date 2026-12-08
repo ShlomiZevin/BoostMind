@@ -1,0 +1,11 @@
+Sprite sheet for a mobile arcade shooter, transparent background, 10 separate small items with lots of empty space between them, glossy 2026 mobile-game look, consistent style:
+1. a small white "I'm not a robot" checkbox window (projectile)
+2. a small glowing purple syringe with code symbols (projectile)
+3. a small circular blue "restart" arrow icon (projectile)
+4. a small pink eraser (projectile)
+5. a power-up orb, green, with a GPU computer chip icon
+6. a power-up orb, orange, with a needle-and-dial "fine tune" icon
+7. a power-up orb, cyan, with two small robot heads icon (multi-agent)
+8. a power-up orb, red, with a heart made of circuit lines (extra life)
+9. a power-up orb, violet, with a wide bracket [ ] icon (context window)
+10. a small cute cyan helper drone robot seen from behind (a mini AI agent)

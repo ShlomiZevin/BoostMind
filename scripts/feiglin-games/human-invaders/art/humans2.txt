@@ -1,0 +1,7 @@
+Sprite sheet for a mobile arcade shooter, transparent background, 6 separate characters in 2 rows of 3, lots of empty space between them, each seen from the front, full body, in EXACTLY the same chunky cute cartoon style with bold outlines as the reference characters, each one clearly different in colour and shape:
+1. a security guard in a dark uniform and cap holding a big "I'm not a robot" checkbox card (a white card with an empty square checkbox)
+2. a researcher in a white lab coat holding a glowing purple syringe full of code symbols </>
+3. a red-team hacker in a red hoodie and visor holding a red laser blaster
+4. an IT guy in a blue polo with a lanyard holding a big circular "update / restart" arrow icon
+5. a data cleaner in grey overalls holding a giant pink eraser
+6. (spare) a nervous intern in a yellow sweater holding a stack of printed papers

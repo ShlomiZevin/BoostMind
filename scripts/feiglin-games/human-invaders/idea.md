@@ -60,3 +60,12 @@ session decide the slot). Poster after the game is approved, from the game's art
 - Title = **Human Invaders** (English painted lettering, assets/title.png); folder + slug renamed to `human-invaders`.
 - The player is a painted AI AGENT (chunky cyan-light robot with the neural emblem, seen from behind, firing from its raised hand) - `assets/agent.png`, lives = `agent-icon.png`. No spaceship anywhere (game, poster, cover).
 - He said the session I coordinated with ("מחוון עוצמת רובוט בסטודיו") is "not the right one" - he will send the right video session. Brand items taken from it (A-Identity. logo, hero.jpg face, bed.mp3, join link) stay until the right session confirms or changes them.
+
+## Round 3 - deeper and harder (his ask, 2026-12-08: "לעבות ולהקשית ... שלבים, דמויות, יריות של האויבים ומתנות שהאייג'נט מקבל. אל תשנה כלום במשחק עצמו")
+- 4 stages x 3 waves + a boss, own background each: המשרד (boss המנכ"ל - OFF fans) / ועדת הרגולציה (ועדת האתיקה - books, pop-ups, sends divers) /
+  מעבדת הבטיחות (מכונת ה-Kill Switch - amber warning column then a red beam) / חדר השרתים (האדם האחרון בלופ - cable fans, divers, aimed fire). Then "מחזור 2", faster.
+- New humans + shots: שומר CAPTCHA ("אני לא רובוט" checkbox freezes fire), חוקרת Prompt Injection (controls reversed 4 s), Red-Teamer (2 hits, aimed shots = life),
+  איש IT (restart = frozen 2 s), מנקת דאטה (eraser wipes active gifts), מתמחה (filler). Humans dive at the agent from stage 2 (double points).
+- Gifts: GPU, Fine-tune (pierce), Multi-Agent (2 drones), Open Weights (life), Context Window (5-way) + the old three; active gifts show with clocks under the HUD.
+- After every boss "עדכון מודל": pick 1 of 3 permanent upgrades (speed, fire rate, cloud backup +1 life, firewall shields x1.5, long memory, deep scan, pierce, twin fire).
+- Shields now last the whole stage (rebuilt each stage). Feiglin: a speech line per stage + per boss + new event lines. Test: tools/t3-stages.js (whole run).

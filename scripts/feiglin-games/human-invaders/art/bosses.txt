@@ -1,0 +1,5 @@
+Sprite sheet for a mobile arcade shooter, transparent background, 4 separate BIG boss characters in a 2x2 grid with lots of empty space between them, front view, in EXACTLY the same chunky cute cartoon style with bold outlines as the reference characters, each looks powerful and funny:
+1. a smug CEO in an expensive suit standing behind a giant red OFF button on a pedestal, finger raised to press it
+2. an ethics committee: three stern judges side by side behind one long wooden table with a banner, gavels raised
+3. a huge kill-switch machine: a big industrial red lever machine with warning stripes, red sirens and a giant red emergency button, angry face on its screen
+4. "the last human in the loop": a giant muscular man in a suit holding a huge orange power cable coiled into a loop over his head, plug in hand
