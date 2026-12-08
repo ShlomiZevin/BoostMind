@@ -1,4 +1,4 @@
-# פולשי האייג'נטים (Agents Invaders) - Feiglin's game
+# Human Invaders - Feiglin's game (was 'פולשי האייג'נטים' / agents-invaders until 2026-12-08)
 
 ## His words (2026-12-08)
 "I'm preparing a video in the verse about Feigeling as a leader of AI agents ... a game related to it ... like the
@@ -30,7 +30,7 @@ human is back in the loop = game over.
 
 ### Score + records
 Score in points, combo for fast kills, waves get faster and add new human kinds (one new kind per wave, shown alone
-first). Daily records (`VerseFrame.score`), `shlomiverse:agents-invaders:best`.
+first). Daily records (`VerseFrame.score`), `shlomiverse:human-invaders:best`.
 
 ### Feiglin
 Calm holographic leader portrait in his own strip at the bottom-left (never over the play), robot-filtered voice lines
@@ -52,5 +52,11 @@ or 3 off-switches. 4. Drag to move - try it. 5. Fire is automatic - hit the firs
 each. 10. Power-ups. 11. Feiglin's strip. 12. Ready?
 
 ## Where
-`public/feiglin-games/agents-invaders/` (draft, `?solo=1`), workshop here. Draft until the video's release (VRM / video
+`public/feiglin-games/human-invaders/` (draft, `?solo=1`), workshop here. Draft until the video's release (VRM / video
 session decide the slot). Poster after the game is approved, from the game's art.
+
+## Round 2 (his notes, 2026-12-08)
+"the game is human invaders. That should be the game." / "you are not a spaceship, but you are an agent ... the concept looks very good."
+- Title = **Human Invaders** (English painted lettering, assets/title.png); folder + slug renamed to `human-invaders`.
+- The player is a painted AI AGENT (chunky cyan-light robot with the neural emblem, seen from behind, firing from its raised hand) - `assets/agent.png`, lives = `agent-icon.png`. No spaceship anywhere (game, poster, cover).
+- He said the session I coordinated with ("מחוון עוצמת רובוט בסטודיו") is "not the right one" - he will send the right video session. Brand items taken from it (A-Identity. logo, hero.jpg face, bed.mp3, join link) stay until the right session confirms or changes them.

@@ -1,4 +1,4 @@
-// plays agents-invaders as a phone: start screen, the whole tutorial by touch, waves, a wave card, game over - on several phone sizes
+// plays human-invaders as a phone: start screen, the whole tutorial by touch, waves, a wave card, game over - on several phone sizes
 const { chromium } = require(process.env.HOME + '/plaxzy-creator/node_modules/playwright-core');
 const OUT = __dirname + '/../shots/', BASE = process.env.BASE || 'http://localhost:5321';
 const sizes = process.env.ALL ? [['se', 320, 568], ['small', 360, 640], ['iphone', 390, 844], ['tall', 412, 915], ['desk', 1280, 800]] : [['iphone', 390, 844], ['se', 320, 568]];
@@ -8,7 +8,7 @@ const sizes = process.env.ALL ? [['se', 320, 568], ['small', 360, 640], ['iphone
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: w < 800 });
     await ctx.addInitScript(() => { try { localStorage.setItem('t-ignore', '1'); } catch {} });
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(BASE + '/feiglin-games/agents-invaders/?solo=1'); await p.waitForTimeout(1800);
+    await p.goto(BASE + '/feiglin-games/human-invaders/?solo=1'); await p.waitForTimeout(1800);
     await p.screenshot({ path: OUT + name + '-0-start.png' });
     const menuOk = await p.evaluate(() => [...document.querySelectorAll('#start .kit,#start .badge')].map((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 40; }).every(Boolean));
     await p.tap('#playBtn', { force: true }); await p.waitForTimeout(700);

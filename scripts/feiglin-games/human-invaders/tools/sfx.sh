@@ -1,8 +1,8 @@
 #!/bin/bash
-# all sound effects for agents-invaders (ElevenLabs via the studio's leonardo.mjs sfx), several variants per repeated event
+# all sound effects for human-invaders (ElevenLabs via the studio's leonardo.mjs sfx), several variants per repeated event
 cd "$(dirname "$0")/../../../../zoomcut"
-OUT=../public/feiglin-games/agents-invaders/assets/snd; mkdir -p $OUT; P=../scripts/feiglin-games/agents-invaders/tools/sfx
-mk(){ n=$1; s=$2; shift 2; echo "$*" > $P/$n.txt; [ -f $OUT/$n.mp3 ] || node tools/leonardo.mjs sfx $P/$n.txt $OUT/$n.mp3 $s --about "$n sound for the Agents Invaders game (Feiglin)" --tags "feiglin, arcade, sci-fi, game, agents-invaders" --project game-agents-invaders; }
+OUT=../public/feiglin-games/human-invaders/assets/snd; mkdir -p $OUT; P=../scripts/feiglin-games/human-invaders/tools/sfx
+mk(){ n=$1; s=$2; shift 2; echo "$*" > $P/$n.txt; [ -f $OUT/$n.mp3 ] || node tools/leonardo.mjs sfx $P/$n.txt $OUT/$n.mp3 $s --about "$n sound for the Agents Invaders game (Feiglin)" --tags "feiglin, arcade, sci-fi, game, human-invaders" --project game-human-invaders; }
 mk laser1 0.5 "short retro sci-fi laser zap, bright cyan energy shot, arcade" &
 mk laser2 0.5 "short synth pew laser shot, 80s arcade, punchy" &
 mk laser3 0.5 "quick digital blaster zap, crisp, arcade game" &

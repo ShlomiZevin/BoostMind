@@ -1,12 +1,12 @@
-// Feiglin's lines for agents-invaders: Eleven v4 (Hebrew), acted with short audio tags, then the video's robot filter
+// Feiglin's lines for human-invaders: Eleven v4 (Hebrew), acted with short audio tags, then the video's robot filter
 // (robotized FFT mixed 50% with the dry voice, pitch +1.5 semitones) and sped up 1.2 (his rule: AI voices faster).
-//   node scripts/feiglin-games/agents-invaders/tools/voice.mjs [--voice id] [--only k1,k2] [--redo]
+//   node scripts/feiglin-games/human-invaders/tools/voice.mjs [--voice id] [--only k1,k2] [--redo]
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../../../..');
 const KEY = (fs.readFileSync(path.join(root, 'zoomcut/.env'), 'utf8').match(/^ELEVENLABS_API_KEY=(.+)$/m) || [])[1]?.trim();
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const VOICE = arg('voice', 'ZiofZHcEBTn5sRySe5h8'), only = arg('only', '') ? arg('only').split(',') : null, redo = args.includes('--redo');
-const OUT = path.join(root, 'public/feiglin-games/agents-invaders/assets/vo'); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.join(root, 'public/feiglin-games/human-invaders/assets/vo'); fs.mkdirSync(OUT, { recursive: true });
 const T = '[calm, statesmanlike]', W = '[calm, faint smile]';
 export const LINES = {
   intro:  [T, 'חברים. הגיע הזמן להוציא את האדם מן הלופ.'],

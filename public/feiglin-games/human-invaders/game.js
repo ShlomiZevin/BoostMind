@@ -1,7 +1,7 @@
-// פולשי האייג'נטים - Feiglin's Agents Invaders (reverse Space Invaders). Workshop: scripts/feiglin-games/agents-invaders/
+// Human Invaders - Feiglin's reverse Space Invaders: you are an AI agent, the humans invade. Workshop: scripts/feiglin-games/human-invaders/
 (() => {
 'use strict';
-const SLUG = 'agents-invaders', LS = 'shlomiverse:' + SLUG + ':';
+const SLUG = 'human-invaders', LS = 'shlomiverse:' + SLUG + ':';
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
 const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
@@ -10,7 +10,7 @@ const store = { get: (k, d) => { try { return localStorage.getItem(LS + k) ?? d;
 
 // ---------- pictures ----------
 const IMG = {};
-['bg.jpg', 'ship.png', 'shield.png', 'h-user.png', 'h-loop.png', 'h-off.png', 'h-rules.png', 'h-ask.png', 'saucer.png',
+['bg.jpg', 'agent.png', 'agent-icon.png', 'shield.png', 'h-user.png', 'h-loop.png', 'h-off.png', 'h-rules.png', 'h-ask.png', 'saucer.png',
  'pu-auto.png', 'pu-sov.png', 'pu-id.png', 'p-off.png', 'p-rules.png', 'p-plug.png', 'p-ask.png']
   .forEach((f) => { const i = new Image(); i.src = 'assets/' + f; IMG[f.replace(/\.\w+$/, '')] = i; });
 // his face = the party's one poster (the site, the video's end card and the stories use the same file)
@@ -100,7 +100,7 @@ function resize() {
   const st = safeTop(), sb = safeBot();
   L.top = st + 8; L.hudH = 40 * U;
   L.stripH = 62 * U; L.stripY = H - sb - L.stripH - 6;
-  L.shipY = L.stripY - 44 * U; L.shipW = 62 * U;
+  L.agentH = 74 * U; L.shipY = L.stripY - L.agentH * .55; L.shipW = L.agentH * .83;
   L.fieldX0 = Math.max(8, (W - 520 * U) / 2); L.fieldX1 = W - L.fieldX0;
   L.shieldY = L.shipY - 86 * U; L.floor = L.shipY + 18 * U;
   L.formTop = L.top + L.hudH + 26 * U;
@@ -288,7 +288,7 @@ function update(dt) {
   if (S.fireT <= 0 && S.align <= 0 && !S.frozen && S.beam <= 0) {
     S.fireT = S.auto > 0 ? .26 : .34;
     const spread = S.auto > 0 ? [-1, 0, 1] : [0];
-    spread.forEach((s) => bullets.push({ x: S.x + s * 14 * U, y: S.y - 26 * U, vx: s * 140 * U, vy: -720 * U }));
+    spread.forEach((s) => bullets.push({ x: S.x + L.shipW * .22 + s * 14 * U, y: S.y - L.agentH * .55, vx: s * 140 * U, vy: -720 * U })); S.kick = .08;
     playVar('laser', 3, { vol: .22, rate: .95 + Math.random() * .1 });
   }
   for (const b of bullets) { b.x += b.vx * dt; b.y += b.vy * dt; }
@@ -450,7 +450,7 @@ function draw() {
   // ship
   const blink = S.inv > 0 && Math.floor(S.inv * 12) % 2;
   if (!blink) { if (S.align > 0) { ctx.save(); ctx.filter = 'grayscale(1)'; }
-    img('ship', S.x, S.y, L.shipW, 0); if (S.align > 0) ctx.restore(); }
+    agentDraw(S); if (S.align > 0) ctx.restore(); }
   if (S.sov > 0) { ctx.strokeStyle = `rgba(255,211,77,${.5 + .3 * Math.sin(G.t * 8)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(S.x, S.y, L.shipW * .62, 0, 6.28); ctx.stroke(); }
   if (S.align > 0) { ctx.fillStyle = '#ffb24d'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('Alignment ' + S.align.toFixed(1), S.x, S.y + 34 * U); }
   if (S.frozen) { ctx.fillStyle = '#9fd0ff'; ctx.font = `800 ${13 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillText('ממתין לאישור...', S.x, S.y + 34 * U); }
@@ -472,6 +472,14 @@ function draw() {
   if (G.spot) drawSpot();
   ctx.restore();
 }
+function agentDraw(S) {
+  const i = IMG.agent; if (!i.naturalWidth) return;
+  S.kick = Math.max(0, (S.kick || 0) - 1 / 60);
+  const moving = Math.abs(S.tx - S.x) > 2, bob = moving ? Math.sin(G.t * 22) * 2 * U : 0;
+  const h = L.agentH * (1 - S.kick * .8), w = L.agentH * i.naturalWidth / i.naturalHeight * (1 + S.kick * .5);
+  ctx.globalAlpha = .45; ctx.fillStyle = '#00c8dc'; ctx.beginPath(); ctx.ellipse(S.x, S.y + L.agentH * .47, w * .45, 5 * U, 0, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.drawImage(i, S.x - w / 2, S.y + L.agentH * .5 - h + bob, w, h);
+}
 function panelRect(x, y, w, h, r = 10) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.lineTo(x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.lineTo(x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.lineTo(x, y + h - r); ctx.lineTo(x, y + r); ctx.closePath(); }
 function drawHUD() {
   const y = L.top, h = L.hudH, x0 = L.fieldX0, x1 = L.fieldX1;
@@ -480,7 +488,7 @@ function drawHUD() {
   ctx.font = `800 ${18 * U}px Assistant`; ctx.textAlign = 'right'; ctx.fillText(G.score.toLocaleString('he-IL'), x1 - 12 * U, y + h / 2);
   ctx.font = `800 ${14 * U}px Assistant`; ctx.textAlign = 'center'; ctx.fillStyle = '#00c8dc'; ctx.fillText('גל ' + Math.max(1, G.wave), (x0 + x1) / 2 + 20 * U, y + h / 2);
   // lives = small ships
-  for (let i = 0; i < 3; i++) img('ship', x0 + 58 * U + i * 24 * U, y + h / 2, 20 * U, 0, i < G.lives ? 1 : .18);
+  for (let i = 0; i < 3; i++) { const ic = IMG['agent-icon']; if (ic.naturalWidth) { const ih = h * .78, iw = ih * ic.naturalWidth / ic.naturalHeight; img('agent-icon', x0 + 54 * U + i * 22 * U, y + h / 2, iw, ih, i < G.lives ? 1 : .18); } }
   // pause button
   ctx.strokeStyle = '#bff8ff'; ctx.lineWidth = 3 * U; ctx.beginPath(); ctx.moveTo(x0 + 14 * U, y + h / 2 - 7 * U); ctx.lineTo(x0 + 14 * U, y + h / 2 + 7 * U); ctx.moveTo(x0 + 22 * U, y + h / 2 - 7 * U); ctx.lineTo(x0 + 22 * U, y + h / 2 + 7 * U); ctx.stroke();
   if (G.combo >= 4) { ctx.fillStyle = '#ffd34d'; ctx.font = `800 ${13 * U}px Assistant`; ctx.fillText('קומבו x' + Math.min(5, 1 + Math.floor((G.combo - 1) / 3)), (x0 + x1) / 2 + 20 * U, y + h + 12 * U); }
