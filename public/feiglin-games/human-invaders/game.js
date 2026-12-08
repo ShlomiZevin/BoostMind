@@ -12,12 +12,14 @@ const store = { get: (k, d) => { try { return localStorage.getItem(LS + k) ?? d;
 
 // ---------- pictures ----------
 const IMG = {};
+// pictures are cached by the site for a day - bump this whenever a picture changes so phones load the new one
+const ASSET_V = 7;
 ['bg.jpg', 'agent.png', 'agent-icon.png', 'shield.png', 'h-user.png', 'h-loop.png', 'h-off.png', 'h-rules.png', 'h-ask.png', 'saucer.png',
  'pu-auto.png', 'pu-sov.png', 'pu-id.png', 'p-off.png', 'p-rules.png', 'p-plug.png', 'p-ask.png',
  'bg-s1.jpg', 'bg-s2.jpg', 'bg-s3.jpg', 'bg-s4.jpg', 'h-captcha.png', 'h-inject.png', 'h-red.png', 'h-it.png', 'h-erase.png', 'h-intern.png',
  'b-ceo.png', 'b-ethics.png', 'b-kill.png', 'b-last.png', 'p-captcha.png', 'p-inject.png', 'p-restart.png', 'p-erase.png',
  'pu-gpu.png', 'pu-fine.png', 'pu-multi.png', 'pu-life.png', 'pu-ctx.png', 'drone.png']
-  .forEach((f) => { const i = new Image(); i.src = 'assets/' + f; IMG[f.replace(/\.\w+$/, '')] = i; });
+  .forEach((f) => { const i = new Image(); i.src = 'assets/' + f + '?v=' + ASSET_V; IMG[f.replace(/\.\w+$/, '')] = i; });
 // his face = the party's one poster (the site, the video's end card and the stories use the same file)
 IMG.feiglin = new Image(); IMG.feiglin.src = '/aidentity/img/hero.jpg';
 
