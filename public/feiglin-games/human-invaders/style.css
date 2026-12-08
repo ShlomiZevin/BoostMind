@@ -96,3 +96,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .perk i{font-style:normal;font-size:clamp(12px,1.9vh,14px);color:#bfefff;font-weight:600}
 #ask .cb{width:34px;height:34px;padding:0;border-radius:6px;background:#fff;border:3px solid #6b7c8c}
 #ask small{font-size:12px;color:#5a6b7a}
+/* the record sits exactly on the badge's empty face (measured on a 5% grid: 12%..73% wide, 20%..80% high), centred, shrunk to fit */
+.badge{position:relative;padding:0;display:block}
+.badge span{position:absolute;left:12%;right:27%;top:20%;bottom:20%;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;
+  color:#e9fbff;text-shadow:0 2px 0 #001822,0 0 10px rgba(0,200,220,.45)}

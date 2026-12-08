@@ -231,10 +231,15 @@ function commitBest() {
   const d = (store.get('day', '') || '').split('|'); if (d[0] !== day || G.score > +d[1]) store.set('day', day + '|' + G.score);
   return isBest;
 }
+function fitBest() { // the record on the badge: centred on its face, shrinks until it fits
+  const el = $('bestTxt'); el.textContent = 'השיא שלכם: ' + (+store.get('best', 0)).toLocaleString('he-IL'); el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && fs > 9) { fs -= 1; el.style.fontSize = fs + 'px'; }
+}
+addEventListener('resize', () => { if (G.mode === 'menu') fitBest(); });
 function showMenu() {
   if (G.ship && G.mode !== 'over' && G.mode !== 'menu' && !tut.on) { commitBest(); window.VerseFrame && G.score > 0 && window.VerseFrame.score(G.score); }
   G.mode = 'menu'; stopLoops(); hideCard(); $('over').classList.remove('on'); $('ask').classList.remove('on');
-  $('start').classList.add('on'); $('bestTxt').textContent = 'השיא שלכם: ' + (+store.get('best', 0)).toLocaleString('he-IL');
+  $('start').classList.add('on'); fitBest();
 }
 function startGame() {
   audioInit(); $('start').classList.remove('on'); $('over').classList.remove('on');
