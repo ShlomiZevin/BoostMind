@@ -1,5 +1,5 @@
 # gil - Gil Naveh (גיל נווה) on a podcast: "היום אני אדם חופשי"
-Status: building        Release day: when he exports + says GO
+Status: site LIVE, video exported (full, emailed 2026-12-09) - waiting for his GO        Release day: his GO
 Cast: `gil-naveh` (existing record + sheet + portrait; series `gil-naveh`, world "גיל נווה – חיים מיטביים")
 
 ## His brief (2026-12-09)
@@ -18,11 +18,11 @@ and also insta stories - prepare it all for launching." He exports the video him
 |---|---|
 | Record + sheet | done (his GPT session) |
 | Portrait | live (`zoomcut/characters/gil-naveh/portrait.jpg`) |
-| Site shlomiverse.com/gil/ (his rule 2026-12-09: short catchy URLs, multi-page like /hanoya/ - /gil/test/ protocol/ services/ journal/ about/) | BUILDING - copy by Terra (`site-copy.md`), mockups `mock/sheet.jpg` (A numbers / B day + "now" / C freedom test - one look; all three sections built, order = his pick, my pick A→B→C) |
+| Site shlomiverse.com/gil/ (his rule 2026-12-09: short catchy URLs, multi-page like /hanoya/ - /gil/test/ protocol/ services/ journal/ about/) | LIVE 2026-12-09 (f9435835). Built by `python build.py` from `src/` (edit there). Event 1yakRPNcTrMKmIwPe5UK. Pictures $0.17 |
 | Interaction | freedom test (10 q -> freedom % + bio-age, share), live "now at Gil's" marker, night mode 19:00-05:20 (red light), form -> siteLead (Google sign-in) with an in-voice auto reply (replies.json) |
 | Analytics | t.js data-site gil + track() on test / services / articles / night; `gil` added to analytics SITES, siteLead SITES + SITE_NAMES, Backstage SITES (both lists), /all/ catalog |
-| Server deploy | needed: `firebase deploy --only functions:track,functions:siteLead` from techietech-api (after commit) |
-| Record `site` + links strip + wiki sites table + /all/ | at site launch |
+| Server deploy | done: track, siteLead, stats |
+| Record `site` + links strip + wiki sites table + /all/ | done (site record `gil` with cast, character.site) |
 
 ## Stories
 - at: the video (video story) + "the site is open" / the freedom test - verse-story, on release day
@@ -38,5 +38,12 @@ and also insta stories - prepare it all for launching." He exports the video him
 His word 2026-12-09: "send all to my tlgm, you choose, and upload story when we release the video" -> I chose B + D (site order A→B→C).
 FINAL (MEDIUM, letters checked): `story/gil-story-podcast.jpg`, `story/gil-story-freedom-test.jpg` - sent to his Telegram with the end card.
 Verse story: post on release day (his OK given for that moment) - the podcast story, button -> the video page.
-## Spend: mockups $0.09 + stories round 1 $0.097 + finals $0.084 = ~$0.27
+## Spend: mockups $0.09 + stories $0.18 + site pictures $0.17 + Terra copy ~$0.09 = ~$0.53
 ## Live links       resident page https://shlomiverse.com/c/gil-naveh
+
+## RELEASE DAY TODO (on his GO)
+1. Podcast link: `/c/gil-naveh` -> the video page `/v/<id>` in `build.py` (band block) + `src/parts/9-media.html`, rebuild, commit, deploy.
+2. The video to the verse (edit-video protocol), socials = the file he approved.
+3. Verse story: `story/gil-story-podcast.jpg`, button -> the video page.
+4. IG stories to him (already on his Telegram): podcast -> video / shlomiverse.com/gil; freedom test -> shlomiverse.com/gil/test
+5. Event log (release of the video), tell Marketing / Conversion.
