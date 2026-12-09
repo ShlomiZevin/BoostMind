@@ -201,7 +201,7 @@ band = f'''<section class="band" aria-label="מתוך הפודקאסט">
     <svg class="ico mic"><use href="#i-mic"/></svg>
     <blockquote>״בארבע וחצי אני סוגר חלון אכילה. ואני מאושר. <em>מאושר.</em> אין לך מושג איזו תחושה של חופש זו.״</blockquote>
     <cite>גיל נווה, בפודקאסט ״חיים במבט רחב״</cite>
-    <a class="btn btn-line" href="/c/gil-naveh" data-video="gil-podcast">{ico('i-play')}לצפייה בשיחה</a>
+    <a class="btn btn-line" href="/v/longevity-1" data-video="gil-podcast">{ico('i-play')}לצפייה בשיחה</a>
   </div>
 </section>
 '''
