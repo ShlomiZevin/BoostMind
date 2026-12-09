@@ -307,6 +307,12 @@ button, input, textarea { font-family: inherit; }
 .kv-wh svg { width: 16px; height: 16px; color: var(--a); }
 .kv-send textarea { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }
 @media (max-width: 899px) { .kv-write { border-radius: 0; } }
+
+.kv-wtop { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.kv-wtop .kv-opts { margin-inline-start: auto; }
+.kv-files { justify-content: center; margin: 14px auto 0; max-width: 440px; }
+.kv-files a { min-height: 38px; padding: 0 14px; font-size: .86rem; background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.16); }
+.kv-files a:hover { background: rgba(255,255,255,.08); }
 </style>
 </head>
 <body>
@@ -386,7 +392,7 @@ button, input, textarea { font-family: inherit; }
   document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('[data-fold]')) foldOpen = e.target.open; }, true);
   // his words: the note + the links (for him: edit them here)
   function noteCard(v) {
-    const has = v.note || (v.links || []).length;
+    const has = v.note;
     if (editing) {
       return `<div class="kv-note editing"><img src="${LOGO}" alt=""><div class="body"><div class="who">הפתק שלך לגרסה ${v.n}</div>
         <div class="kv-ed"><label class="kv-edl">הפוסט ברשתות - מוצג על הסרטון</label><textarea id="edCap" rows="3" placeholder="${esc(data.scriptCaption ? 'ריק = מהתסריט: ' + data.scriptCaption.slice(0, 80) : 'הטקסט של הפוסט באינסטגרם ובטיקטוק')}">${esc(editing.caption)}</textarea><label class="kv-edl">ההערות שלך מעל התגובות</label><textarea id="edNote" placeholder="מחשבות, כיוונים, מה כדאי לשים לב אליו בגרסה הזו…">${esc(editing.note)}</textarea>
@@ -397,8 +403,9 @@ button, input, textarea { font-family: inherit; }
     if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">פתק נעוץ לגרסה ${v.n}<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
     return `<div class="kv-note sticky"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>פתק נעוץ · גרסה ${v.n}</em><span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
       ${v.note ? `<p class="clamp${noteOpen ? ' open' : ''}" data-more>${esc(v.note)}</p>` : ''}
-      ${(v.links || []).length ? `<div class="kv-links">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : ''}</div></div>`;
+</div></div>`;
   }
+  const linksOf = (v) => ((v.links || []).length ? `<div class="kv-links kv-files">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
   function listOf(rows) {
     const ids = new Set(rows.map((x) => x.id)), groups = [];
     for (const x of rows) { if (!x.to || !ids.has(x.to)) groups.push([x]); else groups[groups.length - 1].push(x); }
@@ -430,8 +437,7 @@ button, input, textarea { font-family: inherit; }
     const atGrp = to ? '' : `<div class="kv-grp"><label>ההערה תישמר ב-</label><div class="kv-rds"><button class="kv-rd${atHere ? ' on' : ''}" data-aton><i></i><span id="atl">${mmss(cur)}</span></button><button class="kv-rd${atHere ? '' : ' on'}" data-atoff><i></i>על כל הסרטון</button></div></div>`;
     return `<div class="kv-write">
       ${to ? `<div class="kv-to">${I.reply.replace('<svg', '<svg width="14" height="14"')}<span>תגובה ל${esc(who(to))}: ${esc(to.text.slice(0, 80))}</span><button class="kv-ic" data-unreply>ביטול</button></div>` : ''}
-      ${to ? '' : `<div class="kv-wh">${I.pen}הערה חדשה</div>`}
-      ${whoGrp || atGrp ? `<div class="kv-opts">${whoGrp}${atGrp}</div>` : ''}
+      ${to ? '' : `<div class="kv-wtop"><div class="kv-wh">${I.pen}הערה חדשה</div><div class="kv-opts">${whoGrp}${atGrp}</div></div>`}
       <div class="kv-send"><textarea id="tx" rows="1" placeholder="${to ? 'התגובה שלך…' : mine ? 'הערה משלומיוורס…' : 'כתבו הערה…'}">${esc(draft)}</textarea><button data-send aria-label="שליחה">${I.plane}</button></div>
     </div>`;
   }
@@ -472,6 +478,7 @@ button, input, textarea { font-family: inherit; }
           ${capOf(v) ? `<div class="kv-play-h"><label class="kv-sw"><input type="checkbox" data-soc${socOn ? '' : ' checked'}><i></i><span>בלי הפוסט</span></label></div>` : ''}
           <div class="kv-frame" style="--ar:${v.w && v.h ? `${v.w} / ${v.h}` : '9 / 16'}"><video data-v="${v.n}" src="${esc(v.url)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video>${capOf(v) ? `<div class="kv-social${socOn ? '' : ' off'}"><div class="meta"><div class="who"><img src="${LOGO}" alt=""><b>shlomizevin</b><span class="fl">מעקב</span></div><p class="${capOpen ? 'open' : ''}" data-cap>${esc(capOf(v))}</p></div><div class="rail">${I.heart}${I.bubble}${I.share}<i>•••</i></div></div>` : ''}</div>
           ${marks(v)}
+          ${linksOf(v)}
         </section>
         <section class="kv-side">
           <div class="kv-cm">
