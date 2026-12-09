@@ -245,3 +245,11 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   of the reply it causes ("יניב, אני צריך שתשתף מסך!" ends on "אל תצעק"), or STARTS on the word it answers; never two of his
   pieces on top of each other. Its own subtitles row (another colour, above the on-screen one's). Worked script:
   `episodes/yaniv-physio/work/plan/post.py`. A Zoom voice = the `laptop` setup + `speaker` filter on its row.
+- **His notes on that first cut ("כל העריכה של הזום ממש ממש גרוע")**: a call he films as a rant over someone = CONTINUOUS -
+  the on-screen lines `whole: true` (no silences cut inside the call - cutting them made him "suddenly fast"), the caller
+  ALL the time underneath, each memo piece right after the one before (a gap only where a piece must wait for its answer),
+  QUIET and lo-fi (`fx.filter "phone"`, row ~0.5) - a background voice, not a second speaker. The call opens on a few
+  seconds of his listening nods (not the take's start - he saw himself starting the recording), the ring starts several
+  rings BEFORE he reacts, and a message arriving = a "tink" right before the line that reads it, with a short wait after
+  the line that sends it (`hold`). Memo too short for the call? Tell him where the holes are and ask for more of the caller.
+
