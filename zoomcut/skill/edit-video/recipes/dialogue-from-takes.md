@@ -278,3 +278,8 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   the caller = sentence after sentence with no gap (`next`), split at sentence ends so they can move; only the lines the
   other answers wait for their place (`end` at the answer). The caller's voice = `speakerphone` (crushed, boxy - "more
   like it comes out of a computer"), row volume ~0.35, no `room`. Holes = tell him the length (his clock) + a line to record.
+- Round 9 (his words): "Tamir at his normal pace, x1 - I talked fast anyway" -> the caller's row `own_pace: true` (a memo
+  second = `speed` timeline seconds), and "don't cut his talk where you put it, let it flow - I recorded it flowing" -> the
+  memo in as FEW long runs as the answers allow (here 3: the opening up to the shout; the second recording; the rest, its
+  "דורון" landing on "לא מעניין אותי דורון"). At 1x a ~30 s memo fills a ~45 s call by itself.
+  The side take where he freezes for a second at its start = start it on the shouting (his note).
