@@ -267,4 +267,10 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   own silent line. The line after it = `whole` from just after the last word before. fast_cut's loudness map clipped the
   soft first word ("אה,", "למי") when it wasn't. A one-good-take passage ("עשיתי את זה טייק אחד טוב") = `whole`.
   A second recording of the caller = its own asset; the pieces and subtitles carry their source (post.py `T2`).
+- Round 7 ("אין סנכרון בדו שיח... תבנה לך רגע את התסריט ההגיוני וסדר את זה"): BEFORE placing the caller, write the call
+  as ONE script: both people's lines in time order (print both subtitle rows sorted). Every caller line ENDS right before
+  the on-screen line that answers it ("שתף מסך" -> "איך אני אשתף מסך?", the shout -> "אל תצעק", "דורון אמר לי" -> "לא מעניין
+  אותי דורון"). A caller line nobody answers fills the gaps in between. The SHOUT = the louder recording (measure it), and it
+  goes right before "why are you shouting". Join chimes: the caller starts WITH the last one, before the line that names him
+  ("הנה תמיר הדפוק הזה"). Gaps left = a line for him to record, in the caller's voice, written for that gap.
 
