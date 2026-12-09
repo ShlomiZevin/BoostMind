@@ -77,14 +77,18 @@ button, input, textarea { font-family: inherit; }
 .kv-sw input:focus-visible + i { outline: 2.5px solid var(--a); outline-offset: 2px; }
 .kv-frame { position: relative; margin: 0 auto; width: 100%; max-width: min(440px, calc((100vh - 150px) * var(--arn, .5625))); border-radius: 24px; overflow: hidden; background: #000; border: 1px solid var(--line);
   box-shadow: 0 30px 70px -20px rgba(255,106,31,.35), 0 20px 50px rgba(0,0,0,.5); }
-.kv-social { position: absolute; top: 10px; inset-inline: 10px; padding: 9px 12px 10px; border-radius: 14px; color: #fff; background: rgba(28,24,22,.72);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); transition: opacity .2s; }
-.kv-social .who { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
-.kv-social .who img { width: 26px; height: 26px; border-radius: 50%; background: #1a0f08; object-fit: contain; padding: 2px; }
-.kv-social .who b { direction: ltr; flex: 1; text-align: start; }
-.kv-social .who span { letter-spacing: 1px; opacity: .8; }
-.kv-social p { margin: 0; font-size: .86rem; line-height: 1.45; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.kv-social { position: absolute; inset-inline: 0; bottom: 50px; display: flex; align-items: flex-end; gap: 12px; padding: 70px 12px 8px; color: #fff; pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,.55); background: linear-gradient(to bottom, transparent, rgba(0,0,0,.55) 70%); transition: opacity .2s; }
+.kv-social .meta { flex: 1; min-width: 0; }
+.kv-social .who { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; margin-bottom: 5px; }
+.kv-social .who img { width: 30px; height: 30px; border-radius: 50%; background: #1a0f08; object-fit: contain; padding: 2px; border: 1.5px solid #fff; }
+.kv-social .who b { direction: ltr; }
+.kv-social .who .fl { border: 1px solid rgba(255,255,255,.85); border-radius: 8px; padding: 0 9px; font-size: .78rem; line-height: 24px; }
+.kv-social p { margin: 0; font-size: .86rem; line-height: 1.4; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; pointer-events: auto; }
 .kv-social p.open { display: block; max-height: 40vh; overflow: auto; }
+.kv-social .rail { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-bottom: 4px; }
+.kv-social .rail svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+.kv-social .rail i { font-style: normal; font-weight: 900; letter-spacing: 1px; font-size: .8rem; }
 .kv-social.off { opacity: 0; pointer-events: none; }
 .kv-frame video { display: block; width: 100%; max-height: 78vh; aspect-ratio: var(--ar, 9 / 16); object-fit: contain; background: #000; }
 .kv-tl { max-width: min(440px, calc((100vh - 150px) * var(--arn, .5625))); margin: 12px auto 0; }
@@ -287,6 +291,22 @@ button, input, textarea { font-family: inherit; }
 .kv-tl-f { color: var(--mute); font-size: .82rem; } .kv-tl-f b { font-weight: 700; } .kv-tl-f svg { width: 15px; height: 15px; }
 .kv-tl-f span { display: none; }
 @media (max-width: 899px) { .kv-write { margin: 0; border-top: 0; border-bottom: 1px solid var(--line); } }
+
+/* four kinds, told apart at a glance (his note 2026-12-09): pinned note = orange, comment = grey card, reply = inside it with a tag, writing = its own panel */
+.kv-cm .kv-note.sticky { background: linear-gradient(160deg, rgba(255,106,31,.16), rgba(255,106,31,.07)); }
+.kv-cm .kv-note.sticky .who em { background: var(--a) !important; color: #fff !important; padding: 1px 9px !important; border-radius: 999px; font-size: .72rem; }
+.kv-list { padding: 12px 14px 4px; }
+.kv-msg { background: rgba(255,255,255,.05); border: 0; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+.kv-msg.hl, .kv-msg.to { margin-inline: 0; padding-inline: 14px; background: rgba(255,255,255,.08); box-shadow: 0 0 0 1.5px rgba(255,106,31,.7); }
+.kv-re { margin-inline-start: 32px !important; }
+.kv-tag { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; font-weight: 700; color: rgba(255,184,143,.85); }
+.kv-tag svg { width: 12px; height: 12px; }
+.kv-fold { margin: 2px 0 10px; }
+.kv-write { background: #17100b; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.kv-wh { display: flex; align-items: center; gap: 7px; font-size: .9rem; font-weight: 800; color: #fff; }
+.kv-wh svg { width: 16px; height: 16px; color: var(--a); }
+.kv-send textarea { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); }
+@media (max-width: 899px) { .kv-write { border-radius: 0; } }
 </style>
 </head>
 <body>
@@ -320,6 +340,9 @@ button, input, textarea { font-family: inherit; }
     bubble: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
     chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
     plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
     plus: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   };
   const toast = (t) => { const d = document.createElement('div'); d.className = 'kv-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
@@ -372,7 +395,7 @@ button, input, textarea { font-family: inherit; }
     }
     if (!has && !mine) return '';
     if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">פתק נעוץ לגרסה ${v.n}<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
-    return `<div class="kv-note sticky"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>נעוץ לגרסה ${v.n}</em><span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
+    return `<div class="kv-note sticky"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>פתק נעוץ · גרסה ${v.n}</em><span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
       ${v.note ? `<p class="clamp${noteOpen ? ' open' : ''}" data-more>${esc(v.note)}</p>` : ''}
       ${(v.links || []).length ? `<div class="kv-links">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : ''}</div></div>`;
   }
@@ -397,7 +420,7 @@ button, input, textarea { font-family: inherit; }
     return `<div class="kv-msg${c.owner ? ' me' : ''}${c.resolved ? ' done' : ''}${replyTo === c.id ? ' to' : ''}${hl === c.id ? ' hl' : ''}" id="c-${esc(c.id)}">
       <div class="kv-msg-h">${badge}<b title="${esc(when(c.at))}">${esc(who(c))}</b><span class="sp"></span>${chip}</div>
       <p>${esc(c.text)}</p>
-      ${g.slice(1).map((r) => `<div class="kv-re" id="c-${esc(r.id)}"><div class="kv-msg-h">${r.owner ? `<img src="${LOGO}" alt="">` : '<span class="kv-no all"></span>'}<b title="${esc(when(r.at))}">${esc(who(r))}</b></div><p>${esc(r.text)}</p>${actsOf(r)}</div>`).join('')}
+      ${g.slice(1).map((r) => `<div class="kv-re" id="c-${esc(r.id)}"><div class="kv-msg-h">${r.owner ? `<img src="${LOGO}" alt="">` : '<span class="kv-no all"></span>'}<b title="${esc(when(r.at))}">${esc(who(r))}</b><span class="kv-tag">${I.reply}תגובה</span></div><p>${esc(r.text)}</p>${actsOf(r)}</div>`).join('')}
       ${actsOf(c)}</div>`;
   }
   function writeBox() {
@@ -407,6 +430,7 @@ button, input, textarea { font-family: inherit; }
     const atGrp = to ? '' : `<div class="kv-grp"><label>ההערה תישמר ב-</label><div class="kv-rds"><button class="kv-rd${atHere ? ' on' : ''}" data-aton><i></i><span id="atl">${mmss(cur)}</span></button><button class="kv-rd${atHere ? '' : ' on'}" data-atoff><i></i>על כל הסרטון</button></div></div>`;
     return `<div class="kv-write">
       ${to ? `<div class="kv-to">${I.reply.replace('<svg', '<svg width="14" height="14"')}<span>תגובה ל${esc(who(to))}: ${esc(to.text.slice(0, 80))}</span><button class="kv-ic" data-unreply>ביטול</button></div>` : ''}
+      ${to ? '' : `<div class="kv-wh">${I.pen}הערה חדשה</div>`}
       ${whoGrp || atGrp ? `<div class="kv-opts">${whoGrp}${atGrp}</div>` : ''}
       <div class="kv-send"><textarea id="tx" rows="1" placeholder="${to ? 'התגובה שלך…' : mine ? 'הערה משלומיוורס…' : 'כתבו הערה…'}">${esc(draft)}</textarea><button data-send aria-label="שליחה">${I.plane}</button></div>
     </div>`;
@@ -446,7 +470,7 @@ button, input, textarea { font-family: inherit; }
       <main class="kv-main" style="--arn:${v.w && v.h ? (v.w / v.h).toFixed(4) : '0.5625'}">
         <section class="kv-play" style="--arn:${v.w && v.h ? (v.w / v.h).toFixed(4) : '0.5625'}">
           ${capOf(v) ? `<div class="kv-play-h"><label class="kv-sw"><input type="checkbox" data-soc${socOn ? '' : ' checked'}><i></i><span>בלי הפוסט</span></label></div>` : ''}
-          <div class="kv-frame" style="--ar:${v.w && v.h ? `${v.w} / ${v.h}` : '9 / 16'}"><video data-v="${v.n}" src="${esc(v.url)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video>${capOf(v) ? `<div class="kv-social${socOn ? '' : ' off'}"><div class="who"><img src="${LOGO}" alt=""><b>shlomizevin</b><span>•••</span></div><p class="${capOpen ? 'open' : ''}" data-cap>${esc(capOf(v))}</p></div>` : ''}</div>
+          <div class="kv-frame" style="--ar:${v.w && v.h ? `${v.w} / ${v.h}` : '9 / 16'}"><video data-v="${v.n}" src="${esc(v.url)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video>${capOf(v) ? `<div class="kv-social${socOn ? '' : ' off'}"><div class="meta"><div class="who"><img src="${LOGO}" alt=""><b>shlomizevin</b><span class="fl">מעקב</span></div><p class="${capOpen ? 'open' : ''}" data-cap>${esc(capOf(v))}</p></div><div class="rail">${I.heart}${I.bubble}${I.share}<i>•••</i></div></div>` : ''}</div>
           ${marks(v)}
         </section>
         <section class="kv-side">
