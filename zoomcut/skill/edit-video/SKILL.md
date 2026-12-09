@@ -233,7 +233,8 @@ When he approves the video and says to put it out, do ALL of it, in this order, 
 7. **Log it**: `node scripts/stats/event.mjs add --kind release ...` (the day it went live, `--at` the time).
 8. **Tell the other sessions what is live** (`ListAgents` / SendMessage): the one that prepared a release waiting
    for this video (the live strip + a banner waited for the-consultant), Studio Dialoug.
-9. **Hand-over** = the links (verse, each platform) + what he does by hand (Facebook share, TikTok Inbox, the IG story).
+9. **Hand-over** = the links (verse, each platform) + what he does by hand (Facebook share, TikTok Inbox, the IG story;
+   a customer's video: the Instagram post itself, from his Telegram, with the paid partnership label - editor.md).
 
 ## USING THE TOOL RIGHT - what went wrong on gilad-joins (2026-10-22) and the rules from it
 The video came out great; the way I used the tool did not ("something in the tool you didn't use as supposed to").

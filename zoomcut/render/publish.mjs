@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { execFile, spawn } from 'node:child_process';
 import { sendTelegramText, tgEsc, sendTelegram, sizedCopy } from './share.mjs';
 import { toVerse, castOf, verseApi, saveSite, namesOf } from './verse.mjs';
@@ -61,6 +62,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
       connected: (e) => (e.IG_TOKEN && e.IG_USER_ID ? { ok: true, handle: '@shlomizevin', until: e.IG_TOKEN_EXPIRES } : { ok: false }),
       limits: { caption: 2200, seconds: 900 },
       async publish(file, post, log) {
+        if (post.customer) return byHand(file, post, log);
         let e = env();
         if (e.IG_TOKEN_EXPIRES && Date.parse(e.IG_TOKEN_EXPIRES) - Date.now() < 15 * 864e5) {  // renew a key that ends within 15 days
           const r = await json(await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${e.IG_TOKEN}`));
@@ -168,6 +170,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
             const name = post.name || path.basename(file, '.mp4');
             const cap = (post.caption || '').trim();
             const sent = await sendTelegramText(`📱 <b>TikTok – ${tgEsc(name)}</b>\nWaiting for you to approve: TikTok → Inbox → "ready to edit" → add a sound → Post.\n\n`
+              + (post.customer ? `Branded content on + add ${tgEsc(post.customer.brand)} as collaborator.\n\n` : '')
               + (cap ? 'The caption is the next message - long-press it, Copy, paste it in TikTok.' : 'No caption was set for this video.'), { html: true })
               .then(async () => { if (cap) await sendTelegramText(cap); return true; }).catch(() => false);
             return { url: null, note: `Waiting for you in the TikTok app (Inbox → "ready to edit")${sent ? ' - details and the caption in your Telegram' : ''}` };
@@ -222,12 +225,35 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
       async publish(file, post, log, items) {  // (runs after Instagram - ORDER)
         // this run's Reel, else the one already up (Facebook picked on its own, later)
         const ig = items?.instagram?.state === 'done' ? items.instagram : post.published?.instagram;
+        if (post.customer && !ig?.url) return { url: null, note: 'after you post the Reel from the Instagram app: ⋯ → "Share to Facebook"' };
         if (!ig?.url) throw new Error('Instagram didn\'t go out - nothing to share to Facebook');
         await sendTelegramText(`Your Instagram Reel is up ✓\n${ig.url}\n\nNow Facebook: open it in Instagram → ⋯ → "Share to Facebook"`);
         return { url: ig.url, note: 'Telegram reminder sent - share the Reel to Facebook from Instagram' };
       },
     },
   };
+  // A CUSTOMER'S VIDEO goes to Instagram by hand (his call, 2026-12-09, BizDev: "for now - yes - I'm not trusting the edit
+  // thing"): the post needs the paid-partnership label + the brand as collaborator, and the Instagram API has no draft (those
+  // fields need a Facebook-Login token; the studio is on Instagram Login). So the video comes to his Telegram, then the caption
+  // alone (exactly the approved one - never a word added: the customer approved the post text on the script page), then what
+  // to set while posting. A customer's project = episode.json "script": "customers/<id>"; the brand = that script's record.
+  async function customerOf(id) {
+    const m = /^customers\/([a-z0-9-]+)$/.exec(readJson(epFile(id), {}).script || '');
+    if (!m) return null;
+    let brand = '';
+    try { brand = (await (await import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'script-review', 'review.mjs')).href)).get(m[1]))?.brand || ''; } catch {}
+    return { rid: m[1], brand: brand || 'the brand' };
+  }
+  async function byHand(file, post, log) {
+    log('a customer\'s video - sending it to your Telegram to post from the app…');
+    const send = await sizedCopy(file, 'telegram', () => {});
+    const cap = (post.caption || '').trim(), b = post.customer.brand;
+    await sendTelegram({ file: send, caption: `📸 Instagram – ${post.name}\nA customer's video (${b}): post it yourself from the Instagram app.${send === file ? '' : ' (the copy Telegram takes - the full file is over 50 MB)'}` });
+    if (cap) await sendTelegramText(cap);
+    await sendTelegramText(`While posting on Instagram: Advanced settings → Add paid partnership label → ${b}, and Tag people → Invite collaborator → ${b}.${cap ? ' The caption is the message above - long-press, Copy.' : ' No caption was set for this video.'}`);
+    return { url: null, note: `A customer's video - in your Telegram to post from the Instagram app (paid partnership + ${b} as collaborator)` };
+  }
+
   const ORDER = ['instagram', 'tiktok', 'youtube', 'x', 'facebook'];
 
   // ---- runs ---------------------------------------------------------------------------------------------------
@@ -263,6 +289,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     post = { ...post, platforms: ORDER.filter((p) => post.platforms.includes(p)), name: readJson(epFile(id), {}).title || id, published: publishedOf(id) };  // (Instagram before Facebook's reminder; the video's name for messages)
     const r = (runs[id] = { running: true, started: Date.now(), items: Object.fromEntries(post.platforms.map((p) => [p, { state: 'waiting', log: [] }])) });
     (async () => {
+      post.customer = await customerOf(id).catch(() => null);
       await Promise.resolve(keysFresh?.()).catch(() => {});  // (another computer may have renewed a token: the newest first)
       // every platform at once (his ask, 2026-10-25) - each its own job in the Jobs list; Facebook's reminder waits for
       // Instagram (it needs the Reel's link). Each goes out once: no retries.
@@ -289,7 +316,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
       const pj = readJson(pubFile(id), {});  // the results stay with the project; `published` = where it's up, kept across runs
       const up = Object.fromEntries(Object.entries(r.items).filter(([, v]) => v.state === 'done').map(([k, v]) => [k, { at: v.ended || r.ended, url: v.url || null }]));
       writeJson(pubFile(id), { ...pj, afterExport: false, published: { ...publishedOf(id), ...up }, last: { at: r.ended, items: Object.fromEntries(Object.entries(r.items).map(([k, v]) => [k, { state: v.state, url: v.url, note: v.note, error: v.error }])) } });
-      if (Object.values(r.items).some((it) => it.state === 'done')) site(id);  // out on a social -> on his sites too
+      if (Object.values(r.items).some((it) => it.state === 'done') && !id.startsWith('_')) site(id);  // out on a social -> on his sites too (a hidden _test project never)
       const failed = post.platforms.filter((p) => r.items[p].state === 'failed');
       if (failed.length) handBack(id, post, failed.map((p) => [P[p].name, r.items[p].error]), file);
     })();

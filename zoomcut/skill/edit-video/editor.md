@@ -380,6 +380,14 @@ end must show at once, with the real footage there.
   `spam_risk_too_many_pending_share`): the full-quality export (or, over the bot's 50 MB, the best copy that fits),
   what failed and why, then the caption alone to copy - he uploads by hand (`handBack`, a "send" job). TikTok's inbox
   takes ~5 waiting drafts per 24 h; drafts he never opens keep counting - don't send test drafts.
+  **A customer's video never auto-posts on Instagram** (his call, 2026-12-09 via BizDev: "for now - yes - I'm not trusting
+  the edit thing"): a project whose episode.json has `"script": "customers/<id>"` (Midrag...) - Instagram sends his Telegram
+  the video, then the caption alone (exactly the approved one - never a word added, no "פרסומת" / "בשיתוף"), then one line:
+  post from the app with the paid partnership label + the brand as collaborator (`byHand`; the brand = the script record's
+  `brand`). Why by hand: the API has no draft, and the paid-partnership fields need a Facebook-Login token (the studio is on
+  Instagram Login; a switch is parked until he says). Facebook then only notes "share it after you post"; TikTok's Telegram
+  gets "Branded content on + add <brand> as collaborator". Other projects: unchanged. A hidden `_` project never goes to
+  the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
 - **Shoot - filming on the iPhone with filters + the script** (2026-11-03, his ask: "my shoot app" - filter app +
   Drop + studio + Reader in one): https://shlomiverse.com/shoot/ (`public/shoot/index.html`; his
   Google account, the Drop's projects). Front camera → a WebGL filter (colour looks + face warps / props drawn on the face, face
