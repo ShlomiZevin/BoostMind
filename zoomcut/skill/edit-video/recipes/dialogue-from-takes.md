@@ -221,3 +221,13 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   places them", LOW) -> one mic recreated from that crop on white (LOW) -> cut out full-frame + mirrored = `media/geeks-mic-right.png`
   / `geeks-mic-left.png` (full-frame rows `ido.mic` box ~{x 560, y 500, w 650}, `yotam.mic` ~{x -165, y 730, w 650} - in each one's group, right above his picture). When a placement is
   spatial, mock it with the image model FIRST, then match it. Subtitles above the heads (y 650 / 790), not on the mics or the shirt.
+- **QUIET PHONE TAKES CLIP WORD ENDS (longevity-1, 2026-12-09: "the end of ועשרים isn't heard", "אדם חופשי isn't heard")**:
+  his speech at ~-30 dB - fast_cut's loudness map ends pieces before a soft last syllable. After every build, check each clip's
+  end against the words (a word that starts before the clip end and ends after it) and drag that edge to the word's end + 0.1 s,
+  everything after moving on (`episodes/longevity-1/work/plan/post_tails.mjs` - 20 clips there). A line he ends softly / acts
+  ("היום אני אדם חופשי") = `whole` with b past the last word, before he reaches for the camera. A hold that runs into his next,
+  left-out word gets capped before it (the rest of the question goes over the next take's listening face).
+- **An off-screen AI interviewer vs his phone voice - measure, don't guess**: his rows with no chain were ~7 dB under the
+  interviewer; the `podcast` setup lifts them ~9 dB (comp + makeup). Turn on "Keep the speech even" (`level: "speech"` - the
+  takes differed 5 dB) and set the volume so the loudness AFTER each row's voice chain matches (run `tools/voice_chain.mjs` on
+  the pieces, ebur128): longevity-1 = Gil 0.41 vs the host 0.46.
