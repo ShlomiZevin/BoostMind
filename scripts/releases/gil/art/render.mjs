@@ -1,0 +1,11 @@
+import puppeteer from '../../../../zoomcut/render/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
+import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+const D = path.dirname(fileURLToPath(import.meta.url)), U = (f) => pathToFileURL(path.join(D, f)).href;
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--allow-file-access-from-files'] });
+let p = await b.newPage(); await p.setViewport({ width: 1200, height: 630 });
+await p.goto(U('og.html'), { waitUntil: 'networkidle0' }); await p.evaluate(() => document.fonts.ready);
+await p.screenshot({ path: path.join(D, 'og.png') });
+p = await b.newPage(); await p.setViewport({ width: 512, height: 512 });
+await p.goto(U('og.html')); await p.setContent(`<body style="margin:0;background:transparent"><img src="${U('favicon.svg')}" style="width:512px;height:512px;display:block"></body>`);
+await new Promise((r) => setTimeout(r, 400)); await p.screenshot({ path: path.join(D, 'icon.png'), omitBackground: true });
+await b.close(); console.log('ok');

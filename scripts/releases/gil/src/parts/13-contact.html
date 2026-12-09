@@ -1,0 +1,37 @@
+<!-- 13 contact -->
+<section class="sec contact dark" id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">צור קשר</span>
+      <h2>בואו נדבר על השגרה שלכם</h2>
+      <p class="lead">אפשר להשאיר פרטים בכל שעה. אני קורא ומשיב לפניות בימי עבודה, בין <span class="t">11:00</span> ל־<span class="t">12:15</span> בלבד.</p>
+    </div>
+    <div class="formcard">
+      <div id="ask">
+        <form id="form" novalidate>
+          <label class="field"><span>שם מלא</span><input name="name" autocomplete="name" required></label>
+          <label class="field"><span>טלפון או דוא״ל</span><input name="contact" autocomplete="email" inputmode="email" dir="auto"></label>
+          <label class="field"><span>באיזה שירות אתם מתעניינים?</span>
+            <select name="choice" id="choice">
+              <option>ליווי אישי – 90 יום</option>
+              <option>סדנת עוגנים יומיים</option>
+              <option>הליכה קבוצתית</option>
+              <option>הרצאה לארגונים</option>
+              <option>שאלה אחרת</option>
+            </select>
+          </label>
+          <label class="field"><span>מה חשוב לכם שאדע?</span><textarea name="message" placeholder="למשל: באיזו שעה אתם קמים, ומה הדבר הראשון שאתם עושים."></textarea></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-green" id="go" type="submit"><svg class="ico"><use href="#i-send"/></svg>שליחת פנייה</button>
+          <div class="err" id="err" role="alert"></div>
+          <p class="small"><svg class="ico"><use href="#i-clock"/></svg><span>מענה בימי עבודה, בין <span class="t">11:00</span> ל־<span class="t">12:15</span>.</span></p>
+        </form>
+      </div>
+      <div class="done" id="done" hidden>
+        <div class="bigico"><svg class="ico"><use href="#i-check"/></svg></div>
+        <b>הפנייה התקבלה.</b>
+        <p>תודה שכתבתם לי. אקרא את ההודעה ואחזור אליכם בחלון העבודה הקרוב, בין <span class="t">11:00</span> ל־<span class="t">12:15</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
