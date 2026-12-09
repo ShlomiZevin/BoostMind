@@ -34,6 +34,26 @@ async function keep(b, mode, turns, reply, u = {}, who = {}, extra = {}) {   // 
   });
 }
 
+// a request card with a way back in it (a phone / an email) reaches him even if the visitor never presses the card's button
+// (his ask 2026-12-09: Noa gave her phone to book a show and the lead lived only in the conversation) - kept as a request
+// (Backstage, same list) marked unsent, and mailed to him once. Pressing the button later still sends the normal one.
+async function cardLead(b, reply, who = {}) {
+  const m = String(reply || '').match(/\[\[request:(contact|video)\|([^\]|]{3,600})\]\]/);
+  if (!m) return;
+  const text = m[2].trim(), phone = (text.match(/(?:\+?972|0)5\d[\s-]?\d{3}[\s-]?\d{4}/) || [])[0], mail = (text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [])[0];
+  if (!phone && !mail) return;
+  const c = String(b.c || '').replace(/[^a-z0-9]/gi, '').slice(0, 12) || 'x';
+  const id = 'card-' + c + '-' + require('crypto').createHash('sha1').update(text).digest('hex').slice(0, 8);
+  const ref = admin.firestore().collection('requests').doc(id);
+  try { await ref.create({ kind: m[1], text, contact: phone || mail, email: who.email || '', uid: who.uid || null, nick: null, from: 'chat', unsent: true, c, t: Timestamp.now(), done: false }); }
+  catch { return; }   // already kept (the same card again)
+  const mailer = require('./mailer');
+  await mailer.deliver({ to: mailer.OWNER, kind: 'chat-card-lead', fromName: 'השלומיוורס',
+    m: { subject: `שלומיוורס | פנייה מהצ׳אט · ${phone || mail}`, text: `${text}\n\nאיך לחזור: ${phone || mail}\n\nהמבקר/ת השאיר/ה פרטים בצ׳אט עם המדריך (הכפתור של הכרטיס עוד לא נלחץ).\nהשיחה: Backstage ← שיחות · ${c}`,
+      html: `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6"><p>${text.replace(/[<>&]/g, '')}</p><p><b>איך לחזור:</b> ${String(phone || mail).replace(/[<>&]/g, '')}</p><p style="color:#777">המבקר/ת השאיר/ה פרטים בצ׳אט עם המדריך (הכפתור של הכרטיס עוד לא נלחץ). השיחה: Backstage ← שיחות · ${c}</p></div>` },
+    meta: { request: id } }).catch((e) => console.error('card lead mail', e.message));
+}
+
 const OPENAI_API_KEY = defineSecret('WIKI_OPENAI_KEY');
 // the chain's director on Sonnet (2026-11-12): on since 2026-11-12 - the secret VERSE_ANTHROPIC_KEY (the Console key "Shlomiverse")
 // false = Terra directs (also what happens by itself if Sonnet refuses or fails).
@@ -527,7 +547,7 @@ const MAX_MESSAGES = 200;   // a page never sends more; a bigger array is refuse
 
 exports.wikiChat = onRequest({
   region: 'europe-west1',
-  secrets: [OPENAI_API_KEY, ...(ANTHROPIC_KEY ? [ANTHROPIC_KEY] : [])],
+  secrets: [OPENAI_API_KEY, ...(ANTHROPIC_KEY ? [ANTHROPIC_KEY] : []), ...require('./mailer').MAIL_SECRETS],   // mail: a chat card's lead (cardLead)
   cors: [/^https:\/\/boostmind-b052c(--[\w-]+)?\.web\.app$/, /^https:\/\/(www\.)?shlomiverse\.com$/, /^https:\/\/boostmind-b052c\.firebaseapp\.com$/, /^http:\/\/localhost(:\d+)?$/],
   maxInstances: 4,
   concurrency: 20,
@@ -614,6 +634,7 @@ exports.wikiChat = onRequest({
     if (ok.grace === 'soft' && !reply.includes('[[signin]]')) await putOff(req, who);
     ag.spend('chat', usdOf(u, extra));
     await keep(req.body, mode, turns, reply, u, who, extra).catch((e) => console.error('keep failed', e.message));
+    if (!req.body.own && !who.owner) await cardLead(req.body, reply, who).catch((e) => console.error('card lead', e.message));
     console.log('wikiChat', mode, turns.length, 'in', u.input_tokens, 'cached', u.input_tokens_details?.cached_tokens, 'out', u.output_tokens);
   } catch (e) {
     console.error('wikiChat failed', e.status, e.message);
