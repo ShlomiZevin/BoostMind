@@ -654,6 +654,9 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
    Use take that is not in the cut replaces the take of the same passage. Two Use takes of one passage = pick one,
    clear the other's mark and note why on it ("same part as X - X is in the video"), so Media shows only what plays. iPhone
    and filter-app files have random names (`13944E36-….MP4`, `export_….mov`):
+   - **Number the takes in Media** (his ask, yaniv-physio 2026-12-09: "you didn't number me the media"): label every take
+     `01 <what it is>` ... in recording order, `★` on the ones in the video, and alternative tries of one moment as their own
+     clip assets ("תמיר תעצור 1-4"). fast_cut reads words by label (`work/words/<label>.json`) - link the file to the new name.
    - **who is who** from a contact sheet of frames (wig, cap, glasses, shirt); ask once if unsure;
    - **order** from the recording time → episode.json `"files": {"<file>": {"char": "ofer", "order": 2}}`. **A Drop folder:
      read `Downloads\drop\<folder>\drop.json` first** (since 2026-12-09): `order` = the takes oldest first, `orderBy` says by
