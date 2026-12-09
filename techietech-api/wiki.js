@@ -8,7 +8,7 @@ const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
-const bundled = require('./wiki-brain.json');
+const bundled = (() => { try { return require('./wiki-brain.json'); } catch (e) { return { characters: [], videos: [], worlds: [] }; } })();   // a fallback only - the live brain is the bucket's (read on the first call); the file is not in git since 2026-12-09 (build.py writes it on a computer)
 const guard = require('./guard');
 const ag = require('./ai-guard');   // limits across instances by network / account, the chat's money for the day (2026-11-22)
 // the chat may suggest the simulation test (released to everyone 2026-11-08, his "make it live"; v2/site/verse/gates.js)

@@ -31,7 +31,7 @@ const admin = require('firebase-admin');
 const crypto = require('crypto');
 const webpush = require('web-push');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
-const bundled = require('./wiki-brain.json');
+const bundled = (() => { try { return require('./wiki-brain.json'); } catch (e) { return { characters: [], videos: [], worlds: [] }; } })();   // a fallback only - the live brain is the bucket's (read on the first call); the file is not in git since 2026-12-09 (build.py writes it on a computer)
 const deep = require('./wiki-deep');
 const guard = require('./guard');
 const ag = require('./ai-guard');   // posts per network, the residents' answers' money for the day (2026-11-22)

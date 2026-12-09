@@ -12,7 +12,7 @@ const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
-const bundled = require('./wiki-brain.json');
+const bundled = (() => { try { return require('./wiki-brain.json'); } catch (e) { return { characters: [], videos: [], worlds: [] }; } })();   // a fallback only - the live brain is the bucket's (read on the first call); the file is not in git since 2026-12-09 (build.py writes it on a computer)
 const material = require('./character-material');
 const proc = require('./process');
 const about = require('./about');

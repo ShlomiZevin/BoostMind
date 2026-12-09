@@ -135,3 +135,6 @@ scripts/naomi-games/*/shots/
 .claude/worktrees/
 # customer scripts (2026-12-03): the record on the server is the script; this is the Studio's synced copy - never in the public repo
 zoomcut/scripts/customers/
+
+# the chat brain - built on the server from the records (gs://shlomiverse-private/wiki-brain.json); build.py writes a local copy, never in git (2026-12-09)
+techietech-api/wiki-brain.json

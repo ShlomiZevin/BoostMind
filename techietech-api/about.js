@@ -31,7 +31,7 @@ const MODEL = 'gpt-6.1-terra';
 
 // the characters and the worlds (series), from the same brain as the chat (gs://shlomiverse-private/wiki-brain.json, looked at
 // every 3 minutes) - the ids a fav / world answer may hold, and the worlds the simulation's world question offers
-const bundled = require('./wiki-brain.json');
+const bundled = (() => { try { return require('./wiki-brain.json'); } catch (e) { return { characters: [], videos: [], worlds: [] }; } })();   // a fallback only - the live brain is the bucket's (read on the first call); the file is not in git since 2026-12-09 (build.py writes it on a computer)
 let brainNow = bundled, brainMd5 = 'bundled', checked = 0;
 async function brain() {
   if (Date.now() - checked < 180e3) return brainNow;
