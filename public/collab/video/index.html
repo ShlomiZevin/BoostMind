@@ -61,7 +61,8 @@ button, input, textarea { font-family: inherit; }
   .kv .kv-frame, .kv .kv-tl { max-width: min(340px, calc((var(--avail, 100vh) - 84px) * .88 * var(--arn, .5625))); }
   .kv { padding-bottom: 16px; }
   .kv .kv-frame video { max-height: none; }
-  .kv .kv-side { max-height: var(--avail, none); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; padding-inline-end: 6px; }
+  .kv .kv-cm { max-height: var(--avail, none); display: flex; flex-direction: column; }
+  .kv .kv-cm .kv-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
 }
 @media (min-width: 900px) { .kv-main { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; gap: 30px; } .kv-play { position: sticky; top: 20px; } .kv-mine + .kv-hero + .kv-main .kv-play { top: 72px; } }
 
@@ -125,6 +126,18 @@ button, input, textarea { font-family: inherit; }
 .kv-links a svg { color: var(--a); }
 .kv-edit-btn { border: 1px solid var(--line); background: transparent; color: rgba(255,255,255,.85); border-radius: 999px; font: inherit; font-size: .82rem; font-weight: 700; min-height: 32px; padding: 0 12px; cursor: pointer; }
 .kv-edit-btn:hover { background: var(--glass-2); }
+.kv-note.sticky { position: relative; margin: 8px 2px 6px; border: 0; border-radius: 4px 4px 18px 4px; color: #3a2709; transform: rotate(-.5deg);
+  background: linear-gradient(175deg, #ffe7a6, #ffd77a 70%, #f9c95f); box-shadow: 0 10px 24px -8px rgba(0,0,0,.6), 0 2px 0 rgba(0,0,0,.08) inset; }
+.kv-note.sticky::before { content: ''; position: absolute; top: -9px; left: 50%; width: 86px; height: 20px; margin-left: -43px; transform: rotate(2deg);
+  background: rgba(255,255,255,.38); box-shadow: 0 1px 3px rgba(0,0,0,.15); border-radius: 2px; }
+.kv-note.sticky > img { border-color: rgba(58,39,9,.25); background: #2a1608; }
+.kv-note.sticky .who { color: #3a2709; }
+.kv-note.sticky .who em { font-style: normal; font-weight: 700; font-size: .74rem; color: rgba(58,39,9,.7); background: rgba(58,39,9,.09); border-radius: 999px; padding: 1px 9px; }
+.kv-note.sticky p { color: #3a2709; }
+.kv-note.sticky .kv-links a { color: #3a2709; border-color: rgba(58,39,9,.35); background: rgba(255,255,255,.35); }
+.kv-note.sticky .kv-links a:hover { background: rgba(255,255,255,.6); }
+.kv-note.sticky .kv-links a svg { color: #b24a00; }
+.kv-note.sticky .kv-edit-btn { color: #3a2709; border-color: rgba(58,39,9,.3); }
 .kv-note.empty { background: transparent; border-style: dashed; border-color: rgba(255,122,26,.35); }
 .kv-note.empty p { color: var(--mute); }
 .kv-ed { display: grid; gap: 10px; margin-top: 8px; }
@@ -273,14 +286,14 @@ button, input, textarea { font-family: inherit; }
   function noteCard(v) {
     const has = v.note || (v.links || []).length;
     if (editing) {
-      return `<div class="kv-note"><img src="${LOGO}" alt=""><div class="body"><div class="who">הדברים שלך מעל ההערות</div>
+      return `<div class="kv-note editing"><img src="${LOGO}" alt=""><div class="body"><div class="who">הפתק שלך לגרסה ${v.n}</div>
         <div class="kv-ed"><label class="kv-edl">הפוסט ברשתות - מוצג על הסרטון</label><textarea id="edCap" rows="3" placeholder="${esc(data.scriptCaption ? 'ריק = מהתסריט: ' + data.scriptCaption.slice(0, 80) : 'הטקסט של הפוסט באינסטגרם ובטיקטוק')}">${esc(editing.caption)}</textarea><label class="kv-edl">ההערות שלך מעל התגובות</label><textarea id="edNote" placeholder="מחשבות, כיוונים, מה כדאי לשים לב אליו בגרסה הזו…">${esc(editing.note)}</textarea>
         ${editing.links.map((l, i) => `<div class="kv-lrow"><input data-li="${i}" data-lk="label" value="${esc(l.label)}" placeholder="שם הקישור, למשל: הסרטון באיכות מלאה"><input dir="ltr" data-li="${i}" data-lk="url" value="${esc(l.url)}" placeholder="https://…"><button class="kv-x" data-lrm="${i}" aria-label="הסרה">${I.x}</button></div>`).join('')}
         <div class="row"><button class="kv-btn" data-ladd>${I.plus}קישור</button><span style="flex:1"></span><button class="kv-btn" data-edcancel>ביטול</button><button class="kv-btn main" data-edsave>שמירה</button></div></div></div></div>`;
     }
     if (!has && !mine) return '';
-    if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">הדברים שלך מעל ההערות<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
-    return `<div class="kv-note"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
+    if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">פתק נעוץ לגרסה ${v.n}<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
+    return `<div class="kv-note sticky"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<em>פתק לגרסה ${v.n}</em><span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
       ${v.note ? `<p>${esc(v.note)}</p>` : ''}
       ${(v.links || []).length ? `<div class="kv-links">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : ''}</div></div>`;
   }
@@ -348,11 +361,10 @@ button, input, textarea { font-family: inherit; }
           ${marks(v)}
         </section>
         <section class="kv-side">
-          ${noteCard(v)}
           <div class="kv-cm">
             <div class="kv-cm-h"><h2>הערות</h2>${rows.length ? `<span class="n">${rows.length}</span>` : ''}<span class="sp"></span>${others && d.versions.length > 1 ? `<span style="color:var(--mute);font-size:.82rem;font-weight:700">${others} על גרסאות אחרות</span>` : ''}</div>
             ${writeBox()}
-            <div class="kv-list">${rows.length ? listOf(rows) : `<p class="none">${mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
+            <div class="kv-list">${noteCard(v)}${rows.length ? listOf(rows) : `<p class="none">${mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
           </div>
         </section>
       </main>`;
