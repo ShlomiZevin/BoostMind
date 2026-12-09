@@ -655,8 +655,12 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
    clear the other's mark and note why on it ("same part as X - X is in the video"), so Media shows only what plays. iPhone
    and filter-app files have random names (`13944E36-….MP4`, `export_….mov`):
    - **who is who** from a contact sheet of frames (wig, cap, glasses, shirt); ask once if unsure;
-   - **order** from the recording time (`ffprobe … creation_time`; filter-app exports: the number in the name) →
-     episode.json `"files": {"<file>": {"char": "ofer", "order": 2}}`;
+   - **order** from the recording time → episode.json `"files": {"<file>": {"char": "ofer", "order": 2}}`. **A Drop folder:
+     read `Downloads\drop\<folder>\drop.json` first** (since 2026-12-09): `order` = the takes oldest first, `orderBy` says by
+     what - `recordedAt` (the phone's own time of each file), `pick` (the order he picked them in on the phone) or `uploaded`
+     (files sent before 2026-12-09: upload time, a guess). An iPhone upload's `creation_time` is the moment iOS exported it
+     for upload - the same few seconds for every take, NOT the recording (longevity-1). "The later take is usually the
+     better one" - so this order matters. Not from the Drop: `ffprobe … creation_time`; filter-app exports: the number in the name;
    - he uploads while you work: start with what's there, but **one build with everything** - cancel a build a new
      arrival makes obsolete (`POST /api/ep/<id>/cancel`) instead of rebuilding twice.
    - **Ask how many takes he sent when the count looks low** (tzvika-1, 2026-11-02: one file had landed, he had shot

@@ -238,7 +238,9 @@
 - **Windows line endings:** pipeline/*.py and some files are CRLF - a patch script that matches "\n" fails silently;
   normalise, patch, write back.
 - **iPhone / filter-app files:** creation_time = recording time for camera files, export time for app exports (use the
-  number in `export_<n>.mov`). Two characters' takes can be uploaded together - frames tell who.
+  number in `export_<n>.mov`). **Anything through the Drop from the iPhone: creation_time = the upload's export moment**
+  (every take within seconds) - the order is in the folder's `drop.json` (`order`, `orderBy`; the Drop page keeps each
+  file's own time + his pick order on the object, drop.mjs writes it on pull, 2026-12-09). Two characters' takes can be uploaded together - frames tell who.
 
 - **Hebrew in an op = send it from Python (urllib, `json.dumps(..., ensure_ascii=False).encode('utf-8')`) or curl
   `--data-binary @file.json`** - never `curl -d '...'` with Hebrew typed in Git Bash: it arrives as U+FFFD and the

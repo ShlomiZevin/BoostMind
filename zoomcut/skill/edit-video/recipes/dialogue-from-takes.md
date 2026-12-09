@@ -19,7 +19,8 @@ is HOW to get there. A worked builder: `dialogue-from-takes.example.py` (savta-1
 ## 1. The footage
 - The Drop folder is the name HE typed on the phone - often not the project id (`gs://boostmind-drop/<his name>/`);
   list the bucket when the project's folder is empty; copy down with gsutil. Voice memos come as `rec-*.m4a`.
-- For every take: ffprobe (length, `creation_time` = his order), a contact sheet (who, where - fridge / salon), and
+- For every take: ffprobe (length; his order = the folder's `drop.json` `order` - a Drop upload's `creation_time` is the
+  upload, not the recording), a contact sheet (who, where - fridge / salon), and
   **word timings** (faster-whisper `_get_model`, `word_timestamps=True`; Lola's English: run `language="en"` too) PLUS a
   **loudness map** (RMS per 0.05 s): whisper's word starts drift up to 0.5 s; the dB map is the truth for edges and silences.
 - Map the script onto the takes: **a line said twice = the LATER take** ("if some words are in a later version, take it

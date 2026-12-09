@@ -131,7 +131,8 @@ export const drop = {
   },
   // one file, resumable (the SDK sends it in pieces and picks up after a dropped connection). unique: a name that is
   // there already gets -2, -3. onProgress(bytes sent). Resolves { name } once it is all there
-  async upload({ folder, name, file, type, unique, onProgress }) {
+  // meta: the take's own facts kept on the object (customMetadata, strings) - recordedAt, pickIndex... (drop.json on the PC)
+  async upload({ folder, name, file, type, unique, onProgress, meta }) {
     await gate();
     const f = clean(folder, 60);
     let n = clean(name) || 'video';
@@ -140,7 +141,8 @@ export const drop = {
       const i = n.lastIndexOf('.'), [base, dot] = i > 0 ? [n.slice(0, i), n.slice(i)] : [n, ''];
       for (let k = 2; await exists(`${f}/${n}`); k++) n = `${base}-${k}${dot}`;
     }
-    const task = S.uploadBytesResumable(R(`${f}/${n}`), file, { contentType: type || file.type || 'application/octet-stream' });
+    const customMetadata = meta ? Object.fromEntries(Object.entries(meta).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v).slice(0, 200)])) : undefined;
+    const task = S.uploadBytesResumable(R(`${f}/${n}`), file, { contentType: type || file.type || 'application/octet-stream', ...(customMetadata ? { customMetadata } : {}) });
     await new Promise((ok, fail) => task.on('state_changed', (s) => onProgress?.(s.bytesTransferred), fail, ok));
     forget(`${f}/${n}`);  // (a name written over: its size / date asked for again)
     return { name: n };

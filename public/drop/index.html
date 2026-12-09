@@ -405,7 +405,7 @@ $('rec').onclick = async () => {
     while (taken.has(n)) n = `${stamp}-${k++}${ext}`;
     const file = new File(parts, n, { type: mime });
     if (!file.size) return alert('Nothing was recorded');
-    const q = { file, folder, name: n, sent: 0, state: 'waiting', el: row1(n, file) };
+    const q = { file, folder, name: n, sent: 0, state: 'waiting', el: row1(n, file), meta: { recordedAt: d.toISOString(), pickedAt: new Date().toISOString(), origName: n, recorded: 'drop' } };
     takeControls(q);
     queue.push(q);
     draw(); run();
@@ -437,8 +437,17 @@ async function gone(q) {
   try { await api('delete', { folder: q.folder, name: q.name, size: q.file.size }); q.state = 'deleted'; } catch (e) { alert(e.message); }
   refresh();
 }
+// each take's facts, kept on the object for the studio (drop.json): the file's own time (lastModified - on an iPhone a
+// library pick may give the moment it was picked; recordedAtNow says so) and the order he picked them in (2026-12-09,
+// longevity-1: iOS rewrites the video's creation_time to the export, so nothing else knew which retake came later)
+function factsOf(file, pickedAt, i) {
+  const lm = file.lastModified || 0;
+  return { recordedAt: lm ? new Date(lm).toISOString() : '', recordedAtNow: lm && Math.abs(pickedAt - lm) < 5 * 60e3 ? '1' : '',
+    pickedAt: new Date(pickedAt).toISOString(), pickIndex: i, origName: file.name };
+}
 $('files').onchange = () => {
-  for (const file of $('files').files) pend.push({ file, name: cleanName(splitExt(file.name)[0]) || 'video', url: URL.createObjectURL(file) });
+  const at = Date.now();
+  [...$('files').files].forEach((file, i) => pend.push({ file, name: cleanName(splitExt(file.name)[0]) || 'video', url: URL.createObjectURL(file), meta: factsOf(file, at, i) }));
   thumbs();
   $('files').value = '';
   drawPending();
@@ -502,7 +511,7 @@ $('upload').onclick = () => {
     while (taken.has(n)) n = `${base}-${k++}${ext}`;
     taken.add(n);
     remember(base);
-    queue.push({ file: p.file, folder: cur, name: n, sent: 0, state: 'waiting', el: row1(n, p.file), thumb: p.thumb });
+    queue.push({ file: p.file, folder: cur, name: n, sent: 0, state: 'waiting', el: row1(n, p.file), thumb: p.thumb, meta: p.meta });
   });
   pend = []; drawPending();
   draw(); run();
@@ -543,7 +552,7 @@ function draw() {
 async function upload(q) {
   const t0 = Date.now();
   q.state = 'uploading'; draw();
-  await (await O).drop.upload({ folder: q.folder, name: q.name, file: q.file, onProgress: (n) => {
+  await (await O).drop.upload({ folder: q.folder, name: q.name, file: q.file, meta: q.meta, onProgress: (n) => {
     q.sent = n;
     const dt = (Date.now() - t0) / 1000; if (dt > 1) q.speed = q.sent / dt;
     draw();

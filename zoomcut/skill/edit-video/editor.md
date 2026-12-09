@@ -197,7 +197,8 @@ One format, one composition, one editor, one export. The format and the API: `la
   item is a window on the whole take, so its edge drags out (takeRoom). Thumbnails are written by the tool into
   work/layers/thumbs/<id>.jpg (the thumb route serves an existing file). fast_cut ignores clip assets as takes.
 - **Media Footage is newest first** (his ask, 2026-10-28: "I want last to be first"): by the recording time inside each
-  file (ffprobe `com.apple.quicktime.creationdate` / `creation_time`, else the file's date) from the `dates` action
+  file (a Drop take: its `recordedAt` in the folder's drop.json; else ffprobe `com.apple.quicktime.creationdate` /
+  `creation_time`, else the file's date) from the `dates` action
   (`render/actions/dates.mjs`, read only, cached in `work/dates.json`), shown on each row ("28 Oct, 10:57"). Keep this
   order in any list of his takes; "the last take" = the newest recording.
   Its header switches **All / Not added** (only the videos on no layer yet; remembered in localStorage zc-media-new).
@@ -428,6 +429,15 @@ end must show at once, with the real footage there.
   2026-10-22, accept limit or not: 720x1280 H.264 ~5 Mb/s, random-ID .mp4 names). Originals: in Photos select the clips
   → Share → Save to Files, then on the Drop page Choose videos → Choose File (Files) - they keep IMG_xxxx.MOV, full
   resolution, HEVC. The Drop job's line (ffprobe) tells which one arrived; never edit a converted copy without saying so.
+  **Each take's recording order - `drop.json`** (his ask, 2026-12-09, "very important moving forward"; longevity-1): a
+  library pick's `creation_time` is the moment iOS converted it for upload (every take within seconds), and the bucket
+  only knows the upload time. So the page reads each picked File's `lastModified`, his pick order and the original name
+  and puts them on the object (customMetadata `recordedAt`, `recordedAtNow` = the phone gave the pick moment, not the
+  recording, `pickedAt`, `pickIndex`, `origName`; a voice recorded on the page: its start). drop.mjs writes them to
+  `Downloads\drop\<folder>\drop.json` on every pull (`order` oldest first, `orderBy` recordedAt | pick | uploaded, `files`)
+  and gives a file with a real recordedAt that date on the PC; Media's newest-first (`dates`) reads it first. Whether
+  iPhone Safari gives the real capture time for a library pick is still to be seen on his first upload - drop.json says
+  which (`orderBy`).
 - **Subtitle text is live too** (his note, 2026-10-21: "as in CapCut"): a line / a take's text edited -> the line shows
   at once, captions.txt saved, `--replan` places the subtitles again (~1.5 s, no picture work). Only the plaque /
   title (part of the set picture) rebuilds.

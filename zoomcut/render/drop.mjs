@@ -45,16 +45,43 @@ export function startDrop({ app, DOWNLOADS, ROOT, PY, recordJob }) {
     const items = [];
     let page = '';
     do {
-      const r = await gcs(`${API}?prefix=${encodeURIComponent(prefix)}&fields=items(name,size,updated,md5Hash),nextPageToken${page ? `&pageToken=${page}` : ''}`);
+      const r = await gcs(`${API}?prefix=${encodeURIComponent(prefix)}&fields=items(name,size,updated,timeCreated,md5Hash,metadata),nextPageToken${page ? `&pageToken=${page}` : ''}`);
       const j = await r.json();
       if (!r.ok) throw new Error(j.error?.message || `storage ${r.status}`);
       items.push(...(j.items || []));
       page = j.nextPageToken || '';
     } while (page);
-    const all = items.map((i) => ({ name: i.name, size: +i.size, updated: i.updated, md5: i.md5Hash || '' })).filter((o) => !o.name.startsWith('_') && !o.name.endsWith('/'));
+    const all = items.map((i) => ({ name: i.name, size: +i.size, updated: i.updated, created: i.timeCreated || i.updated, md5: i.md5Hash || '', meta: i.metadata || {} })).filter((o) => !o.name.startsWith('_') && !o.name.endsWith('/'));
     list.folders = new Set(all.map((o) => o.name.split('/')[0]));  // (every folder in the cloud, an empty new one too)
     list.gone = all.filter((o) => o.name.split('/')[1] === '.gone');  // (deleted on the page: <folder>/.gone/<size>~<name>)
     return all.filter((o) => !o.name.split('/').slice(1).some((x) => x.startsWith('.')));  // (".keep", ".thumbs/": not footage)
+  }
+
+  // Downloads\drop\<folder>\drop.json - each take's facts from the phone (2026-12-09, his ask "very important moving forward":
+  // iOS rewrites a video's creation_time to the moment it exported it for upload, so nothing knew which retake came later -
+  // "the later take is usually the better one"). Per file: recordedAt (the file's own time on the phone; recordedAtNow =
+  // the phone gave the moment he picked it, not the recording), pickedAt + pickIndex (the order he picked them in), origName,
+  // uploaded. "order" = the files oldest first by the best clue: a real recordedAt, else his pick order, else upload time.
+  // A file with a real recordedAt also gets it as its date on this computer (Explorer / ffprobe-less sorting).
+  function writeFacts(folder, objs, pulled) {
+    const fp = path.join(DIR, folder, 'drop.json');
+    let old = {}; try { old = JSON.parse(fs.readFileSync(fp, 'utf8')); } catch {}
+    const files = { ...(old.files || {}) };
+    for (const o of objs) {
+      const m = o.meta || {}, as = (pulled.find((x) => x.name === o.name)?.as || o.name).split('/').pop();
+      const real = m.recordedAt && !m.recordedAtNow ? m.recordedAt : null;
+      files[as] = { recordedAt: real, ...(m.recordedAt && m.recordedAtNow ? { pickedFileTime: m.recordedAt } : {}),
+        pickedAt: m.pickedAt || null, pickIndex: m.pickIndex != null && m.pickIndex !== '' ? +m.pickIndex : null,
+        origName: m.origName || null, uploaded: o.created, size: o.size, ...(m.recorded ? { recorded: m.recorded } : {}) };
+      if (real) try { const t = new Date(real); if (!isNaN(t)) fs.utimesSync(local(o.as || o.name), t, t); } catch {}
+    }
+    const key = (n) => { const f = files[n]; return f.recordedAt ? ['0', f.recordedAt] : f.pickedAt ? ['1', f.pickedAt, String(f.pickIndex ?? 0).padStart(4, '0')] : ['2', f.uploaded || '']; };
+    const names = Object.keys(files).filter((n) => fs.existsSync(path.join(DIR, folder, n)));
+    // one clue for the whole folder: real times if every file has one, else pick order (by pick, then index), else upload
+    const by = names.every((n) => files[n].recordedAt) ? 'recordedAt' : names.every((n) => files[n].pickedAt) ? 'pick' : 'uploaded';
+    const k = (n) => (by === 'recordedAt' ? files[n].recordedAt : by === 'pick' ? key(n).slice(1).join(' ') : files[n].uploaded || '');
+    const order = names.sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0));
+    fs.writeFileSync(fp, JSON.stringify({ folder, orderBy: by, order, files }, null, 1));
   }
 
   const state = { running: null, cloud: [], error: null, checked: 0 };
@@ -140,6 +167,7 @@ export function startDrop({ app, DOWNLOADS, ROOT, PY, recordJob }) {
         // whole? (download checked the size; md5 when the cloud has one)
         if (o.md5 && (await md5(local(o.as || o.name))) !== o.md5) { ok = false; err = `${state.running.file}: md5 differs`; try { fs.rmSync(local(o.as || o.name)); } catch {} break; }
       }
+      try { writeFacts(folder, items.filter((o) => o.name.split('/')[0] === folder), files); } catch (e) { console.warn('drop.json', folder, e.message); }
       if (ok) wanted.delete(folder);  // (a failed one tries again on the next round)
       recordJob({ id: folder, kind: 'drop', started, ended: Date.now(), ok, files: seen,
         line: ok ? `${files.length} file${files.length === 1 ? '' : 's'} · ${gb(total)} → Downloads\\drop\\${folder} · ${seen.join(' | ')} · kept in the Drop` : `failed: ${err}` });
