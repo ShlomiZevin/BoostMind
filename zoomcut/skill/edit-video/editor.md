@@ -388,6 +388,13 @@ end must show at once, with the real footage there.
   Instagram Login; a switch is parked until he says). Facebook then only notes "share it after you post"; TikTok's Telegram
   gets "Branded content on + add <brand> as collaborator". Other projects: unchanged. A hidden `_` project never goes to
   the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
+  **The customer watches a cut on its own review page** (BizDev, 2026-12-09): when he says a customer's cut is ready for
+  them ("Midrag video 1"), after HIS export: `node scripts/collab/video.mjs push <export.mp4> --customer midrag --num 1
+  --title-file t.txt` from BoostMind (Hebrew only through files; `--note-file n.txt` = his note above the comments,
+  `--links-file l.json` = `[{"label","url"}]`, `--quiet` = no Telegram to him). Remux only (no re-encode) + a poster frame;
+  prints two links - the customer's `shlomiverse.com/collab/<c>/videos/<n>` (comments at the exact moment) and his
+  `/customers/<c>/videos/<n>` (his note, replies). The same `--num` again = the next version (older ones and their comments
+  stay). Nothing goes to the customer - he sends the link himself. A test: `--test` (num 9xx), then delete it.
 - **Shoot - filming on the iPhone with filters + the script** (2026-11-03, his ask: "my shoot app" - filter app +
   Drop + studio + Reader in one): https://shlomiverse.com/shoot/ (`public/shoot/index.html`; his
   Google account, the Drop's projects). Front camera → a WebGL filter (colour looks + face warps / props drawn on the face, face
