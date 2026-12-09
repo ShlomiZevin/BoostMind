@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>הסרטון לאישור · שלומיוורס</title>
 <meta property="og:title" content="הסרטון לאישור · שלומיוורס">
-<meta property="og:description" content="צפייה בסרטון והערות - ברגע המדויק בסרטון">
+<meta property="og:description" content="הסרטון מוכן לצפייה">
 <meta property="og:image" content="https://shlomiverse.com/verse/logo-160.png">
 <link rel="icon" href="/verse/logo-160.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -431,7 +431,8 @@ button, input, textarea { font-family: inherit; }
       ${v.note ? noteBody(v.note) : ''}
 </div></div>`;
   }
-  const linksDef = (v) => (v.links || []).length ? v.links : [{ label: 'הורדת הסרטון', url: v.url }, ...(data && data.scriptLink ? [{ label: 'התסריט המאושר', url: data.scriptLink }] : [])];   // nothing given = the file itself + the approved script
+  const linksDef = (v) => { const auto = [{ label: 'הורדת הסרטון', url: v.url }, ...(data && data.scriptLink ? [{ label: 'התסריט המאושר', url: data.scriptLink }] : [])];   // automatic: the file itself + the approved script, from the verse
+    return [...auto, ...(v.links || []).filter((l) => !auto.some((x) => x.url === l.url))]; };
   const linksOf = (v) => (linksDef(v).length ? `<div class="kv-links kv-files">${linksDef(v).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
   function groupsOf(rows) {
     const ids = new Set(rows.map((x) => x.id)), groups = [];

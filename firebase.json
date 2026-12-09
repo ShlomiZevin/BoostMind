@@ -390,7 +390,10 @@
       },
       {
         "source": "/collab/*/videos/**",
-        "destination": "/collab/video/index.html"
+        "function": {
+          "functionId": "versePage",
+          "region": "europe-west1"
+        }
       },
       {
         "source": "/customers/*/videos/**",

@@ -1,7 +1,7 @@
 // A customer's video onto its comments page (his ask, 2026-12-09) - shlomiverse.com/collab/<customer>/videos/<n>.
 // The first push for a customer + number makes the page; every next push is a new version on the same page (v2, v3...).
 //   node scripts/collab/video.mjs push <file.mp4> --customer midrag --num 1 [--title-file t.txt] [--note-file n.txt]
-//        [--links-file links.json  ([{"label": "...", "url": "https://..."}])] [--test] [--quiet] [--no-mail] [--mail-me]
+//        [--links-file extra.json (only EXTRA links - the download + the script come by themselves)] [--test] [--quiet] [--no-mail] [--mail-me]
 //   node scripts/collab/video.mjs list [--customer midrag]
 // The file is NOT re-encoded (his PC - no heavy job): only remuxed with +faststart so a phone starts playing at once; a poster
 // frame is taken. Both go to the public media bucket under a random name. Hebrew only through files.
