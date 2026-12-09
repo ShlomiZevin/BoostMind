@@ -27,6 +27,8 @@ const CHECK_EVERY = 6 * 3600e3;   // the sources are looked at every 6 hours; Te
 const db = () => admin.firestore();
 const ref = () => db().collection('verseMeta').doc('world');
 const day = (d = new Date()) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+const dayHe = (d = new Date()) => new Intl.DateTimeFormat('he-IL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+const hmHe = (t) => new Intl.DateTimeFormat('he-IL', { timeZone: TZ, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t);
 const hm = (t) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t);
 const clip = (s, n) => String(s ?? '').slice(0, n);
 
@@ -60,12 +62,25 @@ async function pages() {
     one(`SELECT DISTINCT ?t WHERE { ?e wdt:P710|wdt:P17 wd:Q801 ; wdt:P580 ?s . ?e wdt:P31/wdt:P279* wd:Q350604 . FILTER NOT EXISTS { ?e wdt:P582 ?x }
       FILTER(?s > "2023-01-01"^^xsd:dateTime) ${HE('?e')} } ORDER BY DESC(?s) LIMIT 8`),
   ]);
-  const want = [...election.map((t) => [t, 12000]), ...knesset.map((t) => [t, 8000]), ...cabinet.map((t) => [t, 6000]), ...fronts.map((t) => [t, 1500])];
-  return Promise.all(want.map(async ([title, max]) => {
+  const want = [...election.map((t) => [t, 3000]), ...knesset.map((t) => [t, 8000]), ...cabinet.map((t) => [t, 6000]), ...fronts.map((t) => [t, 1500])];
+  // the election's results table and "after the elections" (the coalition story) - the plain text drops tables and stops long
+  // before them (2026-12-09: 6 parties' seats were missing), so these two sections come as their own wikitext, found by name
+  const parts = election.length ? await electionParts(election[0]).catch(() => []) : [];
+  return [...parts, ...await Promise.all(want.map(async ([title, max]) => {
     const u = 'https://he.wikipedia.org/w/api.php?action=query&prop=extracts|revisions&rvprop=ids|timestamp&explaintext=1&redirects=1&format=json'
       + (max <= 1500 ? '&exintro=1' : '') + '&titles=' + encodeURIComponent(title);
     const p = Object.values((await (await fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) })).json()).query.pages)[0] || {};
     return { title, rev: p.revisions?.[0]?.revid || 0, edited: p.revisions?.[0]?.timestamp || '', text: clip((p.extract || '').replace(/\n{3,}/g, '\n\n'), max) };
+  }))];
+}
+async function electionParts(title) {
+  const api = (q) => fetch('https://he.wikipedia.org/w/api.php?format=json&action=parse&redirects=1&page=' + encodeURIComponent(title) + q, { headers: UA, signal: AbortSignal.timeout(20000) }).then((r) => r.json());
+  const secs = (await api('&prop=sections|revid')).parse || {};
+  const pick = (secs.sections || []).filter((s) => ['תוצאות', 'לאחר הבחירות'].includes(String(s.line).trim()));
+  return Promise.all(pick.map(async (s) => {
+    const w = String((await api('&prop=wikitext&section=' + s.index)).parse?.wikitext?.['*'] || '')
+      .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '').replace(/\{\{הערה\|[^{}]*(\{\{[^{}]*\}\}[^{}]*)*\}\}/g, '').replace(/\n{3,}/g, '\n\n');
+    return { title: `${title} - ${s.line}`, rev: secs.revid || 0, edited: '', text: clip(w, 9000) };
   }));
 }
 async function rates() {
@@ -79,10 +94,10 @@ const WRITE = (today, note) => `Today is ${today}. Write "Israel now": the stand
 Only from the sources below (Wikidata, Hebrew Wikipedia, the Bank of Israel, today's headlines) - never from your own memory, which is months old. Where they disagree, the newer wins; an office holder listed with an old start date may be stale data - the Wikipedia pages and the headlines win over it.
 Cover:
 - Who leads: the prime minister, the president, the key ministers (defense, finance, foreign, justice, national security), the Knesset speaker, the opposition leader, the Chief of Staff, the heads of the Mossad and the Shin Bet, the attorney general, the governor of the Bank of Israel. If a new government is being formed now, say exactly where that stands: the transitional government, who was tasked, with whom they negotiate.
-- The last elections: the date, the results by seats, the parties as they are now and who leads each. The next elections.
+- The last elections: the date, the results - EVERY party that entered the Knesset with its seats (none left out), the parties as they are now and who leads each. The next elections.
 - Security: every front - active or over, since when, where it stands now.
 - Money: the dollar and the euro in shekels.
-Short factual lines under headings. No opinions, no jokes. What the sources don't say, leave out. English, with the Hebrew names of people and parties in parentheses the first time. At most 650 words.${note ? `\nThe owner's corrections - true unless a source clearly shows it changed since:\n${note}` : ''}`;
+Short factual lines under headings. No opinions, no jokes. What the sources don't say, leave out - silently: never write where a fact comes from or what a source doesn't say ("לפי המקורות", "לפי כותרות הבוקר", "אינו מופיע") - just the facts, as true statements. Write it in HEBREW - plain Israeli Hebrew, the way a news summary says it (the residents talk Hebrew; an English page would pull them towards English - his rule 2026-12-09). Headings as "## ", lines starting with "- ". At most 650 words.${note ? `\nThe owner's corrections - true unless a source clearly shows it changed since:\n${note}` : ''}`;
 
 async function build(key, { force = false, by = 'schedule' } = {}) {
   const was = (await ref().get()).data() || {};
@@ -141,9 +156,10 @@ async function text() {
   const w = (await ref().get().catch(() => null))?.data() || {};
   let t = '';
   if (w.on !== false) {
-    if (w.israel?.text) t += `### Israel now (checked ${day(new Date(w.israel.checked || w.israel.built))})\n${w.israel.text}\n`;
-    if (w.note) t += `\n### Corrections\n${w.note}\n`;
-    if (w.news?.lines?.length) t += `\n### The news - Israeli news sites' headlines, last 24 hours, newest first\n${w.news.lines.map((n) => `- ${hm(n.t)} · ${n.title}`).join('\n')}\n`;
+    // (Hebrew, his rule 2026-12-09: the chat is Hebrew - an English block would pull the residents towards English)
+    if (w.israel?.text) t += `### ישראל עכשיו (נבדק ${dayHe(new Date(w.israel.checked || w.israel.built))})\n${w.israel.text}\n`;
+    if (w.note) t += `\n### תיקונים\n${w.note}\n`;
+    if (w.news?.lines?.length) t += `\n### החדשות - כותרות אתרי החדשות ב-24 השעות האחרונות, מהחדש לישן\n${w.news.lines.map((n) => `- ${hmHe(n.t)} · ${n.title}`).join('\n')}\n`;
   }
   memo = { at: Date.now(), text: t.trim() };
   return memo.text;

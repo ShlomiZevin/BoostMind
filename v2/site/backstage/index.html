@@ -32,7 +32,7 @@
   svg { flex: none; }
   .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; min-height: 100lvh; }
   /* the sidebar (desktop) */
-  .side { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; padding: 22px 14px; border-inline-start: 1px solid var(--line); background: rgba(10,10,13,.6); backdrop-filter: blur(14px); }
+  .side { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; padding: 22px 14px; border-inline-start: 1px solid var(--line); background: rgba(10,10,13,.6); backdrop-filter: blur(14px); overflow-y: auto; overscroll-behavior: contain; }
   .side .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 22px; }
   .side .brand img { width: 150px; }
   .side .brand b { font-size: 1.15rem; font-weight: 800; }
@@ -851,7 +851,7 @@
 .sw{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.86rem;cursor:pointer}.sw input{display:none}.sw span{width:38px;height:22px;border-radius:99px;background:var(--line2);position:relative;transition:background .15s}.sw span::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked+span{background:#4a8cff}.sw input:checked+span::after{transform:translateX(-16px)}
 .wd-card{margin-bottom:14px}.wd-card h3{margin:0 0 10px;font-size:1rem}.wd-card .btn{margin-top:10px}
-.wd-text{white-space:pre-wrap;font-size:.86rem;line-height:1.55;text-align:left;overflow-wrap:anywhere}
+.wd-text{font-size:.95rem;line-height:1.65;text-align:right;overflow-wrap:anywhere}.wd-text h4{margin:16px 0 6px;font-size:1rem;color:var(--accent)}.wd-text h4:first-child{margin-top:0}.wd-text p{margin:4px 0}.wd-li{position:relative;padding-inline-start:16px;margin:5px 0}.wd-li::before{content:"";position:absolute;inset-inline-start:2px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--dim)}
 .wd-card textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line2);background:transparent;color:inherit;padding:10px;font:inherit}
 .wd-news{font-size:.86rem;line-height:1.6;max-height:420px;overflow-y:auto}.wd-news small{color:var(--dim);margin-inline-end:6px}
 .cv-sw{font-size:.8rem;flex:none;flex-direction:column;gap:3px;color:var(--dim)}.cv-h .star{flex:none}
@@ -2601,6 +2601,8 @@ function threads(list = CH, mts = list === CH ? MT : []) {
 // director only - each resident still knows / cares / thinks only what they would. His switch (off = the chat gets nothing, the
 // hourly job does nothing), his corrections, and a rebuild at the next hour.
 let WD = null;
+// the page as he reads it: ## headings, - lines (right to left)
+const wdMd = (t) => esc(t).split(/\n/).map((l) => /^#{1,3}\s/.test(l) ? `<h4>${l.replace(/^#+\s*/, '')}</h4>` : /^\s*-\s/.test(l) ? `<div class="wd-li">${l.replace(/^\s*-\s*/, '')}</div>` : l.trim() ? `<p>${l}</p>` : '').join('');
 async function wdView() {
   if (!WD) paint(`${chSegBar()}<div class="empty">טוען…</div>`);
   try { WD = (await api('world', {})).world || {}; } catch (e) { return paint(`${chSegBar()}<div class="empty">${esc(e.message)}</div>`); }
@@ -2609,8 +2611,7 @@ async function wdView() {
     <div class="top"><div><h1>העולם האמיתי</h1><p>מה הצ׳אט יודע על מה שקורה בחוץ - רקע לבמאי בלבד: כל תושב יודע, מתעניין וחושב רק מה שהוא באמת היה</p></div></div>
     <div class="card wd-card"><label class="sw"><input type="checkbox" id="wd-on" ${on ? 'checked' : ''}><span></span>${on ? 'פועל' : 'כבוי - הצ׳אט לא מקבל כלום'}</label>
       <p class="hint">ישראל עכשיו: נבדק ${il.checked ? ago(il.checked) : '-'} · נכתב מחדש ${il.built ? stamp(il.built) : '-'}${il.cost ? ` · ${il.cost.toFixed(3)}` : ''}. החדשות: ${fmt((nw.lines || []).length)} כותרות, ${nw.at ? ago(nw.at) : '-'}.</p></div>
-    <div class="card wd-card"><h3>ישראל עכשיו</h3><div class="wd-text" dir="ltr">${esc(il.text || 'עוד לא נבנה')}</div>
-      ${(il.sources || []).length ? `<p class="hint">מתוך ויקיפדיה: ${esc(il.sources.join(' · '))}</p>` : ''}
+    <div class="card wd-card"><h3>ישראל עכשיו</h3><div class="wd-text" dir="rtl">${il.text ? wdMd(il.text) : 'עוד לא נבנה'}</div>
       <button class="btn" data-wdforce>לבנות מחדש בשעה הקרובה</button></div>
     <div class="card wd-card"><h3>התיקונים שלך</h3><p class="hint">משהו לא נכון? כתוב כאן - זה נכנס לדף ונחשב נכון עד שמקור יראה שזה השתנה. נבנה מחדש בשעה הקרובה.</p>
       <textarea id="wd-note" rows="3" dir="auto">${esc(w.note || '')}</textarea><button class="btn" data-wdnote>שמירה</button></div>
