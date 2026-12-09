@@ -327,3 +327,21 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   the last word, the left picture ends sooner, its voice runs on, everything after moves up (episodes' tighten.py, a ripple
   by ops - his hand edits move with it). Pinned (`pin: end`) items move by themselves when the duration changes - shifting
   them too sends them past the end: re-place the ending after.
+- Round 14 (yaniv-physio, his notes 2026-12-09):
+  - **Stop, THEN send.** A voice note sent = the push-to-talk STOP and then the send pop, ~0.35 s apart as heard (14 timeline
+    frames at 1.35). He said "they're too close" at 0.12 s. Both short clicks were not heard under the voice and music, so
+    the sounds are copies normalised to a -1 dB peak (`-loud`).
+  - **Give the action its beat.** The send lands right after the line's last word ("...נוירולוגי."), then the answer's
+    tink, then his reaction ("מה הוא שואל?"). Make room with a ripple: the next take's own silent head (+36 frames), its
+    voice from where the last one ends (room tone, no hole). Never squeeze the send under a word.
+  - **"Show again there was a reaction outside that got cut":** a visible jump cut inside one take. Take out the silence
+    before the next word (0.3 s) and put the right part on the Close shot (the panel's Wide / Close values: zoom x1.2,
+    y +0.1, background x1.2 + blur 4) as its own group. A jump of 0.3 s with no punch-in is not seen.
+  - **"Let me finish the word":** a voice handle of the next clip can carry a click / breath over the last word. Start
+    the next voice in the silence before its first word, and let the last clip's picture + voice run to the word's end.
+  - **Into a full-frame ending:** no hard cut from the room to the hand. The ending starts ~10 frames early with a short
+    fade-in (`fade_in` 0.25 on the video item), and its first 0.5 s are blurred and sharpen (baked into its render).
+  - **Music laid backward from the end:** its file's last bar may start a new note ("feels cut off"). End the end-music
+    row ~0.8 s before the video's end with a 0.35 s fade.
+  - "Start a few ms earlier, so he doesn't start talking at once" = +0.4 s of the take's own silence before the first
+    word (the whole timeline moves, by ops).
