@@ -283,3 +283,10 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   memo in as FEW long runs as the answers allow (here 3: the opening up to the shout; the second recording; the rest, its
   "דורון" landing on "לא מעניין אותי דורון"). At 1x a ~30 s memo fills a ~45 s call by itself.
   The side take where he freezes for a second at its start = start it on the shouting (his note).
+- Round 10 ("אתה מתקן משהו דופק אלף דברים אחרים"): every rebuild re-runs fast_cut, so a plan change moves EVERYTHING after
+  it. Before handing over, print the dialogue (both subtitle rows, his clock) and check every earlier note's spot again, not
+  only the new ones. What broke here: `whole` on a take keeps its leading silence (start `a` on the first loud word) and its
+  subtitle grouping came out wrong (rewrite them in subs_fix from the words); a silent beat from a take's head = "unrelated
+  silence", rejected twice. "More LO-FI" than the strongest filter = a lo-fi COPY of the memo (ffmpeg: band 450-2800 Hz,
+  8 kHz, acrusher 6 bits) into Media beside the original, the row on plain `phone`. An off-screen voice stops mid-sentence
+  when he hangs up. A shout lands right before the line that reacts to it ("זה מקרין לי לתוך הלסת").
