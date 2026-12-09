@@ -47,7 +47,21 @@ the resident's own voice setting from earlier projects. Keep it short - a greeti
 - **Yotam's bed = "Portal Lab Loop"** (his pick, greet-oded 2026-12-02: his Suno track from the Between Two Geeks podcast,
   library `music/portal-lab-loop.mp3`): a `sound.music` row under the voice, gain 0.3, `own_pace`, `pin: span`, fade_out 1.5 -
   he called it "perfect". Other residents: as below.
-- **No music from us - he adds the bed himself** (greet-maya, 2026-11-19: "I really don't want her bg music"). A song that
+- **Hani's bed = her calm freilach** (2026-12-09, two Hani greetings): `haredit-8/media/freilach-calm.mp3` on a
+  `sound.music` row, item gain 0.3 (0.12 was "can't hear nothing"), fade_out 1.5, `pin: span` - **at the video's pace, NOT
+  `own_pace`** (he switched it himself: "the music in the video's pace").
+- **Cut every pause between sentences - in the first cut** (2026-12-09: "you didn't cut silences in the same takes"): a
+  greeting is read fast, its pauses are 0.2-0.35 s with breath in them, and the builder's defaults (or greet-tzvi's
+  `merge: 0.6`) count that as speech. `cut: {merge: 0.15, pad_in: 0.05, pad_out: 0.08, above_floor: 22, after_last_word: 0.05}`.
+  A stretch he marks "don't cut here" = `cut.keep_pauses {"<take>": [[from, to]]}` (seconds of the take).
+- **The take starts 52 frames (1.73 s) before the first word**, so the opening card covers silence and the first word lands
+  right as it ends: `cut.edges {"<take>": [[<the piece's built start>, <first-word onset - 1.733>]]}` (onset from the dB,
+  not the transcript). The rebuild then also moves `open1` off 0 - set it back to `from 0, dur 52`.
+- **The end card right on the last word** - `after_last_word: 0.05`, then duration = voice end + 69, `end1.from` = voice end
+  ("there is silence a bit before the ending slide").
+- **A pun the recognizer hears as the plain phrase drops its subtitle** ("ברכת אמאזון" heard as "ברכת המזון"): after every
+  build compare the subtitles to the script line by line; add a missing one as a `user` item (it survives rebuilds).
+- **A resident without a known greeting bed: no music from us - he adds the bed himself** (greet-maya, 2026-11-19: "I really don't want her bg music"). A song that
   played in his room while he filmed = **her voice clean with no background**: `vocal-split\.venv\Scripts\python.exe -m demucs
   --two-stems=vocals -n htdemucs -o <out> <take.wav>` (~30 s), the `vocals.wav` added as an asset, every voice clip's `asset`
   switched to it (same `in` - same timing as the take). His words: "perfect". **Measure it** (the take vs vocals.wav before
