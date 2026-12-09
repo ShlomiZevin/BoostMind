@@ -53,7 +53,7 @@ Read `episodes/haredit-2/project.json` and make the same layers with ops (`POST 
 | Texts | the POV hook | style pov, font assistant, theme light, y 300, size 62, 0-5.5 s |
 | Subtitles | from the script (`captions_from: "file"` once fixed) | assistant 800, 66, white, stroke 10, y 1430 |
 | Voice | his voice | `fx.pitch` 0.5, `clean: "fft"`, NO voice preset |
-| Music - **her regular bed** | `_assets/music/fast/hasidic-freilach.mp3` (haredit-6/7; haredit-8 its variants freilach-calm / freilach-ad) | volume 0.12 |
+| Music - **her regular bed** (he confirmed, 2026-12-09: "the Hasidish one") | `_assets/music/fast/hasidic-freilach.mp3` (haredit-6/7; haredit-8 its variants freilach-calm / freilach-ad) - for anything of Hani's: videos, chat videos, posts | volume 0.12 |
 | (old) klezmer-ska | `_assets/music/fast/klezmer-ska.mp3` - haredit-1/2 only, NOT her bed any more (2026-12-09: I used it for the עגול chat on X / YouTube by mistake) | - |
 Speed 1.15-1.17. Upload pictures with `POST /api/p/<id>/assets?name=<file>&cutout=0`. No office ambience (he
 deleted it). New pictures (a prop, an ad, a family photo) = `tools/leonardo.mjs` (OpenAI direct), flare for people / sunburst for products,
