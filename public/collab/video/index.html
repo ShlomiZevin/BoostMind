@@ -31,6 +31,15 @@ button, input, textarea { font-family: inherit; }
   padding: 8px 14px; background: #3a1a08; color: #ffd9bd; font-size: .92rem; font-weight: 700; }
 .kv-mine button { border: 0; border-radius: 999px; background: var(--a); color: #fff; font-weight: 700; font-size: .9rem; padding: 0 16px; min-height: 36px; cursor: pointer; }
 
+.kv-skel { max-width: 1140px; margin: 0 auto; padding-top: 22px; display: grid; justify-items: center; gap: 10px; }
+.kv-skel i { display: block; border-radius: 14px; background: linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.05) 70%) 0 0 / 300% 100%; animation: kvsk 1.3s linear infinite; }
+@keyframes kvsk { to { background-position: -150% 0; } }
+.kv-skel .sk-logos { display: flex; align-items: center; gap: 14px; } .kv-skel .sk-logos i { width: 56px; height: 56px; } .kv-skel .sk-logos i.r { border-radius: 50%; } .kv-skel b { color: rgba(255,255,255,.3); font-weight: 300; font-size: 22px; }
+.kv-skel .sk-t { width: 120px; height: 14px; margin-top: 4px; } .kv-skel .sk-h { width: min(420px, 80%); height: 30px; }
+.kv-skel .sk-main { width: 100%; display: grid; gap: 22px; margin-top: 14px; }
+.kv-skel .sk-v { width: min(100%, 360px); aspect-ratio: 9 / 16; max-height: 64vh; margin: 0 auto; border-radius: 24px; }
+.kv-skel .sk-side { display: grid; gap: 14px; align-content: start; } .kv-skel .sk-n { height: 120px; } .kv-skel .sk-c { height: 260px; }
+@media (min-width: 900px) { .kv-skel .sk-main { grid-template-columns: 440px 1fr; } .kv-skel .sk-v { max-height: none; width: auto; height: calc(100vh - 250px); } }
 .kv-hero { max-width: 1140px; margin: 0 auto; padding: 28px 0 0; text-align: center; }
 .kv-logos { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 76px; margin: 0 0 12px; }
 .kv-logos i { font-style: normal; font-size: 26px; font-weight: 300; color: rgba(255,255,255,.5); }
@@ -45,6 +54,14 @@ button, input, textarea { font-family: inherit; }
 .kv-vers button small { font-weight: 600; opacity: .8; margin-inline-start: 4px; }
 
 .kv-main { max-width: 1140px; margin: 26px auto 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+@media (min-width: 900px) {
+  .kv-hero { padding-top: 16px; } .kv-logos { min-height: 54px; margin-bottom: 6px; gap: 14px; } .kv-verse { width: 54px; height: 54px; } .kv-brand-img { width: 46px; height: 46px; border-radius: 13px; padding: 4px; }
+  .kv-hero h1 { font-size: 1.7rem; } .kv-main { margin-top: 16px; }
+  .kv .kv-frame, .kv .kv-tl { max-width: min(440px, calc((var(--avail, 100vh) - 84px) * var(--arn, .5625))); }
+  .kv { padding-bottom: 16px; }
+  .kv .kv-frame video { max-height: none; }
+  .kv .kv-side { max-height: var(--avail, none); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; padding-inline-end: 6px; }
+}
 @media (min-width: 900px) { .kv-main { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: start; gap: 30px; } .kv-play { position: sticky; top: 20px; } .kv-mine + .kv-hero + .kv-main .kv-play { top: 72px; } }
 
 .kv-play { min-width: 0; }
@@ -184,7 +201,7 @@ button, input, textarea { font-family: inherit; }
 </style>
 </head>
 <body>
-<div class="kv" id="app"><div class="kv-empty">טוען…</div></div>
+<div class="kv" id="app"><div class="kv-skel" aria-label="טוען"><div class="sk-logos"><i></i><b>×</b><i class="r"></i></div><i class="sk-t"></i><i class="sk-h"></i><div class="sk-main"><i class="sk-v"></i><div class="sk-side"><i class="sk-n"></i><i class="sk-c"></i></div></div></div></div>
 <script>
 (() => {
   const API = '/video-api', LOGO = '/verse/logo-160.png';
@@ -303,6 +320,11 @@ button, input, textarea { font-family: inherit; }
     return `<div class="kv-tl"><div class="kv-tl-h"><b>${dots.length === 1 ? 'הערה אחת על הסרטון' : `${dots.length} הערות על הסרטון`}</b><span>לחיצה על מספר מובילה להערה</span></div>
       <div class="kv-marks"><span class="track"></span><span class="prog" id="prog" style="width:0"></span>${groups.map(pin).join('')}</div></div>`;
   }
+  function fit() { const m = app.querySelector('.kv-main'); if (!m) return; const top = m.getBoundingClientRect().top + window.scrollY; const R = document.documentElement.style, set = (h) => R.setProperty('--avail', Math.max(440, h) + 'px');
+    if (innerWidth < 900) return R.removeProperty('--avail');
+    let h = innerHeight - top - 18; set(h);
+    const over = document.documentElement.scrollHeight - innerHeight; if (over > 0) set(h - over - 2); }   // one correction: whatever still spills (page padding, the pins row)
+  addEventListener('resize', () => fit());
   function render(first) {
     const d = data, v = ver();
     if (!v) return fail('הסרטון עוד לא עלה.');
@@ -333,6 +355,7 @@ button, input, textarea { font-family: inherit; }
           </div>
         </section>
       </main>`;
+    fit();
     const el = vid();
     if (keepTime) { el.currentTime = keepTime; if (wasPlaying) el.play().catch(() => {}); }
     el.addEventListener('pause', () => { if (!replyTo) { at = Math.round(el.currentTime * 10) / 10; atOn = true; refreshAt(); } });
