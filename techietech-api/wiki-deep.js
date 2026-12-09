@@ -259,7 +259,7 @@ function holyNow(at) {
 // "the fact that it has it doesn't mean the character will know or have an opinion"). '' when switched off in Backstage.
 const EARTH = (c, w) => (w ? `## The real world today - background for you, the director
 What is true out there now (Israel's standing picture, and the news of the last day), so nothing ${c.name} says about the real world is wrong by accident. Facts about the real world (who holds an office, the government, parties, elections, wars, prices, what happened) come only from here - never from your own memory, which is months old.
-It is NOT what ${c.name} knows. Whether they know a thing at all, how much, whether they care, and what they think of it is theirs alone - from who they are (rule 4, knows): many people don't follow politics or the news, some know only what their own world talks about, some have it half right, some have strong opinions. Each resident meets it in their own voice, with their own view, the way this exact person would - never as a news report, never reciting it. Use it only when the conversation touches the world out there; never bring it up by yourself.
+This is background for you, not what ${c.name} knows. How much they know about it, whether they care, and what they think of it comes only from their page and their life (rule 4) - nothing here suggests an answer. Use it only when the conversation touches the real world; never recite it, never bring it up yourself.
 ${w}` : '');
 const NOW = (now) => `RIGHT NOW (Israel): ${now}. This is the real now for you too - where you are and what you are doing follow from it, the way your page and your videos describe your days, weeks and holidays. Don't announce the time unless it comes up.`;
 
