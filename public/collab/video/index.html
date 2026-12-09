@@ -313,6 +313,17 @@ button, input, textarea { font-family: inherit; }
 .kv-files { justify-content: center; margin: 14px auto 0; max-width: 440px; }
 .kv-files a { min-height: 38px; padding: 0 14px; font-size: .86rem; background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.16); }
 .kv-files a:hover { background: rgba(255,255,255,.08); }
+
+.kv-donebtn { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.8); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.kv-donebtn:hover { background: rgba(255,255,255,.09); }
+.kv-donebtn .ok, .kv-mh .ok { width: 18px; height: 18px; border-radius: 50%; background: #3d8a57; display: grid; place-items: center; color: #fff; } .kv-donebtn .ok svg, .kv-mh .ok svg { width: 11px; height: 11px; }
+.kv-modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.kv-mbox { width: min(560px, 100%); max-height: min(80vh, 720px); display: flex; flex-direction: column; border-radius: 22px; background: #140d09; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden; }
+.kv-mh { display: flex; align-items: center; gap: 10px; padding: 14px 16px 14px 12px; border-bottom: 1px solid var(--line); }
+.kv-mh h3 { margin: 0; font-size: 1.1rem; font-weight: 900; } .kv-mh .sp { flex: 1; }
+.kv-mlist { overflow-y: auto; padding: 12px 14px 6px; }
+.kv-mlist .kv-msg.done { opacity: 1; }
 </style>
 </head>
 <body>
@@ -388,8 +399,7 @@ button, input, textarea { font-family: inherit; }
   const pinNo = () => { const m = new Map(); sorted().filter((c) => c.t != null && !(c.to && notes().some((x) => x.id === c.to))).forEach((c, i) => m.set(c.id, i + 1)); return m; };
   const team = () => (data && data.team) || [];
   let pins = new Map();
-  let foldOpen = false, noteOpen = false;
-  document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('[data-fold]')) foldOpen = e.target.open; }, true);
+  let doneOpen = false, noteOpen = false;
   // his words: the note + the links (for him: edit them here)
   function noteCard(v) {
     const has = v.note;
@@ -406,11 +416,14 @@ button, input, textarea { font-family: inherit; }
 </div></div>`;
   }
   const linksOf = (v) => ((v.links || []).length ? `<div class="kv-links kv-files">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
-  function listOf(rows) {
+  function groupsOf(rows) {
     const ids = new Set(rows.map((x) => x.id)), groups = [];
     for (const x of rows) { if (!x.to || !ids.has(x.to)) groups.push([x]); else groups[groups.length - 1].push(x); }
-    const open = groups.filter((g) => !g[0].resolved), done = groups.filter((g) => g[0].resolved);
-    return open.map(card).join('') + (done.length ? `<details class="kv-fold" data-fold${foldOpen || !open.length ? ' open' : ''}><summary><span class="ok">${I.check}</span><span>טופלו (${done.length})</span><span class="sp"></span>${I.chev}</summary><div>${done.map(card).join('')}</div></details>` : '');
+    return { open: groups.filter((g) => !g[0].resolved), done: groups.filter((g) => g[0].resolved) };
+  }
+  function doneModal(done) {
+    return `<div class="kv-modal" data-mclose><div class="kv-mbox" role="dialog" aria-label="הערות שטופלו"><div class="kv-mh"><span class="ok">${I.check}</span><h3>טופלו (${done.length})</h3><span class="sp"></span><button class="kv-x" data-mclose aria-label="סגירה">${I.x}</button></div>
+      <div class="kv-mlist">${done.length ? done.map(card).join('') : '<p class="none">אין הערות שטופלו.</p>'}</div></div></div>`;
   }
   function actsOf(c) {
     const acts = [];
@@ -463,7 +476,7 @@ button, input, textarea { font-family: inherit; }
     document.title = `${d.title} · ${d.brand ? d.brand + ' × ' : ''}שלומיוורס`;
     const keepTime = !first && vid() && Number(vid().dataset.v) === v.n ? vid().currentTime : 0, wasPlaying = vid() && !vid().paused && keepTime;
     pins = pinNo();
-    const rows = sorted(), others = (d.comments || []).filter((c) => c.v !== vn).length;
+    const rows = sorted(), G = groupsOf(rows), others = (d.comments || []).filter((c) => c.v !== vn).length;
     const scrollY = window.scrollY;
     app.innerHTML = `
       ${mine ? `<div class="kv-mine">התצוגה שלך - הלקוח רואה את הדף בלי השורה הזו <button id="copy">העתקת הקישור ללקוח</button></div>` : ''}
@@ -482,13 +495,14 @@ button, input, textarea { font-family: inherit; }
         </section>
         <section class="kv-side">
           <div class="kv-cm">
-            <div class="kv-cm-h">${I.bubble}<h2>הערות${rows.length ? ` (${rows.length})` : ''}</h2><span class="sp"></span>${others && d.versions.length > 1 ? `<span style="color:var(--mute);font-size:.82rem;font-weight:700">${others} על גרסאות אחרות</span>` : ''}</div>
+            <div class="kv-cm-h">${I.bubble}<h2>הערות${G.open.length ? ` (${G.open.length})` : ''}</h2><span class="sp"></span>${G.done.length ? `<button class="kv-donebtn" data-done><span class="ok">${I.check}</span>טופלו (${G.done.length})</button>` : ''}${others && d.versions.length > 1 ? `<span style="color:var(--mute);font-size:.82rem;font-weight:700">${others} על גרסאות אחרות</span>` : ''}</div>
             ${noteCard(v)}
-            <div class="kv-list">${rows.length ? listOf(rows) : `<p class="none">${mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
+            <div class="kv-list">${G.open.length ? G.open.map(card).join('') : `<p class="none">${G.done.length ? 'כל ההערות טופלו.' : mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
             ${writeBox()}
           </div>
         </section>
-      </main>`;
+      </main>
+      ${doneOpen ? doneModal(G.done) : ''}`;
     fit();
     const el = vid();
     if (keepTime) { el.currentTime = keepTime; if (wasPlaying) el.play().catch(() => {}); }
@@ -538,15 +552,17 @@ button, input, textarea { font-family: inherit; }
     if (e.target.id === 'who') { name = e.target.value; store.set('sb-reviewer-name', name); const g = app.querySelector('.kv-whog'); if (g) g.classList.remove('need'); }
     if (e.target.matches('[data-soc]')) { socOn = !e.target.checked; const o = app.querySelector('.kv-social'); if (o) o.classList.toggle('off', !socOn); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.id === 'tx') send(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && doneOpen) { doneOpen = false; render(); return; } if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.id === 'tx') send(); });
   document.addEventListener('focusin', (e) => { if (e.target.id === 'tx' && !replyTo) { const el = vid(); if (el && !el.paused) el.pause(); } });
   document.addEventListener('click', async (e) => {
     const t = (s) => e.target.closest(s);
     let b;
     if (!app.contains(e.target)) return;
     if (t('[data-send]')) return send();
-    if ((b = t('[data-seek]'))) return seek(Number(b.dataset.seek));
-    if ((b = t('[data-jump]'))) { const c = notes().find((x) => x.id === b.dataset.jump); if (!c) return; hl = c.id; seek(c.t, false); render(); const n = document.getElementById('c-' + c.id); if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { hl = ''; const n2 = document.getElementById('c-' + c.id); if (n2) n2.classList.remove('hl'); }, 2200); return; }
+    if (t('[data-done]')) { doneOpen = true; return render(); }
+    if (e.target.matches('[data-mclose]') || t('.kv-x[data-mclose]')) { doneOpen = false; return render(); }
+    if ((b = t('[data-seek]'))) { if (doneOpen) { doneOpen = false; render(); } return seek(Number(b.dataset.seek)); }
+    if ((b = t('[data-jump]'))) { const c = notes().find((x) => x.id === b.dataset.jump); if (!c) return; hl = c.id; doneOpen = !!c.resolved; seek(c.t, false); render(); const n = document.getElementById('c-' + c.id); if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { hl = ''; const n2 = document.getElementById('c-' + c.id); if (n2) n2.classList.remove('hl'); }, 2200); return; }
     if (t('[data-atoff]')) { atOn = false; return refreshAt(); }
     if (t('[data-aton]')) { if (at == null) { const el = vid(); at = el ? Math.round(el.currentTime * 10) / 10 : 0; } atOn = true; return refreshAt(); }
     if ((b = t('[data-ver]'))) { vn = Number(b.dataset.ver); replyTo = ''; at = null; editing = null; history.replaceState(null, '', location.pathname + `?v=${vn}`); return render(true); }
