@@ -324,6 +324,9 @@ button, input, textarea { font-family: inherit; }
 .kv-mh h3 { margin: 0; font-size: 1.1rem; font-weight: 900; } .kv-mh .sp { flex: 1; }
 .kv-mlist { overflow-y: auto; padding: 12px 14px 6px; }
 .kv-mlist .kv-msg.done { opacity: 1; }
+
+/* desktop: the comments card ends exactly where the player column ends (his ask: line it up with the buttons under the video) */
+@media (min-width: 900px) { .kv .kv-main { align-items: stretch; } .kv .kv-side { position: relative; } .kv .kv-side > .kv-cm { position: absolute; inset: 0; max-height: none; } }
 </style>
 </head>
 <body>
