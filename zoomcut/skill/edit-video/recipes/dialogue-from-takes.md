@@ -234,3 +234,14 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   interviewer; the `podcast` setup lifts them ~9 dB (comp + makeup). Turn on "Keep the speech even" (`level: "speech"` - the
   takes differed 5 dB) and set the volume so the loudness AFTER each row's voice chain matches (run `tools/voice_chain.mjs` on
   the pieces, ebur128): longevity-1 = Gil 0.41 vs the host 0.46.
+
+## An off-screen voice he records AFTER, in one run (yaniv-physio, 2026-12-09 - Tamir from the Zoom)
+- fast_cut's `keep` does not hold a SILENT lead (his head nudges before the shout, a listening beat): give it its own line
+  (a..b with no words = a silent clip) ending exactly where the next line's loudness starts, so the take runs on with no jump.
+- Picked the takes by hand (the last of each)? Run fast_cut with `--keep-retakes` - its retake finder dropped lines the script
+  repeats on purpose ("למה העליתם אותי לשיחה?" twice, "דורון לא מתעדף לי" twice).
+- His voice memo for the other side (one fast run, he "didn't save place" - they talk over each other, the subtitles carry it):
+  cut it into pieces at its phrases and place each on the timeline from the line it answers - a piece ENDS on the first word
+  of the reply it causes ("יניב, אני צריך שתשתף מסך!" ends on "אל תצעק"), or STARTS on the word it answers; never two of his
+  pieces on top of each other. Its own subtitles row (another colour, above the on-screen one's). Worked script:
+  `episodes/yaniv-physio/work/plan/post.py`. A Zoom voice = the `laptop` setup + `speaker` filter on its row.
