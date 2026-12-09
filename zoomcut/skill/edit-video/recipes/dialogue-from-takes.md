@@ -318,3 +318,12 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   incoming WhatsApp message = WhatsApp's received sound, always; a sent one = the send pop (after the push-to-talk stop);
   his WhatsApp sounds pack is cut into the library (search "whatsapp"). The ending's call-to-action pops INSIDE the bottom
   strip (it grows a row) - never a card / dim over the poster.
+  Stacking (same round): video rows composite as ONE run, each clip by its place in its row - a phone row right above the
+  person's row came out BEHIND him in the editor, and `z` on it lifted it over the subtitles too. Fix with no tool change:
+  a text row between them (here the hook) splits the run - person, hook, phone, subtitles. Size: the phone ~460 px wide
+  with 42 px chat text (he: "not so big that it hides him, but readable"); the last second = a short full-frame render
+  flying it from its box into the ending's phone ("I loved that it flew forward into the hand").
+- "Tighten the cut" notes on joins that have no silence (< 0.1 s): the next line comes in ~5 frames early over the end of
+  the last word, the left picture ends sooner, its voice runs on, everything after moves up (episodes' tighten.py, a ripple
+  by ops - his hand edits move with it). Pinned (`pin: end`) items move by themselves when the duration changes - shifting
+  them too sends them past the end: re-place the ending after.
