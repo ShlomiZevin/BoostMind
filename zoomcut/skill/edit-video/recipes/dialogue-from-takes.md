@@ -312,3 +312,9 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   the ending's zoomed phone, so the cut into the ending is a match cut. Push-to-talk start / stop sounds on its moments.
   The end music on ITS OWN ROW (louder, his volume) beats an automatic lift - he wants a knob.
   When the rev jumps between your runs, he is editing by hand: no rebuild - only your own layers / items, by ops.
+  Correction (his words, same round: "why can't you do it once, then we can put it wherever?"): render the overlay ALONE
+  at its own size (the phone only, ~620 x 1244) - its place / size is the item's `box`, his to drag; on / off = item cuts
+  with short fades. A full-frame render with the moves baked in took ~10 min per position change. Sounds (his rule): an
+  incoming WhatsApp message = WhatsApp's received sound, always; a sent one = the send pop (after the push-to-talk stop);
+  his WhatsApp sounds pack is cut into the library (search "whatsapp"). The ending's call-to-action pops INSIDE the bottom
+  strip (it grows a row) - never a card / dim over the poster.
