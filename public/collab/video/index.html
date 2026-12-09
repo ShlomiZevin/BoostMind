@@ -58,53 +58,78 @@ button, input, textarea { font-family: inherit; }
   .kv-hero { padding-top: 16px; } .kv-logos { min-height: 54px; margin-bottom: 6px; gap: 14px; } .kv-verse { width: 54px; height: 54px; } .kv-brand-img { width: 46px; height: 46px; border-radius: 13px; padding: 4px; }
   .kv-hero h1 { font-size: 2.3rem; } .kv-eyebrow { font-size: .98rem; } .kv-main { margin-top: 18px; }
   .kv .kv-cm-h h2 { font-size: 1.45rem; } .kv .kv-note .who { font-size: 1.05rem; } .kv .kv-tl-h b { font-size: 1rem; }
-  .kv .kv-frame, .kv .kv-tl { max-width: min(340px, calc((var(--avail, 100vh) - 84px) * .88 * var(--arn, .5625))); }
+  .kv .kv-frame, .kv .kv-tl, .kv .kv-play-h { max-width: min(340px, calc((var(--avail, 100vh) - 200px) * var(--arn, .5625))); }
   .kv { padding-bottom: 16px; }
   .kv .kv-frame video { max-height: none; }
   .kv .kv-cm { max-height: var(--avail, none); display: flex; flex-direction: column; }
   .kv .kv-cm .kv-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
 }
-@media (min-width: 900px) { .kv-main { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; gap: 30px; } .kv-play { position: sticky; top: 20px; } .kv-mine + .kv-hero + .kv-main .kv-play { top: 72px; } }
+@media (min-width: 900px) { .kv-main { grid-template-columns: min(370px, calc((var(--avail, 100vh) - 200px) * var(--arn, .5625) + 30px)) minmax(0, 1fr); align-items: start; gap: 26px; } .kv-play { position: sticky; top: 20px; } .kv-mine + .kv-hero + .kv-main .kv-play { top: 72px; } }
 
-.kv-play { min-width: 0; }
+.kv-play { min-width: 0; padding: 14px 14px 12px; border-radius: 26px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+.kv-play-h { display: flex; justify-content: flex-start; margin: 0 auto 10px; max-width: min(440px, calc((100vh - 150px) * var(--arn, .5625))); }
+.kv-sw { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-size: .9rem; font-weight: 700; user-select: none; }
+.kv-sw input { position: absolute; opacity: 0; pointer-events: none; }
+.kv-sw i { position: relative; width: 40px; height: 22px; border-radius: 999px; background: rgba(255,255,255,.2); transition: background .2s; }
+.kv-sw i::after { content: ''; position: absolute; top: 3px; right: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.kv-sw input:checked + i { background: var(--a); }
+.kv-sw input:checked + i::after { transform: translateX(-18px); }
+.kv-sw input:focus-visible + i { outline: 2.5px solid var(--a); outline-offset: 2px; }
 .kv-frame { position: relative; margin: 0 auto; width: 100%; max-width: min(440px, calc((100vh - 150px) * var(--arn, .5625))); border-radius: 24px; overflow: hidden; background: #000; border: 1px solid var(--line);
   box-shadow: 0 30px 70px -20px rgba(255,106,31,.35), 0 20px 50px rgba(0,0,0,.5); }
-.kv-social { position: absolute; inset-inline: 0; bottom: 54px; padding: 44px 14px 10px; color: #fff; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.6);
-  background: linear-gradient(to bottom, transparent, rgba(0,0,0,.78) 55%); transition: opacity .2s; }
-.kv-social .who { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92rem; margin-bottom: 6px; }
-.kv-social .who img { width: 30px; height: 30px; border-radius: 50%; background: #1a0f08; border: 1.5px solid #fff; object-fit: contain; }
-.kv-social .who b { direction: ltr; }
-.kv-social p { margin: 0; font-size: .88rem; line-height: 1.4; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; pointer-events: auto; cursor: pointer; }
-.kv-social p.open { display: block; max-height: 46vh; overflow: auto; }
-.kv-social.off { opacity: 0; }
-.kv-socbtn { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; border: 0; border-radius: 999px; min-height: 30px; padding: 0 12px; font: inherit; font-size: .78rem; font-weight: 700;
-  color: #fff; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; }
+.kv-social { position: absolute; top: 10px; inset-inline: 10px; padding: 9px 12px 10px; border-radius: 14px; color: #fff; background: rgba(28,24,22,.72);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); transition: opacity .2s; }
+.kv-social .who { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
+.kv-social .who img { width: 26px; height: 26px; border-radius: 50%; background: #1a0f08; object-fit: contain; padding: 2px; }
+.kv-social .who b { direction: ltr; flex: 1; text-align: start; }
+.kv-social .who span { letter-spacing: 1px; opacity: .8; }
+.kv-social p { margin: 0; font-size: .86rem; line-height: 1.45; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.kv-social p.open { display: block; max-height: 40vh; overflow: auto; }
+.kv-social.off { opacity: 0; pointer-events: none; }
 .kv-frame video { display: block; width: 100%; max-height: 78vh; aspect-ratio: var(--ar, 9 / 16); object-fit: contain; background: #000; }
-.kv-tl { max-width: min(440px, calc((100vh - 150px) * var(--arn, .5625))); margin: 14px auto 0; }
-.kv-tl-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--mute); }
-.kv-tl-h b { color: #fff; font-size: .9rem; }
-.kv-marks { position: relative; direction: ltr; margin-top: 6px; height: 40px; }
-.kv-marks .track { position: absolute; left: 0; right: 0; top: 32px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); }
-.kv-marks .prog { position: absolute; top: 32px; height: 4px; border-radius: 2px; background: rgba(255,106,31,.55); left: 0; }
-.kv-marks button { position: absolute; top: 0; min-width: 26px; height: 26px; margin-left: -13px; padding: 0 6px; border-radius: 13px 13px 13px 3px; border: 2px solid #070404;
-  background: #fff; color: #140a05; font: inherit; font-size: .78rem; font-weight: 800; line-height: 1; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
-.kv-marks button.me { background: var(--a); color: #fff; }
-.kv-marks button.done { background: #6bd68a; }
-.kv-marks button.many { box-shadow: 3px -3px 0 -1px rgba(255,255,255,.55), 0 4px 12px rgba(0,0,0,.4); }
-.kv-no { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px 11px 11px 3px; background: #fff; color: #140a05; font-size: .74rem; font-weight: 800; }
-.kv-msg.me .kv-no { background: var(--a); color: #fff; }
+.kv-tl { max-width: min(440px, calc((100vh - 150px) * var(--arn, .5625))); margin: 12px auto 0; }
+.kv-marks { position: relative; direction: ltr; height: 66px; margin: 0 14px; }
+.kv-marks .track { position: absolute; left: 0; right: 0; top: 37px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); }
+.kv-marks .prog { position: absolute; left: 0; top: 37px; height: 4px; border-radius: 2px; background: var(--a); width: 0; }
+.kv-marks .head { position: absolute; top: 32px; left: 0; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.kv-pin { position: absolute; top: 0; width: 46px; height: 66px; margin-left: -23px; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+.kv-pin b { position: absolute; top: 0; left: 50%; width: 28px; height: 28px; margin-left: -14px; border-radius: 8px; background: var(--a); display: grid; place-items: center; font-size: .9rem; font-weight: 800; box-shadow: 0 4px 12px rgba(255,106,31,.35); }
+.kv-pin b::after { content: ''; position: absolute; bottom: -5px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--a); }
+.kv-pin i { position: absolute; top: 34px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--a); border: 2px solid #120b07; }
+.kv-pin small { position: absolute; top: 47px; left: 0; right: 0; text-align: center; font-size: .8rem; font-weight: 700; color: #ffb88f; }
+.kv-pin.done b, .kv-pin.done i { background: #3d8a57; } .kv-pin.done b::after { border-top-color: #3d8a57; } .kv-pin.done small { color: #9be3b0; }
+.kv-pin.many b { box-shadow: 3px -3px 0 -1px rgba(255,180,140,.7), 0 4px 12px rgba(255,106,31,.35); }
+.kv-pin:hover b { transform: translateY(-1px); }
+.kv-tl-f { display: flex; align-items: center; justify-content: center; gap: 4px 6px; flex-wrap: wrap; margin-top: 2px; font-size: .9rem; color: #ffb88f; text-align: center; }
+.kv-tl-f b { font-weight: 800; } .kv-tl-f span { flex-basis: 100%; color: var(--mute); font-size: .8rem; }
+.kv-tl-f svg { width: 18px; height: 18px; color: var(--a); }
+.kv-no { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #140a05; font-size: .8rem; font-weight: 800; flex: none; }
 .kv-msg.done .kv-no { background: #6bd68a; }
-.kv-who { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .82rem; color: var(--mute); }
-.kv-who span { font-weight: 700; margin-inline-end: 2px; }
-.kv-who button { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; border-radius: 999px; min-height: 34px; padding: 0 13px; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
-.kv-who button.on { background: var(--a); border-color: var(--a); }
-.kv-who.need button { border-color: var(--a); animation: kvpulse .5s 2; }
+.kv-no.all { background: rgba(255,255,255,.12); color: rgba(255,255,255,.75); } .kv-no.all svg { width: 13px; height: 13px; }
+.kv-opts { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: flex-end; }
+.kv-grp { display: grid; gap: 6px; min-width: 0; }
+.kv-grp > label { font-size: .84rem; font-weight: 800; color: rgba(255,255,255,.85); }
+.kv-sel { position: relative; }
+.kv-sel select { appearance: none; -webkit-appearance: none; min-width: 170px; max-width: 100%; height: 40px; padding: 0 14px 0 36px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
+.kv-sel select option { background: #1b120c; color: #fff; }
+.kv-sel svg { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; pointer-events: none; color: rgba(255,255,255,.7); }
+.kv-grp.need .kv-sel select { border-color: var(--a); animation: kvpulse .5s 2; }
+.kv-rds { display: flex; gap: 6px; flex-wrap: wrap; }
+.kv-rd { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: transparent; color: rgba(255,255,255,.85);
+  font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
+.kv-rd i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); flex: none; }
+.kv-rd.on { border-color: var(--a); background: rgba(255,106,31,.14); color: #ffd2b5; }
+.kv-rd.on i { border-color: var(--a); background: radial-gradient(circle, var(--a) 0 4px, transparent 5px); }
+.kv-rd span { direction: ltr; }
 @keyframes kvpulse { 50% { transform: scale(1.06); } }
-.kv-fold { margin-top: 4px; }
-.kv-fold summary { list-style: none; cursor: pointer; color: var(--mute); font-weight: 700; font-size: .86rem; padding: 8px 2px; }
+.kv-fold { border-radius: 16px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
+.kv-fold summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 48px; font-weight: 800; font-size: .95rem; }
 .kv-fold summary::-webkit-details-marker { display: none; }
-.kv-fold[open] summary { margin-bottom: 8px; }
-.kv-fold > div { display: grid; gap: 10px; }
+.kv-fold summary .ok { width: 22px; height: 22px; border-radius: 50%; background: #3d8a57; display: grid; place-items: center; } .kv-fold summary .ok svg { width: 13px; height: 13px; }
+.kv-fold summary .sp { flex: 1; } .kv-fold summary .chev { width: 18px; height: 18px; color: var(--mute); transition: transform .2s; }
+.kv-fold[open] summary .chev { transform: rotate(180deg); }
+.kv-fold > div { display: grid; gap: 10px; padding: 0 10px 10px; }
 .kv-dl { display: flex; justify-content: center; margin-top: 8px; }
 .kv-dl a { color: var(--mute); font-size: .86rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
 .kv-dl a:hover { color: #fff; }
@@ -148,13 +173,15 @@ button, input, textarea { font-family: inherit; }
 .kv-x svg { width: 15px; height: 15px; }
 
 /* the comments */
-.kv-cm { border-radius: 24px; background: rgba(255,255,255,.045); border: 1px solid var(--line); overflow: hidden; }
-.kv-cm-h { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.kv-cm { border-radius: 24px; background: rgba(255,255,255,.035); border: 1px solid var(--line); overflow: clip; }
+.kv-cm-h { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.kv-cm-h > svg { width: 26px; height: 26px; color: var(--a); flex: none; }
 .kv-cm-h h2 { margin: 0; font-size: 1.15rem; font-weight: 900; }
 .kv-cm-h .n { min-width: 24px; height: 24px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: rgba(255,255,255,.14); font-size: .8rem; font-weight: 800; }
 .kv-cm-h .sp { flex: 1; }
 .kv-cm-h .other { border: 0; background: none; color: #ffb88f; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; padding: 4px 0; }
-.kv-write { padding: 14px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; background: rgba(255,106,31,.05); }
+.kv-write { margin: 4px 12px 12px; padding: 14px; border-radius: 18px; border: 1px solid rgba(255,106,31,.5); display: grid; gap: 12px; background: linear-gradient(160deg, rgba(255,106,31,.12), rgba(255,106,31,.04)), #110a06; }
+@media (max-width: 899px) { .kv-cm { display: flex; flex-direction: column; } .kv-cm-h { order: 0; } .kv-write { order: 1; margin-top: 12px; } .kv-list { order: 2; } }   /* phone: the write box right under the video */
 .kv-at { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; color: var(--mute); font-weight: 700; }
 .kv-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,106,31,.55); background: rgba(255,106,31,.14);
   color: #ffd2b5; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; direction: ltr; }
@@ -167,25 +194,29 @@ button, input, textarea { font-family: inherit; }
   font: inherit; font-size: 16px; line-height: 1.45; padding: 12px 14px; }
 .kv-send textarea:focus { outline: none; border-color: var(--a); }
 .kv-send button { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--a); color: #fff; display: grid; place-items: center; cursor: pointer; }
-.kv-send button svg { width: 20px; height: 20px; transform: scaleX(-1); }
+.kv-send button svg { width: 21px; height: 21px; }
 .kv-send button[disabled] { opacity: .5; }
 .kv-to { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: .82rem; color: #ffc09a; font-weight: 700; }
 .kv-to span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kv-list { padding: 12px 16px 16px; display: grid; gap: 10px; }
 .kv-list .none { margin: 14px 0; text-align: center; color: var(--mute); }
-.kv-msg { padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); min-width: 0; }
+.kv-msg { padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); min-width: 0; }
 .kv-msg.me { background: rgba(255,106,31,.10); border-color: rgba(255,106,31,.3); }
-.kv-msg.re { margin-right: 22px; }
+.kv-re { margin: 10px 0 0; margin-inline-start: 30px; padding: 10px 12px; border-radius: 14px; background: rgba(255,106,31,.10); border: 1px solid rgba(255,106,31,.2); position: relative; }
+.kv-re::before { content: ''; position: absolute; top: -10px; bottom: 50%; inset-inline-start: -18px; width: 12px; border-inline-start: 2px solid rgba(255,255,255,.15); border-bottom: 2px solid rgba(255,255,255,.15); border-end-start-radius: 10px; }
+.kv-re .kv-msg-h b { font-size: .86rem; }
 .kv-msg.done { opacity: .72; }
 .kv-msg.to { box-shadow: 0 0 0 2px var(--a); }
 .kv-msg.hl { box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
-.kv-msg-h { display: flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--mute); min-height: 26px; flex-wrap: wrap; }
-.kv-msg-h b { color: #fff; font-size: .88rem; font-weight: 800; }
-.kv-msg-h img { width: 20px; height: 20px; border-radius: 50%; background: #1a0e08; object-fit: contain; padding: 2px; }
+.kv-msg-h { display: flex; align-items: center; gap: 8px; font-size: .78rem; color: var(--mute); min-height: 28px; flex-wrap: wrap; }
+.kv-msg-h .w { font-size: .76rem; }
+.kv-msg-h b { color: #fff; font-size: .95rem; font-weight: 800; }
+.kv-msg-h img { width: 24px; height: 24px; border-radius: 50%; background: #1a0e08; object-fit: contain; padding: 2px; }
 .kv-msg-h em { font-style: normal; font-weight: 800; font-size: .72rem; color: #9be3b0; background: rgba(80,200,120,.14); border-radius: 999px; padding: 1px 8px; }
 .kv-msg-h .sp { flex: 1; }
-.kv-msg-h .kv-chip { min-height: 26px; padding: 0 9px; font-size: .78rem; }
-.kv-msg p { margin: 4px 0 0; white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; color: rgba(255,255,255,.9); font-size: .95rem; line-height: 1.55; }
+.kv-msg-h .kv-chip { min-height: 28px; padding: 0 11px; font-size: .84rem; }
+.kv-msg-h .kv-chip.all { cursor: default; border-color: var(--line); background: transparent; color: var(--mute); font-weight: 700; }
+.kv-msg p { margin: 2px 0 0; padding-inline-start: 32px; white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; color: rgba(255,255,255,.9); font-size: .95rem; line-height: 1.55; }
 .kv-msg-a { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
 .kv-ic { border: 0; background: none; color: rgba(255,255,255,.62); font: inherit; font-size: .8rem; font-weight: 700; min-height: 30px; padding: 0 8px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .kv-ic:hover { background: rgba(255,255,255,.08); color: #fff; }
@@ -234,6 +265,9 @@ button, input, textarea { font-family: inherit; }
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
     down: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     out: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    bubble: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
     plus: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   };
   const toast = (t) => { const d = document.createElement('div'); d.className = 'kv-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
@@ -252,6 +286,7 @@ button, input, textarea { font-family: inherit; }
       if (!r.ok) return fail(r.status === 404 ? 'הדף הזה לא נמצא. אולי הקישור השתנה - כדאי לבקש קישור חדש.' : 'משהו לא נטען. נסו לרענן.');
       data = await r.json();
       const want = Number(qs.get('v'));
+      if (!mine && team().length === 1 && !team().includes(name)) name = team()[0];
       vn = data.versions.some((x) => x.n === want) ? want : (data.versions[data.versions.length - 1] || {}).n || 0;
       render(true);
     } catch { fail('משהו לא נטען. נסו לרענן.'); }
@@ -292,39 +327,48 @@ button, input, textarea { font-family: inherit; }
   function listOf(rows) {
     const ids = new Set(rows.map((x) => x.id)), groups = [];
     for (const x of rows) { if (!x.to || !ids.has(x.to)) groups.push([x]); else groups[groups.length - 1].push(x); }
-    const html = (gs) => gs.map((g) => g.map((x) => msg(x, rows)).join('')).join('');
     const open = groups.filter((g) => !g[0].resolved), done = groups.filter((g) => g[0].resolved);
-    return html(open) + (done.length ? `<details class="kv-fold" data-fold${foldOpen || !open.length ? ' open' : ''}><summary>טופלו (${done.length}) ▾</summary><div>${html(done)}</div></details>` : '');
+    return open.map(card).join('') + (done.length ? `<details class="kv-fold" data-fold${foldOpen || !open.length ? ' open' : ''}><summary><span class="ok">${I.check}</span><span>טופלו (${done.length})</span><span class="sp"></span>${I.chev}</summary><div>${done.map(card).join('')}</div></details>` : '');
   }
-  function msg(c, rows) {
-    const acts = [], under = c.to && rows.some((x) => x.id === c.to);
+  function actsOf(c) {
+    const acts = [];
     if (mine) {
-      if (!c.owner) acts.push(`<button class="kv-ic" data-reply="${esc(c.id)}">${I.reply}תגובה</button>`, `<button class="kv-ic" data-act="${c.resolved ? 'unresolve' : 'resolve'}" data-cid="${esc(c.id)}">${I.check}${c.resolved ? 'לא טופל' : 'טופל'}</button>`);
+      if (!c.owner && !c.to) acts.push(`<button class="kv-ic" data-reply="${esc(c.id)}">${I.reply}תגובה</button>`, `<button class="kv-ic" data-act="${c.resolved ? 'unresolve' : 'resolve'}" data-cid="${esc(c.id)}">${I.check}${c.resolved ? 'לא טופל' : 'טופל'}</button>`);
       acts.push(`<button class="kv-ic" data-act="delete" data-cid="${esc(c.id)}">${I.trash}מחיקה</button>`);
     } else if (!c.owner && myIds.has(c.id)) acts.push(`<button class="kv-ic" data-del="${esc(c.id)}">${I.trash}מחיקה</button>`);
-    return `<div class="kv-msg${c.owner ? ' me' : ''}${under ? ' re' : ''}${c.resolved ? ' done' : ''}${replyTo === c.id ? ' to' : ''}${hl === c.id ? ' hl' : ''}" id="c-${esc(c.id)}">
-      <div class="kv-msg-h">${c.owner ? `<img src="${LOGO}" alt="">` : ''}${pins.has(c.id) ? `<span class="kv-no">${pins.get(c.id)}</span>` : ''}<b>${esc(c.owner ? 'שלומיוורס' : c.author)}</b>${c.t != null && !under ? `<button class="kv-chip" data-seek="${c.t}">${I.play}${mmss(c.t)}</button>` : ''}${c.resolved ? '<em>טופל</em>' : ''}<span class="sp"></span><span>${esc(when(c.at))}</span></div>
-      <p>${esc(c.text)}</p>${acts.length ? `<div class="kv-msg-a">${acts.join('')}</div>` : ''}</div>`;
+    return acts.length ? `<div class="kv-msg-a">${acts.join('')}</div>` : '';
+  }
+  const who = (c) => (c.owner ? 'שלומיוורס' : c.author);
+  function card(g) {
+    const c = g[0], badge = c.owner ? `<img src="${LOGO}" alt="">` : pins.has(c.id) ? `<span class="kv-no">${pins.get(c.id)}</span>` : `<span class="kv-no all" title="על כל הסרטון">${I.bubble}</span>`;
+    const chip = c.t != null ? `<button class="kv-chip" data-seek="${c.t}">${I.play}${mmss(c.t)}</button>` : '<span class="kv-chip all">כל הסרטון</span>';
+    return `<div class="kv-msg${c.owner ? ' me' : ''}${c.resolved ? ' done' : ''}${replyTo === c.id ? ' to' : ''}${hl === c.id ? ' hl' : ''}" id="c-${esc(c.id)}">
+      <div class="kv-msg-h">${badge}<b>${esc(who(c))}</b><span class="w">${esc(when(c.at))}</span><span class="sp"></span>${chip}</div>
+      <p>${esc(c.text)}</p>
+      ${g.slice(1).map((r) => `<div class="kv-re" id="c-${esc(r.id)}"><div class="kv-msg-h">${r.owner ? `<img src="${LOGO}" alt="">` : '<span class="kv-no all"></span>'}<b>${esc(who(r))}</b><span class="w">${esc(when(r.at))}</span></div><p>${esc(r.text)}</p>${actsOf(r)}</div>`).join('')}
+      ${actsOf(c)}</div>`;
   }
   function writeBox() {
-    const to = replyTo ? notes().find((x) => x.id === replyTo) : null;
+    const to = replyTo ? notes().find((x) => x.id === replyTo) : null, el = vid();
+    const atHere = atOn && at != null, cur = at != null ? at : el ? el.currentTime : 0;
+    const whoGrp = !mine && team().length ? `<div class="kv-grp kv-whog"><label for="who">מי כותב/ת?</label><div class="kv-sel"><select id="who">${team().includes(name) ? '' : '<option value="">בחירה</option>'}${team().map((n) => `<option${n === name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>${I.chev}</div></div>` : '';
+    const atGrp = to ? '' : `<div class="kv-grp"><label>ההערה תישמר ב-</label><div class="kv-rds"><button class="kv-rd${atHere ? ' on' : ''}" data-aton><i></i><span id="atl">${mmss(cur)}</span></button><button class="kv-rd${atHere ? '' : ' on'}" data-atoff><i></i>על כל הסרטון</button></div></div>`;
     return `<div class="kv-write">
-      ${to ? `<div class="kv-to">${I.reply.replace('<svg', '<svg width="14" height="14"')}<span>תגובה ל${esc(to.author)}: ${esc(to.text.slice(0, 80))}</span><button class="kv-ic" data-unreply>ביטול</button></div>`
-        : `<div class="kv-at">${at != null && atOn ? `<button class="kv-chip" data-atoff title="ההערה תישמר ברגע הזה בסרטון">${I.play}${mmss(at)}</button><span>ההערה תישמר ברגע הזה</span>` : `<button class="kv-chip off" data-aton>על כל הסרטון</button><span>${at != null ? 'לחיצה מחזירה לרגע שעצרתם' : 'עוצרים את הסרטון ברגע שרוצים להעיר עליו'}</span>`}</div>`}
-      ${!mine && team().length ? `<div class="kv-who"><span>מי כותב/ת?</span>${team().map((n) => `<button class="${n === name ? 'on' : ''}" data-who="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
-      <div class="kv-send"><textarea id="tx" rows="1" placeholder="${to ? 'התגובה שלך…' : mine ? 'הערה משלומיוורס…' : 'כתבו הערה…'}">${esc(draft)}</textarea><button data-send aria-label="שליחה">${I.send}</button></div>
+      ${to ? `<div class="kv-to">${I.reply.replace('<svg', '<svg width="14" height="14"')}<span>תגובה ל${esc(who(to))}: ${esc(to.text.slice(0, 80))}</span><button class="kv-ic" data-unreply>ביטול</button></div>` : ''}
+      ${whoGrp || atGrp ? `<div class="kv-opts">${whoGrp}${atGrp}</div>` : ''}
+      <div class="kv-send"><textarea id="tx" rows="1" placeholder="${to ? 'התגובה שלך…' : mine ? 'הערה משלומיוורס…' : 'כתבו הערה…'}">${esc(draft)}</textarea><button data-send aria-label="שליחה">${I.plane}</button></div>
     </div>`;
   }
   function marks(v) {
     const d = v.dur || (vid() && vid().duration) || 0;
     const dots = notes().filter((c) => pins.has(c.id)).sort((a, b) => a.t - b.t);
     if (!d || !dots.length) return '';
-    const groups = [];   // pins closer than ~7% of the bar become one (it jumps to the first)
-    for (const c of dots) { const g = groups[groups.length - 1]; if (g && (c.t - g[0].t) / d < 0.07) g.push(c); else groups.push([c]); }
-    const pin = (g) => { const c = g[0], open = g.some((x) => !x.resolved), me = g.every((x) => x.owner);
-      return `<button class="${me ? 'me' : ''}${open ? '' : ' done'}${g.length > 1 ? ' many' : ''}" style="left:${Math.min(97, Math.max(3, (c.t / d) * 100))}%" data-jump="${esc(c.id)}" aria-label="הערה ${pins.get(c.id)}" title="${esc(mmss(c.t) + ' · ' + c.text.slice(0, 60))}">${pins.get(c.id)}${g.length > 1 ? '+' : ''}</button>`; };
-    return `<div class="kv-tl"><div class="kv-tl-h"><b>${dots.length === 1 ? 'הערה אחת על הסרטון' : `${dots.length} הערות על הסרטון`}</b><span>לחיצה על מספר מובילה להערה</span></div>
-      <div class="kv-marks"><span class="track"></span><span class="prog" id="prog" style="width:0"></span>${groups.map(pin).join('')}</div></div>`;
+    const groups = [];   // pins closer than ~9% of the bar become one (it jumps to the first)
+    for (const c of dots) { const g = groups[groups.length - 1]; if (g && (c.t - g[0].t) / d < 0.09) g.push(c); else groups.push([c]); }
+    const pin = (g) => { const c = g[0], open = g.some((x) => !x.resolved);
+      return `<button class="kv-pin${open ? '' : ' done'}${g.length > 1 ? ' many' : ''}" style="left:${Math.min(100, (c.t / d) * 100)}%" data-jump="${esc(c.id)}" aria-label="הערה ${pins.get(c.id)}" title="${esc(c.text.slice(0, 70))}"><b>${pins.get(c.id)}${g.length > 1 ? '+' : ''}</b><i></i><small>${mmss(c.t)}</small></button>`; };
+    return `<div class="kv-tl"><div class="kv-marks"><span class="track"></span><span class="prog" id="prog"></span><span class="head" id="head"></span>${groups.map(pin).join('')}</div>
+      <div class="kv-tl-f">${I.bubble}<b>הערות בסרטון</b><span>לחיצה על מספר מובילה להערה</span></div></div>`;
   }
   function fit() { const m = app.querySelector('.kv-main'); if (!m) return; const top = m.getBoundingClientRect().top + window.scrollY; const R = document.documentElement.style, set = (h) => R.setProperty('--avail', Math.max(440, h) + 'px');
     if (innerWidth < 900) return R.removeProperty('--avail');
@@ -347,16 +391,17 @@ button, input, textarea { font-family: inherit; }
         <h1>${esc(d.title)}</h1>
         ${d.versions.length > 1 ? `<div class="kv-vers">${d.versions.slice().reverse().map((x) => `<button class="${x.n === vn ? 'on' : ''}" data-ver="${x.n}">גרסה ${x.n}<small>${esc(day(x.at))}</small></button>`).join('')}</div>` : ''}
       </header>
-      <main class="kv-main">
+      <main class="kv-main" style="--arn:${v.w && v.h ? (v.w / v.h).toFixed(4) : '0.5625'}">
         <section class="kv-play" style="--arn:${v.w && v.h ? (v.w / v.h).toFixed(4) : '0.5625'}">
-          <div class="kv-frame" style="--ar:${v.w && v.h ? `${v.w} / ${v.h}` : '9 / 16'}"><video data-v="${v.n}" src="${esc(v.url)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video>${capOf(v) ? `<button class="kv-socbtn" data-soc>${socOn ? 'בלי הפוסט' : 'איך זה ייראה ברשתות'}</button><div class="kv-social${socOn ? '' : ' off'}"><div class="who"><img src="${LOGO}" alt=""><b>shlomizevin</b></div><p class="${capOpen ? 'open' : ''}" data-cap>${esc(capOf(v))}</p></div>` : ''}</div>
+          ${capOf(v) ? `<div class="kv-play-h"><label class="kv-sw"><input type="checkbox" data-soc${socOn ? '' : ' checked'}><i></i><span>בלי הפוסט</span></label></div>` : ''}
+          <div class="kv-frame" style="--ar:${v.w && v.h ? `${v.w} / ${v.h}` : '9 / 16'}"><video data-v="${v.n}" src="${esc(v.url)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video>${capOf(v) ? `<div class="kv-social${socOn ? '' : ' off'}"><div class="who"><img src="${LOGO}" alt=""><b>shlomizevin</b><span>•••</span></div><p class="${capOpen ? 'open' : ''}" data-cap>${esc(capOf(v))}</p></div>` : ''}</div>
           ${marks(v)}
         </section>
         <section class="kv-side">
           <div class="kv-cm">
-            <div class="kv-cm-h"><h2>הערות</h2>${rows.length ? `<span class="n">${rows.length}</span>` : ''}<span class="sp"></span>${others && d.versions.length > 1 ? `<span style="color:var(--mute);font-size:.82rem;font-weight:700">${others} על גרסאות אחרות</span>` : ''}</div>
-            ${writeBox()}
+            <div class="kv-cm-h">${I.bubble}<h2>הערות${rows.length ? ` (${rows.length})` : ''}</h2><span class="sp"></span>${others && d.versions.length > 1 ? `<span style="color:var(--mute);font-size:.82rem;font-weight:700">${others} על גרסאות אחרות</span>` : ''}</div>
             <div class="kv-list">${noteCard(v)}${rows.length ? listOf(rows) : `<p class="none">${mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
+            ${writeBox()}
           </div>
         </section>
       </main>`;
@@ -364,7 +409,8 @@ button, input, textarea { font-family: inherit; }
     const el = vid();
     if (keepTime) { el.currentTime = keepTime; if (wasPlaying) el.play().catch(() => {}); }
     el.addEventListener('pause', () => { if (!replyTo) { at = Math.round(el.currentTime * 10) / 10; atOn = true; refreshAt(); } });
-    el.addEventListener('timeupdate', () => { const p = document.getElementById('prog'); if (p && el.duration) p.style.width = `${(el.currentTime / el.duration) * 100}%`; });
+    el.addEventListener('timeupdate', () => { const f = el.duration ? (el.currentTime / el.duration) * 100 : 0, p = document.getElementById('prog'), h = document.getElementById('head'), l = document.getElementById('atl');
+      if (p) p.style.width = f + '%'; if (h) h.style.left = f + '%'; if (l && !el.paused) l.textContent = mmss(el.currentTime); });
     grow(document.getElementById('tx'));
     if (!first) window.scrollTo(0, scrollY);
   }
@@ -376,7 +422,7 @@ button, input, textarea { font-family: inherit; }
     const ta = document.getElementById('tx'), text = ta.value.trim(), btn = app.querySelector('[data-send]');
     if (!text) return ta.focus();
     if (busy) return;
-    if (!mine && !replyTo && team().length && !team().includes(name)) { const w = app.querySelector('.kv-who'); if (w) { w.classList.remove('need'); void w.offsetWidth; w.classList.add('need'); } return toast('בחרו מי כותב/ת'); }
+    if (!mine && !replyTo && team().length && !team().includes(name)) { const w = app.querySelector('.kv-whog'); if (w) { w.classList.remove('need'); void w.offsetWidth; w.classList.add('need'); } return toast('בחרו מי כותב/ת'); }
     busy = true; btn.disabled = true;
     const t = replyTo ? null : at != null && atOn ? at : null;
     try {
@@ -404,6 +450,10 @@ button, input, textarea { font-family: inherit; }
     if (e.target.id === 'edNote' && editing) editing.note = e.target.value;
     if (e.target.id === 'edCap' && editing) editing.caption = e.target.value;
   });
+  document.addEventListener('change', (e) => {   // no render - the video keeps playing
+    if (e.target.id === 'who') { name = e.target.value; store.set('sb-reviewer-name', name); const g = app.querySelector('.kv-whog'); if (g) g.classList.remove('need'); }
+    if (e.target.matches('[data-soc]')) { socOn = !e.target.checked; const o = app.querySelector('.kv-social'); if (o) o.classList.toggle('off', !socOn); }
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.id === 'tx') send(); });
   document.addEventListener('focusin', (e) => { if (e.target.id === 'tx' && !replyTo) { const el = vid(); if (el && !el.paused) el.pause(); } });
   document.addEventListener('click', async (e) => {
@@ -420,8 +470,6 @@ button, input, textarea { font-family: inherit; }
     if (t('[data-unreply]')) { replyTo = ''; return render(); }
     if ((b = t('[data-act]'))) { if (b.dataset.act === 'delete' && !confirm('למחוק את ההערה?')) return; return act({ op: 'note', id: data.id, act: b.dataset.act, cid: b.dataset.cid }, true); }
     if ((b = t('[data-del]'))) { if (!confirm('למחוק את ההערה שלך?')) return; return act({ op: 'uncomment', id: data.id, cid: b.dataset.del, ckey }, false, 'ההערה נמחקה'); }
-    if ((b = t('[data-who]'))) { name = b.dataset.who; store.set('sb-reviewer-name', name); app.querySelectorAll('[data-who]').forEach((x) => x.classList.toggle('on', x === b)); app.querySelector('.kv-who').classList.remove('need'); return; }
-    if (t('[data-soc]')) { socOn = !socOn; const o = document.querySelector('.kv-social'); if (o) o.classList.toggle('off', !socOn); t('[data-soc]').textContent = socOn ? 'בלי הפוסט' : 'איך זה ייראה ברשתות'; return; }   // no render - the video keeps playing
     if (t('[data-cap]')) { capOpen = !capOpen; t('[data-cap]').classList.toggle('open', capOpen); return; }
     if (t('[data-ed]')) { const v = ver(); editing = { note: v.note || '', caption: v.caption || '', links: (v.links || []).map((l) => ({ ...l })) }; if (!editing.links.length) editing.links.push({ label: '', url: '' }); render(); const n = document.getElementById('edNote'); if (n) n.focus({ preventScroll: true }); return; }
     if (t('[data-ladd]')) { editing.links.push({ label: '', url: '' }); return render(); }
