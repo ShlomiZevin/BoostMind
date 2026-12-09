@@ -290,3 +290,16 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   silence", rejected twice. "More LO-FI" than the strongest filter = a lo-fi COPY of the memo (ffmpeg: band 450-2800 Hz,
   8 kHz, acrusher 6 bits) into Media beside the original, the row on plain `phone`. An off-screen voice stops mid-sentence
   when he hangs up. A shout lands right before the line that reacts to it ("זה מקרין לי לתוך הלסת").
+- Round 11-12 (his notes): a reaction in the PICTURE (grabbing his jaw) lands on the word that causes it - Tamir's "יניב!"
+  starts as "לשיחה?" ends, on the writhe, and "אל תצעק" cuts in over the rest of the shout. Find the reaction with a frame
+  strip (ffmpeg `fps=5,tile`), keep its silence in the picture (`keep`), and measure every word you anchor to (dB per 50 ms)
+  - whisper put "אל תצעק" 0.37 s and "איך" 0.36 s early, which opened a gap he heard. A name the screen person answers
+  ("דבר עם אייל") must be SAID by the caller first - reorder the memo's runs so it is. The shout = the LOUDEST recording he
+  made (his third, 6 dB over the rest); a repeat of the shout's words in a later line = drop those words.
+- Music to the end (his note: "the music swells at the end, no cut - fitted to the end of the music and the end of the
+  video"): lay the music rows BACKWARD from the end - the last loop is the whole file, so its own ending is the video's
+  ending (no fade_out); a loop = file length x speed (own pace - a loop sized at an older speed cuts the music every loop);
+  `lift {db: 9, fade: 1.2, of: 'subs.<main>'}` swells it once the last line is over. An end card for a customer: slow
+  enough to read every line, bigger small print; a QR in a video can't be scanned - the WhatsApp number with its icon.
+- post.py-style scripts that shift clips relative to where they are (an L-cut: `from - XC`) are NOT re-runnable alone -
+  always re-run the whole chain from fast_cut.
