@@ -235,6 +235,58 @@ button, input, textarea { font-family: inherit; }
   .kv-lrow { grid-template-columns: minmax(0, 1fr) 38px; } .kv-lrow input[dir=ltr] { grid-column: 1; grid-row: 2; }
   .kv-lrow .kv-x { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
 }
+
+/* lighter (his "simplify and lighten") */
+.kv-re { background: none !important; border-inline-start: 2px solid rgba(255,106,31,.45) !important; border-radius: 0 !important; padding: 2px 12px 2px 0 !important; margin-top: 8px !important; }
+.kv-no.all { background: rgba(255,255,255,.08); color: rgba(255,255,255,.5); }
+.kv-cm .kv-note.sticky .who em { background: none; padding: 0; color: rgba(255,184,143,.8); }
+.kv-msg-h b { font-weight: 700; }
+/* calm pass (his note 2026-12-09: "messy to the eye") - fewer boxes, one accent */
+.kv-play { padding: 0; background: none; border: 0; }
+.kv-play-h { margin-bottom: 8px; } .kv-sw { font-size: .84rem; color: var(--mute); }
+.kv-frame { box-shadow: 0 24px 60px -24px rgba(255,106,31,.3), 0 16px 40px rgba(0,0,0,.45); }
+.kv-cm-h { padding: 14px 18px; } .kv-cm-h > svg { width: 22px; height: 22px; }
+.kv-cm .kv-note.sticky { margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; border-inline-start: 3px solid var(--a); padding: 14px 18px; gap: 12px;
+  background: rgba(255,106,31,.07); }
+.kv-cm .kv-note.sticky > img { width: 34px; height: 34px; }
+.kv-cm .kv-note p { font-size: .94rem; line-height: 1.55; }
+.kv-cm .kv-note p.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.kv-cm .kv-note p.clamp.open { display: block; }
+.kv-cm .kv-note .kv-links { margin-top: 10px; gap: 6px; }
+.kv-cm .kv-note .kv-links a { min-height: 34px; padding: 0 12px; font-size: .86rem; background: transparent; }
+.kv-cm .kv-note.empty, .kv-cm .kv-note.editing { margin: 12px 16px 0; }
+.kv-list { padding: 0 18px; gap: 0; }
+.kv-list .none { margin: 22px 0; }
+.kv-msg { padding: 14px 0; border: 0; border-radius: 0; background: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+.kv-msg.me { background: none; }
+.kv-msg.done { opacity: .6; }
+.kv-msg.hl, .kv-msg.to { box-shadow: none; background: rgba(255,106,31,.08); border-radius: 12px; padding-inline: 10px; margin-inline: -10px; }
+.kv-msg-h .kv-chip { min-height: 26px; padding: 0 8px; border: 0; background: rgba(255,106,31,.12); color: #ffb88f; font-size: .8rem; }
+.kv-msg-h .kv-chip.all { background: none; color: var(--mute); padding: 0; }
+.kv-re { margin-top: 10px; padding: 10px 12px; border: 0; background: rgba(255,255,255,.04); }
+.kv-re::before { display: none; }
+.kv-msg-a { margin-top: 4px; padding-inline-start: 26px; } .kv-ic { color: rgba(255,255,255,.45); font-size: .76rem; min-height: 26px; padding: 0 6px; }
+.kv-fold { margin: 6px 0 14px; border: 0; background: none; }
+.kv-fold summary { padding: 0; min-height: 40px; font-size: .88rem; color: var(--mute); }
+.kv-fold summary .ok { width: 18px; height: 18px; } .kv-fold summary .ok svg { width: 11px; height: 11px; }
+.kv-fold > div { padding: 0; }
+.kv-write { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: rgba(0,0,0,.25); padding: 12px 16px 14px; gap: 10px; }
+.kv-opts { gap: 8px 14px; align-items: center; }
+.kv-grp { display: flex; align-items: center; gap: 8px; }
+.kv-grp > label { font-size: .8rem; font-weight: 700; color: var(--mute); }
+.kv-sel select { height: 34px; min-width: 0; padding: 0 12px 0 30px; font-size: .86rem; }
+.kv-sel svg { left: 10px; width: 14px; height: 14px; margin-top: -7px; }
+.kv-rds { gap: 0; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.06); }
+.kv-rd { height: 28px; padding: 0 12px; border: 0; font-size: .84rem; color: var(--mute); background: none; }
+.kv-rd i { display: none; }
+.kv-rd.on { background: var(--a); color: #fff; }
+.kv-send textarea { height: 44px; }
+.kv-send button { width: 44px; height: 44px; }
+.kv-pin b { width: 24px; height: 24px; margin-left: -12px; border-radius: 7px; font-size: .8rem; box-shadow: none; }
+.kv-pin small { font-size: .74rem; }
+.kv-tl-f { color: var(--mute); font-size: .82rem; } .kv-tl-f b { font-weight: 700; } .kv-tl-f svg { width: 15px; height: 15px; }
+.kv-tl-f span { display: none; }
+@media (max-width: 899px) { .kv-write { margin: 0; border-top: 0; border-bottom: 1px solid var(--line); } }
 </style>
 </head>
 <body>
@@ -307,7 +359,7 @@ button, input, textarea { font-family: inherit; }
   const pinNo = () => { const m = new Map(); sorted().filter((c) => c.t != null && !(c.to && notes().some((x) => x.id === c.to))).forEach((c, i) => m.set(c.id, i + 1)); return m; };
   const team = () => (data && data.team) || [];
   let pins = new Map();
-  let foldOpen = false;
+  let foldOpen = false, noteOpen = false;
   document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('[data-fold]')) foldOpen = e.target.open; }, true);
   // his words: the note + the links (for him: edit them here)
   function noteCard(v) {
@@ -321,7 +373,7 @@ button, input, textarea { font-family: inherit; }
     if (!has && !mine) return '';
     if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">פתק נעוץ לגרסה ${v.n}<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
     return `<div class="kv-note sticky"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>נעוץ לגרסה ${v.n}</em><span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
-      ${v.note ? `<p>${esc(v.note)}</p>` : ''}
+      ${v.note ? `<p class="clamp${noteOpen ? ' open' : ''}" data-more>${esc(v.note)}</p>` : ''}
       ${(v.links || []).length ? `<div class="kv-links">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : ''}</div></div>`;
   }
   function listOf(rows) {
@@ -341,11 +393,11 @@ button, input, textarea { font-family: inherit; }
   const who = (c) => (c.owner ? 'שלומיוורס' : c.author);
   function card(g) {
     const c = g[0], badge = c.owner ? `<img src="${LOGO}" alt="">` : pins.has(c.id) ? `<span class="kv-no">${pins.get(c.id)}</span>` : `<span class="kv-no all" title="על כל הסרטון">${I.bubble}</span>`;
-    const chip = c.t != null ? `<button class="kv-chip" data-seek="${c.t}">${I.play}${mmss(c.t)}</button>` : '<span class="kv-chip all">כל הסרטון</span>';
+    const chip = c.t != null ? `<button class="kv-chip" data-seek="${c.t}">${I.play}${mmss(c.t)}</button>` : '';
     return `<div class="kv-msg${c.owner ? ' me' : ''}${c.resolved ? ' done' : ''}${replyTo === c.id ? ' to' : ''}${hl === c.id ? ' hl' : ''}" id="c-${esc(c.id)}">
-      <div class="kv-msg-h">${badge}<b>${esc(who(c))}</b><span class="w">${esc(when(c.at))}</span><span class="sp"></span>${chip}</div>
+      <div class="kv-msg-h">${badge}<b title="${esc(when(c.at))}">${esc(who(c))}</b><span class="sp"></span>${chip}</div>
       <p>${esc(c.text)}</p>
-      ${g.slice(1).map((r) => `<div class="kv-re" id="c-${esc(r.id)}"><div class="kv-msg-h">${r.owner ? `<img src="${LOGO}" alt="">` : '<span class="kv-no all"></span>'}<b>${esc(who(r))}</b><span class="w">${esc(when(r.at))}</span></div><p>${esc(r.text)}</p>${actsOf(r)}</div>`).join('')}
+      ${g.slice(1).map((r) => `<div class="kv-re" id="c-${esc(r.id)}"><div class="kv-msg-h">${r.owner ? `<img src="${LOGO}" alt="">` : '<span class="kv-no all"></span>'}<b title="${esc(when(r.at))}">${esc(who(r))}</b></div><p>${esc(r.text)}</p>${actsOf(r)}</div>`).join('')}
       ${actsOf(c)}</div>`;
   }
   function writeBox() {
@@ -368,7 +420,7 @@ button, input, textarea { font-family: inherit; }
     const pin = (g) => { const c = g[0], open = g.some((x) => !x.resolved);
       return `<button class="kv-pin${open ? '' : ' done'}${g.length > 1 ? ' many' : ''}" style="left:${Math.min(100, (c.t / d) * 100)}%" data-jump="${esc(c.id)}" aria-label="הערה ${pins.get(c.id)}" title="${esc(c.text.slice(0, 70))}"><b>${pins.get(c.id)}${g.length > 1 ? '+' : ''}</b><i></i><small>${mmss(c.t)}</small></button>`; };
     return `<div class="kv-tl"><div class="kv-marks"><span class="track"></span><span class="prog" id="prog"></span><span class="head" id="head"></span>${groups.map(pin).join('')}</div>
-      <div class="kv-tl-f">${I.bubble}<b>הערות בסרטון</b><span>לחיצה על מספר מובילה להערה</span></div></div>`;
+      <div class="kv-tl-f"><b>לחיצה על מספר מובילה להערה</b><span></span></div></div>`;
   }
   function fit() { const m = app.querySelector('.kv-main'); if (!m) return; const top = m.getBoundingClientRect().top + window.scrollY; const R = document.documentElement.style, set = (h) => R.setProperty('--avail', Math.max(440, h) + 'px');
     if (innerWidth < 900) return R.removeProperty('--avail');
@@ -400,7 +452,8 @@ button, input, textarea { font-family: inherit; }
         <section class="kv-side">
           <div class="kv-cm">
             <div class="kv-cm-h">${I.bubble}<h2>הערות${rows.length ? ` (${rows.length})` : ''}</h2><span class="sp"></span>${others && d.versions.length > 1 ? `<span style="color:var(--mute);font-size:.82rem;font-weight:700">${others} על גרסאות אחרות</span>` : ''}</div>
-            <div class="kv-list">${noteCard(v)}${rows.length ? listOf(rows) : `<p class="none">${mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
+            ${noteCard(v)}
+            <div class="kv-list">${rows.length ? listOf(rows) : `<p class="none">${mine ? 'עוד אין הערות על הגרסה הזו.' : 'עוד אין הערות - הראשונה שלכם תופיע כאן.'}</p>`}</div>
             ${writeBox()}
           </div>
         </section>
@@ -470,6 +523,7 @@ button, input, textarea { font-family: inherit; }
     if (t('[data-unreply]')) { replyTo = ''; return render(); }
     if ((b = t('[data-act]'))) { if (b.dataset.act === 'delete' && !confirm('למחוק את ההערה?')) return; return act({ op: 'note', id: data.id, act: b.dataset.act, cid: b.dataset.cid }, true); }
     if ((b = t('[data-del]'))) { if (!confirm('למחוק את ההערה שלך?')) return; return act({ op: 'uncomment', id: data.id, cid: b.dataset.del, ckey }, false, 'ההערה נמחקה'); }
+    if (t('[data-more]')) { noteOpen = !noteOpen; t('[data-more]').classList.toggle('open', noteOpen); fit(); return; }
     if (t('[data-cap]')) { capOpen = !capOpen; t('[data-cap]').classList.toggle('open', capOpen); return; }
     if (t('[data-ed]')) { const v = ver(); editing = { note: v.note || '', caption: v.caption || '', links: (v.links || []).map((l) => ({ ...l })) }; if (!editing.links.length) editing.links.push({ label: '', url: '' }); render(); const n = document.getElementById('edNote'); if (n) n.focus({ preventScroll: true }); return; }
     if (t('[data-ladd]')) { editing.links.push({ label: '', url: '' }); return render(); }
