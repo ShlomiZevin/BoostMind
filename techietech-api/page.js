@@ -338,50 +338,14 @@ async function conceptsPage(req, res, c, n) {
   return res.status(200).send(html);
 }
 
-// ---- a customer's video for review, shared (his ask 2026-12-09: "improve the social link", plain words): /collab/<c>/videos/<n> =
-// the video page with the video's title, "<brand> × שלומיוורס · הגרסה הראשונה מוכנה לצפייה", and a picture: the two logos on the
-// right half, the video's own frame (with a play mark) on the left. Made once per poster, kept in the media bucket.
-async function videoImage(c, r) {
-  const v = (r.versions || [])[(r.versions || []).length - 1] || {};
-  const poster = /^https:\/\/storage\.googleapis\.com\/shlomiverse-media\//.test(String(v.poster || '')) ? v.poster : '';
-  if (!poster) return collabImage(c, r.logo);
-  const h = require('crypto').createHash('sha1').update(JSON.stringify([r.logo || '', poster])).digest('hex').slice(0, 10);
-  const name = `customers/${c}/og-video-${h}.jpg`, url = `https://storage.googleapis.com/shlomiverse-media/${name}`;
-  if (cache[name]) return url;
-  const admin = require('firebase-admin');
-  if (!admin.apps.length) admin.initializeApp();
-  const file = admin.storage().bucket('shlomiverse-media').file(name);
-  if (!(await file.exists())[0]) {
-    const sharp = require('sharp');
-    const get = async (u) => Buffer.from(await (await fetch(u)).arrayBuffer());
-    const W = 1200, H = 630, ph = 560, pw = Math.round(ph * 9 / 16), px = 150, py = (H - ph) / 2;
-    const round = (w, hh, rr) => Buffer.from(`<svg width="${w}" height="${hh}"><rect width="${w}" height="${hh}" rx="${rr}" fill="#fff"/></svg>`);
-    const play = Buffer.from(`<svg width="${pw}" height="${ph}"><circle cx="${pw / 2}" cy="${ph / 2}" r="46" fill="#000" fill-opacity=".45" stroke="#fff" stroke-opacity=".9" stroke-width="3"/><path d="M${pw / 2 - 14} ${ph / 2 - 22} L${pw / 2 + 24} ${ph / 2} L${pw / 2 - 14} ${ph / 2 + 22} Z" fill="#fff"/></svg>`);
-    const card = await sharp(await sharp(await get(poster)).resize(pw, ph, { fit: 'cover' }).png().toBuffer()).composite([{ input: play }, { input: round(pw, ph, 30), blend: 'dest-in' }]).png().toBuffer();
-    const T = 170, cx = 820, layers = [{ input: card, left: px, top: py }];
-    const verse = await sharp(await get(`${SITE}/verse/logo-512.png`)).resize(T + 30, T + 30, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-    let two = false;
-    if (/^https:\/\//.test(String(r.logo || ''))) {
-      const tile = await sharp({ create: { width: T, height: T, channels: 4, background: '#ffffff' } })
-        .composite([{ input: await sharp(await get(r.logo)).resize(T - 22, T - 22, { fit: 'contain', background: '#ffffff' }).png().toBuffer(), gravity: 'center' }, { input: round(T, T, 34), blend: 'dest-in' }]).png().toBuffer();
-      layers.push({ input: tile, left: cx + 50, top: (H - T) / 2 });
-      layers.push({ input: verse, left: cx - 50 - (T + 30), top: (H - T - 30) / 2 });
-      two = true;
-    } else layers.push({ input: verse, left: cx - (T + 30) / 2, top: (H - T - 30) / 2 });
-    const bg = Buffer.from(`<svg width="${W}" height="${H}"><defs><radialGradient id="g" cx="68%" cy="50%" r="70%"><stop offset="0" stop-color="#ff6a1f" stop-opacity=".42"/><stop offset=".6" stop-color="#ff6a1f" stop-opacity=".06"/><stop offset="1" stop-color="#070404" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#070404"/><rect width="${W}" height="${H}" fill="url(#g)"/>${two ? `<text x="${cx}" y="${H / 2 + 20}" font-family="Arial" font-size="60" fill="#ffffff" fill-opacity=".55" text-anchor="middle">×</text>` : ''}</svg>`);
-    const jpg = await sharp(bg).composite(layers).jpeg({ quality: 84 }).toBuffer();
-    await file.save(jpg, { contentType: 'image/jpeg', resumable: false, metadata: { cacheControl: 'public, max-age=31536000, immutable' } });
-  }
-  cache[name] = { v: 1, t: Date.now() };
-  return url;
-}
+// ---- a customer's video for review, shared (his ask 2026-12-09: plain words, a simple picture - the two logos, like the scripts)
 async function videoPage(req, res, c, n) {
   let html = await cached('kv', `${SITE}/collab/video/index.html`, 60e3, 'text');
   const d = await require('./videoreview').byAddress(c, n).catch((e) => { console.error('versePage video', e.message); return null; });
   if (d && !d.data().off) {
     const r = d.data(), k = (r.versions || []).length;
     const desc = `${r.brand ? `${r.brand} × ${NAME} · ` : ''}${k > 1 ? `גרסה ${k} מוכנה לצפייה` : 'הגרסה הראשונה מוכנה לצפייה'}`;
-    html = inject(html, { title: r.title || 'הסרטון לאישור', desc, img: await videoImage(c, r).catch((e) => { console.error('versePage video img', e.message); return null; }) }, `${SITE}/collab/${c}/videos/${n}`);
+    html = inject(html, { title: r.title || 'הסרטון לאישור', desc, img: await collabImage(c, r.logo).catch(() => null) }, `${SITE}/collab/${c}/videos/${n}`);
   }
   res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
   res.set('Content-Type', 'text/html; charset=utf-8');
