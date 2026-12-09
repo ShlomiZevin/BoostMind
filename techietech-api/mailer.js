@@ -598,4 +598,4 @@ async function owner(op, b = {}) {
   return null;
 }
 
-module.exports = { ...exports, citizenData, reply, replyMail, ideaMail, owner, plan, il, sendingHours, deliver, MAIL_SECRETS: SECRETS, _parseBounce: parseBounce };
+module.exports = { ...exports, OWNER, citizenData, reply, replyMail, ideaMail, owner, plan, il, sendingHours, deliver, MAIL_SECRETS: SECRETS, _parseBounce: parseBounce };

@@ -1,11 +1,13 @@
 // A customer's video onto its comments page (his ask, 2026-12-09) - shlomiverse.com/collab/<customer>/videos/<n>.
 // The first push for a customer + number makes the page; every next push is a new version on the same page (v2, v3...).
 //   node scripts/collab/video.mjs push <file.mp4> --customer midrag --num 1 [--title-file t.txt] [--note-file n.txt]
-//        [--links-file links.json  ([{"label": "...", "url": "https://..."}])] [--test] [--quiet]
+//        [--links-file links.json  ([{"label": "...", "url": "https://..."}])] [--test] [--quiet] [--no-mail] [--mail-me]
 //   node scripts/collab/video.mjs list [--customer midrag]
 // The file is NOT re-encoded (his PC - no heavy job): only remuxed with +faststart so a phone starts playing at once; a poster
-// frame is taken. Both go to the public media bucket under a random name. Hebrew only through files. Nothing is sent to anyone:
-// he sends the link himself (it is printed; his own view = /customers/... with his Backstage key).
+// frame is taken. Both go to the public media bucket under a random name. Hebrew only through files.
+// Every new version MAILS the customer's contact (the agreement's contact, else its final-say person) a designed mail with the
+// link - his rule 2026-12-09. --no-mail skips it; --test never mails them (--test --mail-me = the same mail to him, to see it).
+// His view = /customers/... with his Backstage key.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -56,7 +58,7 @@ try {
   await bucket.upload(mp4, { destination: `${base}.mp4`, resumable: true, metadata: { contentType: 'video/mp4', ...meta } });
   await bucket.upload(jpg, { destination: `${base}.jpg`, resumable: false, metadata: { contentType: 'image/jpeg', ...meta } });
   const M = 'https://storage.googleapis.com/shlomiverse-media/';
-  const r = await call({ op: 'add', customer, num, url: `${M}${base}.mp4`, poster: `${M}${base}.jpg`, w, h, dur, title: file('title-file'), note: file('note-file'), links, test: flag('test'), quiet: flag('quiet') });
-  console.log(`version ${r.version} is up\n  the customer's link: ${r.link}\n  his view: ${r.mine}`);
+  const r = await call({ op: 'add', customer, num, url: `${M}${base}.mp4`, poster: `${M}${base}.jpg`, w, h, dur, title: file('title-file'), note: file('note-file'), links, test: flag('test'), quiet: flag('quiet'), noMail: flag('no-mail'), mailMe: flag('mail-me') });
+  console.log(`version ${r.version} is up\n  the customer's link: ${r.link}\n  his view: ${r.mine}\n  mail: ${r.mailed ? 'sent to ' + r.mailed : 'none'}`);
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 process.exit(0);

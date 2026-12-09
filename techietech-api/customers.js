@@ -196,6 +196,17 @@ async function get(q) {
 // as data:, a script page needs an https address; made once per logo, the address kept on the customer), and the approvers =
 // the agreement's people marked as the final say (none marked = all its people)
 const crypto = require('crypto');
+// who gets the customer's mail (a new cut of a video): the agreement's contact (contract field `contact` {name, email} - new
+// agreements), else the person marked as the final say, else any of their people with an email, else the signer
+async function contactOf(id) {
+  const r = idOk(id) ? await col().doc(id).get() : null;
+  if (!r || !r.exists) return null;
+  const cid = (r.data().contracts || [])[0], d = cid && idOk(cid) ? await db().collection('contracts').doc(cid).get() : null;
+  if (!d || !d.exists || d.data().off) return null;
+  const c = d.data(), ok = (p) => p && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.email || ''));
+  const pick = [c.contact, ...(c.people || []).filter((p) => p.final), ...(c.people || []), c.client].find(ok);
+  return pick ? { name: String(pick.name || '').trim(), email: String(pick.email).trim() } : null;
+}
 async function forScripts(id) {
   const r = idOk(id) ? await col().doc(id).get() : null;
   if (!r || !r.exists) return null;
@@ -391,4 +402,4 @@ function text(c) {
 }
 const listText = (rows) => (rows.length ? `${rows.map((r) => `- ${r.id} | ${r.name} | agreement: ${r.statusText} | briefs: ${r.briefs}`).join('\n')}\n\nget_customer <id or name> = the brief and the agreement in full.` : 'No customers yet.');
 
-module.exports = { list, get, find, text, listText, owner, READS, fromContract, docxToMd, addNote, forScripts, Stop };
+module.exports = { contactOf, list, get, find, text, listText, owner, READS, fromContract, docxToMd, addNote, forScripts, Stop };

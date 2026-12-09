@@ -100,6 +100,43 @@ async function uncomment(b) {
 }
 
 // ---- his side (his key) ----
+// ---- the mail to the customer's contact when a cut goes up (his ask 2026-12-09: "send her a designed email from the verse") ----
+const firstPara = (t) => String(t || '').trim().split(/\n\s*\n/)[0].trim().slice(0, 420);
+function cutMail(r, v, name) {
+  const e = guard.esc, first = String(name || '').trim().split(/\s+/)[0], link = linkOf(r), n = v.n;
+  const head = n === 1 ? 'הגרסה הראשונה של הסרטון מוכנה' : `גרסה ${n} של הסרטון מוכנה`;
+  const subject = `${r.title} · ${n === 1 ? 'הגרסה הראשונה מוכנה לצפייה' : `גרסה ${n} מוכנה לצפייה`}`;
+  const note = firstPara(v.note), dur = v.dur ? `${Math.floor(v.dur / 60)}:${String(Math.round(v.dur % 60)).padStart(2, '0')}` : '';
+  const text = `${first ? `היי ${first},\n\n` : ''}${head} - "${r.title}".\nצפו, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.${note ? `\n\nמה כדאי לשים לב אליו:\n${note}` : ''}\n\n${link}\n\nשלומיוורס`;
+  const html = `<!doctype html><html lang="he" dir="rtl"><body style="margin:0;background:#070404"><div dir="rtl" style="background:#070404;padding:34px 16px 30px;font-family:Heebo,Arial,sans-serif;text-align:center;color:#ffffff">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 22px"><tr>
+<td style="padding:0 8px"><img src="${SITE}/verse/logo-160.png" width="64" height="64" alt="שלומיוורס" style="display:block;border:0"></td>
+<td style="padding:0 6px;color:#8a827c;font-size:22px">×</td>
+<td style="padding:0 8px">${r.logo ? `<img src="${e(r.logo)}" width="56" height="56" alt="${e(r.brand)}" style="display:block;border:0;border-radius:14px;background:#ffffff;padding:4px">` : `<span style="font-size:20px;font-weight:800">${e(r.brand)}</span>`}</td></tr></table>
+${first ? `<div style="font-size:17px;color:#d8d2ce;margin-bottom:6px">היי ${e(first)},</div>` : ''}
+<div style="font-size:26px;line-height:1.25;font-weight:900;margin:0 auto 6px;max-width:460px">${e(head)}</div>
+<div style="font-size:16px;color:#ffb88f;font-weight:700;margin-bottom:22px">${e(r.title)}</div>
+${v.poster ? `<a href="${e(link)}" style="text-decoration:none"><img src="${e(v.poster)}" width="240" alt="${e(r.title)}" style="display:block;margin:0 auto;border:0;border-radius:18px;max-width:70%;height:auto;box-shadow:0 18px 40px rgba(255,106,31,.25)"></a>
+<div style="font-size:13px;color:#8a827c;margin-top:8px">▶ ${e(dur)}${dur ? ' · ' : ''}סרטון ${e(r.num)} · גרסה ${n}</div>` : ''}
+<div style="font-size:16px;line-height:1.6;color:#d8d2ce;max-width:440px;margin:20px auto 0">צפו בסרטון, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.</div>
+${note ? `<div dir="rtl" style="max-width:440px;margin:20px auto 0;text-align:right;background:#24150c;border-right:3px solid #ff6a1f;border-radius:12px;padding:14px 16px">
+<div style="font-size:13px;font-weight:800;color:#ffb88f;margin-bottom:4px">מה כדאי לשים לב אליו</div><div style="font-size:15px;line-height:1.6;color:#eee8e4">${e(note)}</div></div>` : ''}
+<a href="${e(link)}" style="display:inline-block;margin-top:26px;background:#ff6a1f;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:15px 36px;border-radius:99px">לצפייה ולהערות</a>
+<div style="font-size:13px;color:#8a827c;margin-top:28px;line-height:1.6">יש שאלה? אפשר פשוט להשיב למייל הזה.<br>שלומיוורס</div></div></body></html>`;
+  return { subject, text, html };
+}
+// to = their contact (from the agreement), or him for a preview; returns who it went to (a name), or ''
+async function mailCut(ref, r, n, { preview = false } = {}) {
+  const v = (r.versions || []).find((x) => x.n === n);
+  if (!v) return '';
+  const mailer = require('./mailer');
+  const c = preview ? { name: '', email: mailer.OWNER } : await customers.contactOf(r.customer).catch(() => null);
+  if (!c || !c.email) return '';
+  const ok = await mailer.deliver({ to: c.email, kind: preview ? 'video-cut-preview' : 'video-cut', m: cutMail(r, v, preview ? 'שירה' : c.name), fromName: 'שלומיוורס', meta: { video: ref.id, v: n } });
+  if (ok && !preview) await ref.update({ versions: (r.versions || []).map((x) => (x.n === n ? { ...x, mailed: { to: c.name || 'contact', at: Date.now() } } : x)) }).catch(() => {});
+  return ok ? (preview ? 'you' : c.name || 'contact') : '';
+}
+
 async function owner(b) {
   if (b.op === 'list') {
     let q = col();
@@ -126,20 +163,24 @@ async function owner(b) {
       if (typeof b.title === 'string' && b.title.trim()) up.title = guard.text(b.title, 120).trim();
       await had.ref.update(up);
       if (!r.test && !b.quiet) await tg(`גרסה ${n} של "${up.title || r.title}" עלתה לדף של ${r.brand}\n${mineOf(r)}`);
-      return { id: had.id, version: n, link: linkOf(r), mine: mineOf(r) };
+      const fresh = (await had.ref.get()).data();
+      const mailed = r.test || b.noMail ? (b.mailMe ? await mailCut(had.ref, fresh, n, { preview: true }) : '') : await mailCut(had.ref, fresh, n);
+      return { id: had.id, version: n, link: linkOf(r), mine: mineOf(r), mailed };
     }
     const f = await customers.forScripts(cu.id).catch(() => null), now = Timestamp.now();
     const id = `${cu.id}-video-${num}-${rid(4)}`.slice(0, 60);
     const rec = { customer: cu.id, cslug: cu.id, brand: cu.name, logo: (f && f.logo) || '', num, title: guard.text(b.title, 120).trim() || `סרטון ${num}`,
       versions: [{ ...v, n: 1 }], comments: [], test: !!b.test, off: false, createdAt: now, updatedAt: now };
     await col().doc(id).set(rec);
-    return { id, version: 1, link: linkOf(rec), mine: mineOf(rec) };
+    const mailed = rec.test || b.noMail ? (b.mailMe ? await mailCut(col().doc(id), rec, 1, { preview: true }) : '') : await mailCut(col().doc(id), rec, 1);
+    return { id, version: 1, link: linkOf(rec), mine: mineOf(rec), mailed };
   }
   const ref = col().doc(String(b.id || ''));
   const d = idOk(b.id) ? await ref.get() : null;
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
   if (b.op === 'get') return { ...view(d.id, r), scriptCaption: await scriptCaption(r), mine: mineOf(r), off: !!r.off };
+  if (b.op === 'mailPreview') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length, { preview: true }) };   // the same mail, to him
   if (b.op === 'words') {   // his note + links above the comments, for one version (written on the page)
     const n = Number(b.v);
     if (!(r.versions || []).some((x) => x.n === n)) throw new Stop('version');
@@ -210,4 +251,4 @@ async function handler(req, res) {
 async function ofCustomer(id) { return slugOk(id) ? (await owner({ op: 'list', customer: id })).videos : []; }
 
 module.exports = { owner, ofCustomer, byAddress, linkOf, handler,
-  verseVideoReview: onRequest({ region: 'europe-west1', maxInstances: 2, memory: '256MiB', timeoutSeconds: 60 }, handler) };
+  verseVideoReview: onRequest({ region: 'europe-west1', maxInstances: 2, memory: '256MiB', timeoutSeconds: 60, secrets: require('./mailer').MAIL_SECRETS }, handler) };
