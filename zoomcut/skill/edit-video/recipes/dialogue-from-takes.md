@@ -303,3 +303,12 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   enough to read every line, bigger small print; a QR in a video can't be scanned - the WhatsApp number with its icon.
 - post.py-style scripts that shift clips relative to where they are (an L-cut: `from - XC`) are NOT re-runnable alone -
   always re-run the whole chain from fast_cut.
+- Round 13 (his idea): the PHONE ON SCREEN during the video - the chat with the product, the voice note recording (timer,
+  live wave), the answer popping, the recording that never stops through the Zoom - then the ending CONTINUES that chat
+  (only what's new) instead of replaying it. Built as a transparent overlay: an HTML page driven by timeline seconds,
+  rendered with omitBackground into picture mp4 + grey matte (ffv1) + VP9-alpha webm, one video asset with `matte` / `fg`
+  on a `cutout: true` row (the editor plays fg, the export alphamerges the matte) - `rate 1/<speed it was mapped at>` keeps
+  it on its moments. It grows to read the answer, hides when the story moves away, and ends at the exact size / place of
+  the ending's zoomed phone, so the cut into the ending is a match cut. Push-to-talk start / stop sounds on its moments.
+  The end music on ITS OWN ROW (louder, his volume) beats an automatic lift - he wants a knob.
+  When the rev jumps between your runs, he is editing by hand: no rebuild - only your own layers / items, by ops.
