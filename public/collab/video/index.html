@@ -163,7 +163,7 @@ button, input, textarea { font-family: inherit; }
 .kv-note.empty p { color: var(--mute); }
 .kv-ed { display: grid; gap: 10px; margin-top: 8px; }
 .kv-ed textarea, .kv-ed input { width: 100%; min-width: 0; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.25); color: #fff; font: inherit; font-size: 16px; padding: 10px 12px; }
-.kv-ed textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+.kv-ed textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
 .kv-ed #edCap { min-height: 84px; }
 .kv-edl { font-size: .8rem; font-weight: 700; color: var(--mute); margin-bottom: -4px; }
 .kv-ed textarea:focus, .kv-ed input:focus { outline: none; border-color: var(--a); }
@@ -422,9 +422,8 @@ button, input, textarea { font-family: inherit; }
     const has = v.note;
     if (editing) {
       return `<div class="kv-note editing"><img src="${LOGO}" alt=""><div class="body"><div class="who">הפתק שלך לגרסה ${v.n}</div>
-        <div class="kv-ed"><label class="kv-edl">הפוסט ברשתות - מוצג על הסרטון</label><textarea id="edCap" rows="3" placeholder="${esc(data.scriptCaption ? 'ריק = מהתסריט: ' + data.scriptCaption.slice(0, 80) : 'הטקסט של הפוסט באינסטגרם ובטיקטוק')}">${esc(editing.caption)}</textarea><label class="kv-edl">ההערות שלך מעל התגובות</label><textarea id="edNote" placeholder="מחשבות, כיוונים, מה כדאי לשים לב אליו בגרסה הזו…">${esc(editing.note)}</textarea>
-        ${editing.links.map((l, i) => `<div class="kv-lrow"><input data-li="${i}" data-lk="label" value="${esc(l.label)}" placeholder="שם הקישור, למשל: הסרטון באיכות מלאה"><input dir="ltr" data-li="${i}" data-lk="url" value="${esc(l.url)}" placeholder="https://…"><button class="kv-x" data-lrm="${i}" aria-label="הסרה">${I.x}</button></div>`).join('')}
-        <div class="row"><button class="kv-btn" data-ladd>${I.plus}קישור</button><span style="flex:1"></span><button class="kv-btn" data-edcancel>ביטול</button><button class="kv-btn main" data-edsave>שמירה</button></div></div></div></div>`;
+        <div class="kv-ed"><textarea id="edNote" placeholder="מחשבות, כיוונים, מה כדאי לשים לב אליו בגרסה הזו…">${esc(editing.note)}</textarea>
+        <div class="row"><span style="flex:1"></span><button class="kv-btn" data-edcancel>ביטול</button><button class="kv-btn main" data-edsave>שמירה</button></div></div></div></div>`;
     }
     if (!has && !mine) return '';
     if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">פתק נעוץ לגרסה ${v.n}<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
@@ -590,15 +589,14 @@ button, input, textarea { font-family: inherit; }
     if ((b = t('[data-del]'))) { if (!confirm('למחוק את ההערה שלך?')) return; return act({ op: 'uncomment', id: data.id, cid: b.dataset.del, ckey }, false, 'ההערה נמחקה'); }
     if (t('[data-more]')) { noteOpen = !noteOpen; return render(); }
     if (t('[data-cap]')) { capOpen = !capOpen; t('[data-cap]').classList.toggle('open', capOpen); return; }
-    if (t('[data-ed]')) { const v = ver(); editing = { note: v.note || '', caption: v.caption || '', links: (v.links || []).map((l) => ({ ...l })) }; if (!editing.links.length) editing.links.push({ label: '', url: '' }); render(); const n = document.getElementById('edNote'); if (n) n.focus({ preventScroll: true }); return; }
+    if (t('[data-ed]')) { const v = ver(); editing = { note: v.note || '' }; render(); const n = document.getElementById('edNote'); if (n) n.focus({ preventScroll: true }); return; }
     if (t('[data-ladd]')) { editing.links.push({ label: '', url: '' }); return render(); }
     if ((b = t('[data-lrm]'))) { editing.links.splice(+b.dataset.lrm, 1); return render(); }
     if (t('[data-edcancel]')) { editing = null; return render(); }
     if (t('[data-edsave]')) {
-      const links = editing.links.map((l) => ({ label: l.label.trim(), url: l.url.trim() })).filter((l) => l.url);
-      if (links.some((l) => !/^https:\/\/\S+$/i.test(l.url))) return toast('קישור צריך להתחיל ב-https://');
+      const links = ver().links || [];   // the edit is the note only; the links + the post stay as they are
       if (busy) return; busy = true;
-      try { data = await post({ op: 'words', id: data.id, v: vn, note: editing.note, caption: editing.caption, links }, true); editing = null; render(); toast('נשמר - הלקוח רואה את זה מעל ההערות'); } catch { toast('לא נשמר - נסו שוב'); }
+      try { data = await post({ op: 'words', id: data.id, v: vn, note: editing.note, links }, true); editing = null; render(); toast('נשמר - הלקוח רואה את זה מעל ההערות'); } catch { toast('לא נשמר - נסו שוב'); }
       busy = false; return;
     }
     if (e.target.id === 'copy') { try { await navigator.clipboard.writeText(data.link); toast('הקישור הועתק'); } catch { prompt('הקישור ללקוח:', data.link); } }
