@@ -327,6 +327,13 @@ button, input, textarea { font-family: inherit; }
 
 /* desktop: the comments card ends exactly where the player column ends (his ask: line it up with the buttons under the video) */
 @media (min-width: 900px) { .kv .kv-main { align-items: stretch; } .kv .kv-side { position: relative; } .kv .kv-side > .kv-cm { position: absolute; inset: 0; max-height: none; } }
+
+.kv-nb p { margin: 4px 0 0; }
+.kv-nb:not(.open) p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kv-nb ul { margin: 6px 0 0; padding-inline-start: 18px; color: rgba(255,255,255,.88); font-size: .92rem; line-height: 1.5; } .kv-nb li { margin: 3px 0; }
+.kv-nb.open { max-height: 42vh; overflow-y: auto; padding-inline-end: 4px; scrollbar-width: thin; }
+.kv-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 0; border: 0; background: none; color: #ffb88f; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+.kv-more svg { width: 15px; height: 15px; } .kv-nb.open + .kv-more svg { transform: rotate(180deg); }
 </style>
 </head>
 <body>
@@ -404,6 +411,13 @@ button, input, textarea { font-family: inherit; }
   let pins = new Map();
   let doneOpen = false, noteOpen = false;
   // his words: the note + the links (for him: edit them here)
+  // his note: paragraphs + "- " lines as a list; closed = the first paragraph, with a clear button to read on
+  function noteBody(t) {
+    const blocks = String(t).trim().split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    const html = (b) => (b.split('\n').every((l) => /^\s*[-•]\s/.test(l)) ? `<ul>${b.split('\n').map((l) => `<li>${esc(l.replace(/^\s*[-•]\s*/, ''))}</li>`).join('')}</ul>` : `<p>${esc(b)}</p>`);
+    const more = blocks.length > 1 || blocks[0].length > 260;
+    return `<div class="kv-nb${noteOpen ? ' open' : ''}">${(noteOpen ? blocks : blocks.slice(0, 1)).map(html).join('')}</div>${more ? `<button class="kv-more" data-more>${noteOpen ? 'פחות' : 'להמשך קריאה'}${I.chev}</button>` : ''}`;
+  }
   function noteCard(v) {
     const has = v.note;
     if (editing) {
@@ -415,7 +429,7 @@ button, input, textarea { font-family: inherit; }
     if (!has && !mine) return '';
     if (!has) return `<div class="kv-note empty"><img src="${LOGO}" alt=""><div class="body"><div class="who">פתק נעוץ לגרסה ${v.n}<span class="sp"></span><button class="kv-edit-btn" data-ed>כתיבה</button></div><p>מחשבות, כיוונים וקישורים להורדה - הלקוח רואה אותם מעל ההערות.</p></div></div>`;
     return `<div class="kv-note sticky"><img src="${LOGO}" alt=""><div class="body"><div class="who">שלומיוורס<em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>פתק נעוץ · גרסה ${v.n}</em><span class="sp"></span>${mine ? '<button class="kv-edit-btn" data-ed>עריכה</button>' : ''}</div>
-      ${v.note ? `<p class="clamp${noteOpen ? ' open' : ''}" data-more>${esc(v.note)}</p>` : ''}
+      ${v.note ? noteBody(v.note) : ''}
 </div></div>`;
   }
   const linksOf = (v) => ((v.links || []).length ? `<div class="kv-links kv-files">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
@@ -573,7 +587,7 @@ button, input, textarea { font-family: inherit; }
     if (t('[data-unreply]')) { replyTo = ''; return render(); }
     if ((b = t('[data-act]'))) { if (b.dataset.act === 'delete' && !confirm('למחוק את ההערה?')) return; return act({ op: 'note', id: data.id, act: b.dataset.act, cid: b.dataset.cid }, true); }
     if ((b = t('[data-del]'))) { if (!confirm('למחוק את ההערה שלך?')) return; return act({ op: 'uncomment', id: data.id, cid: b.dataset.del, ckey }, false, 'ההערה נמחקה'); }
-    if (t('[data-more]')) { noteOpen = !noteOpen; t('[data-more]').classList.toggle('open', noteOpen); fit(); return; }
+    if (t('[data-more]')) { noteOpen = !noteOpen; return render(); }
     if (t('[data-cap]')) { capOpen = !capOpen; t('[data-cap]').classList.toggle('open', capOpen); return; }
     if (t('[data-ed]')) { const v = ver(); editing = { note: v.note || '', caption: v.caption || '', links: (v.links || []).map((l) => ({ ...l })) }; if (!editing.links.length) editing.links.push({ label: '', url: '' }); render(); const n = document.getElementById('edNote'); if (n) n.focus({ preventScroll: true }); return; }
     if (t('[data-ladd]')) { editing.links.push({ label: '', url: '' }); return render(); }
