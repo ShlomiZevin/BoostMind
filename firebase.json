@@ -102,6 +102,13 @@
         }
       },
       {
+        "source": "/video-api",
+        "function": {
+          "functionId": "verseVideoReview",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/concept-api",
         "function": {
           "functionId": "verseConcepts",
@@ -380,6 +387,14 @@
       {
         "source": "/customers/*/concepts/**",
         "destination": "/concepts/index.html"
+      },
+      {
+        "source": "/collab/*/videos/**",
+        "destination": "/collab/video/index.html"
+      },
+      {
+        "source": "/customers/*/videos/**",
+        "destination": "/collab/video/index.html"
       },
       {
         "source": "/customers{,/**}",

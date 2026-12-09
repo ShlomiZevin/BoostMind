@@ -187,7 +187,8 @@ async function get(q) {
   return { id: r.id, name: r.name, aka: r.aka || [], logo: (contracts[0] || {}).logo || null, link: page(r.id),
     briefs: (r.briefs || []).map((b) => ({ n: b.n, title: b.title, md: b.md, fileName: b.fileName || '', hasFile: !!b.file, at: ms(b.at) })),
     notes: (r.notes || []).map((x) => ({ n: x.n, text: x.text, why: x.why || '', by: x.by || '', at: ms(x.at) })),
-    contracts, scripts: await scriptsOf(r), concepts: await require('./concepts').ofCustomer(r.id).catch(() => []), createdAt: ms(r.createdAt), updatedAt: ms(r.updatedAt) };
+    contracts, scripts: await scriptsOf(r), concepts: await require('./concepts').ofCustomer(r.id).catch(() => []),
+    videos: await require('./videoreview').ofCustomer(r.id).catch(() => []), createdAt: ms(r.createdAt), updatedAt: ms(r.updatedAt) };
 }
 
 // ---- what a customer's scripts take from it (his ask 2026-12-06: "their logo on every page"; "who approves, from the

@@ -1578,6 +1578,9 @@ function customerView() {
     <section class="card cu-scripts"><div class="card-h"><h2>תסריטים</h2>${of ? `<span class="cu-prog">${c.scripts.length} נכתבו · ${done} אושרו · מתוך ${of}</span>` : ''}</div>
       ${of ? `<div class="cu-bar"><i style="width:${Math.round((c.scripts.length / of) * 100)}%"></i><i class="ok" style="width:${Math.round((done / of) * 100)}%"></i></div>` : ''}
       <div class="cu-scrs">${nums.map((n) => row(byNum.get(n), n)).join('')}${loose.map((s) => row(s, 0)).join('')}${!nums.length && !loose.length ? '<p class="hint">עוד אין תסריטים. ה-ChatGPT שלך כותב אותם לכאן.</p>' : ''}</div></section>
+    <section class="card cu-scripts"><div class="card-h"><h2>סרטונים</h2>${(c.videos || []).length ? `<span class="cu-prog">${c.videos.length} ${c.videos.length === 1 ? 'סרטון' : 'סרטונים'}</span>` : ''}</div>
+      <div class="cu-scrs">${(c.videos || []).map((x) => `<div class="cu-scr"><a class="cu-scr-main" href="${esc(x.mine)}"><span class="cu-n">${x.num}</span><span class="body"><b>${esc(x.title)}</b><span class="cu-meta"><span class="tag or">גרסה ${x.version}</span>${x.open ? `<span class="tag wh">${x.open === 1 ? 'הערה פתוחה' : `${x.open} הערות פתוחות`}</span>` : ''}${x.updatedAt ? `<span>עודכן ${esc(cuDay(x.updatedAt))}</span>` : ''}</span></span>${IC.chev}</a>
+        <div class="cu-scr-acts"><button class="cu-b" data-cucopy="${esc(x.link)}">${IC.share}להעתיק את הלינק ללקוח</button><a class="cu-b" href="${esc(x.link)}" target="_blank">${IC.out}כמו שהלקוח רואה</a></div></div>`).join('') || '<p class="hint">כל גרסה של סרטון עולה מהסטודיו לדף משלה - הלקוח צופה ומעיר ברגע המדויק.</p>'}</div></section>
     <p class="cu-gpt">ה-ChatGPT שלך קורא את כל זה דרך ה-MCP של השלומיוורס (<code>get_customer ${esc(c.id)}</code>) וכותב לכאן תסריטים (<code>save_script</code>). הלוגו ומי שמאשר נכנסים לכל תסריט לבד.</p></div>`);
   if (cuOpen && !document.querySelector('.sheet.cu-sh')) cuOpen = null;
 }
