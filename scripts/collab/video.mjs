@@ -63,7 +63,7 @@ try {
   const bucket = admin.storage().bucket('shlomiverse-media'), base = `customers/${customer}/videos/${flag('test') ? 'test-' : ''}${num}-${crypto.randomBytes(9).toString('hex')}`;
   const meta = { cacheControl: 'public, max-age=31536000, immutable' };
   console.log('uploading…');
-  await bucket.upload(mp4, { destination: `${base}.mp4`, resumable: true, metadata: { contentType: 'video/mp4', ...meta } });
+  await bucket.upload(mp4, { destination: `${base}.mp4`, resumable: true, metadata: { contentType: 'video/mp4', contentDisposition: `attachment; filename="${customer}-${num}.mp4"`, ...meta } });   // the download link saves it; the player ignores this
   await bucket.upload(jpg, { destination: `${base}.jpg`, resumable: false, metadata: { contentType: 'image/jpeg', ...meta } });
   const M = 'https://storage.googleapis.com/shlomiverse-media/';
   const r = await call({ op: 'add', customer, num, url: `${M}${base}.mp4`, poster: `${M}${base}.jpg`, w, h, dur, title: file('title-file'), note: file('note-file'), links, test: flag('test'), quiet: flag('quiet'), noMail: flag('no-mail'), mailMe: flag('mail-me') });

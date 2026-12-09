@@ -47,10 +47,12 @@ function view(id, r) {
     comments: (r.comments || []).filter((c) => !c.gone).map(({ kh, gone, ...c }) => c) };
 }
 // the social post's text shown over the player: the version's own, else the approved script's caption (customer + same num)
-async function scriptCaption(r) {
-  if (r.test || !r.cslug || !r.num) return '';
+// the approved script of the same collab number: its caption (the post on the video) + its page (a link under the video)
+async function scriptOf(r) {
+  if (r.test || !r.cslug || !r.num) return { caption: '', link: '' };
   const s = await db().collection('scriptReviews').where('cslug', '==', r.cslug).where('num', '==', r.num).limit(1).get().catch(() => null);
-  return (s && !s.empty && s.docs[0].data().caption) || '';
+  if (!s || s.empty) return { caption: '', link: '' };
+  return { caption: s.docs[0].data().caption || '', link: `https://shlomiverse.com/collab/${r.cslug}/scripts/${r.num}` };
 }
 // who on the customer's side can sign a comment (from the agreement); none = the comment is the brand's
 async function teamOf(r) { const f = await customers.forScripts(r.customer || r.cslug).catch(() => null); return (f && f.team) || []; }
@@ -179,7 +181,7 @@ async function owner(b) {
   const d = idOk(b.id) ? await ref.get() : null;
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
-  if (b.op === 'get') return { ...view(d.id, r), scriptCaption: await scriptCaption(r), mine: mineOf(r), off: !!r.off };
+  if (b.op === 'get') { const sc = await scriptOf(r); return { ...view(d.id, r), scriptCaption: sc.caption, scriptLink: sc.link, mine: mineOf(r), off: !!r.off }; }
   if (b.op === 'mail') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length) };   // the real mail to the contact, later (an upload made with --no-mail)
   if (b.op === 'mailPreview') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length, { preview: true }) };   // the same mail, to him
   if (b.op === 'words') {   // his note + links above the comments, for one version (written on the page)
@@ -229,8 +231,8 @@ async function handler(req, res) {
         if (await guard.limit(`video:miss:${guard.ip(req)}`, 40, guard.HOUR)) return res.status(429).json({ error: 'slow' });
         return res.status(404).json({ error: 'missing' });
       }
-      const [sc, team] = await Promise.all([scriptCaption(d.data()), teamOf(d.data())]);
-      return res.json({ ...view(d.id, d.data()), scriptCaption: sc, team });
+      const [sc, team] = await Promise.all([scriptOf(d.data()), teamOf(d.data())]);
+      return res.json({ ...view(d.id, d.data()), scriptCaption: sc.caption, scriptLink: sc.link, team });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const b = req.body || {};

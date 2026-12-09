@@ -398,7 +398,7 @@ button, input, textarea { font-family: inherit; }
     const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', ...(owner ? { authorization: `Key ${key}` } : {}) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; throw e; }
-    if (j && j.versions && data) { if (!('scriptCaption' in j)) j.scriptCaption = data.scriptCaption; if (!('team' in j)) j.team = data.team; }
+    if (j && j.versions && data) { if (!('scriptCaption' in j)) j.scriptCaption = data.scriptCaption; if (!('scriptLink' in j)) j.scriptLink = data.scriptLink; if (!('team' in j)) j.team = data.team; }
     return j;
   }
   const notes = () => (data.comments || []).filter((c) => c.v === vn);
@@ -432,7 +432,8 @@ button, input, textarea { font-family: inherit; }
       ${v.note ? noteBody(v.note) : ''}
 </div></div>`;
   }
-  const linksOf = (v) => ((v.links || []).length ? `<div class="kv-links kv-files">${v.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
+  const linksDef = (v) => (v.links || []).length ? v.links : [{ label: 'הורדת הסרטון', url: v.url }, ...(data && data.scriptLink ? [{ label: 'התסריט המאושר', url: data.scriptLink }] : [])];   // nothing given = the file itself + the approved script
+  const linksOf = (v) => (linksDef(v).length ? `<div class="kv-links kv-files">${linksDef(v).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
   function groupsOf(rows) {
     const ids = new Set(rows.map((x) => x.id)), groups = [];
     for (const x of rows) { if (!x.to || !ids.has(x.to)) groups.push([x]); else groups[groups.length - 1].push(x); }
