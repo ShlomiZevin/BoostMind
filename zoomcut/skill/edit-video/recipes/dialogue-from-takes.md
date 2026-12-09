@@ -224,7 +224,10 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
 - **QUIET PHONE TAKES CLIP WORD ENDS (longevity-1, 2026-12-09: "the end of ועשרים isn't heard", "אדם חופשי isn't heard")**:
   his speech at ~-30 dB - fast_cut's loudness map ends pieces before a soft last syllable. After every build, check each clip's
   end against the words (a word that starts before the clip end and ends after it) and drag that edge to the word's end + 0.1 s,
-  everything after moving on (`episodes/longevity-1/work/plan/post_tails.mjs` - 20 clips there). A line he ends softly / acts
+  everything after moving on (`episodes/longevity-1/work/plan/post_tails.mjs` - 20 clips there). **Move each voice / bg item by
+  ITS OWN picture's shift (by `link`), never by its own start**: a J-cut voice starts before the lengthened clip's old end, so
+  shifting by start left 20 voices 2-16 frames off their picture ("areas where the sound isn't synced"). After any shift, check
+  per link that `in - from/30` is equal on the voice and its video item. A line he ends softly / acts
   ("היום אני אדם חופשי") = `whole` with b past the last word, before he reaches for the camera. A hold that runs into his next,
   left-out word gets capped before it (the rest of the question goes over the next take's listening face).
 - **An off-screen AI interviewer vs his phone voice - measure, don't guess**: his rows with no chain were ~7 dB under the
