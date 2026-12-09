@@ -47,3 +47,16 @@ Verse story: post on release day (his OK given for that moment) - the podcast st
 3. Verse story: `story/gil-story-podcast.jpg`, button -> the video page.
 4. IG stories to him (already on his Telegram): podcast -> video / shlomiverse.com/gil; freedom test -> shlomiverse.com/gil/test
 5. Event log (release of the video), tell Marketing / Conversion.
+
+## LIVE 2026-12-09 (his GO: "upload full quality to all the socials and to the verse")
+- Verse: https://shlomiverse.com/v/longevity-1 (cast gil-naveh, words ok)
+- IG: https://www.instagram.com/reel/Dgu9bz5AKrD/
+- YouTube: https://youtube.com/shorts/Ujl-0oNgUj0
+- X: https://x.com/ShlomiZevin/status/2130694181681090869
+- TikTok: draft in his Inbox, caption on Telegram
+- Caption: "עדכון סטטוס: חופשי. זמין להליכה גליקמית ב־13:30." + shlomiverse.com/gil + #לונגביטי #ביוהאקינג #בריאות #פודקאסט #שלומיוורס
+- Site podcast buttons -> /v/longevity-1 (deployed)
+- Verse story aVZ6MT3yyRCgu65BkYBA (words cleaned out of the IG poster -> `story/verse/story-podcast.jpg` + boxes; button "לצפייה בשיחה")
+- IG stories for him to post: `story/gil-story-podcast.jpg` (link -> the reel / shlomiverse.com/gil), `story/gil-story-freedom-test.jpg` (link -> shlomiverse.com/gil/test) - on his Telegram
+- Events: site 1yakRPNcTrMKmIwPe5UK, video (today)
+NEXT: day 1 / day 3 - comments answered, numbers since the event, test completions (Backstage, site "גיל נווה").

@@ -1,0 +1,9 @@
+{ "char": "gil-naveh", "file": "C:/workspace/BoostMind/scripts/releases/gil/story/verse/story-podcast.jpg",
+  "text": "התארחתי בפודקאסט. דיברנו על חופש.",
+  "link": "/v/longevity-1", "label": "לצפייה בשיחה", "everyone": false, "toVideos": false,
+  "keepClear": [[18, 4, 84, 42]],
+  "boxes": [
+    { "t": "״הייתי פעם משועבד.\nהיום אני אדם חופשי.״", "x": 50, "y": 57, "w": 90, "s": 6.4, "st": "box", "f": "suez", "bg": "#f6f1e4", "c": "#1f3a2b", "al": "center" },
+    { "t": "התארחתי בפודקאסט", "x": 50, "y": 67.5, "w": 60, "s": 4.4, "st": "tag", "f": "heebo", "bg": "#1f3a2b", "c": "#f6f1e4", "al": "center", "wt": 700 },
+    { "t": "גיל נווה – חיים מיטביים", "x": 50, "y": 74, "w": 70, "s": 3.8, "st": "tag", "f": "heebo", "bg": "rgba(246,241,228,0.92)", "c": "#1f3a2b", "al": "center", "wt": 700 }
+  ] }
