@@ -200,7 +200,7 @@ async function forScripts(id) {
   const r = idOk(id) ? await col().doc(id).get() : null;
   if (!r || !r.exists) return null;
   const c = r.data(), a = (c.contracts || []).length ? await agreement(c.contracts[0]) : null;
-  if (!a) return { logo: c.logoUrl || '', approvers: [] };
+  if (!a) return { logo: c.logoUrl || '', approvers: [], team: [] };
   const people = a.people.filter((p) => p.name), fin = people.filter((p) => p.final);
   const approvers = (fin.length ? fin : people).map((p) => clip(p.name, 60)).slice(0, 6);
   let logo = /^https:\/\//.test(String(a.logo || '')) ? a.logo : '';
@@ -214,7 +214,9 @@ async function forScripts(id) {
       await col().doc(id).set({ logoUrl: logo }, { merge: true });
     }
   }
-  return { logo: logo || c.logoUrl || '', approvers };
+  // everyone on their side by name (the agreement's people + the signer) - who can write on a video page (his rule 2026-12-09: no free names)
+  const team = [...new Set([...people.map((p) => clip(p.name, 60)), a.client && a.client.name ? clip(a.client.name, 60) : ''].map((x) => String(x || '').trim()).filter(Boolean))].slice(0, 12);
+  return { logo: logo || c.logoUrl || '', approvers, team };
 }
 
 // ---- write ----

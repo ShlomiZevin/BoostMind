@@ -43,9 +43,17 @@ const cleanLinks = (l) => (Array.isArray(l) ? l : []).slice(0, 12).map((x) => ({
 
 function view(id, r) {
   return { id, title: r.title || '', brand: r.brand || '', logo: r.logo || '', cslug: r.cslug, num: r.num, link: linkOf(r), updatedAt: ms(r.updatedAt),
-    versions: (r.versions || []).map((v) => ({ n: v.n, url: v.url, poster: v.poster || '', w: v.w || 0, h: v.h || 0, dur: v.dur || 0, at: ms(v.at), note: v.note || '', links: v.links || [] })),
+    versions: (r.versions || []).map((v) => ({ n: v.n, url: v.url, poster: v.poster || '', w: v.w || 0, h: v.h || 0, dur: v.dur || 0, at: ms(v.at), note: v.note || '', links: v.links || [], caption: v.caption || '' })),
     comments: (r.comments || []).filter((c) => !c.gone).map(({ kh, gone, ...c }) => c) };
 }
+// the social post's text shown over the player: the version's own, else the approved script's caption (customer + same num)
+async function scriptCaption(r) {
+  if (r.test || !r.cslug || !r.num) return '';
+  const s = await db().collection('scriptReviews').where('cslug', '==', r.cslug).where('num', '==', r.num).limit(1).get().catch(() => null);
+  return (s && !s.empty && s.docs[0].data().caption) || '';
+}
+// who on the customer's side can sign a comment (from the agreement); none = the comment is the brand's
+async function teamOf(r) { const f = await customers.forScripts(r.customer || r.cslug).catch(() => null); return (f && f.team) || []; }
 async function byAddress(c, n) {
   if (!slugOk(c) || !/^\d{1,3}$/.test(String(n || ''))) return null;
   const s = await col().where('cslug', '==', c).limit(50).get();
@@ -58,6 +66,7 @@ async function comment(b, req) {
   const text = guard.text(b.text, 2000, true).trim(), ckey = String(b.ckey || '');
   if (!text || !/^[a-z0-9]{16,40}$/.test(ckey)) throw new Stop('bad');
   const ref = col().doc(String(b.id || ''));
+  const team = await teamOf({ customer: String(b.id || '').split('-video-')[0] });   // ids are <customer>-video-<num>-<rand>
   let note = '';
   const out = await db().runTransaction(async (t) => {
     const d = idOk(b.id) ? await t.get(ref) : null;
@@ -68,7 +77,7 @@ async function comment(b, req) {
     if (comments.length >= 600) throw new Stop('full', 429);
     const at = b.t == null || b.t === '' ? NaN : Number(b.t), tt = Number.isFinite(at) && at >= 0 && at <= 3600 ? Math.round(at * 10) / 10 : null;
     const typed = guard.text(b.name, 60).trim();
-    const c = { id: `n_${rid(8)}`, v: v.n, t: tt, to: '', author: typed.length >= 2 ? typed : r.brand || 'הלקוח', text, at: Date.now(), owner: false, resolved: false, kh: sha(ckey).slice(0, 24) };
+    const c = { id: `n_${rid(8)}`, v: v.n, t: tt, to: '', author: team.includes(typed) ? typed : r.brand || 'הלקוח', text, at: Date.now(), owner: false, resolved: false, kh: sha(ckey).slice(0, 24) };
     note = `${r.brand || r.cslug} - הערה על הסרטון "${r.title}" (גרסה ${v.n}${tt != null ? `, ${mmss(tt)}` : ''}):\n${text.slice(0, 600)}`;
     t.update(ref, { comments: [...comments, c], updatedAt: Timestamp.now() });
     return { r: { ...r, comments: [...comments, c] }, cid: c.id };
@@ -108,7 +117,7 @@ async function owner(b) {
     if (!(Number.isInteger(num) && num >= 1 && num <= 999)) throw new Stop('num');
     if (!String(b.url || '').startsWith(MEDIA) || (b.poster && !String(b.poster).startsWith(MEDIA))) throw new Stop('url');
     const v = { url: String(b.url), poster: String(b.poster || ''), w: Number(b.w) || 0, h: Number(b.h) || 0, dur: Number(b.dur) || 0, at: Date.now(),
-      note: guard.text(b.note, 4000, true).trim(), links: cleanLinks(b.links) };
+      note: guard.text(b.note, 4000, true).trim(), links: cleanLinks(b.links), caption: guard.text(b.caption, 3000, true).trim() };
     const s = await col().where('cslug', '==', cu.id).get();
     const had = s.docs.find((d) => !d.data().off && d.data().num === num && !!d.data().test === !!b.test);
     if (had) {
@@ -130,11 +139,12 @@ async function owner(b) {
   const d = idOk(b.id) ? await ref.get() : null;
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
-  if (b.op === 'get') return { ...view(d.id, r), mine: mineOf(r), off: !!r.off };
+  if (b.op === 'get') return { ...view(d.id, r), scriptCaption: await scriptCaption(r), mine: mineOf(r), off: !!r.off };
   if (b.op === 'words') {   // his note + links above the comments, for one version (written on the page)
     const n = Number(b.v);
     if (!(r.versions || []).some((x) => x.n === n)) throw new Stop('version');
-    const versions = r.versions.map((x) => (x.n === n ? { ...x, note: guard.text(b.note, 4000, true).trim(), links: cleanLinks(b.links) } : x));
+    const versions = r.versions.map((x) => (x.n === n ? { ...x, note: guard.text(b.note, 4000, true).trim(), links: cleanLinks(b.links),
+      ...(typeof b.caption === 'string' ? { caption: guard.text(b.caption, 3000, true).trim() } : {}) } : x));
     await ref.update({ versions, updatedAt: Timestamp.now() });
     return { ...view(d.id, { ...r, versions }), mine: mineOf(r) };
   }
@@ -177,7 +187,8 @@ async function handler(req, res) {
         if (await guard.limit(`video:miss:${guard.ip(req)}`, 40, guard.HOUR)) return res.status(429).json({ error: 'slow' });
         return res.status(404).json({ error: 'missing' });
       }
-      return res.json(view(d.id, d.data()));
+      const [sc, team] = await Promise.all([scriptCaption(d.data()), teamOf(d.data())]);
+      return res.json({ ...view(d.id, d.data()), scriptCaption: sc, team });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const b = req.body || {};
