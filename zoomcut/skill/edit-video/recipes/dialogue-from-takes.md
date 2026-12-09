@@ -255,7 +255,7 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
 - Round 3 (same video): the caller's voice = `fx.filter "phone"` and NOTHING else - a `room` on it was heard as "echo - it
   should be an old microphone, like CapCut's LoFi". A scene he plays as one moment (the last scene, "הנה תמיר... עלה לזום") =
   `whole`, no cuts; a switch of angle mid-call waits for the end of the sentence and is tight.
-- Round 5 (same video, 2026-12-09) - REPLACES round 3's "rant tight": during the call, the on-screen person is ONE
+- Round 5 (same video, 2026-12-09) - REPLACED by round 8 below: during the call, the on-screen person is ONE
   continuous clip per take, no cuts at all ("אני כזה מחכה קצת בין תגובות - זה יעזור לך בתקשורת ביניהם") - his waits
   between reactions are where the caller's lines land. The "joined" sound = only the FIRST chime of his file, used 3 times
   at a natural spacing in the lines before the call, the third right before the cut to the call, and the caller starts ~2 s
@@ -263,8 +263,8 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   where (in his clock = timeline ÷ speed) and give him short lines to record in the caller's voice.
 - Round 6 (same video): an UNHEARD question from someone off screen ("אמרת משהו?" → "אה, לא, זה האקו"; "למי אני מקליט?"
   repeating their question) needs a beat of him LISTENING before his answer, "so they understand the question was cut".
-  He leaves no silence there in the take, so take ~1.2 s of the same take's silent head where he looks the same way, as its
-  own silent line. The line after it = `whole` from just after the last word before. fast_cut's loudness map clipped the
+  He leaves no silence there in the take. A silent beat from the take's head was REJECTED (round 8: "what is this take you
+  added by mistake") - the head never looks like the moment; keep the take's own timing and say there is no pause to use. The line after it = `whole` from just after the last word before. fast_cut's loudness map clipped the
   soft first word ("אה,", "למי") when it wasn't. A one-good-take passage ("עשיתי את זה טייק אחד טוב") = `whole`.
   A second recording of the caller = its own asset; the pieces and subtitles carry their source (post.py `T2`).
 - Round 7 ("אין סנכרון בדו שיח... תבנה לך רגע את התסריט ההגיוני וסדר את זה"): BEFORE placing the caller, write the call
@@ -273,4 +273,8 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   אותי דורון"). A caller line nobody answers fills the gaps in between. The SHOUT = the louder recording (measure it), and it
   goes right before "why are you shouting". Join chimes: the caller starts WITH the last one, before the line that names him
   ("הנה תמיר הדפוק הזה"). Gaps left = a line for him to record, in the caller's voice, written for that gap.
-
+- Round 8 (his words, FINAL for a call like this): "the Zoom = a nonstop stream of shouting and talking from both sides,
+  with fast cuts, no pause for silence of either of them". The on-screen rant = fast_cut's normal pause cuts (no `whole`),
+  the caller = sentence after sentence with no gap (`next`), split at sentence ends so they can move; only the lines the
+  other answers wait for their place (`end` at the answer). The caller's voice = `speakerphone` (crushed, boxy - "more
+  like it comes out of a computer"), row volume ~0.35, no `room`. Holes = tell him the length (his clock) + a line to record.
