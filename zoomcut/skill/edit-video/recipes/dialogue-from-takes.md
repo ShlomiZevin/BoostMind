@@ -261,4 +261,10 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
   at a natural spacing in the lines before the call, the third right before the cut to the call, and the caller starts ~2 s
   after it. A line that runs on into "joining the call" = one clip, no cut. Holes left in the caller's voice = tell him
   where (in his clock = timeline ÷ speed) and give him short lines to record in the caller's voice.
+- Round 6 (same video): an UNHEARD question from someone off screen ("אמרת משהו?" → "אה, לא, זה האקו"; "למי אני מקליט?"
+  repeating their question) needs a beat of him LISTENING before his answer, "so they understand the question was cut".
+  He leaves no silence there in the take, so take ~1.2 s of the same take's silent head where he looks the same way, as its
+  own silent line. The line after it = `whole` from just after the last word before. fast_cut's loudness map clipped the
+  soft first word ("אה,", "למי") when it wasn't. A one-good-take passage ("עשיתי את זה טייק אחד טוב") = `whole`.
+  A second recording of the caller = its own asset; the pieces and subtitles carry their source (post.py `T2`).
 
