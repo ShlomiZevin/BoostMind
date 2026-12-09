@@ -246,6 +246,7 @@ exports.siteLead = onRequest({
 
 // the characters wiki's chat (/wiki/) - see wiki.js
 exports.wikiChat = require('./wiki').wikiChat;
+exports.verseWorld = require('./worldstate').verseWorld;   // the real world for the chat: Israel now + the news (worldstate.js; switch in Backstage)
 exports.verseSim = require('./sim').verseSim;
 exports.verseCitizen = require('./citizen').verseCitizen;   // the citizenship journey (citizen.js, /citizenship)   // "אתם חיים בסימולציה?" - the simulation test (sim.js, /simulation)
 // ציפציפ (the residents' X) + ח24 (the news channel), built beside the verse - see tz.js (/tziftzif, /charadot)

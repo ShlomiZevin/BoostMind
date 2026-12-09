@@ -850,6 +850,10 @@
 .cv-x{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:var(--card2);flex:none}.cv-x svg{width:19px;height:19px}
 .sw{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.86rem;cursor:pointer}.sw input{display:none}.sw span{width:38px;height:22px;border-radius:99px;background:var(--line2);position:relative;transition:background .15s}.sw span::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked+span{background:#4a8cff}.sw input:checked+span::after{transform:translateX(-16px)}
+.wd-card{margin-bottom:14px}.wd-card h3{margin:0 0 10px;font-size:1rem}.wd-card .btn{margin-top:10px}
+.wd-text{white-space:pre-wrap;font-size:.86rem;line-height:1.55;text-align:left;overflow-wrap:anywhere}
+.wd-card textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line2);background:transparent;color:inherit;padding:10px;font:inherit}
+.wd-news{font-size:.86rem;line-height:1.6;max-height:420px;overflow-y:auto}.wd-news small{color:var(--dim);margin-inline-end:6px}
 .cv-sw{font-size:.8rem;flex:none;flex-direction:column;gap:3px;color:var(--dim)}.cv-h .star{flex:none}
 .cv-acts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:2px 14px 12px;border-bottom:1px solid var(--line)}
 .cv-b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:62px;border-radius:16px;border:1px solid var(--line2);background:var(--card);font-weight:800;font-size:.82rem;color:var(--dim)}
@@ -2592,6 +2596,27 @@ function threads(list = CH, mts = list === CH ? MT : []) {
     return th;
   }).concat(meets).sort((a, b) => b.last - a.last);
 }
+// ---------- שיחות → העולם (2026-12-09, worldstate.js): what the residents' chat knows of the real world - "Israel now" (Wikidata +
+// Hebrew Wikipedia + the Bank of Israel, summarized only when a source changed) and the news of the last day. Background for the
+// director only - each resident still knows / cares / thinks only what they would. His switch (off = the chat gets nothing, the
+// hourly job does nothing), his corrections, and a rebuild at the next hour.
+let WD = null;
+async function wdView() {
+  if (!WD) paint(`${chSegBar()}<div class="empty">טוען…</div>`);
+  try { WD = (await api('world', {})).world || {}; } catch (e) { return paint(`${chSegBar()}<div class="empty">${esc(e.message)}</div>`); }
+  const w = WD, on = w.on !== false, il = w.israel || {}, nw = w.news || {};
+  paint(`${chSegBar()}
+    <div class="top"><div><h1>העולם האמיתי</h1><p>מה הצ׳אט יודע על מה שקורה בחוץ - רקע לבמאי בלבד: כל תושב יודע, מתעניין וחושב רק מה שהוא באמת היה</p></div></div>
+    <div class="card wd-card"><label class="sw"><input type="checkbox" id="wd-on" ${on ? 'checked' : ''}><span></span>${on ? 'פועל' : 'כבוי - הצ׳אט לא מקבל כלום'}</label>
+      <p class="hint">ישראל עכשיו: נבדק ${il.checked ? ago(il.checked) : '-'} · נכתב מחדש ${il.built ? stamp(il.built) : '-'}${il.cost ? ` · ${il.cost.toFixed(3)}` : ''}. החדשות: ${fmt((nw.lines || []).length)} כותרות, ${nw.at ? ago(nw.at) : '-'}.</p></div>
+    <div class="card wd-card"><h3>ישראל עכשיו</h3><div class="wd-text" dir="ltr">${esc(il.text || 'עוד לא נבנה')}</div>
+      ${(il.sources || []).length ? `<p class="hint">מתוך ויקיפדיה: ${esc(il.sources.join(' · '))}</p>` : ''}
+      <button class="btn" data-wdforce>לבנות מחדש בשעה הקרובה</button></div>
+    <div class="card wd-card"><h3>התיקונים שלך</h3><p class="hint">משהו לא נכון? כתוב כאן - זה נכנס לדף ונחשב נכון עד שמקור יראה שזה השתנה. נבנה מחדש בשעה הקרובה.</p>
+      <textarea id="wd-note" rows="3" dir="auto">${esc(w.note || '')}</textarea><button class="btn" data-wdnote>שמירה</button></div>
+    <div class="card wd-card"><h3>החדשות - 24 שעות אחרונות</h3><div class="wd-news">${(nw.lines || []).map((n) => `<div><small>${hhmm(n.t)}</small> ${esc(n.title)}</div>`).join('') || '<div class="empty">אין</div>'}</div></div>`);
+  $('#wd-on').onchange = async (e) => { try { await api('worldOn', { on: e.target.checked }); toast(e.target.checked ? 'הופעל' : 'כובה - תוך 10 דקות הצ׳אט מפסיק לקבל'); } catch (x) { toast('לא נשמר'); } wdView(); };
+}
 // ---------- a Syncs meeting as a conversation (meeting-fn.js; chatnotes.js meetingOut) ----------
 // key 'm:<id>', mode 'syncs' (the Syncs face); lines = the whole log (each line's id = <meeting id>L<index>, so a comment on one line
 // finds it again); items = what was said (search, counts, "long"). The visitor's lines are the orange bubbles, as in a chat.
@@ -2648,6 +2673,7 @@ const cardsIn = (a) => esc(a).replace(/\[\[video:([\w-]+)\]\]/g, (_, id) => `<sp
   .replace(/\[\[signin\]\]/g, '<span class="card-pill">הזמנה להתחבר</span>');
 function chats() {
   if (chSeg === 'notes') return cnView();
+  if (chSeg === 'world') return wdView();
   const all = threads(), q = chQuery.trim().toLowerCase();
   const counts = {};
   for (const th of all) counts[th.mode] = (counts[th.mode] || 0) + 1;
@@ -2701,7 +2727,7 @@ const KNOW_L = { expert: 'מבין/ה בזה', some: 'יודע/ת קצת', heard
 
 function chSegBar() {
   const open = cnMine().filter((n) => !n.done).length;
-  return `<div class="seg cn-seg">${[['list', 'שיחות', 0], ['notes', 'הערות', open]].map(([k, l, n]) => `<button data-chseg="${k}" class="${chSeg === k ? 'on' : ''}">${l}${n ? `<em>${n}</em>` : ''}</button>`).join('')}</div>`;
+  return `<div class="seg cn-seg">${[['list', 'שיחות', 0], ['notes', 'הערות', open], ['world', 'העולם', 0]].map(([k, l, n]) => `<button data-chseg="${k}" class="${chSeg === k ? 'on' : ''}">${l}${n ? `<em>${n}</em>` : ''}</button>`).join('')}</div>`;
 }
 // what the chain's steps decided for one answer (kept on the log since 2026-11-12)
 // since 2026-11-14 (his ask: every step's own thinking): one block per step - the director, then the writer (think.v 2)
@@ -2978,6 +3004,8 @@ document.addEventListener('click', async (e) => {
   let hit = true;
   if (d.chseg) { chSeg = d.chseg; chats(); scrollTo(0, 0); }
   else if (d.cnf) { cnFilter = d.cnf; cnView(); }
+  else if (d.wdforce != null) { await api('worldForce', {}); toast('ייבנה מחדש בשעה הקרובה'); }
+  else if (d.wdnote != null) { await api('worldNote', { note: $('#wd-note').value }); toast('נשמר - ייבנה מחדש בשעה הקרובה'); }
   else if (d.cvnote != null) cpOpen(d.cvnote);
   else if (d.mark) await markSet(d.mark);
   else if (d.storypick != null) await pickSet(b);

@@ -1189,7 +1189,7 @@ let followCache = null;   // how many follow each character (the 'list' op)
 // Backstage's pulse (2026-11-20). The ops that only read; any other op that answers OK is a write, stamped in owner/pulse by
 // its area (the page's areas: list / plans / chars / chatnotes / events / tz / mail / catalog / stars / seen / wishes)
 const OWNER_READS = new Set(['pulse', 'list', 'stats', 'chats', 'meetings', 'stars', 'storyPicks', 'seenMap', 'people', 'hours', 'visits', 'ask', 'costs', 'citizenStats',
-  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'charSwapImg', 'charFilters', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
+  'simStats', 'aboutStats', 'catalogList', 'wishes', 'plans', 'plan', 'charList', 'charNotes', 'charSwapImg', 'charFilters', 'world', 'events', 'chatNotes', 'chatThread', 'chatShareStatus', 'tzList', 'tzReports',
   'tzCast', 'mailState', 'mailLog', 'mailSamples', 'mailBounces', 'mailView', ...require('./customers').READS]);
 function pulseArea(op) {
   op = String(op || '');
@@ -1543,6 +1543,8 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
     if (String(op).startsWith('plan')) { const r = await require('./plans').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
     // לקוחות: the brands he makes videos for - their agreement, payments, briefs (customers.js; the MCP reads the same records)
     if (String(op).startsWith('customer')) { const r = await require('./customers').owner(op, b); if (r) return res.status(r.error ? (r.error === 'missing' ? 404 : 400) : 200).json(r); }
+    // העולם האמיתי: what the chat knows of the real world - Israel now + the news, its switch, his corrections (worldstate.js)
+    if (String(op).startsWith('world')) { const r = await require('./worldstate').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
     // דמויות: every character + his notes on any part of them, an ongoing tool (charnotes.js)
     if (String(op).startsWith('char')) { const r = await require('./charnotes').owner(op, b); if (r) return res.status(r.error ? 400 : 200).json(r); }
     // אירועים: the dated list of what happened (a release, a mail to everyone, a new game) the stats are read against (siteevents.js)

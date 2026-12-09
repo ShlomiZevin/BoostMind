@@ -67,14 +67,14 @@ async function call(key, step, instructions, input, { json = true, onText = null
 
 // the director on Sonnet (the Anthropic SDK). A refusal or an error -> the caller falls back to Terra.
 let anthropic = null;
-async function sonnet(akey, system, user) {
+async function sonnet(akey, system, user, more = '') {   // more: a second cached system block (the real world - worldstate.js)
   const t0 = Date.now();
   if (!anthropic || anthropic.k !== akey) { const { Anthropic } = require('@anthropic-ai/sdk'); anthropic = { k: akey, c: new Anthropic({ apiKey: akey, maxRetries: 1, timeout: 25000 }) }; }
   const r = await anthropic.c.beta.messages.create({
     model: SONNET, max_tokens: 3000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     output_config: { effort: 'low' },   // a director's call, not a dissertation - the visitor waits for it
     // the page + every script = one fixed block per character -> cached; the next message of the conversation reads it at 1/20
-    system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: user }],
+    system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }, ...(more ? [{ type: 'text', text: more, cache_control: { type: 'ephemeral' } }] : [])], messages: [{ role: 'user', content: user }],
   });
   if (r.stop_reason === 'refusal') throw new Error('sonnet refusal: ' + (r.stop_details?.category || ''));
   const text = (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
@@ -255,6 +255,12 @@ function holyNow(at) {
   if (t >= set - 20 * 6e4) { const h = holyOf(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate()); if (h) return h; }
   return t < set + 40 * 6e4 ? holyOf(y, m, d) : '';
 }
+// the real world today (worldstate.js, his ask 2026-12-09) - background for the DIRECTOR, never what the resident knows (his words:
+// "the fact that it has it doesn't mean the character will know or have an opinion"). '' when switched off in Backstage.
+const EARTH = (c, w) => (w ? `## The real world today - background for you, the director
+What is true out there now (Israel's standing picture, and the news of the last day), so nothing ${c.name} says about the real world is wrong by accident. Facts about the real world (who holds an office, the government, parties, elections, wars, prices, what happened) come only from here - never from your own memory, which is months old.
+It is NOT what ${c.name} knows. Whether they know a thing at all, how much, whether they care, and what they think of it is theirs alone - from who they are (rule 4, knows): many people don't follow politics or the news, some know only what their own world talks about, some have it half right, some have strong opinions. Each resident meets it in their own voice, with their own view, the way this exact person would - never as a news report, never reciting it. Use it only when the conversation touches the world out there; never bring it up by yourself.
+${w}` : '');
 const NOW = (now) => `RIGHT NOW (Israel): ${now}. This is the real now for you too - where you are and what you are doing follow from it, the way your page and your videos describe your days, weeks and holidays. Don't announce the time unless it comes up.`;
 
 // one answer. cur = wiki.js canonNow() (the brain: byId has each character's sheet and life, videos their transcripts);
@@ -271,6 +277,7 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   // 1 · direct - the page + every script + the whole conversation
   const places = placesOf(cur, c);
   const system = DIRECTOR(c, known, scriptsOf(cur, c), chain.world(cur) + chain.legend(cur, turns), places);
+  const earth = EARTH(c, await require('./worldstate').text().catch(() => ''));
   const usedPhrases = convo.phrases || [];
   const now = nowIL(at);
   const memo = NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
@@ -278,10 +285,13 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   let d = null;
   if (akey) {
     const transcript = all.map((t) => `${t.role === 'user' ? 'VISITOR' : c.name.toUpperCase()}: ${t.content}`).join('\n');
-    d = await sonnet(akey, system, `${memo}\n\nThe whole conversation (the last line is the message to answer):\n${transcript}\n\n${PLAN_FORMAT(c)}`)
+    d = await sonnet(akey, system, `${memo}\n\nThe whole conversation (the last line is the message to answer):\n${transcript}\n\n${PLAN_FORMAT(c)}`, earth)
       .catch((e) => { console.error('director on Sonnet failed - Terra directs', e.message); return null; });
   }
-  if (!d) d = await call(key, 'direct', system, [...all, { role: 'developer', content: `${memo}\n\n${PLAN_FORMAT(c)}` }], { max: 1600, cacheKey: 'dir-' + c.id });
+  // an empty plan (2026-12-09: no "say" on "who did you vote for" - the writer answered alone, an old party and an emoji): Terra
+  // directs again; the writer never answers without the director's notes
+  if (d && !(d.out && d.out.say)) { console.error('director gave no plan - Terra directs', mode); steps.push({ step: 'direct-empty', ...d }); d = null; }
+  if (!d) d = await call(key, 'direct', earth ? system + '\n\n' + earth : system, [...all, { role: 'developer', content: `${memo}\n\n${PLAN_FORMAT(c)}` }], { max: 1600, cacheKey: 'dir-' + c.id });
   steps.push({ step: 'direct', ...d });
   const D = d.out || {};
   const holy = holyNow(at), away = !!holy && D.rest === true;   // Shabbat / a holiday and they keep it: no answer, the operator's note

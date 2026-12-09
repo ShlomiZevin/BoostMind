@@ -575,7 +575,9 @@ exports.wikiChat = onRequest({
     let reply = '';
     const key = process.env.FUNCTIONS_EMULATOR === 'true' ? process.env.VERSE_OPENAI_KEY : OPENAI_API_KEY.value();
     const opts = { contact: req.body.contact === true, limit: ok.grace, cont: req.body.cont === true && !!who.uid, visitor,
-      facts: mode === 'guide' ? await guideFacts(await canonNow(), who).catch((e) => { console.error('guideFacts', e.message); return ''; }) : '' };
+      facts: mode === 'guide' ? await guideFacts(await canonNow(), who).catch((e) => { console.error('guideFacts', e.message); return ''; })
+        // the real world today (worldstate.js, his ask 2026-12-09; '' when switched off in Backstage)
+        + await require('./worldstate').text().then((w) => (w ? `\n\nThe real world today - what is true out there now, so you never get a real fact wrong. Facts about the real world (who holds an office, the government, elections, wars, prices, what happened) only from here, never from your own memory (it is months old). Use it only when the visitor asks about the real world; you are the Shlomiverse's guide, not a news anchor - answer in a line, your own way.\n${w}` : '')).catch(() => '') : '' };
     // a character with a sheet answers through the chain (wiki-deep.js, his plan "המוח המצחיק", released 2026-11-11); the
     // guide, and any character without a sheet, through the one call below. If the chain fails before it wrote a word, the
     // one call answers instead. DEEP_CHAT = false puts every character back on the one call.
