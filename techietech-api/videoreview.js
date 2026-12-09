@@ -180,6 +180,7 @@ async function owner(b) {
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
   if (b.op === 'get') return { ...view(d.id, r), scriptCaption: await scriptCaption(r), mine: mineOf(r), off: !!r.off };
+  if (b.op === 'mail') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length) };   // the real mail to the contact, later (an upload made with --no-mail)
   if (b.op === 'mailPreview') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length, { preview: true }) };   // the same mail, to him
   if (b.op === 'words') {   // his note + links above the comments, for one version (written on the page)
     const n = Number(b.v);

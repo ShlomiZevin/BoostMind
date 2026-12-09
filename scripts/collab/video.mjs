@@ -36,7 +36,15 @@ if (cmd === 'list') {
   for (const v of j.videos) console.log(`${v.cslug} #${v.num} v${v.version} open:${v.open} ${v.link}`);
   process.exit(0);
 }
-if (cmd !== 'push') die('push <file.mp4> --customer <c> --num <n> | list');
+if (cmd === 'mail') {
+  const j = await call({ op: 'list', customer: opt('customer') || undefined, test: flag('test') });
+  const v = j.videos.find((x) => x.cslug === opt('customer') && String(x.num) === String(opt('num')));
+  if (!v) die('no such video page - list shows them');
+  const r = await call({ op: flag('me') ? 'mailPreview' : 'mail', id: v.id, v: opt('v') ? Number(opt('v')) : undefined });
+  console.log(`mail: ${r.mailed ? 'sent to ' + r.mailed : 'none (no contact with an email?)'}`);
+  process.exit(0);
+}
+if (cmd !== 'push') die('push <file.mp4> --customer <c> --num <n> | list | mail --customer <c> --num <n> [--me]');
 const src = rest[0], customer = opt('customer'), num = Number(opt('num'));
 if (!src || !fs.existsSync(src)) die('the video file is missing');
 if (!/^[a-z0-9-]{2,40}$/.test(customer || '')) die('--customer <id>, like midrag');
