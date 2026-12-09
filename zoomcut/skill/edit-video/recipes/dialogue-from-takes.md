@@ -255,4 +255,10 @@ it baked: "פרק ראשון היום" - never reuse that file). Bed = Portal La
 - Round 3 (same video): the caller's voice = `fx.filter "phone"` and NOTHING else - a `room` on it was heard as "echo - it
   should be an old microphone, like CapCut's LoFi". A scene he plays as one moment (the last scene, "הנה תמיר... עלה לזום") =
   `whole`, no cuts; a switch of angle mid-call waits for the end of the sentence and is tight.
+- Round 5 (same video, 2026-12-09) - REPLACES round 3's "rant tight": during the call, the on-screen person is ONE
+  continuous clip per take, no cuts at all ("אני כזה מחכה קצת בין תגובות - זה יעזור לך בתקשורת ביניהם") - his waits
+  between reactions are where the caller's lines land. The "joined" sound = only the FIRST chime of his file, used 3 times
+  at a natural spacing in the lines before the call, the third right before the cut to the call, and the caller starts ~2 s
+  after it. A line that runs on into "joining the call" = one clip, no cut. Holes left in the caller's voice = tell him
+  where (in his clock = timeline ÷ speed) and give him short lines to record in the caller's voice.
 
