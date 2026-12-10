@@ -47,6 +47,12 @@ the resident's own voice setting from earlier projects. Keep it short - a greeti
 - **Yotam's bed = "Portal Lab Loop"** (his pick, greet-oded 2026-12-02: his Suno track from the Between Two Geeks podcast,
   library `music/portal-lab-loop.mp3`): a `sound.music` row under the voice, gain 0.3, `own_pace`, `pin: span`, fade_out 1.5 -
   he called it "perfect". Other residents: as below.
+- **THE REFERENCE GREETING = greet-bella's second version (2026-12-10, his words: "it was perfect - that version").** Start
+  every new greeting from it ("+ New video" from greet-bella) and repeat what it did: 5 takes, the later take on every
+  repeated line; speed 1.2 with the bed at the video's pace; breaths cut inside the speech (`above_floor: 28`, `merge: 0.15`,
+  `pad_in: 0.05`, `pad_out: 0.08`, `after_last_word: 0.05`); 52-frame lead-in under the opening card (`edges`), end card on the
+  last word; the freilach at gain 0.3, layer volume 1; the subtitles checked line by line against the script AND the audio
+  (a dropped phrase added as a `user` item). Its episode.json `cut` is the one to copy.
 - **Hani's bed = her calm freilach** (2026-12-09, two Hani greetings): `haredit-8/media/freilach-calm.mp3` on a
   `sound.music` row, item gain 0.3 (0.12 was "can't hear nothing"), fade_out 1.5, `pin: span` - **at the video's pace, NOT
   `own_pace`** (he switched it himself: "the music in the video's pace").
