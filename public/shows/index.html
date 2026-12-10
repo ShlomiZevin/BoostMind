@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>מופעים לחברות · שלומיוורס</title>
-<meta name="description" content="חצי שעה של קומדיה שנכתבת מאפס על החברה שלכם.">
+<title>אירועי חברה · שלומיוורס</title>
+<meta name="description" content="הפעם אתם התוכן. קומדיה מקורית שנכתבת מאפס על החברה שלכם.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="שלומיוורס">
 <meta property="og:locale" content="he_IL">
-<meta property="og:title" content="מופעים לחברות | שלומיוורס">
-<meta property="og:description" content="חצי שעה של קומדיה שנכתבת מאפס על החברה שלכם.">
+<meta property="og:title" content="אירועי חברה | שלומיוורס">
+<meta property="og:description" content="הפעם אתם התוכן. קומדיה מקורית שנכתבת מאפס על החברה שלכם.">
 <meta property="og:url" content="https://shlomiverse.com/shows/">
 <meta property="og:image" content="https://shlomiverse.com/shows/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -62,6 +62,7 @@ h1 span{display:block}
 .pill{border-radius:60px;padding:38px 26px 40px;background:radial-gradient(90% 130% at 50% 0,rgba(255,106,31,.28),#0b0504 70%);box-shadow:inset 0 0 0 2px #ff9a4d,inset 0 -14px 34px -14px rgba(255,120,30,.75),0 0 30px rgba(255,106,31,.5)}
 .pill h3{font-weight:900;font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.18;letter-spacing:-.01em}
 .pill p{font-size:1.16rem;line-height:1.45;color:rgba(255,255,255,.86);margin-top:10px;text-wrap:balance}
+.pill.one p{margin:0;color:#fff;font-weight:800;font-size:clamp(1.3rem,5.4vw,1.75rem);line-height:1.4}
 .get{display:grid;grid-template-columns:1fr 1fr;gap:34px 16px;margin-top:44px}
 .orb{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 14px;border-radius:50%;color:#ff9a4d;background:radial-gradient(circle at 50% 115%,rgba(255,120,30,.75),rgba(255,90,10,.1) 46%,rgba(255,90,10,.04) 70%);box-shadow:inset 0 -2px 0 #ff9a4d,inset 0 0 0 1px rgba(255,130,50,.3),0 8px 22px -8px rgba(255,106,31,.8)}
 .orb svg{width:30px;height:30px}
@@ -73,11 +74,14 @@ h1 span{display:block}
 .pan.top{background:radial-gradient(130% 110% at 50% 0,rgba(255,106,31,.2),rgba(255,106,31,.02) 65%);box-shadow:inset 0 0 0 1.5px #ff8c3f,0 0 26px rgba(255,106,31,.32)}
 .pan .bd{position:absolute;top:-13px;right:22px;background:var(--acc);color:#fff;font-weight:800;font-size:.86rem;line-height:1;padding:7px 14px;border-radius:99px}
 .pan h3{font-weight:900;font-size:1.45rem;line-height:1.2}
+.pan .en{direction:ltr;text-align:right;font-weight:900;font-size:.95rem;letter-spacing:.14em;color:#ff8c3f;margin-bottom:6px}
+.pan .bd.ghost{background:#1c1512;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .pan .ds{color:rgba(255,255,255,.82);line-height:1.45;margin-top:8px}
-.pan ul{list-style:none;padding:0;display:grid;gap:9px;margin:18px 0 22px}
+.pan ul{list-style:none;padding:0;display:grid;gap:9px;margin:18px 0 0}
 .pan li{display:flex;gap:10px;align-items:flex-start;line-height:1.4;font-weight:500}
 .pan li svg{width:19px;height:19px;flex:none;margin-top:3px;color:#ff8c3f}
-.pan .pr{margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pan .pr{margin-top:18px;padding:16px 0;border-block:1px solid rgba(255,255,255,.12);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pan .pr em{font-style:normal;color:rgba(255,255,255,.78);font-weight:500;flex-basis:100%;margin-top:4px}
 .pan .pr b{font-weight:900;font-size:2.3rem;line-height:1;letter-spacing:-.02em}
 .pan.top .pr b{text-shadow:0 0 26px rgba(255,120,40,.5)}
 .pan .pr span{color:#ff8c3f;font-weight:800}
@@ -116,14 +120,14 @@ h1 span{display:block}
  .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
 }
 @media(min-width:900px){
- .trk{grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+ .trk{grid-template-columns:repeat(2,1fr);gap:22px;align-items:stretch;max-width:920px;margin-inline:auto}
 }
 @media(min-width:1180px){
  section{padding-top:120px}
  h2{margin-bottom:44px}
  .hero{padding-top:56px}
  .hero::before{top:120px}
- .st{grid-template-columns:repeat(4,1fr);gap:24px}
+ .st{grid-template-columns:repeat(5,1fr);gap:22px}
  .pill{border-radius:90px;padding:54px 40px 58px}
  .fit .pan{padding:36px 38px}
 }
@@ -132,82 +136,86 @@ h1 span{display:block}
 <body>
 <div class="hero">
   <img class="lg" src="/collab/img/logo.png" alt="שלומיוורס">
-  <div class="eb">מופעים לחברות</div>
-  <h1><span>מופע שנכתב</span> <span class="or">רק על החברה שלכם</span></h1>
-  <div class="ld"><p>חצי שעה של קומדיה שנכתבת מאפס על החברה שלכם: על המוצר, על הישיבות, על הסלאק, ובעיקר על ההנהלה.</p>
-  <p class="key">העובדים יצחקו כי זה עליהם. לא סטנדאפ מהמדף.</p></div>
-  <div class="tags"><span>ערב חברה</span><span>כנס עובדים</span><span>הרמת כוסית</span><span>גיבוש</span><span>השקה</span></div>
+  <div class="eb">אירועי חברה</div>
+  <h1><span>הפעם אתם <span class="or">התוכן.</span></span></h1>
+  <div class="ld"><p>קומדיה מקורית שנכתבת מאפס על החברה שלכם. על העובדים, על המוצר, על הישיבות, על השפה הארגונית, על הניואנסים הקטנים שכולם מכירים מחיי היומיום שלכם, ובעיקר על ההנהלה.</p>
+  <p class="key">על המסך או על הבמה.</p></div>
+  <div class="tags"><span>ערבי חברה</span><span>כנסי עובדים</span><span>אירועי פתיחת שנה</span><span>הרמות כוסית</span><span>השקות</span><span>אירועי גיבוש</span></div>
 </div>
 
 <main><div class="w">
-<section><h2><span>מי עולה לבמה</span></h2>
-  <p class="sub">הדמויות של השלומיוורס, שהעובדים שלכם כבר מכירים מהזומים, מה-HR ומהמשרד.</p>
+<section><h2><span>מי מגיע אליכם?</span></h2>
+  <p class="sub">הדמויות של השלומיוורס, שהעובדים שלכם כבר מכירים מהזומים, מה־HR ומהמשרד.</p>
   <div class="res" id="res"></div>
 </section>
 
-<section><h2><span>מה זה בעצם</span></h2>
-  <div class="pill"><h3>30 דקות. נכתב מאפס.<br>רק עליכם.</h3><p>אני מגיע, לומד את החברה, שומע את הסיפורים, וכותב מופע שאי אפשר להעלות בשום מקום אחר.</p></div>
+<section><h2><span>מה זה בעצם?</span></h2>
+  <div class="pill one"><p>אני מגיע אליכם, לומד את החברה, מכיר את הנפשות הפועלות, שומע את הסיפורים וכותב קומדיה שאי אפשר להציג בשום חברה אחרת.</p></div>
   <div class="get">
     <div><div class="orb"><svg><use href="#ear"/></svg></div><h3>תחקיר אמיתי</h3><p>שיחות עם אנשים אצלכם, כדי להבין מה באמת קורה במסדרונות.</p></div>
-    <div><div class="orb"><svg><use href="#pen"/></svg></div><h3>נכתב מאפס</h3><p>כל בדיחה נכתבת עליכם. שום דבר גנרי.</p></div>
-    <div><div class="orb"><svg><use href="#smile"/></svg></div><h3>מצחיק כי זה נכון</h3><p>כל אחד בקהל יזהה מישהו. בדרך כלל את עצמו.</p></div>
-    <div><div class="orb"><svg><use href="#crown"/></svg></div><h3>ההנהלה על הבמה</h3><p>באהבה, בלי לפגוע, אבל גם בלי לוותר.</p></div>
+    <div><div class="orb"><svg><use href="#pen"/></svg></div><h3>נכתב מאפס</h3><p>תוכן קומי מקורי שנכתב במיוחד על החברה שלכם.</p></div>
+    <div><div class="orb"><svg><use href="#smile"/></svg></div><h3>מצחיק כי זה מוכר</h3><p>הניואנסים הקטנים מחיי היומיום בחברה, שכל העובדים מזהים ומכירים.</p></div>
+    <div><div class="orb"><svg><use href="#crown"/></svg></div><h3>גם ההנהלה בתסריט</h3><p>באהבה, ברגישות, אבל גם בלי לוותר.</p></div>
     <div><div class="orb"><svg><use href="#shield"/></svg></div><h3>קווים אדומים</h3><p>מה לא נוגעים בו, אתם מחליטים מראש.</p></div>
-    <div><div class="orb"><svg><use href="#mask"/></svg></div><h3>דמות מהשלומיוורס</h3><p>אפשר שאגיע כאחת הדמויות, עם איפור מקצועי.</p></div>
+    <div><div class="orb"><svg><use href="#mask"/></svg></div><h3>עולם של דמויות</h3><p>אפשר לשלב דמויות מוכרות מהשלומיוורס או ליצור דמויות חדשות במיוחד עבורכם.</p></div>
   </div>
 </section>
 
 <section><h2><span>המסלולים</span></h2>
   <div class="trk">
-    <div class="pan top"><span class="bd">המומלץ</span><h3>מופע תפור</h3><p class="ds">המופע שנכתב רק עליכם. מהתחקיר ועד הבמה.</p>
-      <ul data-i="v"><li>שיחת היכרות ותחקיר אצלכם</li><li>כתיבה מאפס על החברה</li><li>30 דקות על הבמה</li></ul>
-      <div class="pr"><b>50,000 ₪</b><span>+ מע״מ</span></div></div>
-    <div class="pan"><h3>מופע תפור, עם דמות</h3><p class="ds">כל מה שבמופע התפור, ואני מגיע כדמות מהשלומיוורס שמתאימה לקהל שלכם.</p>
-      <ul data-i="v"><li>כל מה שבמופע התפור</li><li>דמות לבחירתכם</li><li>מאפרת מקצועית ותלבושת</li></ul>
-      <div class="pr"><b>65,000 ₪</b><span>+ מע״מ</span></div></div>
-    <div class="pan"><h3>מופע השלומיוורס</h3><p class="ds">בלי תהליך ההכנה. החומרים והדמויות של השלומיוורס, מכוונים לעולם ההייטק.</p>
-      <ul data-i="v"><li>לאירוע שקרוב מדי לתחקיר</li><li>החומרים הכי חזקים של השלומיוורס</li><li>30 דקות על הבמה</li></ul>
-      <div class="pr"><b>50,000 ₪</b><span>+ מע״מ</span></div></div>
+    <div class="pan top"><span class="bd">המומלץ</span><div class="en">SHLOMIVERSE SPECIAL</div><h3>החברה שלכם נכנסת לשלומיוורס.</h3>
+      <p class="ds">פרק קומי מיוחד על החברה שלכם. הדמויות מהשלומיוורס מדברות בשפה הארגונית שלכם, מכירות את האנשים ומתמודדות עם הסיטואציות שכולם מכירים מחיי היומיום אצלכם.</p>
+      <div class="pr"><b>50,000 ₪</b><span>+ מע״מ</span><em>סרטון של עד 20 דקות</em></div>
+      <ul data-i="v"><li>תחקיר והיכרות עם החברה</li><li>פיתוח קונספט וכתיבת תסריט</li><li>בחירת דמויות</li><li>מעבר משותף על התכנים</li><li>צילום ועריכה</li><li>סרטון ייעודי להקרנה באירוע שלכם</li></ul></div>
+    <div class="pan"><span class="bd ghost">על הבמה</span><div class="en">SHLOMIVERSE LIVE</div><h3>הפעם ההנהלה יושבת בקהל.</h3>
+      <p class="ds">מופע קומי חי שנכתב במיוחד על החברה שלכם, לפי קונספט שנבנה במיוחד עבורכם. אפשר שאגיע בתור אחת הדמויות מהשלומיוורס, כדמות ייעודית שנבנית עבורכם, או בתור עצמי.</p>
+      <div class="pr"><b>75,000 ₪</b><span>+ מע״מ</span><em>מופע של חצי שעה</em></div>
+      <ul data-i="v"><li>תחקיר והיכרות עם החברה</li><li>קונספט למופע, עם דמות או בלי</li><li>כתיבת חומרים קומיים בהתאמה אישית</li><li>מעבר משותף על התכנים</li><li>איפור ותלבושת בהתאם לדמות</li><li>מופע חי באירוע שלכם</li></ul></div>
   </div>
-  <p class="terms"><b>תשלום:</b> 50% בהזמנה, והשאר שבוע לפני האירוע. מופע ארוך יותר, כמה דמויות או סרטון לאירוע? נסגר לגופו.</p>
+  <p class="terms"><b>תנאי תשלום:</b> 50% בהזמנה, היתרה שבוע לפני האירוע.<br>רוצים לשלב בין המסלולים, סרטון ארוך יותר או פורמט אחר? אפשר לדבר.</p>
 </section>
 
-<section><h2><span>מה אני צריך מכם</span></h2>
-  <p class="pick">כמה שיותר רכילות. ברצינות.</p>
+<section><h2><span>מה אני צריך מכם?</span></h2>
+  <p class="pick">כמה שיותר ג׳וס. ברצינות.</p>
   <ul class="gos" data-i="dot">
-    <li>מי בהנהלה, ומה כולם אומרים עליו כשהוא לא בחדר</li>
-    <li>המילים שרק אצלכם מבינים</li>
-    <li>הפרויקט שנדחה כבר ארבע פעמים</li>
+    <li>מה העובדים אומרים על ההנהלה כשההנהלה לא בחדר</li>
+    <li>המנהלים שיש להם משפטים שכולם יודעים לחקות</li>
+    <li>המושגים שרק אצלכם בחברה מבינים</li>
+    <li>הפרויקט שהוכרז כהצלחה עוד לפני שהתחיל</li>
+    <li>האירוע מלפני שלוש שנים שעד היום צוחקים עליו</li>
+    <li>היריבויות בין המחלקות</li>
     <li>הוויכוח הקבוע בסלאק</li>
-    <li>המטבחון, החניה, וחדר הישיבות שאף פעם אין בו מקום</li>
-    <li>מי תמיד מאחר לזום, ומי אף פעם לא מדליק מצלמה</li>
+    <li>ההרגלים, השריטות והטקסים הקטנים של האנשים שכולם מכירים</li>
+    <li>וכמובן, כל מה שקרה השנה ולא נכנס למצגת סיכום השנה</li>
   </ul>
-  <p class="safe">מה שתספרו לי נשאר בינינו. ובין כל העובדים שלכם.</p>
+  <p class="safe">ככל שאכיר אתכם טוב יותר, התוצאה תהיה מצחיקה יותר.</p>
 </section>
 
-<section><h2><span>איך זה עובד</span></h2>
+<section><h2><span>איך זה עובד?</span></h2>
   <ol class="st">
-    <li><div class="orb">1</div><b>היכרות</b><span>שיחה קצרה: מה החברה עושה, מי בקהל, ומה האירוע.</span></li>
-    <li><div class="orb">2</div><b>תחקיר</b><span>אני מגיע, שומע ולומד. ואתם שולחים כמה שיותר סיפורים.</span></li>
-    <li><div class="orb">3</div><b>כתיבה</b><span>המופע נכתב רק עליכם. מה שביקשתם לא לגעת בו, לא נוגעים.</span></li>
-    <li><div class="orb">4</div><b>המופע</b><span>30 דקות, שידברו עליהן במסדרון עוד חודש.</span></li>
+    <li><div class="orb">1</div><b>היכרות</b><span>שיחה ראשונית על החברה, מה היא עושה, מי האנשים, מה אופי האירוע ובאיזה פורמט תרצו ללכת.</span></li>
+    <li><div class="orb">2</div><b>תחקיר</b><span>אני מגיע אליכם, פוגש אנשים, מקשיב, שומע סיפורים ולומד את הניואנסים של חיי היומיום בחברה. גם אתם מוזמנים להמשיך להזרים אליי ג׳וס.</span></li>
+    <li><div class="orb">3</div><b>קריאייטיב וכתיבה</b><span>אני בונה את הקונספט וכותב את התסריט במיוחד עבורכם.</span></li>
+    <li><div class="orb">4</div><b>דיוקים</b><span>עוברים יחד על התוכן, מחדדים את הניואנסים ומוודאים שהחומרים מדויקים ומתאימים לקהל.</span></li>
+    <li><div class="orb">5</div><b>על המסך או על הבמה</b><span>צילום ועריכת הספיישל, או הכנת המופע והגעה לאירוע.</span></li>
   </ol>
 </section>
 
-<section><h2><span>למי זה מתאים</span></h2>
+<section><h2><span>למי זה מתאים?</span></h2>
   <div class="fit">
-    <div class="pan yes"><h3>מתאים</h3><ul data-i="v"><li>חברה שרוצה ערב שמדברים עליו אחר כך</li><li>הנהלה שיודעת לצחוק על עצמה</li><li>מי שמוכן לספר לי את הסיפורים האמיתיים</li></ul></div>
-    <div class="pan no"><h3>לא מתאים</h3><ul data-i="x"><li>מי שמחפש סטנדאפ גנרי</li><li>הנהלה שלא מוכנה שיצחקו עליה</li><li>תקציב של מופע מהמדף</li></ul></div>
+    <div class="pan yes"><h3>מתאים</h3><ul data-i="v"><li>חברה שרוצה תוכן קומי ייחודי משלה</li><li>הנהלה שיודעת לצחוק על עצמה</li><li>עובדים שמכירים היטב את ההווי הארגוני</li><li>אנשים שמוכנים לספר לי את הסיפורים האמיתיים</li></ul></div>
+    <div class="pan no"><h3>פחות מתאים</h3><ul data-i="x"><li>מי שמחפש מופע סטנדאפ מהמדף</li><li>הנהלה שלא מוכנה שיצחקו עליה</li><li>מי שמחפש תוכן בהתראה של יומיים</li></ul></div>
   </div>
+  <p class="terms">אני עושה מספר מצומצם של מופעים וספיישלים, בשל הזמן שאני מקדיש להיכרות, לתחקיר ולכתיבה עבור כל חברה.</p>
 </section>
 </div></main>
 
 <div class="end">
-  <img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/amir.jpg" alt="אמיר">
-  <div class="s">נשמע לכם מתאים? אז כמו שאמיר אומר בזומים:</div>
-  <div class="ql">״בואו נייצר פה התקדמות שלא מייצרת מחויבות, אבל כן מייצרת מומנטום.״</div>
-  <a class="btn" href="mailto:shlomi@boostart.io?subject=%D7%9E%D7%95%D7%A4%D7%A2%20%D7%9C%D7%97%D7%91%D7%A8%D7%94">בואו נקבע שיחת היכרות</a>
-  <a class="ml" href="mailto:shlomi@boostart.io?subject=%D7%9E%D7%95%D7%A4%D7%A2%20%D7%9C%D7%97%D7%91%D7%A8%D7%94">shlomi@boostart.io</a>
+  <img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/ronit.jpg" alt="רונית">
+  <div class="s">נשמע לכם מתאים? אז כמו שרונית הייתה אומרת בזומים:</div>
+  <div class="ql">״רגע, מי בכלל אישר את זה? גלעד יודע מזה?״</div>
+  <a class="btn" href="mailto:shlomi@boostart.io?subject=%D7%90%D7%99%D7%A8%D7%95%D7%A2%20%D7%97%D7%91%D7%A8%D7%94">בואו נקבע שיחת היכרות</a>
+  <a class="ml" href="mailto:shlomi@boostart.io?subject=%D7%90%D7%99%D7%A8%D7%95%D7%A2%20%D7%97%D7%91%D7%A8%D7%94">shlomi@boostart.io</a>
 </div>
 
 <svg width="0" height="0" style="position:absolute"><defs>
