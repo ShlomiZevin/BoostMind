@@ -6,7 +6,7 @@
 import { T } from './copy.js';
 import { esc, track } from './ui.js';
 
-export const SHMUES_PANEL = false;       // OFF until he launches שמועס - true = the band is שמועס's (before A-Identity / Syncs / a drop video)
+export const SHMUES_PANEL = true;        // ON since the launch, 2026-12-10 - false gives the band back (to A-Identity / Syncs / a drop video)
 const VIDEO = '';                         // the launch video's id on the verse, if it goes up there (its button shows by itself then)
 const APP = '/shmues/app/';
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>';
