@@ -127,9 +127,23 @@
 
   .letter { max-width: 720px; margin: 0 auto; background: #fffdf7; border: 1px solid #e3d9c2; box-shadow: 0 14px 40px -24px rgba(0,0,0,.35); padding: 38px 38px 34px; position: relative; font-family: 'Frank Ruhl Libre', serif; font-size: 18px; line-height: 1.85; }
   .letter h2 { text-align: center; font-size: 28px; margin-bottom: 16px; }
-  .letter .sign { margin-top: 18px; text-align: left; font-weight: 700; color: var(--deep); }
-  .seal { position: absolute; left: 26px; bottom: 26px; width: 118px; height: 118px; border-radius: 50%; border: 4px double var(--navy); color: var(--navy); display: grid; place-items: center; text-align: center; font-family: Heebo, sans-serif; font-weight: 800; font-size: 12.5px; line-height: 1.25; transform: rotate(-12deg); opacity: .82; padding: 14px; background: rgba(220, 235, 250, .35); }
-  @media (max-width: 560px) { .letter { padding: 26px 20px 150px; font-size: 16.5px; } .seal { left: 50%; margin-left: -59px; bottom: 18px; } }
+  .letter .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; }
+  .letter .sign { text-align: left; font-weight: 700; color: var(--deep); }
+  .seals { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .seals .sealsvg { width: 78px; height: 78px; }
+  .hask { background: var(--paper); }
+  .hk { background: #fffdf7; border: 1px solid #e3d9c2; box-shadow: 0 10px 30px -22px rgba(0,0,0,.4); padding: 22px 22px 18px; font-family: 'Frank Ruhl Libre', serif; font-size: 16.5px; line-height: 1.8; display: flex; flex-direction: column; }
+  .hk .lh { text-align: center; border-bottom: 2px double #c9b98f; padding-bottom: 8px; margin-bottom: 10px; }
+  .hk .lh b { display: block; font-size: 19px; color: var(--deep); line-height: 1.3; }
+  .hk .lh small { color: #8a7a57; font-family: Heebo, sans-serif; font-size: 13px; }
+  .hk .bd { flex: 1; }
+  .hk .ft { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 12px; }
+  .hk .ft span { font-weight: 700; color: var(--deep); font-style: italic; }
+  .hk .sealsvg { width: 86px; height: 86px; flex: none; opacity: .85; }
+  .row-seals { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 30px; }
+  .row-seals .sealsvg { width: 120px; height: 120px; }
+  .seal-old { display: none; border-radius: 50%; border: 4px double var(--navy); color: var(--navy); display: grid; place-items: center; text-align: center; font-family: Heebo, sans-serif; font-weight: 800; font-size: 12.5px; line-height: 1.25; transform: rotate(-12deg); opacity: .82; padding: 14px; background: rgba(220, 235, 250, .35); }
+  @media (max-width: 560px) { .letter { padding: 26px 20px; font-size: 16.5px; } .letter .foot .sealsvg { width: 96px; height: 96px; } .seals .sealsvg { width: 64px; height: 64px; } }
 
   .quotes blockquote { margin: 0; background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 22px; font-size: 18px; font-family: 'Frank Ruhl Libre', serif; }
   .quotes cite { display: block; margin-top: 10px; font-style: normal; font-family: Heebo, sans-serif; font-size: 14px; color: var(--mute); }
@@ -165,6 +179,35 @@
     <h1>שמועס. נשארים בקשר בדרך שמתאימה לבית.</h1>
     <p>המסנג׳ר הכשר של בני ברק. הודעות, שיחות וקבוצות משפחתיות, עם מסנן להודעות ובדיקת סרטונים לפני מסירתם.</p>
     <div class="ctas"><a class="btn" href="/shmues/app/" data-t="hero">כניסה לשמועס — ההצטרפות ללא תשלום</a><a class="btn ghost" href="#plans">למסלולים</a></div>
+    <div class="seals"><svg class="sealsvg" width="78" height="78" viewBox="0 0 200 200" style="transform:rotate(-8deg)" role="img" aria-label="ועד הדיבור הכשר · בהשגחה · בני ברק">
+<defs><path id="sl0t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl0b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#123E66" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#123E66" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#123E66" stroke-width="1.6"/>
+<g fill="#123E66" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl0t" startOffset="50%" text-anchor="middle">ועד הדיבור הכשר</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl0b" startOffset="50%" text-anchor="middle">בני ברק</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">בהשגחה</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><svg class="sealsvg" width="78" height="78" viewBox="0 0 200 200" style="transform:rotate(5deg)" role="img" aria-label="ועדת התוכן דשמועס · נבדק ✓ שמועס · סרטונים">
+<defs><path id="sl1t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl1b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#7a2a2a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#7a2a2a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#7a2a2a" stroke-width="1.6"/>
+<g fill="#7a2a2a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl1t" startOffset="50%" text-anchor="middle">ועדת התוכן דשמועס</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl1b" startOffset="50%" text-anchor="middle">סרטונים</textPath></text>
+<text x="100" y="106" font-size="15" text-anchor="middle">נבדק ✓ שמועס</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><svg class="sealsvg" width="78" height="78" viewBox="0 0 200 200" style="transform:rotate(-4deg)" role="img" aria-label="שמועס שומרת שבת · סגור בשבת · בני ברק">
+<defs><path id="sl2t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl2b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#2a5a3a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#2a5a3a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#2a5a3a" stroke-width="1.6"/>
+<g fill="#2a5a3a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl2t" startOffset="50%" text-anchor="middle">שמועס שומרת שבת</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl2b" startOffset="50%" text-anchor="middle">בני ברק</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">סגור בשבת</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><svg class="sealsvg" width="78" height="78" viewBox="0 0 200 200" style="transform:rotate(7deg)" role="img" aria-label="לשכת פיקוח המסירה · נבדק במסנן · קודם מסירה">
+<defs><path id="sl3t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl3b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#4a3a7a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#4a3a7a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#4a3a7a" stroke-width="1.6"/>
+<g fill="#4a3a7a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl3t" startOffset="50%" text-anchor="middle">לשכת פיקוח המסירה</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl3b" startOffset="50%" text-anchor="middle">קודם מסירה</textPath></text>
+<text x="100" y="106" font-size="15" text-anchor="middle">נבדק במסנן</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg></div>
   </div>
   <div class="phone" aria-hidden="true"><div class="ph-top"><span class="ph-av"><img src="img/logo.png" alt=""></span><span><b>משפחת פרידמן</b><small>חנה, הרב, שטערני, ברכי, חיימי…</small></span></div>
 <div class="ph-body"><div class="pb vb"><b style="color:#b4532a">חנה פרידמן</b><span class="pv"><img src="https://storage.googleapis.com/shlomiverse-media/wiki/v/haredit-4.jpg?v=121f3a15" alt="" loading="lazy"><em class="stamp-s">נבדק ✓ שמועס</em><span class="play"></span></span>שלחו לי את הסרטון הזה מהפגישה. נזכרתי שאמא שאלה מה אני עושה שם כל היום.<i>20:05</i></div>
@@ -202,7 +245,69 @@
 </div></section>
 
 <section><div class="wrap">
-  <div class="letter"><h2>דבר ועד הדיבור הכשר</h2>בס״ד<br>לאחר שבדקנו את אופן פעולתה של מערכת שמועס, הרינו להודיע:<br>ההודעות נבדקות במסנן קודם מסירתן לנמענים.<br>סרטונים נמסרים לאחר בדיקת ועדת התוכן ונושאים חותמת בדיקה.<br>המערכת נסגרת קודם הדלקת נרות בבני ברק ונפתחת לאחר ההבדלה.<br>תמונות נשים מוצגות בתוך המשפחה בלבד ומוסתרות מחוצה לה.<br>השימוש בטלפון חכם מסונן מותנה במכתב מרב לצורכי עבודה בלבד.<br>ההשגחה ניתנת בכפוף להמשך קיום תנאים אלו.<div class="sign">ועד הדיבור הכשר · בני ברק<br>מזכירות הוועד</div><div class="seal">ועד הדיבור הכשר<br>· בני ברק ·<br>נבדק ונמצא כשר</div></div>
+  <div class="letter"><h2>דבר ועד הדיבור הכשר</h2>בס״ד<br>לאחר שבדקנו את אופן פעולתה של מערכת שמועס, הרינו להודיע:<br>ההודעות נבדקות במסנן קודם מסירתן לנמענים.<br>סרטונים נמסרים לאחר בדיקת ועדת התוכן ונושאים חותמת בדיקה.<br>המערכת נסגרת קודם הדלקת נרות בבני ברק ונפתחת לאחר ההבדלה.<br>תמונות נשים מוצגות בתוך המשפחה בלבד ומוסתרות מחוצה לה.<br>השימוש בטלפון חכם מסונן מותנה במכתב מרב לצורכי עבודה בלבד.<br>ההשגחה ניתנת בכפוף להמשך קיום תנאים אלו.<div class="foot"><svg class="sealsvg" width="120" height="120" viewBox="0 0 200 200" style="transform:rotate(-10deg)" role="img" aria-label="ועד הדיבור הכשר · בהשגחה · בני ברק">
+<defs><path id="sl4t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl4b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#123E66" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#123E66" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#123E66" stroke-width="1.6"/>
+<g fill="#123E66" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl4t" startOffset="50%" text-anchor="middle">ועד הדיבור הכשר</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl4b" startOffset="50%" text-anchor="middle">בני ברק</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">בהשגחה</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><div class="sign">ועד הדיבור הכשר · בני ברק<br>מזכירות הוועד</div></div></div>
+</div></section>
+
+<section class="hask" id="haskamot"><div class="wrap">
+  <div class="sec-h"><h2>הסכמות וברכות</h2><p>דברי ברכה מאת רבני התורה על מערכת שמועס</p></div>
+  <div class="grid g3"><div class="hk"><div class="lh"><b>הרב מנחם דבירניק, ראש ישיבת משכנות שיח</b><small>בני ברק, י״ג בכסלו תשפ״ז</small></div><div class="bd">בס״ד<br>הנה בא לפניי עניין מערכת שמועס, אשר הותקן בה מסנן להודעות קודם מסירתן.<br>ונמסר לי כי דבר הצריך בירור מעוכב, והכותב רואה את אשר נעשה בהודעתו.<br>ויהי רצון שתהא זו תועלת להרבות שלום ולשמור על טהרת הדיבור.<br>ובאתי על החתום לכבוד התורה ולומדיה.</div><div class="ft"><span>הכו״ח, מנחם דבירניק</span><svg class="sealsvg" width="86" height="86" viewBox="0 0 200 200" style="transform:rotate(8deg)" role="img" aria-label="הרב מנחם דבירניק · בס״ד · ראש ישיבת משכנות שיח">
+<defs><path id="sl5t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl5b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#7a2a2a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#7a2a2a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#7a2a2a" stroke-width="1.6"/>
+<g fill="#7a2a2a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl5t" startOffset="50%" text-anchor="middle">הרב מנחם דבירניק</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl5b" startOffset="50%" text-anchor="middle">ראש ישיבת משכנות שיח</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">בס״ד</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg></div></div><div class="hk"><div class="lh"><b>הרב ברוך טבולניק, ראש ישיבת נתיבות תבונה</b><small>ירושלים, י״ז בכסלו תשפ״ז</small></div><div class="bd">בס״ד<br>הנה בא לפניי דבר קו שמועס, המאפשר לשמוע הודעות ולהשיב בקול באמצעות טלפון כשר.<br>וכן הוגד לי כי כל סרטון נבדק בוועדת התוכן קודם מסירתו ונושא חותמת בדיקה.<br>יהי רצון שיעמדו העוסקים במלאכה על משמרתם, ויצא מתחת ידם דבר מתוקן.<br>ובעבור זה באתי על החתום.</div><div class="ft"><span>בעה״ח לכבוד התורה, ברוך טבולניק</span><svg class="sealsvg" width="86" height="86" viewBox="0 0 200 200" style="transform:rotate(1deg)" role="img" aria-label="הרב ברוך טבולניק · בס״ד · ראש ישיבת נתיבות תבונה">
+<defs><path id="sl6t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl6b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#2a5a3a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#2a5a3a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#2a5a3a" stroke-width="1.6"/>
+<g fill="#2a5a3a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl6t" startOffset="50%" text-anchor="middle">הרב ברוך טבולניק</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl6b" startOffset="50%" text-anchor="middle">ראש ישיבת נתיבות תבונה</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">בס״ד</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg></div></div><div class="hk"><div class="lh"><b>הרב אליעזר זלמנובר, ראש ישיבת אור מסילות</b><small>מודיעין עילית, כ״א בכסלו תשפ״ז</small></div><div class="bd">בס״ד<br>נתבקשתי לחוות דעתי על מערכת שמועס, שנסגרת קודם הדלקת נרות בבני ברק ונפתחת לאחר ההבדלה.<br>ונמסר לי כי ההודעות ממתינות עד מוצאי שבת, וכי תמונות נשים מוצגות בתוך המשפחה בלבד.<br>יהי רצון שיזכו העוסקים בדבר לשמור על קדושת השבת ועל גדרי הצניעות.<br>ובאתי על החתום לכבוד התורה ולומדיה.</div><div class="ft"><span>הכו״ח, אליעזר זלמנובר</span><svg class="sealsvg" width="86" height="86" viewBox="0 0 200 200" style="transform:rotate(-6deg)" role="img" aria-label="הרב אליעזר זלמנובר · בס״ד · ראש ישיבת אור מסילות">
+<defs><path id="sl7t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl7b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#4a3a7a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#4a3a7a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#4a3a7a" stroke-width="1.6"/>
+<g fill="#4a3a7a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl7t" startOffset="50%" text-anchor="middle">הרב אליעזר זלמנובר</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl7b" startOffset="50%" text-anchor="middle">ראש ישיבת אור מסילות</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">בס״ד</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg></div></div></div>
+  <div class="row-seals"><svg class="sealsvg" width="120" height="120" viewBox="0 0 200 200" style="transform:rotate(-8deg)" role="img" aria-label="ועד הדיבור הכשר · בהשגחה · בני ברק">
+<defs><path id="sl8t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl8b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#123E66" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#123E66" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#123E66" stroke-width="1.6"/>
+<g fill="#123E66" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl8t" startOffset="50%" text-anchor="middle">ועד הדיבור הכשר</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl8b" startOffset="50%" text-anchor="middle">בני ברק</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">בהשגחה</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><svg class="sealsvg" width="120" height="120" viewBox="0 0 200 200" style="transform:rotate(5deg)" role="img" aria-label="ועדת התוכן דשמועס · נבדק ✓ שמועס · סרטונים">
+<defs><path id="sl9t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl9b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#7a2a2a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#7a2a2a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#7a2a2a" stroke-width="1.6"/>
+<g fill="#7a2a2a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl9t" startOffset="50%" text-anchor="middle">ועדת התוכן דשמועס</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl9b" startOffset="50%" text-anchor="middle">סרטונים</textPath></text>
+<text x="100" y="106" font-size="15" text-anchor="middle">נבדק ✓ שמועס</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><svg class="sealsvg" width="120" height="120" viewBox="0 0 200 200" style="transform:rotate(-4deg)" role="img" aria-label="שמועס שומרת שבת · סגור בשבת · בני ברק">
+<defs><path id="sl10t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl10b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#2a5a3a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#2a5a3a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#2a5a3a" stroke-width="1.6"/>
+<g fill="#2a5a3a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl10t" startOffset="50%" text-anchor="middle">שמועס שומרת שבת</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl10b" startOffset="50%" text-anchor="middle">בני ברק</textPath></text>
+<text x="100" y="108" font-size="20" text-anchor="middle">סגור בשבת</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg><svg class="sealsvg" width="120" height="120" viewBox="0 0 200 200" style="transform:rotate(7deg)" role="img" aria-label="לשכת פיקוח המסירה · נבדק במסנן · קודם מסירה">
+<defs><path id="sl11t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="sl11b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="#4a3a7a" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#4a3a7a" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="#4a3a7a" stroke-width="1.6"/>
+<g fill="#4a3a7a" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#sl11t" startOffset="50%" text-anchor="middle">לשכת פיקוח המסירה</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#sl11b" startOffset="50%" text-anchor="middle">קודם מסירה</textPath></text>
+<text x="100" y="106" font-size="15" text-anchor="middle">נבדק במסנן</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg></div>
 </div></section>
 
 <section class="quotes"><div class="wrap">

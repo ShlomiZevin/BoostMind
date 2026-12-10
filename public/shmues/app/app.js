@@ -84,7 +84,7 @@
   function preview(k) {
     var L = linesOf(k).filter(function (l) { return l.who !== 'sys' || isGroup(k); });
     var l = L[L.length - 1];
-    if (!l) return { text: A.dmJoin.btn, t: 0 };
+    if (!l) return { text: isGroup(k) ? D.group.desc : A.dmJoin.btn, t: 0 };
     var who = isGroup(k) && l.who !== 'sys' ? (l.who === 'guest' ? 'אני' : FIRST(l.who)) + ': ' : '';
     var text = l.held ? A.filter.held : l.video ? A.video.open : l.text;
     return { text: who + String(text).replace(/\n/g, ' '), t: l.t };
@@ -126,7 +126,7 @@
   function drawMsgs(keep) {
     if (!cur) return;
     var box = $('#msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-    var L = linesOf(cur), g = isGroup(cur), out = [], lastDay = '';
+    var L = linesOf(cur), g = isGroup(cur), out = g ? ['<div class="sys">' + esc(D.group.desc) + '</div>'] : [], lastDay = '';   // the group starts empty (his call 2026-12-10) - its description on top
     L.forEach(function (l, i) {
       var d = ISO.format(new Date(l.t));
       if (d !== lastDay) { out.push('<div class="day">' + esc(dayLabel(l.t)) + '</div>'); lastDay = d; }
@@ -215,9 +215,10 @@
     BUSY = true; $('#send').disabled = true;
     ta.value = ''; ta.style.height = 'auto';
     var line = { who: 'guest', text: text, orig: text, t: Date.now(), status: 'checking' };
+    var hist = history_(k).concat([{ role: 'user', content: text }]);   // the conversation BEFORE this line + this line (the line itself is still 'checking' - history_ leaves those out)
     thread(k).push(line); save(); drawMsgs(); drawList();
     tr('shmues_send', k);
-    var body = Object.assign({ shmues: g ? 'friedman' : 'dm', mode: g ? 'hani' : dmId(k), messages: history_(k), c: conv(k) }, visitor());
+    var body = Object.assign({ shmues: g ? 'friedman' : 'dm', mode: g ? 'hani' : dmId(k), messages: hist.slice(-24), c: conv(k) }, visitor());
     var reply = null, buf = '', head = null;
     try {
       var res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + who.token }, body: JSON.stringify(body) });

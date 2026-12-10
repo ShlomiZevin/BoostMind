@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(DIR, '..', '..');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, 'copy', f), 'utf8'));
+const hask = read('haskamot.json');   // the approbations + the seals (his ask 2026-12-10 - every rabbi and body invented)
 const site = read('site.json'), group = read('group.json'), app = read('app.json'), videos = read('videos.json'), members = read('members.json');
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const br = (s) => esc(s).replace(/\n/g, '<br>');
@@ -48,6 +49,19 @@ ${pick.map(bubble).join('\n')}
 <div class="pb me">${esc(site.filter.examples[2].after)}<i>${icon('ticks', 'tk')}</i></div></div>
 <div class="ph-in"><span>${esc(app.composer)}</span><span class="send"></span></div></div>`;
 
+let sealN = 0;
+function seal({ top, mid, bottom }, color = '#123E66', size = 120, tilt = -8) {
+  const id = 'sl' + (sealN++);
+  return `<svg class="sealsvg" width="${size}" height="${size}" viewBox="0 0 200 200" style="transform:rotate(${tilt}deg)" role="img" aria-label="${esc([top, mid, bottom].join(' · '))}">
+<defs><path id="${id}t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="${id}b" d="M 25 100 A 75 75 0 0 0 175 100"/></defs>
+<circle cx="100" cy="100" r="95" fill="rgba(255,255,255,.55)" stroke="${color}" stroke-width="5"/><circle cx="100" cy="100" r="84" fill="none" stroke="${color}" stroke-width="1.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="${color}" stroke-width="1.6"/>
+<g fill="${color}" font-family="Heebo, Arial, sans-serif" font-weight="800">
+<text font-size="19" letter-spacing="1"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${esc(top)}</textPath></text>
+<text font-size="17" letter-spacing="1"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
+<text x="100" y="${String(mid).length > 9 ? 106 : 108}" font-size="${String(mid).length > 9 ? 15 : 20}" text-anchor="middle">${esc(mid)}</text>
+<text x="38" y="106" font-size="14" text-anchor="middle">★</text><text x="162" y="106" font-size="14" text-anchor="middle">★</text></g></svg>`;
+}
+const SEALC = ['#123E66', '#7a2a2a', '#2a5a3a', '#4a3a7a'];
 const s = site;
 const html = `<!doctype html>
 <html lang="he" dir="rtl">
@@ -178,9 +192,23 @@ const html = `<!doctype html>
 
   .letter { max-width: 720px; margin: 0 auto; background: #fffdf7; border: 1px solid #e3d9c2; box-shadow: 0 14px 40px -24px rgba(0,0,0,.35); padding: 38px 38px 34px; position: relative; font-family: 'Frank Ruhl Libre', serif; font-size: 18px; line-height: 1.85; }
   .letter h2 { text-align: center; font-size: 28px; margin-bottom: 16px; }
-  .letter .sign { margin-top: 18px; text-align: left; font-weight: 700; color: var(--deep); }
-  .seal { position: absolute; left: 26px; bottom: 26px; width: 118px; height: 118px; border-radius: 50%; border: 4px double var(--navy); color: var(--navy); display: grid; place-items: center; text-align: center; font-family: Heebo, sans-serif; font-weight: 800; font-size: 12.5px; line-height: 1.25; transform: rotate(-12deg); opacity: .82; padding: 14px; background: rgba(220, 235, 250, .35); }
-  @media (max-width: 560px) { .letter { padding: 26px 20px 150px; font-size: 16.5px; } .seal { left: 50%; margin-left: -59px; bottom: 18px; } }
+  .letter .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; }
+  .letter .sign { text-align: left; font-weight: 700; color: var(--deep); }
+  .seals { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .seals .sealsvg { width: 78px; height: 78px; }
+  .hask { background: var(--paper); }
+  .hk { background: #fffdf7; border: 1px solid #e3d9c2; box-shadow: 0 10px 30px -22px rgba(0,0,0,.4); padding: 22px 22px 18px; font-family: 'Frank Ruhl Libre', serif; font-size: 16.5px; line-height: 1.8; display: flex; flex-direction: column; }
+  .hk .lh { text-align: center; border-bottom: 2px double #c9b98f; padding-bottom: 8px; margin-bottom: 10px; }
+  .hk .lh b { display: block; font-size: 19px; color: var(--deep); line-height: 1.3; }
+  .hk .lh small { color: #8a7a57; font-family: Heebo, sans-serif; font-size: 13px; }
+  .hk .bd { flex: 1; }
+  .hk .ft { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 12px; }
+  .hk .ft span { font-weight: 700; color: var(--deep); font-style: italic; }
+  .hk .sealsvg { width: 86px; height: 86px; flex: none; opacity: .85; }
+  .row-seals { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 30px; }
+  .row-seals .sealsvg { width: 120px; height: 120px; }
+  .seal-old { display: none; border-radius: 50%; border: 4px double var(--navy); color: var(--navy); display: grid; place-items: center; text-align: center; font-family: Heebo, sans-serif; font-weight: 800; font-size: 12.5px; line-height: 1.25; transform: rotate(-12deg); opacity: .82; padding: 14px; background: rgba(220, 235, 250, .35); }
+  @media (max-width: 560px) { .letter { padding: 26px 20px; font-size: 16.5px; } .letter .foot .sealsvg { width: 96px; height: 96px; } .seals .sealsvg { width: 64px; height: 64px; } }
 
   .quotes blockquote { margin: 0; background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 22px; font-size: 18px; font-family: 'Frank Ruhl Libre', serif; }
   .quotes cite { display: block; margin-top: 10px; font-style: normal; font-family: Heebo, sans-serif; font-size: 14px; color: var(--mute); }
@@ -216,6 +244,7 @@ const html = `<!doctype html>
     <h1>${esc(s.hero.title)}</h1>
     <p>${esc(s.hero.sub)}</p>
     <div class="ctas"><a class="btn" href="/shmues/app/" data-t="hero">${esc(s.hero.cta)}</a><a class="btn ghost" href="#plans">${esc(s.hero.cta2)}</a></div>
+    <div class="seals">${hask.seals.map((x, i) => seal(x, SEALC[i], 78, [-8, 5, -4, 7][i])).join('')}</div>
   </div>
   ${phone}
 </div></section>
@@ -246,7 +275,13 @@ const html = `<!doctype html>
 </div></section>
 
 <section><div class="wrap">
-  <div class="letter"><h2>${esc(s.letter.title)}</h2>${br(s.letter.body)}<div class="sign">${br(s.letter.sign)}</div><div class="seal">ועד הדיבור הכשר<br>· בני ברק ·<br>נבדק ונמצא כשר</div></div>
+  <div class="letter"><h2>${esc(s.letter.title)}</h2>${br(s.letter.body)}<div class="foot">${seal(hask.seals[0], SEALC[0], 120, -10)}<div class="sign">${br(s.letter.sign)}</div></div></div>
+</div></section>
+
+<section class="hask" id="haskamot"><div class="wrap">
+  <div class="sec-h"><h2>${esc(hask.haskamot.title)}</h2><p>${esc(hask.haskamot.sub)}</p></div>
+  <div class="grid g3">${hask.haskamot.items.map((h, i) => { const nm = h.sign.split(',').pop().trim(); const ye = h.head.split(',').pop().trim(); return `<div class="hk"><div class="lh"><b>${esc(h.head)}</b><small>${esc(h.place)}</small></div><div class="bd">${br(h.body)}</div><div class="ft"><span>${esc(h.sign)}</span>${seal({ top: 'הרב ' + nm, mid: 'בס״ד', bottom: ye }, SEALC[(i + 1) % 4], 86, 8 - i * 7)}</div></div>`; }).join('')}</div>
+  <div class="row-seals">${hask.seals.map((x, i) => seal(x, SEALC[i], 120, [-8, 5, -4, 7][i])).join('')}</div>
 </div></section>
 
 <section class="quotes"><div class="wrap">
@@ -277,7 +312,8 @@ const html = `<!doctype html>
 fs.writeFileSync(path.join(ROOT, 'public', 'shmues', 'index.html'), html);
 
 // the app's data (public/shmues/app/data.js): the members, the group's history, the videos, the words
-const data = { members: Object.values(M), group: group.info, lines: group.lines, videos, app,
+// the app's group starts empty (his call 2026-12-10) - group.lines feed only the phone in the company page's hero
+const data = { members: Object.values(M), group: group.info, lines: [], videos, app,
   dms: ['hani', 'avraham-moshe', 'shindy', 'perel', 'yitzchak', 'shterni'] };
 fs.writeFileSync(path.join(ROOT, 'public', 'shmues', 'app', 'data.js'), `// written by scripts/shmues/build.mjs - edit scripts/shmues/copy/*.json\nwindow.SHMUES = ${JSON.stringify(data)};\n`);
 console.log('built public/shmues/index.html + app/data.js');
