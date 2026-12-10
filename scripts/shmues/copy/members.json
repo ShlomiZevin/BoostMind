@@ -1,0 +1,74 @@
+[
+ {
+  "id": "hani",
+  "name": "חני פרידמן",
+  "f": true,
+  "portrait": "c:/workspace/BoostMind/public/techietech/team/hani.jpg"
+ },
+ {
+  "id": "avraham-moshe",
+  "name": "הרב אברהם משה פרידמן",
+  "f": false,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/avraham-moshe-3.jpg"
+ },
+ {
+  "id": "shterni",
+  "name": "שטערני פרידמן",
+  "f": true,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/daughter-eldest-final.jpg"
+ },
+ {
+  "id": "brachi",
+  "name": "ברכי פרידמן",
+  "f": true,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/brachi.jpg"
+ },
+ {
+  "id": "chaimi",
+  "name": "חיימי פרידמן",
+  "f": false,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/tree/chaimi.jpg"
+ },
+ {
+  "id": "sruli",
+  "name": "שרולי פרידמן",
+  "f": false,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/sruli.jpg"
+ },
+ {
+  "id": "feigy",
+  "name": "פייגי פרידמן",
+  "f": true,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/tree/feigy.jpg"
+ },
+ {
+  "id": "yanky",
+  "name": "יענקי פרידמן",
+  "f": false,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/yanky.jpg"
+ },
+ {
+  "id": "ruchami",
+  "name": "רוחמי פרידמן",
+  "f": true,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/daughter-ruchami.jpg"
+ },
+ {
+  "id": "shindy",
+  "name": "שינדי מלכה פרידמן",
+  "f": true,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/shindy.jpg"
+ },
+ {
+  "id": "yitzchak",
+  "name": "ר' יצחק ברגר",
+  "f": false,
+  "portrait": "c:/workspace/BoostMind/zoomcut/episodes/_assets/haredit/tree/saba-berger.jpg"
+ },
+ {
+  "id": "perel",
+  "name": "פערל ברגר",
+  "f": true,
+  "portrait": "zoomcut/characters/perel/portrait.jpg"
+ }
+]

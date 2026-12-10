@@ -24,7 +24,7 @@ async function keep(b, mode, turns, reply, u = {}, who = {}, extra = {}) {   // 
   const clean = (v, n) => String(v ?? '').replace(/[^a-z0-9]/gi, '').slice(0, n);
   const now = new Date();
   await admin.firestore().collection('chat_logs').add({
-    t: Timestamp.fromDate(now), mode, c: clean(b.c, 12), v: clean(b.v, 10), s: clean(b.s, 10), r: clean(b.r, 12), m: !!b.m,
+    t: Timestamp.fromDate(now), mode, ...(typeof b.shmues === 'string' ? { sh: clean(b.shmues, 20) } : {}), c: clean(b.c, 12), v: clean(b.v, 10), s: clean(b.s, 10), r: clean(b.r, 12), m: !!b.m,
     q: turns[turns.length - 1].content, a: reply.slice(0, 4000), n: turns.length, in: !!who.uid, uid: who.uid || null,   // uid: the admin page shows a person's conversations
     // the tokens it took (input / of them cached / output) - the dashboard turns them into dollars
     u: [u.input_tokens || 0, u.input_tokens_details?.cached_tokens || 0, u.output_tokens || 0],
@@ -567,9 +567,9 @@ exports.wikiChat = onRequest({
   }
   const { messages } = req.body || {};
   // the speaker: 'guide' or a resident's id - it goes into a Firestore path (chatBrains), so only an id's characters
-  const mode = typeof req.body?.mode === 'string' && /^[a-z0-9_-]{1,40}$/.test(req.body.mode) ? req.body.mode : 'guide';
+  let mode = typeof req.body?.mode === 'string' && /^[a-z0-9_-]{1,40}$/.test(req.body.mode) ? req.body.mode : 'guide';
   if (!Array.isArray(messages) || !messages.length || messages.length > MAX_MESSAGES) return res.status(400).json({ error: 'messages' });
-  const turns = messages.slice(-MAX_TURNS)
+  let turns = messages.slice(-MAX_TURNS)
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .map((m) => ({ role: m.role, content: guard.text(m.content, MAX_CHARS, true) }))
     .filter((m) => m.content);
@@ -601,6 +601,22 @@ exports.wikiChat = onRequest({
     // a character with a sheet answers through the chain (wiki-deep.js, his plan "המוח המצחיק", released 2026-11-11); the
     // guide, and any character without a sheet, through the one call below. If the chain fails before it wrote a word, the
     // one call answers instead. DEEP_CHAT = false puts every character back on the one call.
+    // שמועס (shmues.js, 2026-12-10): the app's kosher filter first - and in the family group, which member answers. The page reads
+    // the first line [[shmues:{status, text, note, who}]]; a held message ends here (nothing more is spent)
+    let scene = '', shUsd = 0;
+    const sh = require('./shmues').parse(req.body);
+    if (sh) {
+      const f = await require('./shmues').filter({ key, cur: await canonNow(), sh, body: req.body });
+      shUsd = f.cost || 0;
+      res.write(`[[shmues:${JSON.stringify({ status: f.status, text: f.text, note: f.note, who: f.who || '' })}]]
+`);
+      if (f.status === 'held') {
+        ag.spend('chat', shUsd);
+        await keep(req.body, f.who || mode, turns, `[[held]] ${f.note}`, f.usage, who, { usd: shUsd, steps: [{ step: 'shmues-filter', model: 'gpt-6.1-terra', ms: 0, usd: shUsd }] }).catch((e) => console.error('keep failed', e.message));
+        return res.end();
+      }
+      mode = f.who; turns = f.turns; scene = f.scene;
+    }
     let u = null, extra = {};
     const cur = DEEP_CHAT ? await canonNow() : null;
     if (cur && cur.byId[mode]?.sheet?.person) {
@@ -613,7 +629,7 @@ exports.wikiChat = onRequest({
       const akey = ANTHROPIC_KEY && process.env.FUNCTIONS_EMULATOR !== 'true' ? ANTHROPIC_KEY.value() : null;
       let wrote = false;
       try {
-        const r = await deep.reply({ key, akey, cur, mode, turns, convo, extra: rules, contact, onText: (t) => { wrote = true; reply += t; res.write(t); } });
+        const r = await deep.reply({ key, akey, cur, mode, turns, convo, extra: rules, contact, scene, onText: (t) => { wrote = true; reply += t; res.write(t); } });
         u = r.usage; extra = r.log;
         require('./ai-ledger').addAnthropic('chat', require('./ai-ledger').anthropicOf(r.log && r.log.steps)).catch((e) => console.error('ai ledger', e.message));   // the director's Sonnet - no provider report has it (Backstage → הוצאות)
         if (ref) await ref.set({ convo: r.convo, t: Timestamp.now(), exp: Timestamp.fromMillis(Date.now() + KEEP_DAYS * 864e5) }).catch(() => {});
@@ -632,6 +648,7 @@ exports.wikiChat = onRequest({
       reply += tag; res.write(tag);
     }
     if (ok.grace === 'soft' && !reply.includes('[[signin]]')) await putOff(req, who);
+    if (shUsd) extra = { ...extra, usd: usdOf(u, extra) + shUsd, steps: [{ step: 'shmues-filter', model: 'gpt-6.1-terra', ms: 0, usd: shUsd }, ...(extra.steps || [])] };   // the filter's call counts too
     ag.spend('chat', usdOf(u, extra));
     await keep(req.body, mode, turns, reply, u, who, extra).catch((e) => console.error('keep failed', e.message));
     if (!req.body.own && !who.owner) await cardLead(req.body, reply, who).catch((e) => console.error('card lead', e.message));

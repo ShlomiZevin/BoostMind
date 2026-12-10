@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שמועס | המסנג׳ר הכשר של בני ברק</title>
+<meta name="description" content="המסנג׳ר הכשר של בני ברק. הודעות, שיחות וקבוצות משפחתיות, עם מסנן להודעות ובדיקת סרטונים לפני מסירתם.">
+<meta name="theme-color" content="#123E66">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="שמועס">
+<meta property="og:title" content="שמועס | המסנג׳ר הכשר של בני ברק">
+<meta property="og:description" content="שמועס. נשארים בקשר בדרך שמתאימה לבית.">
+<meta property="og:url" content="https://shlomiverse.com/shmues/">
+<meta property="og:image" content="https://shlomiverse.com/shmues/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* שמועס - the company page (scripts/shmues/build.mjs writes this file - edit the copy or the builder, not here) */
+  :root { --navy: #123E66; --deep: #0B2A47; --blue: #DCEBFA; --paper: #F4EFE4; --cream: #FBF8F1; --gold: #C9A227; --ink: #18222e; --mute: #5b6673; --line: rgba(18, 62, 102, .16); }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: clip; }
+  body { margin: 0; font-family: Heebo, Arial, sans-serif; color: var(--ink); background: var(--cream); line-height: 1.6; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3 { font-family: 'Frank Ruhl Libre', serif; line-height: 1.2; margin: 0; color: var(--deep); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 18px; }
+  .strip { background: var(--deep); color: #e8eef5; font-size: 13.5px; text-align: center; padding: 6px 54px; position: relative; }
+  .strip .bsd { position: absolute; right: 14px; top: 6px; font-family: 'Frank Ruhl Libre', serif; color: var(--gold); font-weight: 700; }
+  header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header .wrap { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+  .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .brand img { width: 44px; height: 44px; }
+  .brand b { font-family: 'Frank Ruhl Libre', serif; font-size: 28px; color: var(--navy); font-weight: 900; letter-spacing: -.5px; }
+  nav { display: flex; gap: 2px; margin-inline-start: auto; }
+  nav a { text-decoration: none; padding: 8px 10px; border-radius: 8px; font-weight: 500; font-size: 15px; color: var(--mute); }
+  nav a:hover { background: var(--blue); color: var(--navy); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; text-decoration: none; font-size: 16px; border: 0; cursor: pointer; }
+  .btn:hover { background: var(--deep); }
+  .btn.ghost { background: transparent; color: var(--navy); border: 2px solid var(--navy); }
+  .btn.gold { background: var(--gold); color: var(--deep); }
+  header .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
+  @media (max-width: 760px) { nav { display: none; } header .btn { margin-inline-start: auto; } }
+
+  .hero { background: linear-gradient(180deg, #fff 0%, var(--paper) 100%); padding: 44px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+  .kick { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--navy); background: var(--blue); border-radius: 999px; padding: 4px 14px; }
+  .hero h1 { font-size: clamp(34px, 5.4vw, 58px); margin: 16px 0 14px; font-weight: 900; }
+  .hero p { font-size: 19px; color: var(--mute); margin: 0 0 24px; max-width: 34em; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 28px; } }
+
+  /* the phone in the hero - the app, small */
+  .phone { width: min(330px, 100%); margin: 0 auto; border-radius: 34px; background: #0e1720; padding: 10px; box-shadow: 0 30px 60px -20px rgba(11, 42, 71, .45); }
+  .phone > * { border-radius: 0; }
+  .ph-top { display: flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; padding: 12px 12px 10px; border-radius: 26px 26px 0 0; }
+  .ph-top b { display: block; font-size: 15px; } .ph-top small { display: block; font-size: 11.5px; opacity: .8; }
+  .ph-av { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+  .ph-av img { width: 32px; height: 32px; }
+  .ph-body { background: #EFE7D8 url(img/wall.jpg) center/cover; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 360px; }
+  .pb { align-self: flex-start; max-width: 84%; background: #fff; border-radius: 10px; border-top-right-radius: 2px; padding: 5px 9px 3px; font-size: 13.5px; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+  .pb b { display: block; font-size: 12px; }
+  .pb i { display: block; text-align: left; font-style: normal; font-size: 10.5px; color: #8a949e; }
+  .pb.me { align-self: flex-end; background: var(--blue); border-radius: 10px; border-top-left-radius: 2px; }
+  .tk { width: 15px; height: 15px; color: #3b82c4; display: inline; vertical-align: -3px; }
+  .pv { position: relative; display: block; margin: 4px 0; border-radius: 7px; overflow: hidden; aspect-ratio: 9/12; width: 170px; background: #222; }
+  .pv img { width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.45); }
+  .play::after { content: ''; position: absolute; inset: 0; margin: auto; width: 0; height: 0; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #fff; transform: translateX(2px); }
+  .stamp-s { position: absolute; top: 7px; left: 7px; font-style: normal; font-weight: 800; font-size: 11px; color: #fff; background: rgba(18, 62, 102, .92); border: 1.5px solid #fff; border-radius: 6px; padding: 1px 6px; transform: rotate(-4deg); }
+  .ph-in { display: flex; align-items: center; gap: 8px; background: #EFE7D8; padding: 8px 10px 12px; border-radius: 0 0 26px 26px; }
+  .ph-in span:first-child { flex: 1; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; color: #8a949e; }
+  .send { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); flex: none; position: relative; }
+  .send::after { content: ''; position: absolute; inset: 0; margin: auto; width: 0; height: 0; border-style: solid; border-width: 7px 12px 7px 0; border-color: transparent #fff transparent transparent; transform: translateX(-1px); }
+
+  section { padding: 60px 0; }
+  .sec-h { text-align: center; margin: 0 auto 30px; max-width: 40em; }
+  .sec-h h2 { font-size: clamp(28px, 4vw, 40px); }
+  .sec-h p { color: var(--mute); margin: 10px 0 0; font-size: 17px; }
+  .grid { display: grid; gap: 14px; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 900px) { .g4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .g4, .g2 { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card h3 { font-size: 21px; margin: 10px 0 6px; }
+  .card p { margin: 0; color: var(--mute); font-size: 15.5px; }
+  .ic { width: 30px; height: 30px; color: var(--navy); }
+  .ways { background: #fff; }
+  .ways .card { background: var(--paper); border: 0; text-align: center; }
+  .ways .card .ic { margin: 0 auto; width: 36px; height: 36px; }
+
+  .filter { background: var(--deep); color: #e8eef5; }
+  .filter .sec-h h2 { color: #fff; } .filter .sec-h p { color: #b9c6d4; }
+  .ex { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .ex .b { background: #fff; color: var(--ink); border-radius: 12px; padding: 8px 12px; text-decoration: line-through; text-decoration-color: rgba(180, 40, 40, .6); opacity: .75; }
+  .ex .a { background: var(--blue); color: var(--ink); border-radius: 12px; padding: 8px 12px; font-weight: 500; }
+  .ex .a.held { background: #e9e4d6; color: #6b6150; font-style: italic; }
+  .ex small { color: #b9c6d4; display: flex; gap: 6px; align-items: flex-start; font-size: 14px; }
+  .ex small .ic { width: 18px; height: 18px; color: var(--gold); flex: none; margin-top: 2px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 860px) { .g3 { grid-template-columns: 1fr; } }
+
+  .stamp { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; max-width: 900px; margin: 0 auto; }
+  .stamp .pv { width: 220px; transform: rotate(2deg); box-shadow: 0 20px 40px -18px rgba(0,0,0,.5); }
+  .stamp .stamp-s { font-size: 15px; padding: 3px 10px; top: 12px; left: 12px; }
+  .stamp h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 12px; }
+  .stamp p { color: var(--mute); font-size: 18px; margin: 0; }
+  @media (max-width: 640px) { .stamp { grid-template-columns: 1fr; text-align: center; } .stamp .pv { margin: 0 auto; } }
+
+  .plans { background: var(--paper); }
+  .plan { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; }
+  .plan.top { border: 2px solid var(--navy); }
+  .plan .badge { position: absolute; top: -12px; right: 20px; background: var(--gold); color: var(--deep); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 2px 12px; }
+  .plan h3 { font-size: 24px; }
+  .price { font-family: 'Frank Ruhl Libre', serif; font-size: 42px; font-weight: 900; color: var(--navy); margin: 8px 0 0; line-height: 1; }
+  .per { color: var(--mute); font-size: 14px; margin-bottom: 14px; }
+  .plan ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+  .plan li { display: flex; gap: 8px; font-size: 15.5px; }
+  .plan li .ic { width: 20px; height: 20px; flex: none; margin-top: 3px; }
+  .plan .btn { margin-top: auto; }
+
+  .letter { max-width: 720px; margin: 0 auto; background: #fffdf7; border: 1px solid #e3d9c2; box-shadow: 0 14px 40px -24px rgba(0,0,0,.35); padding: 38px 38px 34px; position: relative; font-family: 'Frank Ruhl Libre', serif; font-size: 18px; line-height: 1.85; }
+  .letter h2 { text-align: center; font-size: 28px; margin-bottom: 16px; }
+  .letter .sign { margin-top: 18px; text-align: left; font-weight: 700; color: var(--deep); }
+  .seal { position: absolute; left: 26px; bottom: 26px; width: 118px; height: 118px; border-radius: 50%; border: 4px double var(--navy); color: var(--navy); display: grid; place-items: center; text-align: center; font-family: Heebo, sans-serif; font-weight: 800; font-size: 12.5px; line-height: 1.25; transform: rotate(-12deg); opacity: .82; padding: 14px; background: rgba(220, 235, 250, .35); }
+  @media (max-width: 560px) { .letter { padding: 26px 20px 150px; font-size: 16.5px; } .seal { left: 50%; margin-left: -59px; bottom: 18px; } }
+
+  .quotes blockquote { margin: 0; background: #fff; border-radius: 16px; border: 1px solid var(--line); padding: 22px; font-size: 18px; font-family: 'Frank Ruhl Libre', serif; }
+  .quotes cite { display: block; margin-top: 10px; font-style: normal; font-family: Heebo, sans-serif; font-size: 14px; color: var(--mute); }
+
+  .faq { max-width: 780px; margin: 0 auto; display: grid; gap: 10px; }
+  .faq details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px; }
+  .faq summary { cursor: pointer; font-weight: 700; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; font-size: 17px; }
+  .faq summary::after { content: '+'; color: var(--navy); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq p { margin: 0 0 16px; color: var(--mute); }
+
+  .join { background: var(--navy); color: #fff; text-align: center; }
+  .join h2 { color: #fff; font-size: clamp(28px, 4vw, 42px); }
+  .join p { color: #c9d7e6; font-size: 18px; margin: 12px auto 24px; max-width: 32em; }
+  .join img { width: 84px; height: 84px; margin: 0 auto 10px; }
+  footer { background: var(--deep); color: #b9c6d4; font-size: 14px; padding: 28px 0 40px; text-align: center; }
+  footer b { color: #fff; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="strip"><span class="bsd">בס״ד</span>בהשגחת ועד הדיבור הכשר · בני ברק</div>
+<header><div class="wrap">
+  <a class="brand" href="/shmues/"><img src="img/logo.png" alt=""><b>שמועס</b></a>
+  <nav><a href="#ways">איך מתחברים לשמועס?</a><a href="#filter">המסנן</a><a href="#plans">מסלולים</a><a href="#faq">שאלות ותשובות</a></nav>
+  <a class="btn" href="/shmues/app/">כניסה</a>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="kick">בס״ד | בהשגחת ועד הדיבור הכשר · בני ברק</span>
+    <h1>שמועס. נשארים בקשר בדרך שמתאימה לבית.</h1>
+    <p>המסנג׳ר הכשר של בני ברק. הודעות, שיחות וקבוצות משפחתיות, עם מסנן להודעות ובדיקת סרטונים לפני מסירתם.</p>
+    <div class="ctas"><a class="btn" href="/shmues/app/" data-t="hero">כניסה לשמועס — ההצטרפות ללא תשלום</a><a class="btn ghost" href="#plans">למסלולים</a></div>
+  </div>
+  <div class="phone" aria-hidden="true"><div class="ph-top"><span class="ph-av"><img src="img/logo.png" alt=""></span><span><b>משפחת פרידמן</b><small>חנה, הרב, שטערני, ברכי, חיימי…</small></span></div>
+<div class="ph-body"><div class="pb vb"><b style="color:#b4532a">חנה פרידמן</b><span class="pv"><img src="https://storage.googleapis.com/shlomiverse-media/wiki/v/haredit-4.jpg?v=121f3a15" alt="" loading="lazy"><em class="stamp-s">נבדק ✓ שמועס</em><span class="play"></span></span>שלחו לי את הסרטון הזה מהפגישה. נזכרתי שאמא שאלה מה אני עושה שם כל היום.<i>20:05</i></div>
+<div class="pb"><b style="color:#2b6a8a">רוחמי פרידמן</b>הטוש אצל יענקי. הוא לקח אותו אחרי האוכל.<i>15:19</i></div>
+<div class="pb"><b style="color:#a0442c">יענקי פרידמן</b>אני עוד מצייר את הבית של האבנים. אחר כך אני אביא לשרולי.<i>15:22</i></div>
+<div class="pb"><b style="color:#9b3b3b">ר' יצחק ברגר</b>חנה הביאה את הסידור. תודה רבה לכולם.<i>17:36</i></div>
+<div class="pb"><b style="color:#2a7f62">הרב אברהם משה פרידמן</b>ברוך השם. הנרות מוכנים בבית. נחכה לאמא.<i>18:02</i></div>
+<div class="pb me">אני אביא מחר את הנרות, בלי נדר.<i><svg class="tk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13l4 4 8-9"/><path d="M10 15l2 2 8-9"/></svg></i></div></div>
+<div class="ph-in"><span>כתיבת הודעה</span><span class="send"></span></div></div>
+</div></section>
+
+<section class="ways" id="ways"><div class="wrap">
+  <div class="sec-h"><h2>איך מתחברים לשמועס?</h2></div>
+  <div class="grid g4"><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v12H3z"/><path d="M8 20h8M12 16v4"/></svg><h3>מחשב מסונן בעבודה</h3><p>נכנסים לגרסת המחשב המסונן ושומרים על קשר גם במשך יום העבודה.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg><h3>המחשב של סבא</h3><p>גם מי שאין ברשותו מכשיר אישי יכול להשתתף בקבוצה דרך מחשב מסונן של בן משפחה.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7z"/><path d="M10 18h4"/><path d="M9 6h6M9 9h6M9 12h6"/></svg><h3>קו שמועס לטלפון כשר</h3><p>מחייגים *3070, מאזינים להודעות ומשיבים בהקלטה קולית.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/><path d="M9 7l2 2 4-4"/></svg><h3>טלפון מסונן לצורכי עבודה</h3><p>למי שמחזיק בטלפון חכם מסונן עם מכתב מרב לשימוש לצורכי עבודה בלבד.</p></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h"><h2>כל מה שצריך לקשר משפחתי, במחשבה תחילה</h2></div>
+  <div class="grid g4"><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><h3>המסנן</h3><p>כל הודעה עוברת במסנן לפני שהיא נראית לנמענים. השולח רואה אם הודעתו תוקנה או עוכבה לבירור.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><h3>סרטונים בבדיקה</h3><p>ועדת התוכן בודקת כל סרטון לפני מסירתו. סרטון שנמסר נושא את החותמת ״נבדק ✓ שמועס״.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M10 21V11h4v10"/><path d="M12 8c-1.3-1.2-1.3-2.8 0-4 1.3 1.2 1.3 2.8 0 4z"/></svg><h3>שמירת שבת</h3><p>שמועס נסגרת לפני הדלקת נרות בבני ברק ונפתחת לאחר ההבדלה. ההודעות ממתינות למוצאי שבת.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><path d="M4 4l16 16"/></svg><h3>תמונות בתוך המשפחה</h3><p>תמונות של נשים מוצגות בתוך המשפחה בלבד ומוסתרות אוטומטית מחוצה לה.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><h3>לוח מודעות</h3><p>במקום סטטוסים: מקום להודעות מזל טוב, לוויות וגם נעל של ילד שאבדה בדרך הביתה.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><h3>הגבאי</h3><p>לכל קבוצה יש גבאי המנהל את ענייניה ומצרף משתתפים.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13l4 4 8-9"/><path d="M10 15l2 2 8-9"/></svg><h3>ראה ושתק</h3><p>כך אפשר לדעת שההודעה נקראה, גם כשטרם התקבלה תשובה.</p></div><div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><h3>גם בקול</h3><p>בקו שמועס אפשר לשמוע הודעות ולהשיב בקול, בלי להחזיק בטלפון חכם.</p></div></div>
+</div></section>
+
+<section class="filter" id="filter"><div class="wrap">
+  <div class="sec-h"><h2>מדברים בחופשיות, ובודקים לפני ששולחים</h2><p>כל הודעה עוברת במסנן לפני מסירתה. הנה דוגמאות לפעולות המסנן; השולח רואה מה נעשה בהודעתו.</p></div>
+  <div class="grid g3"><div class="ex"><span class="b">אני חייבת לספר לכם מה שמעתי על השכנה.</span><span class="a held">ההודעה עוכבה לבירור</span><small><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>ההודעה עוכבה בחשש ללשון הרע ולא הוצגה לנמענים.</small></div><div class="ex"><span class="b">הסופגניות יצאו פצצה.</span><span class="a">הסופגניות יצאו מצוינות.</span><small><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>המסנן החליף מילה; השולח רואה את התיקון.</small></div><div class="ex"><span class="b">אני אביא מחר את הנרות.</span><span class="a">אני אביא מחר את הנרות, בלי נדר.</span><small><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>המסנן הוסיף ״בלי נדר״ לתכנית שנכתבה.</small></div></div>
+</div></section>
+
+<section><div class="wrap"><div class="stamp">
+  <span class="pv"><img src="https://storage.googleapis.com/shlomiverse-media/wiki/v/haredit-4.jpg?v=121f3a15" alt="" loading="lazy"><em class="stamp-s">נבדק ✓ שמועס</em><span class="play"></span></span>
+  <div><h2>סרטון שנבדק, אפשר לשתף</h2><p>כל סרטון עובר בדיקה של ועדת התוכן לפני מסירתו. החותמת ״נבדק ✓ שמועס״ מראה שהסרטון הגיע דרך שמועס ונבדק, ולכן אפשר לשתף אותו הלאה.</p></div>
+</div></div></section>
+
+<section class="plans" id="plans"><div class="wrap">
+  <div class="sec-h"><h2>מסלולים</h2></div>
+  <div class="grid g3"><div class="plan top"><span class="badge">ללא תשלום</span><h3>משפחה</h3><div class="price">0 ₪</div><div class="per">ללא תשלום</div><ul><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>קבוצה משפחתית</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>מסנן הודעות ובדיקת סרטונים</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>גישה מגרסת המחשב ומקו שמועס</li></ul><a class="btn" href="/shmues/app/" data-t="plan-0">כניסה לקבוצה כאורח או כאורחת</a></div><div class="plan"><h3>משפחה מורחבת</h3><div class="price">12 ₪</div><div class="per">לחודש</div><ul><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>קבוצות לבני המשפחה המורחבת</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>ניהול קבוצות בידי גבאים</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>לוח מודעות משפחתי</li></ul><a class="btn ghost" href="/shmues/app/" data-t="plan-1">הצטרפות</a></div><div class="plan"><h3>מוסד</h3><div class="price">39 ₪</div><div class="per">לחודש</div><ul><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>קבוצות לצוות ולהודעות המוסד</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>לוח מודעות למוסד</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>סיוע בהקמת הקבוצות</li></ul><a class="btn ghost" href="/shmues/app/" data-t="plan-2">הצטרפות</a></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="letter"><h2>דבר ועד הדיבור הכשר</h2>בס״ד<br>לאחר שבדקנו את אופן פעולתה של מערכת שמועס, הרינו להודיע:<br>ההודעות נבדקות במסנן קודם מסירתן לנמענים.<br>סרטונים נמסרים לאחר בדיקת ועדת התוכן ונושאים חותמת בדיקה.<br>המערכת נסגרת קודם הדלקת נרות בבני ברק ונפתחת לאחר ההבדלה.<br>תמונות נשים מוצגות בתוך המשפחה בלבד ומוסתרות מחוצה לה.<br>השימוש בטלפון חכם מסונן מותנה במכתב מרב לצורכי עבודה בלבד.<br>ההשגחה ניתנת בכפוף להמשך קיום תנאים אלו.<div class="sign">ועד הדיבור הכשר · בני ברק<br>מזכירות הוועד</div><div class="seal">ועד הדיבור הכשר<br>· בני ברק ·<br>נבדק ונמצא כשר</div></div>
+</div></section>
+
+<section class="quotes"><div class="wrap">
+  <div class="sec-h"><h2>משפחות מספרות</h2></div>
+  <div class="grid g3"><blockquote>״אני כותבת מהמחשב בעבודה, וכולם יודעים איפה למצוא את ההודעה.״<cite>ח. פ., בני ברק</cite></blockquote><blockquote>״אמא שומעת את ההודעות בקו ומשיבה לנו בקול.״<cite>ר. ל., ירושלים</cite></blockquote><blockquote>״לוח המודעות עוזר לנו לעדכן את המשפחה בשמחות.״<cite>מ. ב., בני ברק</cite></blockquote></div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><h2>שאלות ותשובות</h2></div>
+  <div class="faq"><details><summary>האם זו האפליקציה הירוקה המוכרת?</summary><p>לא. שמועס היא מערכת נפרדת של חברה בני־ברקית, שנבנתה לשימוש בפיקוח ועד הדיבור הכשר.</p></details><details><summary>האם אפשר להשתמש בטלפון כשר?</summary><p>כן. בקו שמועס, *3070, ההודעות מוקראות ואפשר להשיב בהקלטה קולית.</p></details><details><summary>מה קורה בשבת?</summary><p>שמועס נסגרת לפני הדלקת נרות בבני ברק ונפתחת לאחר ההבדלה. הודעות הממתינות למסירה ימתינו למוצאי שבת.</p></details><details><summary>מי קורא את ההודעות שלי?</summary><p>כל הודעה עוברת במסנן לפני שהנמענים רואים אותה. הודעה שעולה בה חשש ללשון הרע עשויה להתעכב לבירור. סרטונים נבדקים בידי ועדת התוכן.</p></details><details><summary>האם אפשר להצטרף לקבוצה משפחתית כאורח?</summary><p>כן. אפשר להיכנס לאפליקציה ולהצטרף כאורחים לקבוצת משפחת פרידמן.</p></details><details><summary>מדוע מותר לשתף את הסרטונים?</summary><p>כל סרטון נבדק בידי ועדת התוכן לפני מסירתו. החותמת ״נבדק ✓ שמועס״ מציינת שהוא עבר בדיקה בשמועס.</p></details></div>
+</div></section>
+
+<section class="join"><div class="wrap">
+  <img src="img/logo.png" alt="">
+  <h2>מוזמנים להיכנס למשפחת פרידמן</h2><p>הצטרפו כאורחים לקבוצה המשפחתית, הכירו את בני הבית ושוחחו איתם בשמועס. ההצטרפות ללא תשלום.</p>
+  <a class="btn gold" href="/shmues/app/" data-t="join">כניסה לקבוצה כאורח או כאורחת</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>שמועס · המסנג׳ר הכשר של בני ברק | בהשגחת ועד הדיבור הכשר · בני ברק</b></p><p>רחוב רבי עקיבא 118, בני ברק</p><p>ימים א׳–ה׳: 9:00–17:00 | יום ו׳: 9:00–12:00</p>
+</div></footer>
+<script>document.addEventListener('click', function (e) { var a = e.target.closest('[data-t]'); if (a && window.track) try { window.track('cta', a.getAttribute('data-t')); } catch (x) {} });</script>
+<script src="/t.js" data-site="shmues" defer></script>
+</body>
+</html>

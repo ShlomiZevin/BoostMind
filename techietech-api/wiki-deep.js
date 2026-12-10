@@ -267,7 +267,7 @@ const NOW = (now) => `RIGHT NOW (Israel): ${now}. This is the real now for you t
 // convo = the conversation's brain from the previous answer ({} for a new one) - returned updated.
 // extra: the chat's own rules for this message (the limit, who the visitor is - wiki.js); contact: the request-card rules, used
 // only when the visitor really looks for a video (his note 2026-11-12: a quoted line got the archive + a request card)
-async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = () => {}, extra = '', contact = '', at = new Date() }) {   // at: the moment (a test can set it)
+async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = () => {}, extra = '', contact = '', scene = '', at = new Date() }) {   // at: the moment (a test can set it); scene: where this conversation happens when it isn't the chat (shmues.js - the family group / a private chat on שמועס) - the director and the writer both see it
   const c = cur.byId[mode];
   if (!c) throw new Error('not a character: ' + mode);
   const steps = [];
@@ -280,7 +280,7 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   const earth = EARTH(c, await require('./worldstate').text().catch(() => ''));
   const usedPhrases = convo.phrases || [];
   const now = nowIL(at);
-  const memo = NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
+  const memo = (scene ? scene + '\n\n' : '') + NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
   const all = last(turns, STEPS.direct.couples);
   let d = null;
   if (akey) {
@@ -318,7 +318,7 @@ You know this only a little, like an educated outsider - no details an expert wo
   // the writer gets no catchphrase list - one the director names is the only one in an answer (his note 2026-11-14: with the
   // list in front of it, Terra put Hani's "את קולטת" in three answers in a row, whatever the rule against repeating said)
   const t = away ? { out: `[[away:${holy}]]`, ms: 0, first: 0 } : await call(key, 'talk', `${RULES.replace('{{WORLD}}', chain.world(cur) + chain.legend(cur, turns))}\n\nRight now you are ${c.name}. Speak in the first person.\n\n${sheetText(c, ALL.filter((k) => k !== 'catchphrases'))}${places ? `\n\nThe places of your life (show one with its card, on its own line, when the visitor asks about it or wants to go there):\n${places}` : ''}`,
-    [...last(turns, STEPS.talk.couples), { role: 'developer', content: `${NOW(now)}\n\n${notes}${limit}${rules ? '\n\n' + rules : ''}\n\nNow write your answer to the visitor's last message - only the answer.` }],
+    [...last(turns, STEPS.talk.couples), { role: 'developer', content: `${scene ? scene + '\n\n' : ''}${NOW(now)}\n\n${notes}${limit}${rules ? '\n\n' + rules : ''}\n\nNow write your answer to the visitor's last message - only the answer.` }],
     { json: false, onText, max: 900 });
   const talkAt = Date.now() - t0 - t.ms;   // when talk started, from the visitor's message
   if (away) onText(t.out); else steps.push({ step: 'talk', ...t, out: t.out });

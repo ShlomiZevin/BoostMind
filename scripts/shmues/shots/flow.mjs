@@ -1,0 +1,31 @@
+// the send flow with a faked server: a fixed message + Sruli's answer, then a held one - node scripts/shmues/shots/flow.mjs
+import puppeteer from '../../../zoomcut/render/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const T = JSON.parse(fs.readFileSync(path.join(DIR, 'flow-text.json'), 'utf8'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new' });
+const p = await b.newPage(); await p.setViewport({ width: 390, height: 780, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await p.evaluateOnNewDocument(() => { localStorage.setItem('ck-seen', '1'); localStorage.setItem('t-ignore', '1'); });
+await p.setRequestInterception(true);
+let n = 0;
+p.on('request', (r) => {
+  if (!/wikiChat/.test(r.url())) return r.continue();
+  if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } });
+  const body = n++ === 0 ? `[[shmues:${JSON.stringify({ status: 'fixed', text: T.fixed, note: T.note, who: 'sruli' })}]]\n${T.reply}` : `[[shmues:${JSON.stringify({ status: 'held', text: '', note: T.heldNote, who: '' })}]]\n`;
+  r.respond({ status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'access-control-allow-origin': '*' }, body });
+});
+const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://127.0.0.1:8765/shmues/app/#g:friedman', { waitUntil: 'networkidle0' });
+await p.evaluate(() => { window.SiteSignIn = { ensure: async () => ({ token: 'test' }) }; });
+await p.click('#join'); await sleep(2600);
+await p.screenshot({ path: path.join(DIR, 'flow-1-joined.png') });
+await p.type('#ta', T.msg1); await p.click('#send'); await sleep(1500);
+await p.screenshot({ path: path.join(DIR, 'flow-2-reply.png') });
+await p.evaluate(() => document.querySelector('[data-orig]') && document.querySelector('[data-orig]').click());
+await p.type('#ta', T.msg2); await p.click('#send'); await sleep(1200);
+await p.screenshot({ path: path.join(DIR, 'flow-3-held.png') });
+await p.evaluate(() => history.back()); await sleep(500);
+await p.screenshot({ path: path.join(DIR, 'flow-4-list.png') });
+console.log('errs:', errs.join(' | ') || 'none');
+await b.close();
