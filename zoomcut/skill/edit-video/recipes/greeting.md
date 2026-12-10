@@ -52,7 +52,18 @@ the resident's own voice setting from earlier projects. Keep it short - a greeti
   `own_pace`** (he switched it himself: "the music in the video's pace").
 - **Cut every pause between sentences - in the first cut** (2026-12-09: "you didn't cut silences in the same takes"): a
   greeting is read fast, its pauses are 0.2-0.35 s with breath in them, and the builder's defaults (or greet-tzvi's
-  `merge: 0.6`) count that as speech. `cut: {merge: 0.15, pad_in: 0.05, pad_out: 0.08, above_floor: 22, after_last_word: 0.05}`.
+  `merge: 0.6`) count that as speech. `cut: {merge: 0.15, pad_in: 0.05, pad_out: 0.08, above_floor: 28, after_last_word: 0.05}`.
+  **Breaths inside the speech too** (greet-bella, 2026-12-10: "cut the breaths during the talking - remember it for next
+  time"): his breaths sit at -33..-42 dB over a ~-60 floor, so `above_floor: 22` (-38) kept them as speech and a fast
+  take stayed one piece; `above_floor: 28` (~-32) cuts them (take 1 went from 1 piece to 6). No word is lost - each
+  voice piece runs ~0.2 s past its picture cut.
+- **Speed 1.2 - Hani and her bed both** (greet-bella, 2026-12-10): `speed: 1.2` in episode.json and the project; the
+  bed stays at the video's pace (no `own_pace`) so it speeds up with her.
+- **Several takes with repeated lines: the LATER take wins.** He re-says a line when he stumbles or rewords it; cut
+  each take where the next one picks up (`cut.end_at` at the last word before the repeat, `cut.removes [[0, first
+  word - 0.15]]` for the later ones). Name the links `1-<id>.mov, 2-<id>.mov...` in filming order (the Drop's
+  `drop.json` pickedFileTime / recordedAt) - the builder sorts takes by file name. From a shared Drop folder take only
+  that day's files.
   A stretch he marks "don't cut here" = `cut.keep_pauses {"<take>": [[from, to]]}` (seconds of the take).
 - **The take starts 52 frames (1.73 s) before the first word**, so the opening card covers silence and the first word lands
   right as it ends: `cut.edges {"<take>": [[<the piece's built start>, <first-word onset - 1.733>]]}` (onset from the dB,
