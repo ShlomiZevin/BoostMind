@@ -91,8 +91,16 @@ function seat(cur, g, members, L, who) {
   while (turns.length && turns[0].role !== 'user') turns.shift();
   const c = cur.byId[who];
   const after = g && L.length && L[L.length - 1].who !== 'guest';   // someone in the family already answered the visitor
+  // who each member is to the writer (his note 2026-12-10: "they have to know they are talking with family") - the family links on
+  // the records: the writer's own, else the other side's (as it is written there); the situation, never how to behave
+  const rel = (id) => {
+    const own = (c.relations || []).find((r) => r.id === id)?.relation;
+    if (own) return `${cur.byId[id].name} (${own})`;
+    const back = (cur.byId[id].relations || []).find((r) => r.id === who)?.relation;
+    return back ? `${cur.byId[id].name} (to ${cur.byId[id].name}, ${c.name} is: ${back})` : cur.byId[id].name;
+  };
   const scene = g
-    ? `WHERE THIS HAPPENS: the family's group chat "${g.name}" on שמועס, the kosher messenger of Bnei Brak (it reaches the family through filtered work computers, Saba's computer and a phone line - a family's own group, not a public place). In the group: ${members.map((id) => cur.byId[id].name).join(', ')}, and ${GUEST} - a visitor from outside the family whom Hani added to the group as a guest. The other side's lines are labelled by who wrote each one ("${GUEST}: ..." is the visitor, "<a family member's name>: ..." is that member); ${c.name} writes the next message in the group - a real family-group message: short (one to three short lines), the way ${c.name} writes in the family group, ${after ? `chiming in right after ${name(L[L.length - 1].who)}'s message - reacting to the visitor's last line and to what the family just wrote (adding, correcting, teasing, agreeing) - never repeating what was already said` : "reacting to the visitor's last line"}. Never put your own name in front of your message.`
+    ? `WHERE THIS HAPPENS: the family's group chat "${g.name}" on שמועס, the kosher messenger of Bnei Brak (it reaches the family through filtered work computers, Saba's computer and a phone line - a family's own group, not a public place). In the group - ${c.name}'s own family; who each one is to ${c.name}: ${members.filter((id) => id !== who).map(rel).join('; ')}; and ${GUEST} - a visitor from outside the family whom Hani added to the group as a guest. The other side's lines are labelled by who wrote each one ("${GUEST}: ..." is the visitor, "<a family member's name>: ..." is that member); ${c.name} writes the next message in the group - a real family-group message: short (one to three short lines), the way ${c.name} writes in the family group, ${after ? `chiming in right after ${name(L[L.length - 1].who)}'s message - reacting to the visitor's last line and to what the family just wrote (adding, correcting, teasing, agreeing) - never repeating what was already said` : "reacting to the visitor's last line"}. Never put your own name in front of your message.`
     : `WHERE THIS HAPPENS: a private chat on שמועס, the kosher messenger of Bnei Brak (it reaches ${c.name} through a filtered computer or a phone line). Write a short chat message, the way ${c.name} writes in a chat.`;
   return { turns, scene };
 }
