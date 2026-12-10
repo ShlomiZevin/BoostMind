@@ -178,7 +178,10 @@ ${places}
 ## ${c.name}'s scripts - every video of their life, oldest first (### id | date | title)
 ${scripts}`;
 
-const PLAN_FORMAT = (c) => `Answer JSON only, exactly these fields:
+// a typed chat (שמועס - his note 2026-12-10: "סבתא needs to write like a grandma; she doesn't. The voice should know she is TYPING -
+// how would each one's typing look"): the director also decides HOW this person types this message - from who they are, never a rule
+const TYPED = (c) => `HOW ${c.name.toUpperCase()} TYPES: this conversation is typed - a messaging app like WhatsApp, ${c.name} typing this message with their own fingers on their own phone or computer. People type the way they are: their age and generation, how at home they are with a phone, their manners, how they write. Read it from ${c.name}'s page and picture them typing this one message, then name the CONCRETE marks anyone would see on the screen - for example: no punctuation at all, or "..." between every thought, or !!! after each line; one long run-on line or many tiny messages' worth of short lines; a spelling slip or two, a missing space, a word the phone's autocorrect swapped; the emoji their generation sends (🙏🌹👍❤️ in a row) or none at all; every blessing written out in full; signing their name or "סבתא" at the end like a letter; the visitor's name in full; a word in English letters. Someone who is not at home with a phone shows it plainly; a young or fluent typer looks fast and casual. Only what is true of THIS person - from their age, generation, character and life on the page - never a generic chat style, and true of this moment (in a hurry, at work, at a hospital bed). Put 2-4 such concrete marks in "typing".`;
+const PLAN_FORMAT = (c, typed = false) => `Answer JSON only, exactly these fields:
 {"say": "one or two plain sentences",
  "nuance": "one sentence, or \\"\\"",
  "lines": ["exact quotes from the scripts"],
@@ -186,7 +189,8 @@ const PLAN_FORMAT = (c) => `Answer JSON only, exactly these fields:
  "video": "id, or \\"\\"",
  "find": true | false,
  "rest": true | false,
- "personal": true | false}
+ "personal": true | false${typed ? `,
+ "typing": "how ${c.name} types this message - one or two sentences"` : ''}}
 Every text field in plain Hebrew - a director's short notes, not an essay and not the answer itself.`;
 
 // the real day, date and hour in Israel (his note 2026-11-15: at 22:22 at night Hani said she is in the middle of work and
@@ -267,7 +271,7 @@ const NOW = (now) => `RIGHT NOW (Israel): ${now}. This is the real now for you t
 // convo = the conversation's brain from the previous answer ({} for a new one) - returned updated.
 // extra: the chat's own rules for this message (the limit, who the visitor is - wiki.js); contact: the request-card rules, used
 // only when the visitor really looks for a video (his note 2026-11-12: a quoted line got the archive + a request card)
-async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = () => {}, extra = '', contact = '', scene = '', at = new Date() }) {   // at: the moment (a test can set it); scene: where this conversation happens when it isn't the chat (shmues.js - the family group / a private chat on שמועס) - the director and the writer both see it
+async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = () => {}, extra = '', contact = '', scene = '', typed = false, at = new Date() }) {   // typed: a typed chat (שמועס) - the director decides how they type (TYPED)   // at: the moment (a test can set it); scene: where this conversation happens when it isn't the chat (shmues.js - the family group / a private chat on שמועס) - the director and the writer both see it
   const c = cur.byId[mode];
   if (!c) throw new Error('not a character: ' + mode);
   const steps = [];
@@ -280,18 +284,18 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   const earth = EARTH(c, await require('./worldstate').text().catch(() => ''));
   const usedPhrases = convo.phrases || [];
   const now = nowIL(at);
-  const memo = (scene ? scene + '\n\n' : '') + NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
+  const memo = (scene ? scene + '\n\n' : '') + (typed ? TYPED(c) + '\n\n' : '') + NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
   const all = last(turns, STEPS.direct.couples);
   let d = null;
   if (akey) {
     const transcript = all.map((t) => `${t.role === 'user' ? 'VISITOR' : c.name.toUpperCase()}: ${t.content}`).join('\n');
-    d = await sonnet(akey, system, `${memo}\n\nThe whole conversation (the last line is the message to answer):\n${transcript}\n\n${PLAN_FORMAT(c)}`, earth)
+    d = await sonnet(akey, system, `${memo}\n\nThe whole conversation (the last line is the message to answer):\n${transcript}\n\n${PLAN_FORMAT(c, typed)}`, earth)
       .catch((e) => { console.error('director on Sonnet failed - Terra directs', e.message); return null; });
   }
   // an empty plan (2026-12-09: no "say" on "who did you vote for" - the writer answered alone, an old party and an emoji): Terra
   // directs again; the writer never answers without the director's notes
   if (d && !(d.out && d.out.say)) { console.error('director gave no plan - Terra directs', mode); steps.push({ step: 'direct-empty', ...d }); d = null; }
-  if (!d) d = await call(key, 'direct', earth ? system + '\n\n' + earth : system, [...all, { role: 'developer', content: `${memo}\n\n${PLAN_FORMAT(c)}` }], { max: 1600, cacheKey: 'dir-' + c.id });
+  if (!d) d = await call(key, 'direct', earth ? system + '\n\n' + earth : system, [...all, { role: 'developer', content: `${memo}\n\n${PLAN_FORMAT(c, typed)}` }], { max: 1600, cacheKey: 'dir-' + c.id });
   steps.push({ step: 'direct', ...d });
   const D = d.out || {};
   const holy = holyNow(at), away = !!holy && D.rest === true;   // Shabbat / a holiday and they keep it: no answer, the operator's note
@@ -303,6 +307,7 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   // is better; extra fields like "avoid" made strange notes)
   const notes = [`What you say now (the director's notes - true; say it in your own words and voice): ${D.say || ''}`,
     D.nuance ? `The nuance that comes out of you here, naturally, never pushed: ${D.nuance}` : '',
+    typed && D.typing ? `You are TYPING this message yourself, on your phone - it must look exactly like a real message from you on a phone screen, not like edited text. Type it with these marks, literally (the slips, the missing or extra punctuation, the emoji are on purpose): ${D.typing}` : '',
     (D.lines || []).length ? `What you really said / what really happened (your own videos): ${JSON.stringify(D.lines)}` : '',
     video ? `Show this video of yours: [[video:${video}]]` : '',
     D.personal === true ? `They can ask you for a personal video: put [[personal:${c.id}]] on its own line - the page shows the request, where they tell about the person and the occasion. The video comes later; never say it's made already or promise when.` : '',
@@ -341,7 +346,7 @@ You know this only a little, like an educated outsider - no details an expert wo
 function thinkOf(D) {
   const c = (v, n = 400) => (typeof v === 'string' ? v.slice(0, n) : v == null ? undefined : JSON.stringify(v).slice(0, n));
   const o = { v: 3, say: c(D.say), nuance: c(D.nuance), lines: (D.lines || []).slice(0, 3).map((x) => c(x, 200)),
-    knows: D.knows ? { level: c(D.knows.level, 20), how: c(D.knows.how) } : undefined, video: c(D.video, 60), find: D.find === true || undefined, rest: D.rest === true || undefined };
+    knows: D.knows ? { level: c(D.knows.level, 20), how: c(D.knows.how) } : undefined, video: c(D.video, 60), find: D.find === true || undefined, rest: D.rest === true || undefined, typing: c(D.typing, 300) };
   return JSON.parse(JSON.stringify(o));   // drops the undefined
 }
 

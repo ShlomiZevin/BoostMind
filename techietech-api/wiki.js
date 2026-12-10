@@ -660,7 +660,7 @@ exports.wikiChat = onRequest({
       const akey = ANTHROPIC_KEY && process.env.FUNCTIONS_EMULATOR !== 'true' ? ANTHROPIC_KEY.value() : null;
       let wrote = false;
       try {
-        const r = await deep.reply({ key, akey, cur, mode, turns, convo, extra: rules, contact, scene, onText: (t) => { wrote = true; reply += t; res.write(t); } });
+        const r = await deep.reply({ key, akey, cur, mode, turns, convo, extra: rules, contact, scene, typed: !!sh, onText: (t) => { wrote = true; reply += t; res.write(t); } });
         u = r.usage; extra = r.log;
         require('./ai-ledger').addAnthropic('chat', require('./ai-ledger').anthropicOf(r.log && r.log.steps)).catch((e) => console.error('ai ledger', e.message));   // the director's Sonnet - no provider report has it (Backstage → הוצאות)
         if (ref) await ref.set({ convo: r.convo, t: Timestamp.now(), exp: Timestamp.fromMillis(Date.now() + KEEP_DAYS * 864e5) }).catch(() => {});
@@ -708,7 +708,7 @@ exports.wikiChat = onRequest({
           const convo = ref ? ((await ref.get().catch(() => null))?.data()?.convo || {}) : {};
           res.write(`\n[[shmues-next:${JSON.stringify({ who: n.who })}]]\n`);
           let said = '';
-          const r = await deep.reply({ key, akey, cur, mode: n.who, turns: st.turns, convo, extra: '', contact: '', scene: st.scene, onText: (t) => { said += t; res.write(t); } });
+          const r = await deep.reply({ key, akey, cur, mode: n.who, turns: st.turns, convo, extra: '', contact: '', scene: st.scene, typed: true, onText: (t) => { said += t; res.write(t); } });
           require('./ai-ledger').addAnthropic('chat', require('./ai-ledger').anthropicOf(r.log && r.log.steps)).catch((e) => console.error('ai ledger', e.message));
           if (ref) await ref.set({ convo: r.convo, t: Timestamp.now(), exp: Timestamp.fromMillis(Date.now() + KEEP_DAYS * 864e5) }).catch(() => {});
           const usd = (r.log?.usd ?? r.cost ?? 0) + (n.cost || 0);

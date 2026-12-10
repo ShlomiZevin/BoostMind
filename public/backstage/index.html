@@ -2367,6 +2367,30 @@ function syncsCard(list, label) {
       ${k('עלות AI', '$' + syCost(list).toFixed(2), 'כל הישיבות, גם שלך')}</div>
     <p class="hint">נספר מ-20.11. הישיבות שלך והמכשירים שלך לא נספרים (חוץ מהעלות). כל ישיבה גם ב<button data-tab="chats" style="color:var(--accent);font-weight:700">שיחות</button>.</p></div>`;
 }
+// שמועס on the main page (his ask 2026-12-10, launch day - "I want to see שמועס on the main page too", like Syncs): the app's own
+// events (public/shmues/app/app.js tr(...), the home strip shmuespanel.js) and its conversations from chat_logs (sh) in the same days -
+// what the family answered, what the filter held, what it all cost (the filter + every member's answer + the floor's calls)
+function shmuesCard(list, label) {
+  const n = (k) => sum(list, (d) => d.n?.[k] || 0), days = new Set(list.map((d) => d.d));
+  // the conversations here are those loaded for שיחות' range (chRange) - a longer period on the main page says so
+  const loaded = { today: [dayIL()], yesterday: [dayBack(1)], week: [0, 1, 2, 3, 4, 5, 6].map((i) => (i ? dayBack(i) : dayIL())), month: Array.from({ length: 30 }, (_, i) => (i ? dayBack(i) : dayIL())) }[chRange] || [];
+  const short = [...days].some((d) => !loaded.includes(d));
+  const L = CH.filter((c) => c.sh && days.has(dayIL(c.t))), mine = L.filter((c) => !c.nx);
+  const usd = L.reduce((a, c) => a + (typeof c.usd === 'number' ? c.usd : 0), 0);
+  const held = mine.filter((c) => /^\[\[held\]\]/.test(c.a || '')).length, convs = new Set(L.map((c) => c.c)).size, people = new Set(L.map((c) => c.uid).filter(Boolean)).size;
+  const k = (h, v, sm) => `<div class="k"><span class="kh">${h}</span><b>${v}</b><small>${sm}</small></div>`;
+  return `<div class="card sim-st" style="margin-top:16px"><div class="card-h"><h2>שמועס</h2><small class="hint">${label}</small></div>
+    <div class="kgrid sim-k">
+      ${k('כניסות', fmt(sum(list, (d) => d.site?.shmues || 0)), `${fmt(n('shmues_open'))} פתחו את האפליקציה`)}
+      ${k('הצטרפו לקבוצה', fmt(n('shmues_join')), `${fmt(people)} רשומים כתבו`)}
+      ${k('הודעות של מבקרים', fmt(Math.max(mine.length, n('shmues_send'))), `${fmt(convs)} שיחות`)}
+      ${k('תשובות המשפחה', fmt(L.length - held), `${fmt(L.filter((c) => c.nx).length)} מהן הצטרפו לשיחה`)}
+      ${k('עוכבו במסנן', fmt(held), 'לשון הרע וכו׳ - לא נמסרו')}
+      ${k('הפס בעמוד הבית', fmt(n('shmues_panel_open')), `לחיצות · ${fmt(n('shmues_panel_view'))} צפיות`)}
+      ${k('עלות AI', '$' + usd.toFixed(2), mine.length ? `$${(usd / mine.length).toFixed(3)} להודעה` : 'המסנן + כל מי שענה')}</div>
+    <p class="hint">השיחות שלך והמכשירים שלך לא נספרים.${short ? ` התשובות, המסנן והעלות - מהשיחות שנטענו (${CH_L[chRange] || chRange}); לטווח מלא בחרו אותו ב<button data-tab="chats" style="color:var(--accent);font-weight:700">שיחות</button>.` : ` כל שיחה גם ב<button data-tab="chats" style="color:var(--accent);font-weight:700">שיחות</button>.`}</p></div>`;
+}
+const CH_L = { today: 'היום', yesterday: 'אתמול', week: '7 ימים', month: '30 ימים' };
 // the change against the period before it, as "+12%" (a day: against yesterday)
 function trend(m) {
   if (since) {
@@ -2534,6 +2558,7 @@ function overview() {
       <div class="card nowcard"><div class="card-h"><h2><span class="dot"></span> מה קורה עכשיו</h2><button data-tab="chats">לכל השיחות ${IC.back}</button></div>
         <div class="rows">${live.map(row).join('') || '<div class="empty">עוד שקט היום.</div>'}</div></div>
     </div>
+    ${shmuesCard(sel ? [sel] : list, sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`)}
     ${syncsCard(sel ? [sel] : list, sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`)}
     <div class="ov-games" style="margin-top:16px">${barList('משחקים', byPrefix(sel ? [sel] : list, 'game_start'), `סיבובים ${sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`}`, { label: (k) => GAME[k] || k, n: 30 })}</div>
     <div class="ov-games" style="margin-top:16px">${((l, u) => actCard(l, u) + `<div style="height:14px"></div>` + adsCard(l, u))(sel ? [sel] : list, sel ? dayName(sel.d) : since ? `מאז ${dm(since.day)}` : n === 1 ? 'היום' : n === 0 ? 'אתמול' : `ב-${n} ימים`)}</div>
@@ -2780,6 +2805,7 @@ function thinkHtml(c) {
       + line('כמה יודע/ת', t.knows?.level && t.knows.level !== 'expert' ? `${esc(KNOW_L[t.knows.level] || t.knows.level)}${t.knows.how ? ' - ' + esc(t.knows.how) : ''}` : '')
       + line('סרטון', t.video ? esc(V[t.video]?.title || t.video) : '')
       + line('שבת / חג', t.rest ? 'שומר/ת - הודעת מערכת במקום תשובה, בלי כתיבה' : '')
+      + line('איך מקליד/ה', esc(t.typing || ''))   // שמועס: the director's typing decision (2026-12-10)
       + head('talk', 2, 'כתב/ה את התשובה')
       + total();
   }

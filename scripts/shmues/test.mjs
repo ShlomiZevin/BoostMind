@@ -32,9 +32,9 @@ for (const m of msgs) {
   out.push(`## ${g ? 'group' : 'dm ' + m.to}: ${m.text}\nfilter: ${f.status} · who: ${f.who || '-'} · note: ${f.note || '-'}${f.status === 'fixed' ? `\ndelivered: ${f.text}` : ''} · $${f.cost.toFixed(4)}`);
   if (f.status === 'held') continue;
   const t0 = Date.now();
-  const r = await deep.reply({ key, akey, cur, mode: f.who, turns: f.turns, scene: f.scene });
+  const r = await deep.reply({ key, akey, cur, mode: f.who, turns: f.turns, scene: f.scene, typed: true });
   total += r.cost;
-  out.push(`**${cur.byId[f.who].name}:** ${r.text}\n_(say: ${r.plan?.say || ''}) · ${((Date.now() - t0) / 1000).toFixed(1)}s · $${r.cost.toFixed(4)}_\n`);
+  out.push(`**${cur.byId[f.who].name}:** ${r.text}\n_(say: ${r.plan?.say || ''}) · (typing: ${r.plan?.typing || ''}) · ${((Date.now() - t0) / 1000).toFixed(1)}s · $${r.cost.toFixed(4)}_\n`);
   // the floor: does more of the family write (as wiki.js does)
   const L = f.lines.concat([{ who: f.who, text: r.text }]);
   while (g) {
@@ -43,9 +43,9 @@ for (const m of msgs) {
     out.push(`_floor: ${n.who || '-'} (${n.why || ''}) · $${n.cost.toFixed(4)}_`);
     if (!n.who) break;
     const st = shmues.seat(cur, shmues.GROUPS.friedman, f.members, L, n.who);
-    const r2 = await deep.reply({ key, akey, cur, mode: n.who, turns: st.turns, scene: st.scene });
+    const r2 = await deep.reply({ key, akey, cur, mode: n.who, turns: st.turns, scene: st.scene, typed: true });
     total += r2.cost;
-    out.push(`**${cur.byId[n.who].name}:** ${r2.text} _· $${r2.cost.toFixed(4)}_\n`);
+    out.push(`**${cur.byId[n.who].name}:** ${r2.text} _· (typing: ${r2.plan?.typing || ''}) · $${r2.cost.toFixed(4)}_\n`);
     L.push({ who: n.who, text: r2.text });
   }
 }
