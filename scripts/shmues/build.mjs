@@ -28,12 +28,13 @@ const I = {
   eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><path d="M4 4l16 16"/>',
   board: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
+  pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
   ticks: '<path d="M2 13l4 4 8-9"/><path d="M10 15l2 2 8-9"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
 };
 const icon = (k, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const featIcons = ['filter', 'video', 'candle', 'eye', 'board', 'key', 'ticks', 'mic'];
+const featIcons = ['filter', 'video', 'candle', 'eye', 'board', 'key', 'pen', 'mic'];
 const wayIcons = ['monitor', 'home', 'phone', 'smart'];
 
 // the hero's phone: the family group as it looks in the app (the last real lines of the group)
