@@ -22,6 +22,11 @@ const KEEP_DAYS = 90;
 const EVENTS = new Set([
   'sim_band', 'sim_card', 'sim_open', 'sim_start', 'sim_q', 'sim_done', 'sim_score', 'sim_join', 'sim_full', 'sim_img', 'sim_share', 'sim_ref', 'sim_meet', 'sim_skip', 'cz_banner', 'cz_open', 'cz_checkin', 'cz_stamp', 'cz_flight', 'cz_done', 'cz_share',   // the simulation test (sim.js): x = host / from / question n / score / via
   'tz_post', 'tz_resident', 'tz_stamp', 'tz_share', 'tz_report', 'tz_compose', 'tz_reply', 'ch_front', 'ch_article',   // ציפציפ + ח24 (public/tziftzif, public/charadot): x = post / resident / article id
+  // sent by the site but dropped here until 2026-12-10 (found by an audit of every track() in public/ against this list):
+  'aid_panel_view', 'aid_panel_open', 'syncs_panel_view', 'syncs_panel_open', 'live_view', 'live_open', 'shmues_panel_view', 'shmues_panel_open',   // the home's hero band (aidpanel / syncspanel / livestrip / shmuespanel.js)
+  'board_view', 'board_open', 'about_edit', 'about_push', 'cz_hand', 'cz_test', 'idea_chat', 'personal_chat', 'app_welcome', 'app_welcome_yes', 'app_welcome_later',
+  'st_copy_fail', 'st_open_out', 'records', 'record', 'sim_follow', 'story_clean', 'story_sound',
+  'lead', 'package', 'numerology', 'soon', 'item',   // the residents' sites (avi-balloons, dorit, neve-tidhar, ofnat-hani)
   'shmues_open', 'shmues_join', 'shmues_send', 'shmues_tab', 'shmues_video', 'shmues_leave', 'shmues_cta',   // שמועס (public/shmues): x = chat (g:friedman / d:<id>) / tab / video id / the company page's button
   'tz_home', 'cz_rights',   // the home's 'עכשיו בחרדות' (x = which link) and the passport's speaking-rights rows (x = tz / ch)
   'cookie_show', 'cookie_ok', 'cookie_prefs', 'cookie_row', 'cookie_save',   // the cookie notice (verse/cookie.js): x = character / character:row

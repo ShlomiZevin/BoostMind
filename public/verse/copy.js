@@ -595,6 +595,7 @@ export const T = {
     viewFeed: 'משחק אחד במסך', viewGrid: 'כל המשחקים ברשת', view: 'תצוגה' },
   // the home's Syncs panel (verse/syncspanel.js, his ask 2026-11-25)
   aidPanel: { h1: 'עליית האייג׳נטים', h2: 'מבחן זהות · התפקדות', video: 'לצפייה', site: 'לאתר התנועה', aria: 'A-Identity. - התנועה האייג׳נטית של משה פ-AI-גלין' },   // the home's A-Identity strip (aidpanel.js, 2026-12-08)
+  shmuesPanel: { tag: 'חדש', h1: 'משפחת פרידמן מחכה', h2: 'כותבים, המשפחה עונה', join: 'להצטרפות', video: 'לצפייה', aria: 'שמועס - שירות ההודעות הכשר של בני ברק: הקבוצה של משפחת פרידמן' },   // the home's שמועס strip (shmuespanel.js, 2026-12-10, off until the launch)
   syncsPanel: { h1: 'מסיימים ישיבה.', h2: 'מתחילים לבצע.', aria: 'Syncs של טקי-טק - מתחילים ישיבה' },
   // APP SHELL round 2 (his 13 notes, mockups app-shell/r2)
   shell: {
