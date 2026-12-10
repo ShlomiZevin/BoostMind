@@ -880,7 +880,7 @@
 .th .meta{flex:0 1 auto;max-width:calc(100% - 170px)}.th .meta>span:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:4px}
 /* a Syncs meeting as a conversation (2026-11-20) - the chat's own bubbles and marks; only what a meeting adds */
 .tag.sh{height:20px;padding:0 7px;border-radius:7px;font-size:.7rem;background:rgba(201,162,39,.14);color:#e3c45c;border-color:rgba(201,162,39,.45);margin-inline-end:6px;vertical-align:1px}
-.sh-who{display:block;font-size:.74rem;font-weight:800;color:#e3c45c;margin-bottom:2px}
+.sh-who{display:block;font-size:.74rem;font-weight:800;color:#e3c45c;margin-bottom:2px}.sh-who.me{color:inherit;opacity:.75}
 .tag.sy{height:20px;padding:0 7px;border-radius:7px;font-size:.7rem;background:rgba(255,122,26,.14);color:#ffa25c;border-color:rgba(255,122,26,.4);margin-inline-end:6px;vertical-align:1px}
 .bub p .bn{display:block;font-size:.76rem;font-weight:800;color:var(--dim);margin-bottom:2px}
 .bub p.cut{border-style:dashed}
@@ -2511,7 +2511,7 @@ function overview() {
   const live = [
     ...threads().slice(0, 6).map((th) => (th.kind === 'meeting'
       ? { k: 'th' + th.key, t: th.last, face: face('syncs'), h: `${esc(syVisitor(th) || 'מישהו')} בישיבה ב-Syncs`, p: esc(syTitle(th)), chat: th.key }
-      : { k: 'th' + th.key, t: th.last, face: face(th.mode), h: `${th.person ? esc(personName(th.person)) : 'מישהו'} מדבר/ת עם ${esc(cname(th.mode))}`, p: `"${esc(th.items[0].q)}"`, chat: th.key })),
+      : { k: 'th' + th.key, t: th.last, face: face(th.mode), h: `${th.person ? esc(personName(th.person)) : 'מישהו'} מדבר/ת עם ${esc(cname(th.mode))}`, p: `"${esc(th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q)}"`, chat: th.key })),
     ...accounts().filter((p) => p.created && Date.now() - p.created < 2 * 864e5).map((p) => ({ k: 'pp' + p.uid, t: p.created, face: personFace(p), h: `נרשם/ה: ${esc(personName(p))}`, p: `<bdi dir="ltr">${esc(p.email || '')}</bdi>`, person: p.uid })),
     ...L.comments.filter((c) => !c.hidden && !c.char).slice(0, 4).map((c) => ({ k: 'cm' + c.id, t: c.t, face: fanFace(c), h: `תגובה · ${esc(c.nick)}`, p: `"${esc(c.text)}"`, go: 'comments' })),
   ].filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, 6);
@@ -2592,6 +2592,24 @@ async function chatsSince() {
 }
 const peopleBy = () => Object.fromEntries(S.people.map((p) => [p.uid, p]));
 // a conversation = the chat's thread with one character, by its own id
+// שמועס (his note 2026-12-10: "hard to read - the order, who sent what"): the visitor's own words - vq (since 2026-12-10); an
+// older record has only the chain's transcript in q ("האורח/ת: ...\nחני פרידמן: ...") - its last guest lines are the visitor's
+const shGuest = (c) => {
+  if (c.vq) return c.vq;
+  const L = String(c.q || '').split('\n'), i = L.map((l) => /^האורח\/ת:\s*/.test(l)).lastIndexOf(true);
+  return i < 0 ? String(c.q || '') : L.slice(i).join('\n').replace(/^האורח\/ת:\s*/, '').trim();
+};
+// a round in the order it happened: the visitor -> the first answer -> the members who chimed in (nx). Records before
+// 2026-12-10 kept the first answer after its round (later t) - put back in front of the chime-ins it came before
+function shOrder(items) {
+  const out = []; let run = [];
+  for (const c of items) {
+    if (c.nx) { run.push(c); continue; }
+    if (run.length && !c.vq && c.t - run[0].t < 60e3) out.push(c, ...run); else out.push(...run, c);
+    run = [];
+  }
+  return out.concat(run);
+}
 function threads(list = CH, mts = list === CH ? MT : []) {
   const by = {}, pb = peopleBy();
   const meets = mts.map((m) => meetThread(m, pb)).filter((th) => th.items.length);
@@ -2599,6 +2617,7 @@ function threads(list = CH, mts = list === CH ? MT : []) {
   for (const c of list) { const k = c.c ? `c:${c.c}` : `${c.s || c.v || c.id}|${c.mode}`; (by[k] ||= { key: k, mode: c.mode, items: [] }).items.push(c); }
   return Object.values(by).map((th) => {
     th.items.sort((a, b) => a.t - b.t);
+    if (th.items.some((c) => c.sh)) th.items = shOrder(th.items);
     th.last = th.items[th.items.length - 1].t;
     const u = th.items.find((c) => c.uid)?.uid;
     th.person = u ? pb[u] : null;
@@ -2701,7 +2720,7 @@ function chats() {
     <div class="faces-row"><button data-chchar="" class="${chChar ? '' : 'on'}"><span class="all">${IC.people}</span>הכול<b>${all.length}</b></button>
       ${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<button data-chchar="${esc(id)}" class="${chChar === id ? 'on' : ''}">${face(id)}${esc(cname(id))}<b>${n}</b></button>`).join('')}</div>
     <div>${list.slice(0, chShown).map((th) => th.kind === 'meeting' ? meetRow(th) : `<button class="th" data-chat="${esc(th.key)}">${face(th.mode)}
-      <div class="body"><div class="q">${esc(th.items[0].q)}</div><div class="a">${th.items[0].sh ? `<span class="tag sh">שמועס${th.items[0].sh === 'dm' ? '' : ' · משפחת פרידמן'}</span>` : ''}${esc(cname(th.mode))}: ${esc(th.items[0].a.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 120))}</div></div>
+      <div class="body"><div class="q">${esc(th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q)}</div><div class="a">${th.items[0].sh ? `<span class="tag sh">שמועס${th.items[0].sh === 'dm' ? '' : ' · משפחת פרידמן'}</span>` : ''}${esc(cname(th.mode))}: ${esc(th.items[0].a.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 120))}</div></div>
       <div class="meta"><span>${hhmm(th.last)}${chRange !== 'today' ? ` · ${dm(dayIL(th.last))}` : ''}</span><span><span data-thn="${esc(th.key)}">${markBadge(th.key)}${cnBadge(th.key)}</span><span data-spb="${esc(th.key)}">${pickBadge(th.key)}</span>${th.items.length} הודעות${th.person ? `<span class="who-pill">${esc(personName(th.person))}</span>` : th.signed ? '<span class="who-pill">רשום/ה</span>' : ''}</span></div>
       <span class="star ${stars.has(th.key) ? 'on' : ''}" data-star="${esc(th.key)}" role="button" aria-label="כוכב">${IC.star}</span></button>`).join('') || '<div class="empty">אין שיחות כאלה.</div>'}</div>
     ${list.length > chShown ? `<button class="btn more" data-chmore>עוד ${fmt(list.length - chShown)} שיחות</button>` : ''}`);
@@ -2809,7 +2828,7 @@ function openThread(k, list, focus, mts) {
     <div class="cv-acts">${markBtns(th)}${pickBtn(th)}${cvNoteBtn(th)}</div>
     <div class="sh-b cv-b-body ${thinkOn ? 'thinking' : ''}">${th.items.map((c) => { const d = dayIL(c.t), sep = d !== lastDay ? `<div class="day-sep">${dayName(d)}</div>` : ''; lastDay = d;
       // שמועס's family group: a member chiming in (nx) answers the same visitor line - no second "me" bubble; each line under its own face + name
-      return `${sep}<div class="cmsg" data-msg="${esc(c.id)}">${c.nx ? '' : `<div class="bub me"><p>${esc(c.q)}</p><time>${hhmm(c.t)}</time></div>`}
+      return `${sep}<div class="cmsg" data-msg="${esc(c.id)}">${c.nx ? '' : `<div class="bub me"><p>${c.sh ? `<b class="sh-who me">${th.person ? esc(personName(th.person)) : 'האורח/ת'}</b>` : ''}${esc(c.sh ? shGuest(c) : c.q)}</p><time>${hhmm(c.t)}</time></div>`}
         <div class="bub them" data-lp="${esc(c.id)}">${face(c.sh ? c.mode : th.mode)}<p>${c.sh ? `<b class="sh-who">${esc(cname(c.mode))}</b>` : ''}${cardsIn(c.a)}</p>${ansNoteBtn(th, c.id)}</div>
         ${c.think ? `<div class="cthink">${thinkHtml(c)}</div>` : ''}</div>`; }).join('')}
       ${anyThink ? '' : '<p class="hint cv-nothink">החשיבה נשמרת מ-12.11 (תשובות של דמויות עם דף).</p>'}</div>`, 'sh-conv');
@@ -2904,7 +2923,7 @@ async function tnSend(b) {
   const before = (x) => (x ? th.items.slice(0, th.items.indexOf(x)).reverse().find((y) => y.who === 'user')?.q || '' : '');
   const body = th.kind === 'meeting'
     ? { key: th.key, c: '', mode: 'syncs', msg, q: c ? before(c) : syTitle(th), a: c ? said(c) : syWho(th), at: th.meet.t, ids: [], text }
-    : { key: th.key, c: th.items.find((x) => x.c)?.c || '', mode: th.mode, msg, q: c ? c.q : th.items[0].q, a: c ? c.a : th.items[0].a, at: c ? c.t : th.items[0].t, ids: th.items.map((x) => x.id).filter(Boolean), text };
+    : { key: th.key, c: th.items.find((x) => x.c)?.c || '', mode: th.mode, msg, q: c ? (c.sh ? shGuest(c) : c.q) : (th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q), a: c ? c.a : th.items[0].a, at: c ? c.t : th.items[0].t, ids: th.items.map((x) => x.id).filter(Boolean), text };
   b.disabled = true;
   try {
     const r = await api('chatNote', body);
@@ -3473,7 +3492,7 @@ async function openPerson(uid) {
   const ths = threads(mine, meets);
   const com = L.comments.filter((c) => c.uid === uid), ids = (L.ideas || []).filter((x) => x.uid === uid), rq = L.requests.filter((r) => r.uid === uid || (p.email && r.email === p.email));
   const tl = [
-    ...ths.map((th) => ({ t: th.last, ic: IC.comment, h: th.kind === 'meeting' ? `ישיבה ב-Syncs: ${esc(syTitle(th))}` : `שיחה עם ${esc(cname(th.mode))}: "${esc(th.items[0].q)}"`, chat: th.key })),
+    ...ths.map((th) => ({ t: th.last, ic: IC.comment, h: th.kind === 'meeting' ? `ישיבה ב-Syncs: ${esc(syTitle(th))}` : `שיחה עם ${esc(cname(th.mode))}: "${esc(th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q)}"`, chat: th.key })),
     ...com.map((c) => ({ t: c.t, ic: IC.comment, h: `הגיב/ה על "${esc(V[c.videoId]?.title || c.videoId)}": ${esc(c.text)}` })),
     ...ids.map((x) => ({ t: x.t, ic: IC.idea, h: `רעיון: ${esc(x.text)}` })),
     ...rq.map((r) => ({ t: r.t, ic: IC.inbox, h: `פנייה (${(RQ[r.kind] || RQ.contact)[0]}): ${esc(r.text || r.choice || '')}` })),

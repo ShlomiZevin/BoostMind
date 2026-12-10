@@ -22,9 +22,12 @@ const KEEP_DAYS = 90;
 async function keep(b, mode, turns, reply, u = {}, who = {}, extra = {}) {   // extra: the chain's {usd, steps} (wiki-deep.js reply().log)
   if (b.own || !reply) return;
   const clean = (v, n) => String(v ?? '').replace(/[^a-z0-9]/gi, '').slice(0, n);
-  const now = new Date();
+  const now = new Date(), at = extra.at instanceof Date ? extra.at : now;   // at: when the answer was written (שמועס's first answer is kept after the round)
+  // שמועס (his note 2026-12-10, Backstage hard to read): vq = the visitor's own message as they sent it - q there is the chain's
+  // transcript of the group ("האורח/ת: ... | חני פרידמן: ..."); on a member chiming in (nx) it is left out (no new visitor line)
+  const vq = typeof b.shmues === 'string' && !extra.nx ? (() => { const m = (Array.isArray(b.messages) ? b.messages : []).filter((x) => x && x.role === 'user').pop(); return m ? String(m.content || '').slice(0, 2000) : ''; })() : '';
   await admin.firestore().collection('chat_logs').add({
-    t: Timestamp.fromDate(now), mode, ...(typeof b.shmues === 'string' ? { sh: clean(b.shmues, 20) } : {}), c: clean(b.c, 12), v: clean(b.v, 10), s: clean(b.s, 10), r: clean(b.r, 12), m: !!b.m,
+    t: Timestamp.fromDate(at), mode, ...(typeof b.shmues === 'string' ? { sh: clean(b.shmues, 20) } : {}), ...(vq ? { vq } : {}), c: clean(b.c, 12), v: clean(b.v, 10), s: clean(b.s, 10), r: clean(b.r, 12), m: !!b.m,
     q: turns[turns.length - 1].content, a: reply.slice(0, 4000), n: turns.length, in: !!who.uid, uid: who.uid || null,   // uid: the admin page shows a person's conversations
     // the tokens it took (input / of them cached / output) - the dashboard turns them into dollars
     u: [u.input_tokens || 0, u.input_tokens_details?.cached_tokens || 0, u.output_tokens || 0],
@@ -678,7 +681,8 @@ exports.wikiChat = onRequest({
     if (ok.grace === 'soft' && !reply.includes('[[signin]]')) await putOff(req, who);
     if (shUsd) extra = { ...extra, usd: usdOf(u, extra) + shUsd, steps: [{ step: 'shmues-filter', model: 'gpt-6.1-terra', ms: 0, usd: shUsd }, ...(extra.steps || [])] };   // the filter's call counts too
     ag.spend('chat', usdOf(u, extra));
-    const keepFirst = (tail = 0) => keep(req.body, mode, turns, reply, u, who, tail ? { ...extra, usd: usdOf(u, extra) + tail, steps: [...(extra.steps || []), { step: 'shmues-floor', model: 'gpt-6.1-terra', ms: 0, usd: tail }] } : extra).catch((e) => console.error('keep failed', e.message));
+    const firstAt = new Date(Date.now() - 1);   // the first answer's own moment - it is kept after the family's round, but it came first
+    const keepFirst = (tail = 0) => keep(req.body, mode, turns, reply, u, who, { ...(tail ? { ...extra, usd: usdOf(u, extra) + tail, steps: [...(extra.steps || []), { step: 'shmues-floor', model: 'gpt-6.1-terra', ms: 0, usd: tail }] } : extra), ...(shF && sh.group ? { at: firstAt } : {}) }).catch((e) => console.error('keep failed', e.message));
     if (!(shF && sh.group)) await keepFirst();   // the family group's first answer is kept after the round (with the floor's last "nobody" call in its cost)
     if (!req.body.own && !who.owner) await cardLead(req.body, reply, who).catch((e) => console.error('card lead', e.message));
     console.log('wikiChat', mode, turns.length, 'in', u.input_tokens, 'cached', u.input_tokens_details?.cached_tokens, 'out', u.output_tokens);
