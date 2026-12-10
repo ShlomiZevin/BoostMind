@@ -1036,8 +1036,9 @@ let EVS = [];   // the events log (siteevents.js), newest first
 let W, C = {}, V = {}, L = null, S = null, tab = (location.pathname.startsWith('/customers') ? 'customers' : (location.hash.match(/^#(\w+)/) || [])[1]) || 'overview', pick = null, file = null;
 let rqKind = 'all', rqQuery = '', contentSeg = 'all', publishSeg = 'story', range = 1;   // today first (his ask)
 const GUIDE_FACE = '<span class="vx-av"><span class="gmark"><img src="/verse/logo-160.png" alt=""></span></span>';
-const face = (id) => id === 'guide' ? GUIDE_FACE : C[id]?.img ? `<span class="vx-av ring"><img src="${abs(C[id].img)}" alt="" loading="lazy"></span>` : `<span class="vx-av">${esc((C[id]?.name || '?')[0])}</span>`;
-const cname = (id) => id === 'guide' ? 'המדריך' : C[id]?.name || id;
+// 'shmues' = a conversation in שמועס's family group (his note 2026-12-10: it showed as a chat with whoever answered first)
+const face = (id) => id === 'shmues' ? `<span class="vx-av ring"><img src="/shmues/img/icon-192.png" alt="" loading="lazy"></span>` : id === 'guide' ? GUIDE_FACE : C[id]?.img ? `<span class="vx-av ring"><img src="${abs(C[id].img)}" alt="" loading="lazy"></span>` : `<span class="vx-av">${esc((C[id]?.name || '?')[0])}</span>`;
+const cname = (id) => id === 'shmues' ? 'משפחת פרידמן בשמועס' : id === 'guide' ? 'המדריך' : C[id]?.name || id;
 const fanFace = (x) => x.photo ? `<span class="vx-av"><img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="vx-av">${esc((x.nick || '?')[0])}</span>`;
 const PALE = ['#f3d9a8', '#bcd5f7', '#f4b9b2', '#c9e8c4', '#e3c6f2', '#f7e3a1'];
 const initials = (n) => { const w = String(n || '?').trim().split(/\s+/); return esc((w[0]?.[0] || '?') + (w[1]?.[0] || w[0]?.[1] || '')); };
@@ -2618,6 +2619,7 @@ function threads(list = CH, mts = list === CH ? MT : []) {
   return Object.values(by).map((th) => {
     th.items.sort((a, b) => a.t - b.t);
     if (th.items.some((c) => c.sh)) th.items = shOrder(th.items);
+    if (th.items.some((c) => c.sh && c.sh !== 'dm')) th.mode = 'shmues';   // the group, not the member who answered first
     th.last = th.items[th.items.length - 1].t;
     const u = th.items.find((c) => c.uid)?.uid;
     th.person = u ? pb[u] : null;
@@ -2720,7 +2722,7 @@ function chats() {
     <div class="faces-row"><button data-chchar="" class="${chChar ? '' : 'on'}"><span class="all">${IC.people}</span>הכול<b>${all.length}</b></button>
       ${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<button data-chchar="${esc(id)}" class="${chChar === id ? 'on' : ''}">${face(id)}${esc(cname(id))}<b>${n}</b></button>`).join('')}</div>
     <div>${list.slice(0, chShown).map((th) => th.kind === 'meeting' ? meetRow(th) : `<button class="th" data-chat="${esc(th.key)}">${face(th.mode)}
-      <div class="body"><div class="q">${esc(th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q)}</div><div class="a">${th.items[0].sh ? `<span class="tag sh">שמועס${th.items[0].sh === 'dm' ? '' : ' · משפחת פרידמן'}</span>` : ''}${esc(cname(th.mode))}: ${esc(th.items[0].a.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 120))}</div></div>
+      <div class="body"><div class="q">${esc(th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q)}</div><div class="a">${th.items[0].sh === 'dm' ? '<span class="tag sh">שמועס · פרטי</span>' : ''}${esc(cname(th.items[0].sh ? th.items[0].mode : th.mode))}: ${esc(th.items[0].a.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 120))}</div></div>
       <div class="meta"><span>${hhmm(th.last)}${chRange !== 'today' ? ` · ${dm(dayIL(th.last))}` : ''}</span><span><span data-thn="${esc(th.key)}">${markBadge(th.key)}${cnBadge(th.key)}</span><span data-spb="${esc(th.key)}">${pickBadge(th.key)}</span>${th.items.length} הודעות${th.person ? `<span class="who-pill">${esc(personName(th.person))}</span>` : th.signed ? '<span class="who-pill">רשום/ה</span>' : ''}</span></div>
       <span class="star ${stars.has(th.key) ? 'on' : ''}" data-star="${esc(th.key)}" role="button" aria-label="כוכב">${IC.star}</span></button>`).join('') || '<div class="empty">אין שיחות כאלה.</div>'}</div>
     ${list.length > chShown ? `<button class="btn more" data-chmore>עוד ${fmt(list.length - chShown)} שיחות</button>` : ''}`);
@@ -2923,7 +2925,7 @@ async function tnSend(b) {
   const before = (x) => (x ? th.items.slice(0, th.items.indexOf(x)).reverse().find((y) => y.who === 'user')?.q || '' : '');
   const body = th.kind === 'meeting'
     ? { key: th.key, c: '', mode: 'syncs', msg, q: c ? before(c) : syTitle(th), a: c ? said(c) : syWho(th), at: th.meet.t, ids: [], text }
-    : { key: th.key, c: th.items.find((x) => x.c)?.c || '', mode: th.mode, msg, q: c ? (c.sh ? shGuest(c) : c.q) : (th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q), a: c ? c.a : th.items[0].a, at: c ? c.t : th.items[0].t, ids: th.items.map((x) => x.id).filter(Boolean), text };
+    : { key: th.key, c: th.items.find((x) => x.c)?.c || '', mode: th.mode === 'shmues' ? (c || th.items[0]).mode : th.mode, msg, q: c ? (c.sh ? shGuest(c) : c.q) : (th.items[0].sh ? shGuest(th.items[0]) : th.items[0].q), a: c ? c.a : th.items[0].a, at: c ? c.t : th.items[0].t, ids: th.items.map((x) => x.id).filter(Boolean), text };
   b.disabled = true;
   try {
     const r = await api('chatNote', body);
