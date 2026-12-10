@@ -304,7 +304,7 @@ const html = `<!doctype html>
 <footer><div class="wrap">
   <p><b>${esc(s.footer.line)}</b></p><p>${esc(s.footer.address)}</p><p>${esc(s.footer.hours)}</p>
 </div></footer>
-<script>document.addEventListener('click', function (e) { var a = e.target.closest('[data-t]'); if (a && window.track) try { window.track('cta', a.getAttribute('data-t')); } catch (x) {} });</script>
+<script>document.addEventListener('click', function (e) { var a = e.target.closest('[data-t]'); if (a && window.track) try { window.track('shmues_cta', a.getAttribute('data-t')); } catch (x) {} });</script>
 <script src="/t.js" data-site="shmues" defer></script>
 </body>
 </html>

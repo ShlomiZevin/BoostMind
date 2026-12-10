@@ -126,7 +126,7 @@
   function drawMsgs(keep) {
     if (!cur) return;
     var box = $('#msgs'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-    var L = linesOf(cur), g = isGroup(cur), out = g ? ['<div class="sys">' + esc(D.group.desc) + '</div>'] : [], lastDay = '';   // the group starts empty (his call 2026-12-10) - its description on top
+    var L = linesOf(cur), g = isGroup(cur), out = [], lastDay = '';   // the group starts empty, nothing on top (his call 2026-12-10) - its description lives in the group's info
     L.forEach(function (l, i) {
       var d = ISO.format(new Date(l.t));
       if (d !== lastDay) { out.push('<div class="day">' + esc(dayLabel(l.t)) + '</div>'); lastDay = d; }
@@ -182,9 +182,7 @@
     ST.joined[k] = 1;
     if (isGroup(k)) {
       thread(k).push({ who: 'sys', text: M.hani.name + ' הוסיפה אותך לקבוצה כאורח/ת', t: Date.now() });
-      save(); drawMsgs(); drawBottom(); tr('shmues_join', 'group');
-      TYPING = { k: k, who: 'hani' }; drawHead(); drawMsgs();
-      setTimeout(function () { TYPING = null; thread(k).push({ who: 'hani', text: A.join.welcome, t: Date.now() }); save(); if (cur === k) { drawHead(); drawMsgs(); markRead(); } drawList(); }, 1800);
+      save(); drawMsgs(); drawBottom(); drawList(); tr('shmues_join', 'group');   // no welcome message - the visitor writes first (his call 2026-12-10)
     } else { save(); drawBottom(); tr('shmues_join', k); }
     var ta = $('#ta'); if (ta) ta.focus();
   }

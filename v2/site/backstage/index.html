@@ -2339,6 +2339,8 @@ const METRICS = {
   site: ['מעברים לאתרי הדמויות', 'globe', (d) => d.n?.site || 0],
   syncs_view: ['כניסות ל-Syncs', 'live', (d) => d.site?.syncs || 0],
   syncs_meet: ['ישיבות ב-Syncs', 'people', (d) => syStarts(d)],
+  sh_view: ['כניסות לשמועס', 'inbox', (d) => d.site?.shmues || 0],   // שמועס (public/shmues, since 2026-12-10)
+  sh_send: ['הודעות בשמועס', 'comment', (d) => d.n?.shmues_send || 0],
 };
 const mval = (m, list) => sum(list, METRICS[m][2]);
 // Syncs (his ask 2026-11-20): the page's own events (app.js track('meeting', ...): start:<who> / say / hand / nudge / replay / again /
@@ -2432,7 +2434,7 @@ const rangeSeg = (opts = RANGES) => `<div class="rng">${opts.map(([v, l, real = 
 const PRICE = (u) => (((u[0] || 0) - (u[1] || 0)) * 2 + (u[1] || 0) * 0.2 + (u[2] || 0) * 12) / 1e6;
 // one answer's cost: the chain (wiki-deep.js) logs its exact cost (usd, every step on its own model); older answers - tokens at Terra's price
 const ANSWER = (c) => (typeof c.usd === 'number' ? c.usd : Array.isArray(c.u) ? PRICE(c.u) : 0);
-let avgAnswer = 0.024;
+let avgAnswer = 0.024, avgSh = 0.06;
 
 // ---------- סקירה: status at a glance ----------
 const RQ = { site: ['מהאתרים', 'wh', '#7fb4ff'], business: ['עסקים', 'or', '#ff6a1f'], video: ['בקשת סרטון', 'wh', '#f5f4f1'], personal: ['סרטון אישי', 'or', '#ffb36b'], bug: ['משהו לא עובד', 'red', '#ff5a5a'], contact: ['פנייה', '', '#6f6c77'] };
@@ -2513,15 +2515,16 @@ function overview() {
   ].filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, 6);
   const row = (x) => `<button class="row" data-k="${esc(x.k || "")}" ${x.chat ? `data-chat="${esc(x.chat)}"` : x.person ? `data-person="${x.person}"` : `data-tab="${x.go}"`} style="width:100%;text-align:start">${x.face}<div class="body"><div class="l1"><b>${x.h}</b></div><div class="l2">${x.p}</div></div><time>${ago(x.t)}</time></button>`;
   const n = range, chartList = since ? days(dayGap(since.day, dayIL()) + 8) : days(Math.max(n, 7)), sel = drillDay && chartList.find((d) => d.d === drillDay);
-  const ALL = ['visitors', 'joined', 'cz_start', 'cz_done', 'chat_message', 'video', 'download', 'game_start', 'sign_in', 'tz_view', 'ch_view', 'syncs_meet'];
+  const ALL = ['visitors', 'joined', 'cz_start', 'cz_done', 'chat_message', 'video', 'download', 'game_start', 'sign_in', 'tz_view', 'ch_view', 'syncs_meet', 'sh_view', 'sh_send'];
+  const shUsd = mval('sh_send', list) * avgSh;
   paint(`
     ${totalsBand()}
     <div class="top"><div><h1>${hi()}, שלומי</h1><p>${since ? `מאז ${dm(since.day)} ${hhmm(since.from)} · כל מספר מול אותן שעות ב-7 הימים שלפני` : `מה קורה בשלומיוורס${range === 1 ? ' היום' : range === 0 ? ' אתמול' : ` ב-${range} הימים האחרונים`}`}</p>
       ${since ? `<button class="since-pill" data-sinceoff title="חזרה לתקופות הרגילות">${IC.x}<span>מאז: ${esc(since.title)}</span></button>` : ''}</div>
       <div class="top-r">${rangeSeg([[1, 'היום'], [0, 'אתמול'], [7, '7 ימים'], [30, '30 ימים'], [45, '45 ימים']].map(([v, l]) => [since ? NaN : v, l, v]))}<button class="rf-d" data-refresh>${IC.refresh}<span>רענון</span></button></div></div>
     <div class="kgrid">${kpi('visitors')}${timeKpi()}${ALL.slice(1).map((m) => kpi(m)).join('')}
-      <button class="k" data-tab="chats"><span class="kh">${IC.dollar}עלות הצ'אט ו-Syncs${IC.chev.replace('<svg', '<svg class="chev"')}</span><b>$${(msgs * avgAnswer + syCost(list)).toFixed(2)}</b>
-        <span class="kf"><small class="note">צ'אט $${(msgs * avgAnswer).toFixed(2)} בערך ($${avgAnswer.toFixed(3)} לתשובה${FC('chat_message') ? ` · צפי $${(FC('chat_message').proj * avgAnswer).toFixed(2)}` : ''}) · Syncs $${syCost(list).toFixed(2)}</small>${spark('chat_message')}</span></button></div>
+      <button class="k" data-tab="chats"><span class="kh">${IC.dollar}עלות הצ'אט ו-Syncs${IC.chev.replace('<svg', '<svg class="chev"')}</span><b>$${(msgs * avgAnswer + syCost(list) + shUsd).toFixed(2)}</b>
+        <span class="kf"><small class="note">צ'אט $${(msgs * avgAnswer).toFixed(2)} בערך ($${avgAnswer.toFixed(3)} לתשובה${FC('chat_message') ? ` · צפי $${(FC('chat_message').proj * avgAnswer).toFixed(2)}` : ''}) · Syncs $${syCost(list).toFixed(2)} · שמועס $${shUsd.toFixed(2)} ($${avgSh.toFixed(3)} להודעה)</small>${spark('chat_message')}</span></button></div>
     <div class="cols">
       <div class="card"><div class="card-h"><h2>צריך את תשומת הלב שלך</h2></div>
         <div class="rows">${attn.map(row).join('') || '<div class="empty">הכול מטופל. שקט.</div>'}</div></div>
@@ -2573,6 +2576,9 @@ async function loadChats(r) {
 function priceAvg() {
   const priced = CH.filter((c) => typeof c.usd === 'number' || (Array.isArray(c.u) && c.u[0]));
   if (priced.length) avgAnswer = priced.reduce((a, c) => a + ANSWER(c), 0) / priced.length;
+  // שמועס: one visitor message = the filter + every family member who answered (nx = one chiming in) - its cost per message
+  const sh = CH.filter((c) => c.sh), shMsgs = sh.filter((c) => !c.nx).length;
+  if (shMsgs) avgSh = sh.reduce((a, c) => a + ANSWER(c), 0) / shMsgs;
 }
 // a new conversation on the server (the pulse): only the messages since the newest one here, added on top
 async function chatsSince() {

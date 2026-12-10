@@ -29,7 +29,8 @@ async function keep(b, mode, turns, reply, u = {}, who = {}, extra = {}) {   // 
     // the tokens it took (input / of them cached / output) - the dashboard turns them into dollars
     u: [u.input_tokens || 0, u.input_tokens_details?.cached_tokens || 0, u.output_tokens || 0],
     ...(extra.usd != null ? { usd: extra.usd, steps: extra.steps || [] } : {}),
-    ...(extra.think ? { think: extra.think } : {}),   // what the chain's steps decided (scripts/wiki/chat-notes.mjs shows it with his comments)   // the chain: the exact cost + each step's model / time / cost
+    ...(extra.think ? { think: extra.think } : {}), ...(extra.nx ? { nx: 1 } : {}),   // nx: a שמועס family member chiming in after another's answer
+   // what the chain's steps decided (scripts/wiki/chat-notes.mjs shows it with his comments)   // the chain: the exact cost + each step's model / time / cost
     exp: Timestamp.fromMillis(now.getTime() + KEEP_DAYS * 864e5),
   });
 }
@@ -651,14 +652,16 @@ exports.wikiChat = onRequest({
     if (ok.grace === 'soft' && !reply.includes('[[signin]]')) await putOff(req, who);
     if (shUsd) extra = { ...extra, usd: usdOf(u, extra) + shUsd, steps: [{ step: 'shmues-filter', model: 'gpt-6.1-terra', ms: 0, usd: shUsd }, ...(extra.steps || [])] };   // the filter's call counts too
     ag.spend('chat', usdOf(u, extra));
-    await keep(req.body, mode, turns, reply, u, who, extra).catch((e) => console.error('keep failed', e.message));
+    const keepFirst = (tail = 0) => keep(req.body, mode, turns, reply, u, who, tail ? { ...extra, usd: usdOf(u, extra) + tail, steps: [...(extra.steps || []), { step: 'shmues-floor', model: 'gpt-6.1-terra', ms: 0, usd: tail }] } : extra).catch((e) => console.error('keep failed', e.message));
+    if (!(shF && sh.group)) await keepFirst();   // the family group's first answer is kept after the round (with the floor's last "nobody" call in its cost)
     if (!req.body.own && !who.owner) await cardLead(req.body, reply, who).catch((e) => console.error('card lead', e.message));
     console.log('wikiChat', mode, turns.length, 'in', u.input_tokens, 'cached', u.input_tokens_details?.cached_tokens, 'out', u.output_tokens);
     // שמועס's family group (his ask 2026-12-10, "like our Zoom"): after the first answer THE FLOOR (shmues.next - meeting.js's organizer
     // made for a family group) decides whether another member writes now - up to MAX_FAMILY family lines a visitor message, each its
     // own message on the page ([[shmues-next:{who}]] before it). Each one answers through the same chain, with its own brain. Not on a
     // limit's last answer (the sign-in card ends it), never past ~55 s (the function's 120 s).
-    if (shF && sh.group && cur && !ok.grace && !/\[\[(away|signin)/.test(reply)) {
+    if (shF && sh.group) { let tail = 0;
+    if (cur && !ok.grace && !/\[\[(away|signin)/.test(reply)) {
       const S = require('./shmues');
       const strip = (t) => String(t || '').replace(/\[\[[^\]]*\]\]/g, '').replace(/\s+\n/g, '\n').trim();
       const L = shF.lines.concat([{ who: mode, text: strip(reply) }]);
@@ -669,7 +672,7 @@ exports.wikiChat = onRequest({
           const n = await S.next({ key, cur, sh, lines: L });
           if (n.cost) ag.spend('chat', n.cost);
           console.log('shmues floor', n.who || '-', n.why || '');
-          if (!n.who || !cur.byId[n.who]?.sheet?.person) break;
+          if (!n.who || !cur.byId[n.who]?.sheet?.person) { tail = n.cost || 0; break; }
           const st = S.seat(cur, S.GROUPS[sh.group], shF.members, L, n.who);
           const ref = cid ? admin.firestore().collection('chatBrains').doc(`${cid}_${n.who}`) : null;
           const convo = ref ? ((await ref.get().catch(() => null))?.data()?.convo || {}) : {};
@@ -680,13 +683,14 @@ exports.wikiChat = onRequest({
           if (ref) await ref.set({ convo: r.convo, t: Timestamp.now(), exp: Timestamp.fromMillis(Date.now() + KEEP_DAYS * 864e5) }).catch(() => {});
           const usd = (r.log?.usd ?? r.cost ?? 0) + (n.cost || 0);
           ag.spend('chat', r.log?.usd ?? r.cost ?? 0);
-          await keep(req.body, n.who, st.turns, said, r.usage, who, { ...(r.log || {}), usd, steps: [{ step: 'shmues-floor', model: 'gpt-6.1-terra', ms: 0, usd: n.cost || 0 }, ...((r.log && r.log.steps) || [])] }).catch((e) => console.error('keep failed', e.message));
+          await keep(req.body, n.who, st.turns, said, r.usage, who, { ...(r.log || {}), usd, steps: [{ step: 'shmues-floor', model: 'gpt-6.1-terra', ms: 0, usd: n.cost || 0 }, ...((r.log && r.log.steps) || [])], nx: true }).catch((e) => console.error('keep failed', e.message));
           console.log('wikiChat shmues next', n.who, '$' + usd.toFixed(4));
           if (!strip(said)) break;
           L.push({ who: n.who, text: strip(said) });
         }
       } catch (e) { console.error('shmues family round', e.message); }
     }
+    await keepFirst(tail); }
   } catch (e) {
     console.error('wikiChat failed', e.status, e.message);
     await refundQuestion(req, who);
