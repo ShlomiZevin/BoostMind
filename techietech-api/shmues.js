@@ -72,11 +72,16 @@ async function filter({ key, cur, sh, body }) {
   }
   const out = { status, text, note: String(o.note || '').slice(0, 200), who };
   if (status === 'held') return { ...out, cost: r.cost || 0, usage: r.usage || {} };
-  // the turns for the one who answers: their own lines are theirs (assistant); everyone else's - the visitor's and the family's -
-  // come in as the "user" side, each line labelled by who wrote it (in a private chat: the visitor's words as they are)
   const delivered = L.map((l, i) => (i === L.length - 1 ? { ...l, text } : l));
+  return { ...out, ...seat(cur, g, members, delivered, who), lines: delivered, members, cost: r.cost || 0, usage: r.usage || {} };
+}
+
+// the turns + the scene for the member who writes next: their own lines are theirs (assistant); everyone else's - the visitor's and
+// the family's - come in as the "user" side, each line labelled by who wrote it (in a private chat: the visitor's words as they are)
+function seat(cur, g, members, L, who) {
+  const name = (id) => (id === 'guest' ? GUEST : cur.byId[id]?.name || id);
   const turns = [];
-  for (const l of delivered) {
+  for (const l of L) {
     const mine = l.who === who;
     const content = mine ? l.text : g ? `${name(l.who)}: ${l.text}` : l.text;
     const role = mine ? 'assistant' : 'user';
@@ -85,10 +90,39 @@ async function filter({ key, cur, sh, body }) {
   }
   while (turns.length && turns[0].role !== 'user') turns.shift();
   const c = cur.byId[who];
+  const after = g && L.length && L[L.length - 1].who !== 'guest';   // someone in the family already answered the visitor
   const scene = g
-    ? `WHERE THIS HAPPENS: the family's group chat "${g.name}" on שמועס, the kosher messenger of Bnei Brak (it reaches the family through filtered work computers, Saba's computer and a phone line - a family's own group, not a public place). In the group: ${members.map((id) => cur.byId[id].name).join(', ')}, and ${GUEST} - a visitor from outside the family whom Hani added to the group as a guest. The other side's lines are labelled by who wrote each one ("${GUEST}: ..." is the visitor, "<a family member's name>: ..." is that member); ${c.name} writes the next message in the group - a real family-group message: short (one to three short lines), the way ${c.name} writes in the family group, reacting to the visitor's last line. Never put your own name in front of your message.`
+    ? `WHERE THIS HAPPENS: the family's group chat "${g.name}" on שמועס, the kosher messenger of Bnei Brak (it reaches the family through filtered work computers, Saba's computer and a phone line - a family's own group, not a public place). In the group: ${members.map((id) => cur.byId[id].name).join(', ')}, and ${GUEST} - a visitor from outside the family whom Hani added to the group as a guest. The other side's lines are labelled by who wrote each one ("${GUEST}: ..." is the visitor, "<a family member's name>: ..." is that member); ${c.name} writes the next message in the group - a real family-group message: short (one to three short lines), the way ${c.name} writes in the family group, ${after ? `chiming in right after ${name(L[L.length - 1].who)}'s message - reacting to the visitor's last line and to what the family just wrote (adding, correcting, teasing, agreeing) - never repeating what was already said` : "reacting to the visitor's last line"}. Never put your own name in front of your message.`
     : `WHERE THIS HAPPENS: a private chat on שמועס, the kosher messenger of Bnei Brak (it reaches ${c.name} through a filtered computer or a phone line). Write a short chat message, the way ${c.name} writes in a chat.`;
-  return { ...out, turns, scene, cost: r.cost || 0, usage: r.usage || {} };
+  return { turns, scene };
 }
 
-module.exports = { GROUPS, parse, filter };
+// THE FLOOR (his ask 2026-12-10: "like our Zoom" - meeting.js's organizer, made for a family group): after a member's message, does
+// someone else in the family write now? The AI decides (his rule "AI not rules"); the server caps it (MAX_FAMILY lines a message).
+const MAX_FAMILY = 3;
+const FLOOR = (g, cards) => `You watch the family group chat "${g.name}" on שמועס, the kosher messenger of Bnei Brak (a comedy world, the Shlomiverse, played completely straight: a Litvish Haredi family from Bnei Brak; a visitor from outside the family, ${GUEST}, was added as a guest). You never write anyone's message: you only decide whether another family member writes right now, after the last message.
+The members:
+${cards}
+
+How a real family group goes: often one person answers and that's it; quite often a second one chimes in at once - a mother correcting a child, a sister teasing, Saba's blessing, a child's excited line, someone answering a question that was really for them, a reaction to something the last one wrote; a third only when the thing really pulls the family in. Nobody writes just to agree with nothing to add. Never the one who just wrote, and never the visitor.
+
+Answer JSON only: {"who": "<member id>" or "", "why": "a few words"}`;
+
+async function next({ key, cur, sh, lines: L }) {
+  const g = sh.group ? GROUPS[sh.group] : null;
+  if (!g) return { who: '', cost: 0 };
+  const members = g.members.filter((id) => cur.byId[id]);
+  const name = (id) => (id === 'guest' ? GUEST : cur.byId[id]?.name || id);
+  const cards = members.map((id) => `- ${cur.byId[id].name} (id ${id}) - ${short(cur.byId[id].sheet?.person || cur.byId[id].brief, 160)}`).join('\n');
+  let v = L.length - 1; while (v >= 0 && L[v].who !== 'guest') v--;
+  const said = L.slice(v + 1).length;
+  if (said >= MAX_FAMILY) return { who: '', cost: 0 };
+  const chat = L.slice(-12).map((l) => `${name(l.who)}: ${short(l.text, 300)}`).join('\n');
+  const r = await call(key, 'talk', FLOOR(g, cards), [{ role: 'user', content: `The chat (the last lines):\n${chat}\n\nSince the visitor's last message ${said} family member(s) wrote. Does anyone else write now? Answer in JSON.` }], { max: 200 });
+  const o = r.out && typeof r.out === 'object' ? r.out : {};
+  const last = L[L.length - 1]?.who;
+  const who = members.includes(o.who) && o.who !== last ? o.who : '';
+  return { who, why: String(o.why || '').slice(0, 120), cost: r.cost || 0, usage: r.usage || {} };
+}
+
+module.exports = { GROUPS, MAX_FAMILY, parse, filter, next, seat, lines };

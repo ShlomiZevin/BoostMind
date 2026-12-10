@@ -12,7 +12,7 @@ let n = 0;
 p.on('request', (r) => {
   if (!/wikiChat/.test(r.url())) return r.continue();
   if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } });
-  const body = n++ === 0 ? `[[shmues:${JSON.stringify({ status: 'fixed', text: T.fixed, note: T.note, who: 'sruli' })}]]\n${T.reply}` : `[[shmues:${JSON.stringify({ status: 'held', text: '', note: T.heldNote, who: '' })}]]\n`;
+  const body = n++ === 0 ? `[[shmues:${JSON.stringify({ status: 'fixed', text: T.fixed, note: T.note, who: 'sruli' })}]]\n${T.reply}\n[[shmues-next:{"who":"feigy"}]]\n${T.reply2}` : `[[shmues:${JSON.stringify({ status: 'held', text: '', note: T.heldNote, who: '' })}]]\n`;
   r.respond({ status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'access-control-allow-origin': '*' }, body });
 });
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));

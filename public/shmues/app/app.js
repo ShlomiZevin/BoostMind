@@ -205,6 +205,16 @@
     t = t.replace(/\[\[[^\]]*\]\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
     return { text: t, vids: vids };
   }
+  function segments(buf, first) {   // the reply split into the family's messages: [{who, raw}]
+    var out = [{ who: first, raw: '' }], re = /\n?\[\[shmues-next:(\{[^\]]*\})\]\]\n?/g, at = 0, m;
+    while ((m = re.exec(buf))) {
+      out[out.length - 1].raw = buf.slice(at, m.index);
+      var w = first; try { w = JSON.parse(m[1]).who || first; } catch (e) {}
+      out.push({ who: w, raw: '' }); at = re.lastIndex;
+    }
+    out[out.length - 1].raw = buf.slice(at);
+    return out;
+  }
   async function send() {
     if (BUSY || !cur) return;
     var ta = $('#ta'), text = (ta.value || '').trim();
@@ -219,7 +229,7 @@
     thread(k).push(line); save(); drawMsgs(); drawList();
     tr('shmues_send', k);
     var body = Object.assign({ shmues: g ? 'friedman' : 'dm', mode: g ? 'hani' : dmId(k), messages: hist.slice(-24), c: conv(k) }, visitor());
-    var reply = null, buf = '', head = null;
+    var replies = [], buf = '', head = null;
     try {
       var res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + who.token }, body: JSON.stringify(body) });
       if (res.status === 429) { var j = await res.json().catch(function () { return {}; }); throw new Error(j.error === 'quota' ? 'quota' : 'busy'); }
@@ -241,17 +251,31 @@
           if (head.status === 'held') break;
         }
         if (head && buf.trim()) {
-          var c = clean(buf);
           if (/^\s*\[\[away:/.test(buf)) continue;
-          if (!reply && c.text) { TYPING = null; reply = { who: head.who || dmId(k), text: '', t: Date.now() }; thread(k).push(reply); if (cur === k) drawHead(); }
-          if (reply) { reply.text = c.text; if (cur === k) drawMsgs(true); }
+          // in the group more of the family may write: each one's message comes after [[shmues-next:{who}]]
+          var segs = segments(buf, head.who || dmId(k));
+          segs.forEach(function (s, i) {
+            var c = clean(s.raw.replace(/\[\[[^\]]*$/, ''));
+            if (!replies[i] && c.text) { replies[i] = { who: s.who, text: '', t: Date.now() }; thread(k).push(replies[i]); }
+            if (replies[i]) replies[i].text = c.text;
+          });
+          var lastSeg = segs[segs.length - 1];
+          var waiting = !replies[segs.length - 1];   // the next one is still typing
+          TYPING = waiting ? { k: k, who: lastSeg.who } : null;
+          if (cur === k) { drawHead(); drawMsgs(true); }
         }
       }
       if (head && head.status !== 'held') {
-        var fin = clean(buf);
-        if (/\[\[away:/.test(buf)) thread(k).push({ who: 'sys', text: A.away, t: Date.now() });
-        else if (reply) { reply.text = fin.text; fin.vids.filter(function (id) { return V[id]; }).forEach(function (id) { thread(k).push({ who: reply.who, video: id, text: '', t: Date.now() }); }); }
-        else if (fin.text) thread(k).push({ who: head.who || dmId(k), text: fin.text, t: Date.now() });
+        if (/\[\[away:/.test(buf) && !replies.length) thread(k).push({ who: 'sys', text: A.away, t: Date.now() });
+        else segments(buf, head.who || dmId(k)).forEach(function (s, i) {
+          var fin = clean(s.raw);
+          if (!fin.text && !fin.vids.length) return;
+          if (!replies[i]) { replies[i] = { who: s.who, text: '', t: Date.now() }; thread(k).push(replies[i]); }
+          replies[i].text = fin.text;
+          fin.vids.filter(function (id) { return V[id]; }).forEach(function (id) { thread(k).push({ who: s.who, video: id, text: '', t: Date.now() }); });
+        });
+        var a2 = thread(k);   // an empty message (a writer that said nothing) goes
+        for (var j = a2.length - 1; j >= 0; j--) if (replies.indexOf(a2[j]) >= 0 && !a2[j].text) a2.splice(j, 1);
       }
       if (!head) throw new Error('fail');
     } catch (e) {

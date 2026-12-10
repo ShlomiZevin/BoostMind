@@ -603,7 +603,8 @@ exports.wikiChat = onRequest({
     // one call answers instead. DEEP_CHAT = false puts every character back on the one call.
     // שמועס (shmues.js, 2026-12-10): the app's kosher filter first - and in the family group, which member answers. The page reads
     // the first line [[shmues:{status, text, note, who}]]; a held message ends here (nothing more is spent)
-    let scene = '', shUsd = 0;
+    let scene = '', shUsd = 0, shF = null;
+    const t0 = Date.now();
     const sh = require('./shmues').parse(req.body);
     if (sh) {
       const f = await require('./shmues').filter({ key, cur: await canonNow(), sh, body: req.body });
@@ -615,7 +616,7 @@ exports.wikiChat = onRequest({
         await keep(req.body, f.who || mode, turns, `[[held]] ${f.note}`, f.usage, who, { usd: shUsd, steps: [{ step: 'shmues-filter', model: 'gpt-6.1-terra', ms: 0, usd: shUsd }] }).catch((e) => console.error('keep failed', e.message));
         return res.end();
       }
-      mode = f.who; turns = f.turns; scene = f.scene;
+      mode = f.who; turns = f.turns; scene = f.scene; shF = f;
     }
     let u = null, extra = {};
     const cur = DEEP_CHAT ? await canonNow() : null;
@@ -653,6 +654,39 @@ exports.wikiChat = onRequest({
     await keep(req.body, mode, turns, reply, u, who, extra).catch((e) => console.error('keep failed', e.message));
     if (!req.body.own && !who.owner) await cardLead(req.body, reply, who).catch((e) => console.error('card lead', e.message));
     console.log('wikiChat', mode, turns.length, 'in', u.input_tokens, 'cached', u.input_tokens_details?.cached_tokens, 'out', u.output_tokens);
+    // שמועס's family group (his ask 2026-12-10, "like our Zoom"): after the first answer THE FLOOR (shmues.next - meeting.js's organizer
+    // made for a family group) decides whether another member writes now - up to MAX_FAMILY family lines a visitor message, each its
+    // own message on the page ([[shmues-next:{who}]] before it). Each one answers through the same chain, with its own brain. Not on a
+    // limit's last answer (the sign-in card ends it), never past ~55 s (the function's 120 s).
+    if (shF && sh.group && cur && !ok.grace && !/\[\[(away|signin)/.test(reply)) {
+      const S = require('./shmues');
+      const strip = (t) => String(t || '').replace(/\[\[[^\]]*\]\]/g, '').replace(/\s+\n/g, '\n').trim();
+      const L = shF.lines.concat([{ who: mode, text: strip(reply) }]);
+      const akey = ANTHROPIC_KEY && process.env.FUNCTIONS_EMULATOR !== 'true' ? ANTHROPIC_KEY.value() : null;
+      const cid = String(req.body.c || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
+      try {
+        while (strip(reply) && Date.now() - t0 < 55e3) {
+          const n = await S.next({ key, cur, sh, lines: L });
+          if (n.cost) ag.spend('chat', n.cost);
+          console.log('shmues floor', n.who || '-', n.why || '');
+          if (!n.who || !cur.byId[n.who]?.sheet?.person) break;
+          const st = S.seat(cur, S.GROUPS[sh.group], shF.members, L, n.who);
+          const ref = cid ? admin.firestore().collection('chatBrains').doc(`${cid}_${n.who}`) : null;
+          const convo = ref ? ((await ref.get().catch(() => null))?.data()?.convo || {}) : {};
+          res.write(`\n[[shmues-next:${JSON.stringify({ who: n.who })}]]\n`);
+          let said = '';
+          const r = await deep.reply({ key, akey, cur, mode: n.who, turns: st.turns, convo, extra: '', contact: '', scene: st.scene, onText: (t) => { said += t; res.write(t); } });
+          require('./ai-ledger').addAnthropic('chat', require('./ai-ledger').anthropicOf(r.log && r.log.steps)).catch((e) => console.error('ai ledger', e.message));
+          if (ref) await ref.set({ convo: r.convo, t: Timestamp.now(), exp: Timestamp.fromMillis(Date.now() + KEEP_DAYS * 864e5) }).catch(() => {});
+          const usd = (r.log?.usd ?? r.cost ?? 0) + (n.cost || 0);
+          ag.spend('chat', r.log?.usd ?? r.cost ?? 0);
+          await keep(req.body, n.who, st.turns, said, r.usage, who, { ...(r.log || {}), usd, steps: [{ step: 'shmues-floor', model: 'gpt-6.1-terra', ms: 0, usd: n.cost || 0 }, ...((r.log && r.log.steps) || [])] }).catch((e) => console.error('keep failed', e.message));
+          console.log('wikiChat shmues next', n.who, '$' + usd.toFixed(4));
+          if (!strip(said)) break;
+          L.push({ who: n.who, text: strip(said) });
+        }
+      } catch (e) { console.error('shmues family round', e.message); }
+    }
   } catch (e) {
     console.error('wikiChat failed', e.status, e.message);
     await refundQuestion(req, who);

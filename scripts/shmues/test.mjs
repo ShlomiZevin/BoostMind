@@ -24,7 +24,7 @@ const seed = group.lines.filter((l) => l.who !== 'sys' && !l.held).map((l) => ({
 const out = []; let total = 0;
 for (const m of msgs) {
   const g = m.to === 'group';
-  const messages = [...(g ? seed.slice(-23) : []), { role: 'user', content: m.text }];
+  const messages = [...(g && args.includes('--seed') ? seed.slice(-23) : []),{ role: 'user', content: m.text }];
   const body = { shmues: g ? 'friedman' : 'dm', mode: g ? 'hani' : m.to, messages };
   const sh = shmues.parse(body);
   const f = await shmues.filter({ key, cur, sh, body });
@@ -35,6 +35,19 @@ for (const m of msgs) {
   const r = await deep.reply({ key, akey, cur, mode: f.who, turns: f.turns, scene: f.scene });
   total += r.cost;
   out.push(`**${cur.byId[f.who].name}:** ${r.text}\n_(say: ${r.plan?.say || ''}) · ${((Date.now() - t0) / 1000).toFixed(1)}s · $${r.cost.toFixed(4)}_\n`);
+  // the floor: does more of the family write (as wiki.js does)
+  const L = f.lines.concat([{ who: f.who, text: r.text }]);
+  while (g) {
+    const n = await shmues.next({ key, cur, sh, lines: L });
+    total += n.cost;
+    out.push(`_floor: ${n.who || '-'} (${n.why || ''}) · $${n.cost.toFixed(4)}_`);
+    if (!n.who) break;
+    const st = shmues.seat(cur, shmues.GROUPS.friedman, f.members, L, n.who);
+    const r2 = await deep.reply({ key, akey, cur, mode: n.who, turns: st.turns, scene: st.scene });
+    total += r2.cost;
+    out.push(`**${cur.byId[n.who].name}:** ${r2.text} _· $${r2.cost.toFixed(4)}_\n`);
+    L.push({ who: n.who, text: r2.text });
+  }
 }
 out.push(`\nTotal: $${total.toFixed(4)}`);
 fs.writeFileSync(opt('out'), out.join('\n\n'));
