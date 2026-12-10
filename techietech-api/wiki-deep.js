@@ -182,7 +182,8 @@ ${scripts}`;
 // should come from the voice"): the director stays content only; the writer is told it is typing (TYPING) and types like itself, from its page
 const TYPING = (c) => `You are TYPING this message yourself, with your own fingers, on your own phone - a messaging app like WhatsApp. It must look exactly like a real message from you (${c.name}) on a phone screen, not like edited text: type the way you really type - your age and generation, how at home you are with a phone, your manners, the way you write (your page says who you are; if it says how you type, that is exactly how). Slips, odd or missing punctuation, emoji or none at all - whatever is truly you, on purpose and plainly visible; a fluent typer looks fast and casual.`;
 const PLAN_FORMAT = (c) => `Answer JSON only, exactly these fields:
-{"life": "first, when the message touches ${c.name}'s own life (home, faith, food, family, work): how it really is for them - from their community as the page places them and from what their own scripts show of it (name the scene if one does) - one sentence; else \\"\\"",
+{"read": "first, the message through ${c.name}'s eyes: who is writing to them (what is known of the visitor) and what exactly they are asking or saying - read literally, the way ${c.name} would take it - one sentence",
+ "life": "when the message touches ${c.name}'s own life (home, faith, food, family, work): how it really is for them - from their community as the page places them and from what their own scripts show of it (name the scene if one does) - one sentence; else \\"\\"",
  "say": "one or two plain sentences - true to that",
  "nuance": "one sentence, or \\"\\"",
  "lines": ["exact quotes from the scripts"],
@@ -271,7 +272,7 @@ const NOW = (now) => `RIGHT NOW (Israel): ${now}. This is the real now for you t
 // convo = the conversation's brain from the previous answer ({} for a new one) - returned updated.
 // extra: the chat's own rules for this message (the limit, who the visitor is - wiki.js); contact: the request-card rules, used
 // only when the visitor really looks for a video (his note 2026-11-12: a quoted line got the archive + a request card)
-async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = () => {}, extra = '', contact = '', scene = '', typed = false, at = new Date() }) {   // typed: a typed chat (שמועס) - the writer types it like itself (TYPING)   // at: the moment (a test can set it); scene: where this conversation happens when it isn't the chat (shmues.js - the family group / a private chat on שמועס) - the director and the writer both see it
+async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = () => {}, extra = '', contact = '', scene = '', typed = false, visitor = '', at = new Date() }) {   // typed: a typed chat (שמועס) - the writer types it like itself (TYPING)   // at: the moment (a test can set it); scene: where this conversation happens when it isn't the chat (shmues.js - the family group / a private chat on שמועס) - the director and the writer both see it
   const c = cur.byId[mode];
   if (!c) throw new Error('not a character: ' + mode);
   const steps = [];
@@ -284,7 +285,12 @@ async function reply({ key, akey = null, cur, mode, turns, convo = {}, onText = 
   const earth = EARTH(c, await require('./worldstate').text().catch(() => ''));
   const usedPhrases = convo.phrases || [];
   const now = nowIL(at);
-  const memo = (scene ? scene + '\n\n' : '') + NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
+  // who is writing (his note 2026-12-10: Avraham Moshe said "no problem" to a man asking to take Hani shopping - the director didn't
+  // know a man was asking; the visitor's line went only to the writer). The director decides what to say, so it knows who asks
+  // - the facts only: the visitor's line opens with a tone note for the writer ("someone you already know - a friend"), and with it
+  // the director took a stranger for a friend of the family
+  const vKnown = String(visitor).split('What you know about them:')[1]?.trim();
+  const memo = (scene ? scene + '\n\n' : '') + `WHO IS WRITING TO ${c.name.toUpperCase()}: a visitor from outside ${c.name}'s own life - not family, not someone from their own circle; ${known ? `what is known of them:\n${known}` : 'nothing more is known of them'}\n\n` + NOW(now) + (usedPhrases.length ? `\nCatchphrases ${c.name} already said in this conversation (never again): ${JSON.stringify(usedPhrases)}` : '');
   const all = last(turns, STEPS.direct.couples);
   let d = null;
   if (akey) {
