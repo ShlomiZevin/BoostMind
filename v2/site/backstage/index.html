@@ -879,6 +879,8 @@
 /* a conversation row with many marks (👍, comments, לסטורי, the person) wraps its marks instead of pushing the star off the screen */
 .th .meta{flex:0 1 auto;max-width:calc(100% - 170px)}.th .meta>span:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:4px}
 /* a Syncs meeting as a conversation (2026-11-20) - the chat's own bubbles and marks; only what a meeting adds */
+.tag.sh{height:20px;padding:0 7px;border-radius:7px;font-size:.7rem;background:rgba(201,162,39,.14);color:#e3c45c;border-color:rgba(201,162,39,.45);margin-inline-end:6px;vertical-align:1px}
+.sh-who{display:block;font-size:.74rem;font-weight:800;color:#e3c45c;margin-bottom:2px}
 .tag.sy{height:20px;padding:0 7px;border-radius:7px;font-size:.7rem;background:rgba(255,122,26,.14);color:#ffa25c;border-color:rgba(255,122,26,.4);margin-inline-end:6px;vertical-align:1px}
 .bub p .bn{display:block;font-size:.76rem;font-weight:800;color:var(--dim);margin-bottom:2px}
 .bub p.cut{border-style:dashed}
@@ -2699,7 +2701,7 @@ function chats() {
     <div class="faces-row"><button data-chchar="" class="${chChar ? '' : 'on'}"><span class="all">${IC.people}</span>הכול<b>${all.length}</b></button>
       ${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<button data-chchar="${esc(id)}" class="${chChar === id ? 'on' : ''}">${face(id)}${esc(cname(id))}<b>${n}</b></button>`).join('')}</div>
     <div>${list.slice(0, chShown).map((th) => th.kind === 'meeting' ? meetRow(th) : `<button class="th" data-chat="${esc(th.key)}">${face(th.mode)}
-      <div class="body"><div class="q">${esc(th.items[0].q)}</div><div class="a">${esc(cname(th.mode))}: ${esc(th.items[0].a.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 120))}</div></div>
+      <div class="body"><div class="q">${esc(th.items[0].q)}</div><div class="a">${th.items[0].sh ? `<span class="tag sh">שמועס${th.items[0].sh === 'dm' ? '' : ' · משפחת פרידמן'}</span>` : ''}${esc(cname(th.mode))}: ${esc(th.items[0].a.replace(/\[\[[^\]]*\]\]/g, '').slice(0, 120))}</div></div>
       <div class="meta"><span>${hhmm(th.last)}${chRange !== 'today' ? ` · ${dm(dayIL(th.last))}` : ''}</span><span><span data-thn="${esc(th.key)}">${markBadge(th.key)}${cnBadge(th.key)}</span><span data-spb="${esc(th.key)}">${pickBadge(th.key)}</span>${th.items.length} הודעות${th.person ? `<span class="who-pill">${esc(personName(th.person))}</span>` : th.signed ? '<span class="who-pill">רשום/ה</span>' : ''}</span></div>
       <span class="star ${stars.has(th.key) ? 'on' : ''}" data-star="${esc(th.key)}" role="button" aria-label="כוכב">${IC.star}</span></button>`).join('') || '<div class="empty">אין שיחות כאלה.</div>'}</div>
     ${list.length > chShown ? `<button class="btn more" data-chmore>עוד ${fmt(list.length - chShown)} שיחות</button>` : ''}`);
@@ -2806,8 +2808,9 @@ function openThread(k, list, focus, mts) {
       <button class="star ${stars.has(th.key) ? 'on' : ''}" data-star="${esc(th.key)}" title="מצחיק">${IC.star}</button></div>
     <div class="cv-acts">${markBtns(th)}${pickBtn(th)}${cvNoteBtn(th)}</div>
     <div class="sh-b cv-b-body ${thinkOn ? 'thinking' : ''}">${th.items.map((c) => { const d = dayIL(c.t), sep = d !== lastDay ? `<div class="day-sep">${dayName(d)}</div>` : ''; lastDay = d;
-      return `${sep}<div class="cmsg" data-msg="${esc(c.id)}"><div class="bub me"><p>${esc(c.q)}</p><time>${hhmm(c.t)}</time></div>
-        <div class="bub them" data-lp="${esc(c.id)}">${face(th.mode)}<p>${cardsIn(c.a)}</p>${ansNoteBtn(th, c.id)}</div>
+      // שמועס's family group: a member chiming in (nx) answers the same visitor line - no second "me" bubble; each line under its own face + name
+      return `${sep}<div class="cmsg" data-msg="${esc(c.id)}">${c.nx ? '' : `<div class="bub me"><p>${esc(c.q)}</p><time>${hhmm(c.t)}</time></div>`}
+        <div class="bub them" data-lp="${esc(c.id)}">${face(c.sh ? c.mode : th.mode)}<p>${c.sh ? `<b class="sh-who">${esc(cname(c.mode))}</b>` : ''}${cardsIn(c.a)}</p>${ansNoteBtn(th, c.id)}</div>
         ${c.think ? `<div class="cthink">${thinkHtml(c)}</div>` : ''}</div>`; }).join('')}
       ${anyThink ? '' : '<p class="hint cv-nothink">החשיבה נשמרת מ-12.11 (תשובות של דמויות עם דף).</p>'}</div>`, 'sh-conv');
   shareCheck(th.key);

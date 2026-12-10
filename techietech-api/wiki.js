@@ -522,11 +522,34 @@ async function spendQuestion(req, who) {
 }
 // the soft answer found what they asked for (no [[signin]] in it): the wall moves to their next question - once
 const putOff = (req, who) => quotaDocs(req, who)[0].set({ n: ANON_TOTAL, putOff: true }, { merge: true }).catch(() => {});
-const refundQuestion = (req, who) => { /* a failed answer doesn't count */
+const refundQuestion = (req, who, sh = false) => { /* a failed answer doesn't count */
   if (who.owner) return;
   const inc = FieldValue.increment(-1);
-  return Promise.all(quotaDocs(req, who).map((d) => d.set({ n: inc }, { merge: true }))).catch(() => {});
+  return Promise.all((sh ? shmuesDocs(who) : quotaDocs(req, who)).map((d) => d.set({ n: inc }, { merge: true }))).catch(() => {});
 };
+
+// שמועס (his rule 2026-12-10, before its launch): signed-in only (the server refuses a request without an account - not only the
+// page), and its OWN count: 10 of the visitor's messages an Israel day, however many of the family answer each one (the floor's
+// replies are free). No grace answer and no invite bonus - the 11th gets the app's "come back tomorrow". Apart from the residents'
+// chat questions (a שמועס message never uses one of those), inside the site's DAY_CAP and the chat's DAY_USD.
+const SH_TOTAL = 10;
+const shmuesDocs = (who) => {
+  const db = admin.firestore();
+  return [db.collection('quota').doc(`shq_u${who.uid}_${dayIL()}`), db.collection('quota').doc(`chat_all_${dayIL()}`)];
+};
+async function spendShmues(who) {
+  if (who.owner) return true;
+  const db = admin.firestore(), [mine, all] = shmuesDocs(who), exp = dayExp();
+  return db.runTransaction(async (tx) => {
+    const [a, b] = await Promise.all([tx.get(mine), tx.get(all)]);
+    const used = (a.data() || {}).n || 0, total = (b.data() || {}).n || 0;
+    if (used >= SH_TOTAL) return 'done';
+    if (total >= DAY_CAP) return 'full';
+    tx.set(mine, { n: used + 1, kind: 'shmues', who: 'fan', exp }, { merge: true });
+    tx.set(all, { n: total + 1, kind: 'chat', exp }, { merge: true });
+    return { left: SH_TOTAL - used - 1 };
+  });
+}
 
 // Limits counted in Firestore across instances (guard.js - the old per-instance memory list could be beaten by a script), by
 // network (IPv6 /64) and by account, on top of the questions quota above (3 without an account, 10 a day with one):
@@ -586,10 +609,13 @@ exports.wikiChat = onRequest({
     console.error('wikiChat: the day\'s money ceiling reached');
     return res.status(429).json({ error: 'quota', why: 'full', limit: who.uid ? FAN_TOTAL : ANON_TOTAL });
   }
+  const shReq = require('./shmues').parse(req.body);
+  if (shReq && !who.uid) return res.status(401).json({ error: 'signin' });   // שמועס: an account first (SH_TOTAL above)
   const visitor = await visitorLine(who);
-  const invite = who.owner ? null : await creditInvite(req, who);
-  const ok = await spendQuestion(req, who).catch((e) => { console.error('quota failed', e.message); return true; });
-  if (typeof ok === 'string') return res.status(429).json({ error: 'quota', why: ok, limit: who.uid ? FAN_TOTAL : ANON_TOTAL, ...(invite ? { invite } : {}) });
+  const invite = who.owner || shReq ? null : await creditInvite(req, who);
+  const ok = shReq ? await spendShmues(who).catch((e) => { console.error('shmues quota failed', e.message); return 'full'; })
+    : await spendQuestion(req, who).catch((e) => { console.error('quota failed', e.message); return true; });
+  if (typeof ok === 'string') return res.status(429).json({ error: 'quota', why: ok, limit: shReq ? SH_TOTAL : who.uid ? FAN_TOTAL : ANON_TOTAL, ...(invite ? { invite } : {}) });
   res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no',
     'X-Left': ok === true ? 'owner' : String(ok.left ?? 0), ...(invite ? { 'X-Invite': invite } : {}), 'Access-Control-Expose-Headers': 'X-Left, X-Invite' });
   try {
@@ -606,7 +632,7 @@ exports.wikiChat = onRequest({
     // the first line [[shmues:{status, text, note, who}]]; a held message ends here (nothing more is spent)
     let scene = '', shUsd = 0, shF = null;
     const t0 = Date.now();
-    const sh = require('./shmues').parse(req.body);
+    const sh = shReq;
     if (sh) {
       const f = await require('./shmues').filter({ key, cur: await canonNow(), sh, body: req.body });
       shUsd = f.cost || 0;
@@ -693,7 +719,7 @@ exports.wikiChat = onRequest({
     await keepFirst(tail); }
   } catch (e) {
     console.error('wikiChat failed', e.status, e.message);
-    await refundQuestion(req, who);
+    await refundQuestion(req, who, !!shReq);
     if (!res.headersSent) return res.status(502).json({ error: 'model' });
     res.write('\n\n(הקו נפל לרגע. נסו שוב.)');
   }
