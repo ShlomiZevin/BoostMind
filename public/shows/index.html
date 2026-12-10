@@ -69,12 +69,14 @@ h1 span{display:block}
 .get h3{font-weight:800;font-size:1.14rem;line-height:1.25}
 .get p{color:var(--dim);font-size:1rem;line-height:1.4;margin-top:4px;text-wrap:balance}
 /* the tracks + their prices */
-.trk{display:grid;gap:18px;text-align:start}
+.trk{display:grid;gap:56px;text-align:start;max-width:560px;margin:56px auto 0}
 .pan{position:relative;border-radius:30px;padding:28px 24px 26px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .pan.top{background:radial-gradient(130% 110% at 50% 0,rgba(255,106,31,.2),rgba(255,106,31,.02) 65%);box-shadow:inset 0 0 0 1.5px #ff8c3f,0 0 26px rgba(255,106,31,.32)}
 .pan .bd{position:absolute;top:-13px;right:22px;background:var(--acc);color:#fff;font-weight:800;font-size:.86rem;line-height:1;padding:7px 14px;border-radius:99px}
 .pan h3{font-weight:900;font-size:1.45rem;line-height:1.2}
 .pan .en{direction:ltr;text-align:right;font-weight:900;font-size:.95rem;letter-spacing:.14em;color:#ff8c3f;margin-bottom:6px}
+.trk .pan{padding-top:62px}
+.pan .art{position:absolute;top:-44px;left:10px;width:100px;height:100px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));transform:rotate(-6deg);pointer-events:none}
 .pan .bd.ghost{background:#1c1512;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .pan .ds{color:rgba(255,255,255,.82);line-height:1.45;margin-top:8px}
 .pan ul{list-style:none;padding:0;display:grid;gap:9px;margin:18px 0 0}
@@ -119,8 +121,8 @@ h1 span{display:block}
  .st{grid-template-columns:repeat(2,1fr)}
  .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
 }
-@media(min-width:900px){
- .trk{grid-template-columns:repeat(2,1fr);gap:22px;align-items:stretch;max-width:920px;margin-inline:auto}
+@media(min-width:1000px){
+ .trk{grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;max-width:1080px}
 }
 @media(min-width:1180px){
  section{padding-top:120px}
@@ -163,14 +165,18 @@ h1 span{display:block}
 
 <section><h2><span>המסלולים</span></h2>
   <div class="trk">
-    <div class="pan top"><span class="bd">המומלץ</span><div class="en">SHLOMIVERSE SPECIAL</div><h3>החברה שלכם נכנסת לשלומיוורס.</h3>
+    <div class="pan top"><img class="art" src="img/special.webp" alt=""><span class="bd">המומלץ</span><div class="en">SHLOMIVERSE SPECIAL</div><h3>החברה שלכם נכנסת לשלומיוורס.</h3>
       <p class="ds">פרק קומי מיוחד על החברה שלכם. הדמויות מהשלומיוורס מדברות בשפה הארגונית שלכם, מכירות את האנשים ומתמודדות עם הסיטואציות שכולם מכירים מחיי היומיום אצלכם.</p>
       <div class="pr"><b>50,000 ₪</b><span>+ מע״מ</span><em>סרטון של עד 20 דקות</em></div>
       <ul data-i="v"><li>תחקיר והיכרות עם החברה</li><li>פיתוח קונספט וכתיבת תסריט</li><li>בחירת דמויות</li><li>מעבר משותף על התכנים</li><li>צילום ועריכה</li><li>סרטון ייעודי להקרנה באירוע שלכם</li></ul></div>
-    <div class="pan"><span class="bd ghost">על הבמה</span><div class="en">SHLOMIVERSE LIVE</div><h3>הפעם ההנהלה יושבת בקהל.</h3>
+    <div class="pan"><img class="art" src="img/live.webp" alt=""><span class="bd ghost">על הבמה</span><div class="en">SHLOMIVERSE LIVE</div><h3>הפעם ההנהלה יושבת בקהל.</h3>
       <p class="ds">מופע קומי חי שנכתב במיוחד על החברה שלכם, לפי קונספט שנבנה במיוחד עבורכם. אפשר שאגיע בתור אחת הדמויות מהשלומיוורס, כדמות ייעודית שנבנית עבורכם, או בתור עצמי.</p>
       <div class="pr"><b>75,000 ₪</b><span>+ מע״מ</span><em>מופע של חצי שעה</em></div>
       <ul data-i="v"><li>תחקיר והיכרות עם החברה</li><li>קונספט למופע, עם דמות או בלי</li><li>כתיבת חומרים קומיים בהתאמה אישית</li><li>מעבר משותף על התכנים</li><li>איפור ותלבושת בהתאם לדמות</li><li>מופע חי באירוע שלכם</li></ul></div>
+    <div class="pan"><img class="art" src="img/allhands.webp" alt=""><span class="bd ghost">לפתיחת שנה</span><div class="en">SHLOMIVERSE ALL HANDS</div><h3>המנכ״ל עולה להציג. רק שזה לא הוא.</h3>
+      <p class="ds">אני עולה בתור המנכ״ל או אחד הבכירים ומעביר את מצגת ההנהלה: הישגי השנה, היעדים, תוכנית העבודה. מצגת שנראית לגמרי חלק מהאירוע, רק שכל שקף מספר מה העובדים באמת חושבים. מתאים במיוחד לכנסי פתיחת שנה, לסיכומי רבעון ולאירועי <bdi>All Hands</bdi>.</p>
+      <div class="pr"><b>75,000 ₪</b><span>+ מע״מ</span><em>מופע של חצי שעה, עם מצגת</em></div>
+      <ul data-i="v"><li>תחקיר והיכרות עם החברה וההנהלה</li><li>לימוד הדמות מסרטונים, הקלטות וסיפורים: הטון, המשפטים, המניירות</li><li>כתיבת מצגת קומית: הישגים, יעדים וז׳רגון ניהולי</li><li>מעבר משותף על התכנים</li><li>איפור ותלבושת</li><li>מופע חי באירוע שלכם, עם המצגת על המסך</li></ul></div>
   </div>
   <p class="terms"><b>תנאי תשלום:</b> 50% בהזמנה, היתרה שבוע לפני האירוע.<br>רוצים לשלב בין המסלולים, סרטון ארוך יותר או פורמט אחר? אפשר לדבר.</p>
 </section>
