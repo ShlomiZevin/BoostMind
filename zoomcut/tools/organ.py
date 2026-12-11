@@ -4,6 +4,11 @@
                         [--to S] [--hold 0.35] [--staccato]
                         [--min-note 0.16] [--every-note] [--fast]
                         [--project <id> --at <timeline s of the take's second 0> [--layer kid|clean|both]]
+                        [--song <chords file> [--transpose N]]
+  --song: a known song's chords, as on the chords site, each on the word it sits on ('מול:Fm נרטב:Bbm', or
+  '@3.5:Bbm' at a time) + 'key: Fm'. The words are found in the take (Whisper), the key he sang in is found from his
+  notes against those chords (he sang 'מאוהב בגשם' a semitone up, in F#m), the left hand plays the full chords and
+  the melody keys stay on the song's scale + the chord under them. Without it: chords guessed (I IV V vi).
   python tools/organ.py <take or -> <out folder> --render <out folder>/events_kid.json   (an edited file, played again)
 Writes into <out folder>, for each version (clean = played right, as the teacher would; kid = late, a wrong
 neighbour key heard and fixed or kept, a note missed, let go early, the left hand late - --kid = how bad, 0.5):
@@ -372,6 +377,106 @@ def to_project(ep, outdir, versions, voice, at):
                                      headers={'content-type': 'application/json'})
         print(json.load(urllib.request.urlopen(req)).get('ok'), f'- layer "{label.get(name, name)}" added to {ep} at {at:.2f} s')
 
+# ---- a known song: its chords, tied to the words they sit on ----------------------------------------------------
+import re
+PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
+
+def parse_chord(c):
+    m = re.match(r'^([A-G])([#b]?)(maj7|m7|m|7|dim|sus4|sus2)?', c.strip())
+    if not m: raise ValueError(f'not a chord: {c}')
+    root = (PC[m.group(1)] + {'#': 1, 'b': -1, '': 0}[m.group(2)]) % 12
+    q = m.group(3) or ''
+    iv = {'': [0, 4, 7], 'm': [0, 3, 7], '7': [0, 4, 7, 10], 'm7': [0, 3, 7, 10], 'maj7': [0, 4, 7, 11],
+          'dim': [0, 3, 6], 'sus4': [0, 5, 7], 'sus2': [0, 2, 7]}[q]
+    return root, iv, c.strip()
+
+def read_song(path):
+    """A song file: a 'key: Fm' line (optional - else the first chord), then chords as on the chords site, each tied
+    to the word it sits on - 'מול:Fm נרטב:Bbm' - or to a time in the take - '@3.5:Bbm'. Lines starting # = notes."""
+    key, marks = None, []
+    for line in open(path, encoding='utf-8'):
+        line = line.strip()
+        if not line or line.startswith('#'): continue
+        if line.lower().startswith('key:'): key = line.split(':', 1)[1].strip(); continue
+        for tok in line.split():
+            w, _, c = tok.rpartition(':')
+            marks.append((w, parse_chord(c)))
+    k = parse_chord(key) if key else marks[0][1]
+    minor = 3 in k[1] and 4 not in k[1]
+    scale = sorted((k[0] + s) % 12 for s in ([0, 2, 3, 5, 7, 8, 10] if minor else [0, 2, 4, 5, 7, 9, 11]))
+    return k, minor, scale, marks
+
+FINAL = str.maketrans('ךםןףץ', 'כמנפצ')
+def norm(w): return re.sub(r'[^א-תa-z0-9]', '', w.lower()).translate(FINAL)
+
+def sung_words(x):
+    """Whisper's word times on the take (the studio's Hebrew model, ivrit-ai turbo)."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from pipeline.transcribe import _get_model
+    segs, _ = _get_model().transcribe(x.astype(np.float32), language='he', beam_size=5, word_timestamps=True, vad_filter=False)
+    return [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
+
+def place_chords(marks, words, notes):
+    """Each chord at its word (in order; a near spelling is fine), then onto the note that starts there."""
+    import difflib
+    out, j = [], 0
+    onsets = [n['t'] for n in notes]
+    for w, ch in marks:
+        if w.startswith('@'):
+            out.append((float(w[1:]), ch)); continue
+        best = None
+        for k in range(j, len(words)):
+            r = difflib.SequenceMatcher(None, norm(w), norm(words[k][0])).ratio()
+            if r >= 0.6 and (best is None or r > best[0] + 0.15): best = (r, k)
+            if best and k > best[1] + 3: break
+        if best is None:
+            print(f'  ! the word "{w}" was not heard - its chord {ch[2]} is left out'); continue
+        j = best[1] + 1
+        t = words[best[1]][1]
+        near = [o for o in onsets if t - 0.3 <= o <= t + 0.9]
+        out.append((near[0] if near else t, ch))
+    return sorted(out, key=lambda z: z[0])
+
+def find_transpose(notes, chords, scale):
+    """Which key he sang in: the transposition (and his tuning) where his notes sit best on the song's scale + the
+    chord under them (the scale counts double - it doesn't depend on where Whisper put the words; on his first take
+    the chords alone flipped between F#m and C#m with a 0.4 s shift of the word times, the scale held F#m)."""
+    best = None
+    dist = lambda v, S: min(abs(((v - p) % 12 + 6) % 12 - 6) for p in S)
+    for t in range(-6, 6):
+        sc = [(p + t) % 12 for p in scale]
+        for tune in np.linspace(-0.5, 0.5, 21):
+            err = w = 0.0
+            for n in notes:
+                cur = [c for c in chords if c[0] <= n['t'] + 0.05]
+                ct = [(cur[-1][1][0] + t + i) % 12 for i in cur[-1][1][1]] if cur else sc
+                v = n['pitch'] - tune
+                err += (0.5 * min(dist(v, ct), 1.5) + dist(v, ct + sc)) * n['d']; w += n['d']
+            if w and (best is None or err / w < best[0]): best = (err / w, t, tune)
+    return best[1], best[2]
+
+def chord_name(ch, t):
+    r, _, name = ch
+    return NAMES[(r + t) % 12] + re.sub(r'^[A-G][#b]?', '', name)
+
+def song_hands(notes, chords, t, scale, end):
+    """The melody onto the song's scale + the chord under it; a left hand of full chords (root position, C3-B3)."""
+    for n in notes:
+        cur = [c for c in chords if c[0] <= n['t'] + 0.05]
+        ct = {(cur[-1][1][0] + t + i) % 12 for i in cur[-1][1][1]} if cur else set()
+        allowed = ct | {(s + t) % 12 for s in scale}
+        cands = [p + 12 * o for p in allowed for o in range(0, 11)]
+        n['midi'] = min(cands, key=lambda c: (abs(c - n['pitch']) - (0.15 if c % 12 in ct else 0)))
+    lh = []
+    for i, (ts, ch) in enumerate(chords):
+        r, iv, name = ch
+        te = chords[i + 1][0] if i + 1 < len(chords) else end
+        root = 48 + (r + t) % 12
+        for k, step in enumerate(iv):
+            lh.append({'t': ts, 'd': max(0.2, te - ts - 0.03), 'midi': root + step, 'vel': 0.42 if k == 0 else 0.32,
+                       'hand': 'left', 'chord': chord_name(ch, t)})
+    return lh
+
 def main():
     if len(sys.argv) < 3: print(__doc__); sys.exit(1)
     src, outdir = sys.argv[1], sys.argv[2]
@@ -423,12 +528,28 @@ def main():
             else:
                 simple.append(nt)
         notes = simple
-    # his own tuning: a singer without a piano sits a little off A=440 all song long - measured, taken out
-    frac = np.array([nt['pitch'] for nt in notes]); w = np.array([nt['d'] for nt in notes])
-    tune = float(np.angle(np.sum(w * np.exp(2j * np.pi * frac))) / (2 * np.pi))
-    for nt in notes: nt['pitch'] -= tune
-    tonic, mode, scale = key_of(notes)
-    for nt in notes: nt['midi'] = snap(nt['pitch'], scale)
+    lh_song = None
+    if arg('--song'):                                     # a known song: its own chords, on its words
+        k, minor, scale, marks = read_song(arg('--song'))
+        print('listening for the words...')
+        words = sung_words(x)
+        print('  heard:', ' '.join(w for w, _, _ in words))
+        chords = place_chords(marks, words, notes)
+        if not chords: print('none of the chord words were heard - check the song file'); sys.exit(3)
+        t, tune = find_transpose(notes, chords, scale)
+        if arg('--transpose') is not None: t = int(arg('--transpose'))
+        for nt in notes: nt['pitch'] -= tune
+        end = notes[-1]['t'] + notes[-1]['d']
+        lh_song = song_hands(notes, chords, t, scale, end)
+        tonic, mode = (k[0] + t) % 12, 'minor' if minor else 'major'
+        print('  chords: ' + '  '.join(f'{c:.2f} {chord_name(ch, t)}' for c, ch in chords) + f'  (transposed {t:+d})')
+    else:
+        # his own tuning: a singer without a piano sits a little off A=440 all song long - measured, taken out
+        frac = np.array([nt['pitch'] for nt in notes]); w = np.array([nt['d'] for nt in notes])
+        tune = float(np.angle(np.sum(w * np.exp(2j * np.pi * frac))) / (2 * np.pi))
+        for nt in notes: nt['pitch'] -= tune
+        tonic, mode, scale = key_of(notes)
+        for nt in notes: nt['midi'] = snap(nt['pitch'], scale)
     shift = int(arg('--octave', 0)) * 12
     if arg('--octave') is None:                           # the melody to the organ's middle (around G4)
         shift = 12 * int(np.floor((67 - np.median([nt['midi'] for nt in notes])) / 12 + 0.5))
@@ -438,7 +559,9 @@ def main():
         for i in range(len(notes) - 1):
             gap = notes[i + 1]['t'] - (notes[i]['t'] + notes[i]['d'])
             if 0 < gap < float(arg('--hold', 0.35)): notes[i]['d'] += gap - 0.02
-    lh = [] if '--no-chords' in sys.argv else left_hand(notes, tonic, mode)
+    if '--no-chords' in sys.argv: lh = []
+    elif lh_song is not None: lh = lh_song
+    else: lh = left_hand(notes, tonic, mode)
     clean = [{'t': nt['t'], 'd': nt['d'], 'midi': int(nt['midi']), 'hand': 'right'} for nt in notes] + lh
     kid = kidify(clean, amount, rng)
     outputs(outdir, [('clean', clean), ('kid', kid)], src, a, b, total, voices, lvl)

@@ -112,6 +112,10 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
   kept, a missed note; `--kid 0..1`, `--seed`). `events_kid.json` lists every mistake - move one to the word he wants,
   then `--render events_kid.json`. Also `.mid`. He plays NOTHING on set - the keyboard is all ours; his voice take
   must be clean. Checked: "twinkle" exact (14/14); YIN and CREPE agree within 0.2 st on his take; FluidSynth onsets
-  within 3 ms. First test: Downloads/organ-teacher/test-2 (Drop "מורה נגינה").
+  within 3 ms. **His voice is never touched** (his words, 2026-12-11) - only the keyboard is added, as its own layer.
+  **A known song: `--song tools/organ_songs/<song>.txt`** - the chords as on tab4u, each on its word ('מול:Fm');
+  Whisper finds the words in the take, the key he sang in is found by itself (scale fit x2 + chord fit), the left
+  hand plays the full chords. The video's song: מאוהב בגשם (עופר לוי) - he sang it in F#m (the song's last-chorus
+  key), ~25 cents flat. Tests: Downloads/organ-teacher/test-3 (song mode), test-2 (the 10 sounds).
 - `elevenlabs.mjs` (choir, voice changer on HIS takes), `elevenlabs_music.mjs` (new instrumental beds only).
 - Text styles `lyric` / `karaoke` - `skill/edit-video/layers.md`.
