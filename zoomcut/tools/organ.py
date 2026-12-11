@@ -1,12 +1,16 @@
 """A cheap home keyboard (אורגנית) that plays along with his sung melody - the "organ teacher and the kid" video.
   python tools/organ.py <sung take: audio or video> <out folder> [--kid 0..1] [--seed N] [--octave N]
-                        [--sound organ|keyboard|both] [--no-chords] [--level -8] [--from S] [--to S]
+                        [--sound organ,piano | all | any of the list below] [--no-chords] [--level -8] [--from S]
+                        [--to S] [--hold 0.35] [--staccato]
                         [--min-note 0.16] [--every-note] [--fast]
                         [--project <id> --at <timeline s of the take's second 0> [--layer kid|clean|both]]
   python tools/organ.py <take or -> <out folder> --render <out folder>/events_kid.json   (an edited file, played again)
 Writes into <out folder>, for each version (clean = played right, as the teacher would; kid = late, a wrong
 neighbour key heard and fixed or kept, a note missed, let go early, the left hand late - --kid = how bad, 0.5):
-  <sound>_<version>.wav     - the keyboard alone (organ / keyboard = an FM electric piano), for the editor
+  <sound>_<version>.wav     - the keyboard alone, for the editor. Sounds (real samples, GeneralUser GS through
+                              FluidSynth - fetched into models/organ/ the first time): organ (percussive, the home
+                              organ), tonewheel, rock-organ, church, reed, accordion, piano, epiano, fm-piano, honky;
+                              built in (numpy, no download): synth-organ, synth-keys
   mix_<sound>_<version>.wav - his voice + the keyboard under it (~8 dB under, --level), to listen to
   events_<version>.json     - every note played (t, d, midi, name, hand, and for the kid what went wrong): move a
                               mistake to the word you want, then --render it
@@ -14,8 +18,8 @@ neighbour key heard and fixed or kept, a note missed, let go early, the left han
   notes.json                - the melody found: the key, his tuning, each note and what he actually sang
 How: pitch per 10 ms (CREPE, the neural tracker; --fast = YIN, numpy) -> notes (steady stretches, a new one where
 the loudness dips between syllables) -> quick passing notes folded (a kid plays it simple) -> his tuning taken out ->
-snapped to the song's key -> moved to the keyboard's middle (a man sings an octave under it; --octave) -> a left
-hand (one chord of I IV V vi per ~2 s, root + fifth) -> drawbar organ with percussion + slow rotary + small room.
+snapped to the song's key -> moved to the keyboard's middle (a man sings an octave under it; --octave) -> each key
+held until the next (gaps under 0.35 s; --staccato) -> a left hand (one chord of I IV V vi per ~2 s, root + fifth).
 The organ follows his timing exactly - he sings, the kid 'plays'. One clean take of the voice works best (no music
 under it); a video works too (its sound is taken)."""
 import json, os, subprocess, sys
@@ -166,7 +170,33 @@ def epiano_note(midi, dur, vel=1.0):
     decay = np.exp(-t / (1.2 * (440 / f) ** 0.3))
     return y * decay * _env(n, dur, 0.002, rel) * vel
 
-VOICES = {'organ': organ_note, 'keyboard': epiano_note}
+SYNTH = {'synth-organ': organ_note, 'synth-keys': epiano_note}      # built in (numpy) - the fallback
+GM = {'organ': 17, 'tonewheel': 16, 'rock-organ': 18, 'church': 19, 'reed': 20, 'accordion': 21,   # GeneralUser GS
+      'piano': 0, 'epiano': 4, 'fm-piano': 5, 'honky': 3}
+VOICES = list(GM) + list(SYNTH)
+
+FS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models', 'organ')
+FS_URL = 'https://github.com/FluidSynth/fluidsynth/releases/download/v2.6.3/fluidsynth-v2.6.3-win10-x64-cpp11.zip'
+SF_URL = 'https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2'
+
+def fluidsynth():
+    """(fluidsynth.exe, GeneralUser-GS.sf2) in models/organ/ (git-ignored) - fetched the first time on any computer
+    (his OK, 2026-12-11). None if it can't be had: the built-in synth plays instead."""
+    import glob, urllib.request, zipfile, io
+    os.makedirs(FS_DIR, exist_ok=True)
+    sf = os.path.join(FS_DIR, 'GeneralUser-GS.sf2')
+    try:
+        exe = glob.glob(os.path.join(FS_DIR, 'fluidsynth', '*', 'bin', 'fluidsynth.exe'))
+        if not exe:
+            print('first time: fetching FluidSynth 2.6.3...')
+            zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(FS_URL).read())).extractall(os.path.join(FS_DIR, 'fluidsynth'))
+            exe = glob.glob(os.path.join(FS_DIR, 'fluidsynth', '*', 'bin', 'fluidsynth.exe'))
+        if not os.path.exists(sf) or os.path.getsize(sf) < 30e6:
+            print('first time: fetching the GeneralUser GS sound bank (32 MB)...')
+            open(sf + '.part', 'wb').write(urllib.request.urlopen(SF_URL).read()); os.replace(sf + '.part', sf)
+        return exe[0], sf
+    except Exception as e:
+        print('no FluidSynth (' + str(e)[:80] + ') - the built-in synth plays'); return None
 
 def room(x, wet=0.16):
     """A small room (Schroeder: 4 combs + 2 allpasses) and a cheap speaker (no deep bass, no air)."""
@@ -200,14 +230,26 @@ def leslie(x, rate=0.9, depth=0.18):
     return x * (1 - depth / 2 + depth / 2 * np.sin(2 * np.pi * rate * t))
 
 def render(events, total, voice='organ'):
+    if voice in GM:
+        fs = fluidsynth()
+        if fs:
+            import tempfile
+            d = tempfile.mkdtemp(); mid, wav = os.path.join(d, 'a.mid'), os.path.join(d, 'a.wav')
+            write_midi(mid, events, GM[voice])
+            subprocess.run([fs[0], '-ni', '-q', '-g', '0.5', '-r', str(SR), '-F', wav, fs[1], mid], check=True,
+                           capture_output=True)
+            y = load(wav, SR)
+            out = np.zeros(int((total + 1.5) * SR)); out[:min(len(y), len(out))] = y[:len(out)]
+            return out / (np.max(np.abs(out)) or 1) * 0.8
+        voice = 'synth-organ' if 'organ' in voice or voice in ('church', 'reed', 'accordion') else 'synth-keys'
     out = np.zeros(int((total + 1.5) * SR))
-    play = VOICES[voice]
+    play = SYNTH[voice]
     for e in events:
         y = play(e['midi'], e['d'], e.get('vel', 1.0))
         s = max(0, int(e['t'] * SR))
         if s >= len(out): continue
         y = y[:len(out) - s]; out[s:s + len(y)] += y
-    if voice == 'organ': out = leslie(out)
+    if voice == 'synth-organ': out = leslie(out)
     out = room(out / (np.max(np.abs(out)) or 1))
     return out / (np.max(np.abs(out)) or 1) * 0.8
 
@@ -270,22 +312,26 @@ def kidify(events, amount, rng):
     return out
 
 # ---- files ----------------------------------------------------------------------------------------------------
-def write_midi(path, events, bpm=120):
-    """A plain MIDI file (one track, organ = program 17 on channel 1) - opens in any music program."""
+def write_midi(path, events, program=17, bpm=120):
+    """A plain MIDI file - the right hand on channel 1, the left on 2, both the same sound (General MIDI `program`,
+    17 = percussive organ), a little reverb. Opens in any music program; FluidSynth plays it to ~3 ms."""
     tpq = 480; sec = 60 / bpm / tpq
     msgs = []
     for e in events:
         k = int(np.clip(e['midi'], 0, 127)); v = int(np.clip(100 * e.get('vel', 1), 1, 127))
-        msgs.append((round(max(0, e['t']) / sec), 1, k, v)); msgs.append((round(max(0, e['t'] + e['d']) / sec), 0, k, 0))
+        ch = 1 if e.get('hand') == 'left' else 0
+        msgs.append((round(max(0, e['t']) / sec), 1, k, v, ch)); msgs.append((round(max(0, e['t'] + e['d']) / sec), 0, k, 0, ch))
     msgs.sort(key=lambda m: (m[0], m[1]))
     def vlq(n):
         b = [n & 0x7F]; n >>= 7
         while n: b.append((n & 0x7F) | 0x80); n >>= 7
         return bytes(reversed(b))
-    tr = bytearray(vlq(0) + bytes([0xFF, 0x51, 3]) + int(60e6 / bpm).to_bytes(3, 'big') + vlq(0) + bytes([0xC0, 16]))
+    tr = bytearray(vlq(0) + bytes([0xFF, 0x51, 3]) + int(60e6 / bpm).to_bytes(3, 'big'))
+    for ch in (0, 1):
+        tr += vlq(0) + bytes([0xC0 | ch, program]) + vlq(0) + bytes([0xB0 | ch, 91, 35]) + vlq(0) + bytes([0xB0 | ch, 93, 0])
     now = 0
-    for tick, on, k, v in msgs:
-        tr += vlq(tick - now) + bytes([0x90 if on else 0x80, k, v]); now = tick
+    for tick, on, k, v, ch in msgs:
+        tr += vlq(tick - now) + bytes([(0x90 if on else 0x80) | ch, k, v]); now = tick
     tr += vlq(0) + bytes([0xFF, 0x2F, 0])
     open(path, 'wb').write(b'MThd' + (6).to_bytes(4, 'big') + (0).to_bytes(2, 'big') + (1).to_bytes(2, 'big')
                            + tpq.to_bytes(2, 'big') + b'MTrk' + len(tr).to_bytes(4, 'big') + bytes(tr))
@@ -298,7 +344,7 @@ def outputs(outdir, versions, voice_src, a, b, total, voices, lvl):
     for name, ev in versions:
         json.dump([{**e, 't': round(e['t'], 3), 'd': round(e['d'], 3), 'name': name_of(e['midi'])} for e in ev],
                   open(os.path.join(outdir, f'events_{name}.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
-        write_midi(os.path.join(outdir, f'{name}.mid'), ev)
+        write_midi(os.path.join(outdir, f'{name}.mid'), ev, GM.get(voices[0], 17))
         for v in voices:
             org = render(ev, total, v)
             save(os.path.join(outdir, f'{v}_{name}.wav'), org)
@@ -332,7 +378,10 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     a = float(arg('--from')) if arg('--from') else None
     b = float(arg('--to')) if arg('--to') else None
-    voices = list(VOICES) if arg('--sound', 'both') == 'both' else [arg('--sound')]
+    want = arg('--sound', 'organ,piano')
+    voices = VOICES if want == 'all' else want.split(',')
+    bad = [v for v in voices if v not in VOICES]
+    if bad: print('no such sound:', bad, '- there are:', ', '.join(VOICES)); sys.exit(1)
     lvl = 10 ** (float(arg('--level', -8)) / 20)
     if arg('--render'):                                   # an edited events file -> just play it again
         ev = json.load(open(arg('--render'), encoding='utf-8'))
@@ -385,6 +434,10 @@ def main():
         shift = 12 * int(np.floor((67 - np.median([nt['midi'] for nt in notes])) / 12 + 0.5))
     for nt in notes: nt['midi'] += shift
     print(f'{len(notes)} notes, key {NAMES[tonic]} {mode}, his tuning {tune * 100:+.0f} cents, melody moved {shift:+d}')
+    if '--staccato' not in sys.argv:                      # a player holds the key until the next one (not blips)
+        for i in range(len(notes) - 1):
+            gap = notes[i + 1]['t'] - (notes[i]['t'] + notes[i]['d'])
+            if 0 < gap < float(arg('--hold', 0.35)): notes[i]['d'] += gap - 0.02
     lh = [] if '--no-chords' in sys.argv else left_hand(notes, tonic, mode)
     clean = [{'t': nt['t'], 'd': nt['d'], 'midi': int(nt['midi']), 'hand': 'right'} for nt in notes] + lh
     kid = kidify(clean, amount, rng)

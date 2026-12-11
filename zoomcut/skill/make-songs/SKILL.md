@@ -106,10 +106,12 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
   (his ask, 2026-12-11). `python tools/organ.py <take> <out> [--project <id> --at <timeline s of the take's 0>]`:
   CREPE pitch (`crepe_pitch.py`, torchcrepe's net, weights fetched into models/organ/ on first run, torch only) ->
   notes split at syllables -> his tuning taken out (he sings ~35 cents flat) -> snapped to the key -> organ /
-  FM-keyboard + a 1-chord-per-bar left hand. Two versions: `clean` and `kid` (late, wrong neighbour key fixed or
+  each key held to the next -> real sounds (FluidSynth 2.6.3 + GeneralUser GS, fetched into models/organ/ by
+  itself, his OK 2026-12-11; `--sound organ,piano` default, `all`, or synth-organ / synth-keys with no download)
+  + a 1-chord-per-bar left hand. Two versions: `clean` and `kid` (late, wrong neighbour key fixed or
   kept, a missed note; `--kid 0..1`, `--seed`). `events_kid.json` lists every mistake - move one to the word he wants,
-  then `--render events_kid.json`. Also `.mid`. Needs a CLEAN voice take (no real keyboard sounding in it). Checked:
-  "twinkle" exact (14/14); YIN and CREPE agree within 0.2 st on his take. A real sampled organ (FluidSynth +
-  GeneralUser GS) was blocked as a download - only with his OK.
+  then `--render events_kid.json`. Also `.mid`. He plays NOTHING on set - the keyboard is all ours; his voice take
+  must be clean. Checked: "twinkle" exact (14/14); YIN and CREPE agree within 0.2 st on his take; FluidSynth onsets
+  within 3 ms. First test: Downloads/organ-teacher/test-2 (Drop "מורה נגינה").
 - `elevenlabs.mjs` (choir, voice changer on HIS takes), `elevenlabs_music.mjs` (new instrumental beds only).
 - Text styles `lyric` / `karaoke` - `skill/edit-video/layers.md`.
