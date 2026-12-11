@@ -80,7 +80,9 @@ async function compose(admin, { dry = false } = {}) {
     worlds: series.map((s) => ({ id: s.id, title: s.title, blurb: s.blurb, site: s.site, brief: worlds.find((w) => w.id === s.id)?.brief || '' })),
     characters: characters.map((c) => ({ ...pick(raw[c.id], BRAIN), site: c.site, videos: c.videos, tagline: c.tagline, bio: c.bio })),
     videos: videos.map((v) => ({ id: v.id, title: v.title || '', teaser: v.teaser || '', cast: v.cast || [], date: v.date || '', card: v.card || v.teaser || '', transcript: text[v.id] || '' })),
-    sites: siteList.map((s) => ({ id: s.id, url: s.url, title: s.title || '', about: s.about || '', whose: s.whose || [], in: s.in || null, cast: s.cast || {} })),
+    // pics: pictures of the place (a product's box, front and back) its residents can send in the chat - [[pic:/path.jpg]]
+    sites: siteList.map((s) => ({ id: s.id, url: s.url, title: s.title || '', about: s.about || '', whose: s.whose || [], in: s.in || null, cast: s.cast || {},
+      ...(Array.isArray(s.pics) && s.pics.length ? { pics: s.pics.filter((p) => p && /^\/[\w\-/.]+\.(jpe?g|png|webp)$/i.test(p.img || '')).map((p) => ({ img: p.img, title: p.title || '', about: p.about || '' })) } : {}) })),
     games: gameList.map((g) => pick(g, ['id', 'url', 'title', 'tagline', 'chars', 'record'])),
     // the guide's page + the Shlomiverse's mythology (catalogCharacters/guide - hidden, so never a resident on the site;
     // Backstage → דמויות → המדריך והמיתולוגיה; the chat reads it: wiki-chain.js world(), wiki.js guidePage)

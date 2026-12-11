@@ -111,6 +111,7 @@
       var v = V[l.video];
       h += '<span class="fwd">' + IC.fwd + esc(A.video.fwd) + '</span><a class="vid" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-v="' + esc(v.id) + '"><img src="' + esc(v.poster) + '" alt="" loading="lazy"><span class="stamp">' + esc(A.video.stamp) + '</span><span class="play">' + IC.play + '</span><span class="cap">' + esc(v.title) + '</span></a>';
     }
+    if (l.pic && /^\/[\w\-\/.]+\.(jpe?g|png|webp)$/i.test(l.pic)) h += '<a class="pic" href="' + esc(l.pic) + '" target="_blank" rel="noopener"><img src="' + esc(l.pic) + '" alt="" loading="lazy"></a>';
     if (l.held && l.seed) h += '<span class="tx">' + IC.filter + esc(A.filter.heldSeed) + '</span>';
     else if (me && l.status === 'held') h += '<span class="tx"><span><span class="was">' + esc(l.orig) + '</span>' + esc(A.filter.held) + '</span></span>';
     else if (l.text) h += '<span class="tx">' + esc(l.text) + '</span>';
@@ -194,14 +195,16 @@
     return L.slice(-24).map(function (l) {
       var text = l.text || '';
       if (l.video && V[l.video]) text = (text ? text + '\n' : '') + '(סרטון: ' + V[l.video].title + ')';
+      if (l.pic) text = (text ? text + '\n' : '') + '[[pic:' + l.pic + ']]';
       return l.who === 'guest' ? { role: 'user', content: text } : { role: 'assistant', who: l.who, content: text };
     });
   }
   function clean(t) {   // the reply's own tags: a video of theirs becomes a forwarded video; everything else goes
-    var vids = [];
+    var vids = [], pics = [];
     t = t.replace(/\[\[video:([a-z0-9-]+)\]\]/gi, function (_, id) { vids.push(id); return ''; });
+    t = t.replace(/\[\[pic:(\/[\w\-\/.]+\.(?:jpe?g|png|webp))\]\]/gi, function (_, src) { pics.push(src); return ''; });   // a picture they send (a site's pics - wiki-deep.js)
     t = t.replace(/\[\[[^\]]*\]\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
-    return { text: t, vids: vids };
+    return { text: t, vids: vids, pics: pics };
   }
   function segments(buf, first) {   // the reply split into the family's messages: [{who, raw}]
     var out = [{ who: first, raw: '' }], re = /\n?\[\[shmues-next:(\{[^\]]*\})\]\]\n?/g, at = 0, m;
@@ -267,10 +270,11 @@
         if (/\[\[away:/.test(buf) && !replies.length) thread(k).push({ who: 'sys', text: A.away, t: Date.now() });
         else segments(buf, head.who || dmId(k)).forEach(function (s, i) {
           var fin = clean(s.raw);
-          if (!fin.text && !fin.vids.length) return;
+          if (!fin.text && !fin.vids.length && !fin.pics.length) return;
           if (!replies[i]) { replies[i] = { who: s.who, text: '', t: Date.now() }; thread(k).push(replies[i]); }
           replies[i].text = fin.text;
           fin.vids.filter(function (id) { return V[id]; }).forEach(function (id) { thread(k).push({ who: s.who, video: id, text: '', t: Date.now() }); });
+          fin.pics.forEach(function (src) { thread(k).push({ who: s.who, pic: src, text: '', t: Date.now() }); });
         });
         var a2 = thread(k);   // an empty message (a writer that said nothing) goes
         for (var j = a2.length - 1; j >= 0; j--) if (replies.indexOf(a2[j]) >= 0 && !a2[j].text) a2.splice(j, 1);

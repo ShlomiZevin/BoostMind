@@ -361,6 +361,8 @@ if (APP_SHELL_ON || _pv) document.documentElement.classList.add('app');</script>
   .mv .mv-t button { color: var(--c); font-size: .8rem; font-weight: 700; flex: none; }
   .ms { display: block; width: min(300px, 100%); border-radius: 14px; overflow: hidden; background: var(--card2); border: 1px solid var(--line2); color: inherit; text-decoration: none; }
   .ms img { display: block; width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; background: #000; }
+  .mp { display: block; width: min(240px, 72%); border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); background: #000; margin: 4px 0; }
+  .mp img { display: block; width: 100%; height: auto; }
   .ms .ms-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; }
   .ms b { display: block; font-size: .95rem; line-height: 1.25; } .ms small { color: var(--dim); font-size: .78rem; direction: ltr; display: block; text-align: right; }
   .ms .go { color: var(--c); font-weight: 800; font-size: .84rem; flex: none; }
@@ -1225,8 +1227,8 @@ function renderText(text, streaming) {
     const flush = () => { flushFaces(); if (para.length) parts.push(`<p>${para.map((l) => bold(links(act(esc(math(l)))))).join('<br>')}</p>`); para = []; };
     for (const line of block.split('\n')) {
       // [[request:video|the text]] - a request the guide wrote for the visitor to approve (the text is optional)
-      const m = line.trim().match(/^\[\[(video|char|request|site|sticker|idea|personal):([^\]|]+)(?:\|([^\]]*))?\]\]$/);
-      if (m && !['request', 'sticker', 'idea', 'personal'].includes(m[1])) m[2] = cardId(m[1], m[2], text);
+      const m = line.trim().match(/^\[\[(video|char|request|site|sticker|idea|personal|pic):([^\]|]+)(?:\|([^\]]*))?\]\]$/);
+      if (m && !['request', 'sticker', 'idea', 'personal', 'pic'].includes(m[1])) m[2] = cardId(m[1], m[2], text);
       if (m && m[1] === 'video' && V[m[2]]) {
         flush();
         const v = V[m[2]];
@@ -1241,6 +1243,9 @@ function renderText(text, streaming) {
         flush();
         const st = W.sites[m[2]];
         parts.push(`<a class="ms" href="${esc(st.url)}" target="_blank" rel="noopener">${st.img ? `<img src="${esc(st.img)}" alt="" loading="lazy">` : ''}<span class="ms-t"><span><b>${esc(st.title)}</b><small>${esc(st.host)}</small></span><span class="go">לאתר ←</span></span></a>`);
+      } else if (m && m[1] === 'pic' && /^\/[\w\-/.]+\.(jpe?g|png|webp)$/i.test(m[2])) {   // a picture the resident sends (a site record's pics - wiki-deep.js placesOf)
+        flush();
+        parts.push(`<a class="mp" href="${esc(m[2])}" target="_blank" rel="noopener"><img src="${esc(m[2])}" alt="" loading="lazy"></a>`);
       } else if (m && m[1] === 'sticker' && HOOK.stickerCard) {   // the characters' ready stickers, one tap to WhatsApp
         flush();
         parts.push(HOOK.stickerCard(m[2]));

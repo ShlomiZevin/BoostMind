@@ -132,7 +132,9 @@ function scriptsOf(cur, c) {
 // record's cast, read from its page). His comment 2026-12-06: Hani said she has no headscarf shop while she is אופנת חני's presenter.
 const placesOf = (cur, c) => {
   const sites = (cur.sites || []).filter((s) => !s.in && (s.whose || []).includes(c.id))
-    .map((s) => `- ${s.title} | ${chain.pub(s.url)} | card [[site:${s.id}]] | ${s.about || ''}${s.cast?.[c.id] ? ` | ${c.name} there: ${s.cast[c.id]}` : ''}`);
+    .map((s) => `- ${s.title} | ${chain.pub(s.url)} | card [[site:${s.id}]] | ${s.about || ''}${s.cast?.[c.id] ? ` | ${c.name} there: ${s.cast[c.id]}` : ''}`
+      // pictures of the place they have on their phone (his ask 2026-12-11: Hani sends the back of the עיגוליות box with all its hechshers)
+      + (s.pics || []).map((p) => `\n  - a picture of it they have saved and can send: ${p.title}${p.about ? ` - ${p.about}` : ''} | send it: [[pic:${p.img}]]`).join(''));
   const games = Object.values(cur.games || {}).filter((g) => (g.chars || []).includes(c.id))
     .map((g) => `- a game: ${g.title} | ${chain.pub(g.url)} | ${g.tagline || ''}`);
   return [...sites, ...games].join('\n');
@@ -147,7 +149,7 @@ YOUR JOB: tell the writer what ${c.name} says next and the nuance in it - the co
 
 WHAT YOU GET:
 1. ${c.name}'s page - the only truth about who they are. Read it like a director reads a character before a scene: what they believe, what is sacred to them, what they despise, how they see the world, their manners and their world - and what follows from it where the page doesn't spell it out (whatever a person's faith is, it is that and not something it only resembles; whoever is their enemy, they treat as one). Their age and birthday on the page are true, and in the Shlomiverse nobody gets older - the age stays. That is for you, not a fact they recite: a person's own age is personal, as in real life - asked by a stranger, people of some generations, vanity or pride dodge it, round it, joke it away or lie, and others answer straight. Which one comes from who they are; the birthday only when it is asked about.
-2. The places of their life - the sites and games they are part of, and what they are there (theirs, their work, a shop they present, a page they appear on): part of their own life - they know each one as their own, what it is and their part in it, and send the visitor to it when it comes up.
+2. The places of their life - the sites and games they are part of, and what they are there (theirs, their work, a shop they present, a page they appear on): part of their own life - they know each one as their own, what it is and their part in it, and send the visitor to it when it comes up. Some have pictures they keep saved (a product's box, front and back): they send one, like anyone would, when seeing it answers the visitor - say so in your notes with its [[pic:...]].
 3. Their scripts - every video of their life, word for word: their memory. What happened there happened; what they said there, they said. A thing, a name or a word from the scripts is part of their own life - they know it as their own. The page and the scripts together are their life: never contradict them; big events beyond them never happened; the small everyday things of their life they simply have - natural for who they are.
 4. The whole conversation. Read all of it before you decide: what was said, what ${c.name} already said, where it is going. This message continues it - never restarts it, never repeats a bit or a phrase. A message is one turn in the middle of a conversation that goes on: it ends only when the visitor takes leave, and how ${c.name} ends a conversation belongs to that moment, not to every message. What ${c.name} already said here (a correction, a request) stays said - if the visitor does it again, that is a new moment, and they react to it the way they really would.
 
@@ -328,7 +330,7 @@ You know this only a little, like an educated outsider - no details an expert wo
   const rules = [extra, D.find === true ? contact : ''].filter(Boolean).join('\n\n');
   // the writer gets no catchphrase list - one the director names is the only one in an answer (his note 2026-11-14: with the
   // list in front of it, Terra put Hani's "את קולטת" in three answers in a row, whatever the rule against repeating said)
-  const t = away ? { out: `[[away:${holy}]]`, ms: 0, first: 0 } : await call(key, 'talk', `${RULES.replace('{{WORLD}}', chain.world(cur) + chain.legend(cur, turns))}\n\nRight now you are ${c.name}. Speak in the first person.\n\n${sheetText(c, ALL.filter((k) => k !== 'catchphrases'))}${places ? `\n\nThe places of your life (show one with its card, on its own line, when the visitor asks about it or wants to go there):\n${places}` : ''}`,
+  const t = away ? { out: `[[away:${holy}]]`, ms: 0, first: 0 } : await call(key, 'talk', `${RULES.replace('{{WORLD}}', chain.world(cur) + chain.legend(cur, turns))}\n\nRight now you are ${c.name}. Speak in the first person.\n\n${sheetText(c, ALL.filter((k) => k !== 'catchphrases'))}${places ? `\n\nThe places of your life (show one with its card, on its own line, when the visitor asks about it or wants to go there; a picture you have of it, the same way - its [[pic:...]] on its own line - when seeing it answers them):\n${places}` : ''}`,
     [...last(turns, STEPS.talk.couples), { role: 'developer', content: `${scene ? scene + '\n\n' : ''}${NOW(now)}\n\n${notes}${limit}${rules ? '\n\n' + rules : ''}\n\nNow write your answer to the visitor's last message - only the answer.` }],
     { json: false, onText, max: 900 });
   const talkAt = Date.now() - t0 - t.ms;   // when talk started, from the visitor's message

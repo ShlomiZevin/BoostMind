@@ -34,7 +34,7 @@ const KINDS = {
   // world = the studio's name for it (character.world), name = its full name there (was characters/index.json)
   series: { col: 'catalogSeries', need: ['title'], fields: ['order', 'title', 'blurb', 'site', 'brief', 'world', 'name'] },
   game: { col: 'catalogGames', need: ['url', 'title'], fields: ['url', 'title', 'tagline', 'img', 'chars', 'site', 'date', 'record', 'cover_text'] },
-  site: { col: 'catalogSites', need: ['url'], fields: ['order', 'url', 'title', 'about', 'img', 'host', 'whose', 'in', 'topic', 'tagline', 'mainOf', 'cast'] },   // cast = {resident id: what they are on this site, as its page shows it} - the chat's only (the brain), never on the site
+  site: { col: 'catalogSites', need: ['url'], fields: ['order', 'url', 'title', 'about', 'img', 'host', 'whose', 'in', 'topic', 'tagline', 'mainOf', 'cast', 'pics'] },   // cast = {resident id: what they are on this site, as its page shows it} - the chat's only (the brain), never on the site; pics = [{img: '/path.jpg' on shlomiverse.com, title, about}] - pictures of the place its residents can send in the chat (wiki-deep.js placesOf, [[pic:...]])
 };
 // filter (his ask 2026-11-27, management only - never on the site): the camera filter the character is filmed with, so it is never lost -
 // { app: 'snapchat' | 'tiktok' | ..., url (a TikTok filter has none), name, note }
