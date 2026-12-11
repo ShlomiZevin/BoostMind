@@ -357,6 +357,23 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 @media (hover: hover) { .vrow:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); } }
 .vav { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 17px; flex: none; }
 .vq { display: flex; gap: 6px; flex: none; } .vq .btn { padding: 8px 10px; }
+/* long-term memory (his ask 2026-12-11): things to remember for the far future - long, kept forever, never on the table */
+.mem-v .hello h1 svg { width: 26px; height: 26px; color: var(--violet); vertical-align: -3px; }
+.mem-v .memadd { margin: 0 0 10px; } .mem-v .memadd .btn { flex: none; }
+.mem-v .vtools { margin-bottom: 16px; }
+.mlist { display: grid; gap: 12px; }
+.mem { background: var(--card); border: 1px solid var(--line); border-inline-start: 4px solid var(--violet); border-radius: 14px; padding: 14px 16px; cursor: pointer; box-shadow: var(--shadow); }
+@media (hover: hover) { .mem:hover { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); border-inline-start-color: var(--violet); } }
+.mem .mh { display: flex; gap: 10px; align-items: flex-start; }
+.mem .mh b { display: block; font-size: 17px; line-height: 1.35; }
+.mem .mh .when { display: block; font-size: 13px; color: var(--ink3); margin-top: 2px; }
+.mem .mh .i { flex: none; width: 20px; height: 20px; color: var(--amber); margin-top: 2px; }
+.mem .mb { margin-top: 10px; font-size: 14.5px; line-height: 1.6; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
+.mem .mb a { color: var(--brand); }
+.mem .mtags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mem .mtags span { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; background: var(--violetSoft); color: var(--violet); }
+.mem .mpics { display: flex; gap: 8px; margin-top: 10px; } .mem .mpics img { width: 64px; height: 64px; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--line); }
+.mem .mf { margin-top: 10px; font-size: 13px; color: var(--violet); font-weight: 600; }
 .vdet { display: flex; flex-direction: column; gap: 14px; }
 .vf small { display: block; color: var(--ink3); font-weight: 700; font-size: 12.5px; margin-bottom: 4px; }
 .vf > div { display: flex; align-items: center; gap: 8px; } .vv { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; text-align: right; unicode-bidi: plaintext; } .vv a { color: var(--brand); }
@@ -704,7 +721,7 @@ function renderChrome() {
   const nT = S.items.filter(isToday).length;
   const nM = agToday().filter((m) => !m.allDay && new Date(m.end) > new Date()).length;
   $('#nav').innerHTML = [
-    ['meet', 'cal', 'פגישות', nM], ['today', 'sun', 'היום', nT], ['vault', 'key', 'כספת'], ['home', 'home', 'השולחן', waitN, true], ['archive', 'archive', 'ארכיון'],
+    ['meet', 'cal', 'פגישות', nM], ['today', 'sun', 'היום', nT], ['vault', 'key', 'כספת'], ['memory', 'brain', 'זיכרון'], ['home', 'home', 'השולחן', waitN, true], ['archive', 'archive', 'ארכיון'],
   ].map(([v, i, t, n, hot]) => `<button class="${S.view === v ? 'on' : ''}" data-view="${v}">${ic(i)}${t}${n ? `<span class="n ${hot && n ? 'hot' : ''}">${n}</span>` : ''}</button>`).join('');
   const qf = [['waiting', 'מחכה לך', waitN, 'alert', true], ['active', 'בטיפול', c.active.length, 'play'], ['open', 'פתוחים', c.open.length, 'dot'], ['pin', 'מסומנים בכוכב', c.pinned.length, 'star']];
   const cur = S.view === 'items' ? (S.f.pin ? 'pin' : S.f.status) : '';
@@ -770,7 +787,7 @@ function tableEntries() {
     else if (st === 'working') out.push({ k: 'run', s, rank: 5, t: s.u });
   }
   for (const it of S.items) {
-    if (it.status === 'done' || it.status === 'parked' || it.type === 'meeting') continue;   // PA's own meetings live in פגישות
+    if (it.status === 'done' || it.status === 'parked' || it.type === 'meeting' || it.type === 'keep') continue;   // PA's own meetings live in פגישות, memories in זיכרון
     const k = kindOf(it);
     const rank = { askItem: 0, task: 2, remind: 2, wait: 3, job: 5, idea: 6, note: 7 }[k] - (it.pin && k !== 'askItem' ? 0.5 : 0);
     out.push({ k, it, rank, t: it.u });
@@ -997,6 +1014,39 @@ function viewVault() {
     <div class="vtools"><div class="qc"><input id="vq" autocomplete="off" placeholder="חיפוש בכספת" value="${esc(S.vq || '')}"></div><button class="btn pri" data-act="vadd">${ic('plus')}חדש</button></div>
     <div class="table" id="vlist">${vRows()}</div></div>`;
 }
+// ---------- long-term memory (his ask 2026-12-11): "a place for things I must remember for the future, so they never get
+// forgotten" - items of type 'keep' (לזכור לעתיד). Long bodies, pictures, links. Never on the table, never closed by
+// anything; the server always sends every one of them, however old (mind.js listItems).
+const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 42)}${u.length > 52 ? '…' : ''}</a>`);
+const memDay = (ms) => ms ? new Intl.DateTimeFormat('he-IL', { timeZone: IL, day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms)) : '';
+function memRows() {
+  const q = (S.mq || '').trim().toLowerCase();
+  const list = S.items.filter((i) => i.type === 'keep' && (!q || [i.text, i.body, (i.tags || []).join(' ')].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.c || b.u) - (a.c || a.u));
+  return list.length ? list.map((it) => `<div class="mem" data-item="${it.id}">
+      <div class="mh">${it.pin ? ic('star') : ''}<div><b>${esc(it.text)}</b><span class="when">נשמר ב-${memDay(it.c || it.u)}${it.u && it.c && it.u - it.c > 864e5 ? ' · עודכן ' + memDay(it.u) : ''}</span></div></div>
+      ${it.body ? `<div class="mb">${linkify(it.body.slice(0, 1200))}</div>` : ''}
+      ${(it.images || []).some((m) => m.url) ? `<div class="mpics">${it.images.filter((m) => m.url).slice(0, 4).map((m) => `<img src="${esc(m.url)}" alt="" loading="lazy">`).join('')}</div>` : ''}
+      ${(it.tags || []).length ? `<div class="mtags">${it.tags.map((g) => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      <div class="mf">פתח את הכל</div></div>`).join('')
+    : `<div class="mempty">${q ? 'לא נמצא' : 'עוד אין כאן כלום. כתוב למעלה מה לזכור, או בקש מסשן: "תשמור במוח לזכור לעתיד"'}</div>`;
+}
+function viewMemory() {
+  const n = S.items.filter((i) => i.type === 'keep').length;
+  return `<div class="wrap home mem-v"><div class="hello"><h1>${ic('brain')} זיכרון ארוך טווח</h1><p>${n === 1 ? 'דבר אחד' : n + ' דברים'} לזכור לעתיד. לא נסגרים ולא נעלמים.</p></div>
+    <form class="qc memadd" id="memf"><input id="mnew" autocomplete="off" placeholder="מה לזכור לעתיד?"><button class="btn pri">${ic('plus')}שמור</button></form>
+    <div class="vtools"><div class="qc"><input id="mq" autocomplete="off" placeholder="חיפוש בזיכרון" value="${esc(S.mq || '')}"></div></div>
+    <div class="mlist" id="mlist">${memRows()}</div></div>`;
+}
+document.addEventListener('input', (ev) => { if (ev.target.id === 'mq') { S.mq = ev.target.value; $('#mlist').innerHTML = memRows(); } });
+document.addEventListener('submit', async (ev) => {
+  if (ev.target.id !== 'memf') return;
+  ev.preventDefault();
+  const inp = $('#mnew'), text = inp.value.trim(); if (!text) return;
+  inp.value = ''; inp.blur();
+  try { const r = await api('add', { item: { text: text.slice(0, 300), type: 'keep' } }); S.items.unshift(r.item); render(); openItem(r.item.id); toast('נשמר בזיכרון. הוסף את כל הפרטים'); }
+  catch (e) { inp.value = text; toast('לא נשמר - ' + e.message); }
+});
 async function vCopy(text, what) {
   try { await navigator.clipboard.writeText(text); toast(what + ' הועתק'); } catch (e) { toast('לא הצליח להעתיק'); }
 }
@@ -1228,10 +1278,11 @@ function render() {
   if (!S.loaded) return;
   renderChrome();
   if (document.activeElement?.id === 'vq') { renderChrome(); return; }   // typing in the vault search
+  if (['mq', 'mnew'].includes(document.activeElement?.id) && S.view === 'memory') { renderChrome(); return; }   // typing in the memory
   const td = $('#td'); if (td && document.activeElement === td && td.value) { renderChrome(); renderPanel(); return; }   // he is typing a to-do for today
   const qc = $('#qc'); if (qc && (document.activeElement === qc && qc.value || qc.disabled || (rec && rec.btn.closest('.qc')) || $('.qc .mic[data-busy]'))) { renderChrome(); renderPanel(); return; }
   const v = $('#view'), top = v.scrollTop;
-  v.innerHTML = S.view === 'items' ? viewItems() : S.view === 'sessions' ? viewSessions() : S.view === 'archive' ? viewArchive() : S.view === 'today' ? viewToday() : S.view === 'meet' ? viewMeet() : S.view === 'vault' ? viewVault() : viewHome();
+  v.innerHTML = S.view === 'items' ? viewItems() : S.view === 'sessions' ? viewSessions() : S.view === 'archive' ? viewArchive() : S.view === 'today' ? viewToday() : S.view === 'meet' ? viewMeet() : S.view === 'vault' ? viewVault() : S.view === 'memory' ? viewMemory() : viewHome();
   v.scrollTop = top;
   renderPanel();
 }
@@ -1494,7 +1545,7 @@ function settings() {
     $('#modal').innerHTML = `<div class="scrim" data-act="mclose"><div class="sheet" role="dialog">
       <header><h3>הגדרות</h3><button class="btn icon" data-act="mclose">${ic('x')}</button></header>
       <div class="sb">
-        <div style="display:flex;gap:8px;margin:2px 0 14px"><button class="btn pri" data-act="tovault" style="flex:1;justify-content:center">${ic('key')}כספת</button><button class="btn" data-act="toarchive" style="flex:1;justify-content:center">${ic('archive')}ארכיון</button></div>
+        <div style="display:flex;gap:8px;margin:2px 0 14px"><button class="btn pri" data-act="tovault" style="flex:1;justify-content:center">${ic('key')}כספת</button><button class="btn" data-act="tomemory" style="flex:1;justify-content:center">${ic('brain')}זיכרון</button><button class="btn" data-act="toarchive" style="flex:1;justify-content:center">${ic('archive')}ארכיון</button></div>
         <h4 style="margin:4px 0 2px;font-size:15px">סוגי מחשבות</h4><div class="hint">אתה מחליט אילו סוגים יש. לכל סוג צבע וסמל.</div>
         <div id="tlist">${types.map((t, i) => `<div class="set-row" data-ti="${i}"><input type="color" value="${t.color}" data-tc="${i}"><input type="text" value="${esc(t.name)}" data-tn="${i}" placeholder="שם הסוג">
           <button class="btn icon" data-ticon="${i}" style="color:${t.color}">${ic(t.icon)}</button><button class="btn icon danger" data-tdel="${i}">${ic('trash')}</button></div>
@@ -1557,6 +1608,7 @@ function go(view, extra = {}) {
   $('#view').scrollTop = 0; render();
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.mem a')) return;   // a link inside a memory card opens the link
   const t = e.target.closest('button, [data-item], [data-sess], .scrim, .pscrim'); if (!t) return;
   const d = t.dataset;
   if (t.classList.contains('scrim') && e.target !== t) return;
@@ -1609,6 +1661,7 @@ document.addEventListener('click', (e) => {
     case 'seenall': markSeen(newEntries()); render(); toast('הכל סומן כנקרא'); break;
     case 'paedit': closeModal(); go('home'); openItem(d.id); break;
     case 'tovault': closeModal(); go('vault'); break;
+    case 'tomemory': closeModal(); go('memory'); break;
     case 'vadd': vaultEdit(null); break;
     case 'toarchive': closeModal(); go('archive'); break;   // the phone's tab bar has no room for it since פגישות (2026-11-20)
     case 'locsetup': showLoc(); break;
@@ -1790,7 +1843,7 @@ function boot() {
   const h = location.hash.slice(1);
   if (h === 'rec') recScreen();
   if (h === 'archive') S.view = h;
-  if (h === 'today' || h === 'meet' || h === 'vault') S.view = h;
+  if (h === 'today' || h === 'meet' || h === 'vault' || h === 'memory') S.view = h;
   if (h.startsWith('m=')) { S.view = 'meet'; S.wantMeet = decodeURIComponent(h.slice(2)); }   // a meeting push was tapped
   if (h.startsWith('nag=')) S.wantNag = h.slice(4);   // a "did you already...?" push was tapped
   loadAgenda();

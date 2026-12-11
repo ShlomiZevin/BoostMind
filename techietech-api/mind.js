@@ -117,7 +117,7 @@ async function addItem(f, by) {
   const id = newId();
   const now = Date.now();
   const item = {
-    text: oneLine(f.text, 300), body: clip(f.body, 8000),
+    text: oneLine(f.text, 300), body: clip(f.body, f.type === 'keep' ? BODY_KEEP : 8000),
     type: types.has(f.type) ? f.type : 'idea',
     status: STATUSES.includes(f.status) ? f.status : 'open',
     project: oneLine(f.project, 60), pin: !!f.pin, due: /^\d{4}-\d{2}-\d{2}$/.test(f.due || '') ? f.due : '', today: todayVal(f.today),
@@ -135,6 +135,8 @@ async function addItem(f, by) {
   return { id, ...item };
 }
 
+// a memory to keep (type 'keep') holds long data - a whole deal, every number (his ask 2026-12-11)
+const BODY_KEEP = 40000;
 async function updateItem(id, f, by, quiet) {
   const ref = ITEMS.doc(oneLine(id, 20).replace(/^#/, ''));
   const types = await typeIds();
@@ -143,7 +145,7 @@ async function updateItem(id, f, by, quiet) {
     if (!snap.exists) throw new Error('no item ' + id);
     const it = snap.data(), ch = {}, said = [];
     if (f.text != null && oneLine(f.text, 300)) ch.text = oneLine(f.text, 300);
-    if (f.body != null) ch.body = clip(f.body, 8000);
+    if (f.body != null) ch.body = clip(f.body, (f.type || it.type) === 'keep' ? BODY_KEEP : 8000);
     if (f.type != null && types.has(f.type) && f.type !== it.type) ch.type = f.type;
     if (f.project != null) ch.project = oneLine(f.project, 60);
     if (f.pin != null) ch.pin = !!f.pin;
@@ -178,14 +180,23 @@ async function linkSession(sid, itemId) {
 const sessionDocId = (sid) => oneLine(sid, 80).replace(/[\/\s]/g, '_') || 'unknown';
 
 async function listItems({ status, type, project, query, limit = 200, includeDone } = {}) {
-  const snap = await ITEMS.orderBy('u', 'desc').limit(1500).get();
+  // long-term memory (type 'keep', his ask 2026-12-11: "so I never forget, for the far future") is always in, however old -
+  // the newest-1500 window alone would drop a memory nobody touched for years
+  const [snap, kept] = await Promise.all([ITEMS.orderBy('u', 'desc').limit(1500).get(), ITEMS.where('type', '==', 'keep').get()]);
+  const ids = new Set(snap.docs.map((d) => d.id));
   let items = snap.docs.map(shapeItem);
+  const keepItems = kept.docs.filter((d) => !ids.has(d.id)).map(shapeItem);
   if (status) { const s = [].concat(status); items = items.filter((i) => s.includes(i.status)); }
   else if (!includeDone) items = items.filter((i) => i.status !== 'done' && i.status !== 'parked');
   if (type) items = items.filter((i) => i.type === type);
   if (project) { const p = project.toLowerCase(); items = items.filter((i) => (i.project || '').toLowerCase().includes(p)); }
   if (query) { const q = query.toLowerCase(); items = items.filter((i) => (i.text + ' ' + i.body + ' ' + (i.tags || []).join(' ')).toLowerCase().includes(q)); }
-  return items.slice(0, Math.min(+limit || 200, 1500));
+  items = items.slice(0, Math.min(+limit || 200, 1500));
+  // the old memories outside the window, under the same filters (never cut by the limit)
+  const want = (i) => (!status ? includeDone || !['done', 'parked'].includes(i.status) : [].concat(status).includes(i.status))
+    && (!type || i.type === type) && (!project || (i.project || '').toLowerCase().includes(project.toLowerCase()))
+    && (!query || (i.text + ' ' + i.body + ' ' + (i.tags || []).join(' ')).toLowerCase().includes(query.toLowerCase()));
+  return items.concat(keepItems.filter(want));
 }
 
 // ---------- notifications ----------
