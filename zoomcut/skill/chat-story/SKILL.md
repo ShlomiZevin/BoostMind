@@ -87,6 +87,12 @@ When the chat needs more than one poster (5+ exchanges), make ONE vertical video
    shlomiverse.com/shmues pill, the WhatsApp sounds, and the ad's end card (`launch/frames/end-fine.png`). Spec: `{ "h", "h2",
    "turns": [ { "v": "<guest line>", "replies": [ { "who": "<member id from public/shmues/app/data.js>", "t": "..." } ] } ] }`.
    The headline = the story's hook in the ad's voice ("אורח נכנס לקבוצה / והתחזה לאמא!"). ~54 s for 6 guest lines.
+   `"chat": "dm:hani"` = a private chat with one member (default the family group `g:friedman`; dms in data.js) - a
+   conversation he liked from the verse chat with one of the family can be shown there ("שאלו את חנה", 2026-12-11; women's
+   faces stay hidden in the app - that's its own design). Two headers, the phone is ALWAYS the ad's big one (700x1256 at
+   y 418 - a smaller phone to fit a logo above "looked terrible", his note 2026-12-11): default = the ad's centred 108px head
+   alone; `"layout": "side"` = one row - the head smaller (`hSize`, 78) on the right, the Shlomiverse logo in שמועס blue on
+   the left, the kosher stamp "נבדק ✓ שמועס" on the phone's top-left corner. Never stack the logo above the head.
    **Reading a שמועס chat from the log** (mode `shmues`, the first one 2026-12-11): the log has no speaker per line - tell them
    from the text and the typing style (Perel: ",," + emoji + "חנהל׳ה"); the visitor's message in the log repeats the whole
    group transcript - rebuild the real order from `vq` (the visitor's own line) and the answers. (chat-video's group mode -
