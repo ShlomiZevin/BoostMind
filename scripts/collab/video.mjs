@@ -67,6 +67,6 @@ try {
   await bucket.upload(jpg, { destination: `${base}.jpg`, resumable: false, metadata: { contentType: 'image/jpeg', ...meta } });
   const M = 'https://storage.googleapis.com/shlomiverse-media/';
   const r = await call({ op: 'add', customer, num, url: `${M}${base}.mp4`, poster: `${M}${base}.jpg`, w, h, dur, title: file('title-file'), note: file('note-file'), links, test: flag('test'), quiet: flag('quiet'), noMail: flag('no-mail'), mailMe: flag('mail-me') });
-  console.log(`version ${r.version} is up\n  the customer's link: ${r.link}\n  his view: ${r.mine}\n  mail: ${r.mailed ? 'sent to ' + r.mailed : 'none'}`);
+  console.log(`version ${r.version} is up\n  the customer's link: ${r.link}\n  his view: ${r.mine}\n  mail: ${r.mailed ? 'sent to ' + r.mailed : flag('test') ? 'none (a test page never mails the customer)' : `NOT SENT - the customer doesn't know about version ${r.version} yet. Send it (his OK): node scripts/collab/video.mjs mail --customer ${customer} --num ${num} --v ${r.version} - or the button on his view of the page`}`);
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 process.exit(0);

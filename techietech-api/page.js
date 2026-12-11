@@ -344,7 +344,7 @@ async function videoPage(req, res, c, n) {
   const d = await require('./videoreview').byAddress(c, n).catch((e) => { console.error('versePage video', e.message); return null; });
   if (d && !d.data().off) {
     const r = d.data(), k = (r.versions || []).length;
-    const desc = `${r.brand ? `${r.brand} × ${NAME} · ` : ''}${k > 1 ? `גרסה ${k} מוכנה לצפייה` : 'הגרסה הראשונה מוכנה לצפייה'}`;
+    const desc = `${r.brand ? `${r.brand} × ${NAME} · ` : ''}${k > 1 ? `שלומיוורס העלה גרסה חדשה (גרסה ${k})` : 'הגרסה הראשונה מוכנה לצפייה'}`;
     html = inject(html, { title: r.title || 'הסרטון לאישור', desc, img: await collabImage(c, r.logo).catch(() => null) }, `${SITE}/collab/${c}/videos/${n}`);
   }
   res.set('Cache-Control', 'public, max-age=0, s-maxage=60');

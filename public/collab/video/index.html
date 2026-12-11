@@ -29,6 +29,9 @@ button, input, textarea { font-family: inherit; }
 
 .kv-mine { position: sticky; top: 0; z-index: 30; margin: 0 -16px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
   padding: 8px 14px; background: #3a1a08; color: #ffd9bd; font-size: .92rem; font-weight: 700; }
+.kv-sent { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #ffd0b0; }
+.kv-sent.ok { color: #9be3b0; font-weight: 700; } .kv-sent .ico { width: 15px; height: 15px; }
+.kv-new { color: var(--a); font-weight: 800; }
 .kv-mine button { border: 0; border-radius: 999px; background: var(--a); color: #fff; font-weight: 700; font-size: .9rem; padding: 0 16px; min-height: 36px; cursor: pointer; }
 
 .kv-skel { max-width: 1140px; margin: 0 auto; padding-top: 22px; display: grid; justify-items: center; gap: 10px; }
@@ -52,6 +55,32 @@ button, input, textarea { font-family: inherit; }
 .kv-vers button { border: 0; border-radius: 999px; background: none; color: rgba(255,255,255,.75); font-weight: 700; font-size: .9rem; min-height: 36px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
 .kv-vers button.on { background: var(--a); color: #fff; }
 .kv-vers button small { font-weight: 600; opacity: .8; margin-inline-start: 4px; }
+/* versions: one button + a list (like the scripts' "גרסאות"); a bottom sheet on a phone */
+.kv-vd { position: relative; display: inline-block; margin: 14px auto 0; }
+.kv-vd-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: #fff; font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; }
+.kv-vd-btn small { font-weight: 600; color: var(--mute); }
+.kv-vd-btn .cnt { background: var(--a); color: #fff; border-radius: 999px; font-size: .74rem; font-weight: 800; min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center; }
+.kv-vd-btn svg { width: 16px; height: 16px; color: var(--mute); transition: transform .2s; }
+.kv-vd.open .kv-vd-btn svg { transform: rotate(180deg); }
+.kv-vd-bg { display: none; }
+.kv-vd-panel { display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 60; min-width: 280px; padding: 10px; border-radius: 18px; text-align: start;
+  background: #140c09; border: 1px solid rgba(255,140,60,.32); box-shadow: 0 18px 44px rgba(0,0,0,.6); }
+.kv-vd.open .kv-vd-panel { display: block; }
+.kv-vd-t { font-weight: 800; font-size: .95rem; padding: 4px 8px 10px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.kv-vd-list { display: grid; gap: 4px; max-height: 300px; overflow-y: auto; }
+.kv-vd-it { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: #fff; font: inherit; text-align: start; cursor: pointer; }
+.kv-vd-it:hover { background: var(--glass-2); }
+.kv-vd-it.on { background: rgba(255,106,31,.14); box-shadow: inset -3px 0 0 var(--a); }
+.kv-vd-it span { flex: 1; display: grid; }
+.kv-vd-it b { font-weight: 800; font-size: .98rem; }
+.kv-vd-it b em { font-style: normal; font-size: .72rem; font-weight: 800; color: var(--a); margin-inline-start: 8px; }
+.kv-vd-it small { color: var(--mute); font-size: .8rem; font-weight: 600; }
+.kv-vd-it i { font-style: normal; color: var(--mute); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+@media (max-width: 600px) {
+  .kv-vd.open .kv-vd-bg { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.55); }
+  .kv-vd-panel { position: fixed; top: auto; bottom: 0; left: 0; right: 0; transform: none; min-width: 0; border-radius: 22px 22px 0 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); max-height: 70vh; }
+  .kv-vd-list { max-height: 55vh; }
+}
 
 .kv-main { max-width: 1140px; margin: 26px auto 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 @media (min-width: 900px) {
@@ -391,14 +420,20 @@ button, input, textarea { font-family: inherit; }
       if (!mine && team().length === 1 && !team().includes(name)) name = team()[0];
       vn = data.versions.some((x) => x.n === want) ? want : (data.versions[data.versions.length - 1] || {}).n || 0;
       render(true);
+      // his view: which versions were mailed to the customer (the owner 'get' knows; the public read doesn't)
+      if (mine) post({ op: 'get', id: data.id }, true).then((j) => { data.sent = j.sent || {}; const w = app.querySelector('.kv-mine'); if (w && !w.querySelector('.kv-sent')) w.insertAdjacentHTML('beforeend', sentLine(ver())); }).catch(() => {});
     } catch { fail('משהו לא נטען. נסו לרענן.'); }
   }
   function fail(t) { app.innerHTML = `<div class="kv-empty">${esc(t)}</div>`; }
+  // his view: was this version's update mailed to the customer? (his ask 2026-12-11) - a clear line, and a button when it wasn't
+  const sentLine = (v) => { if (!data.sent) return ''; const m = data.sent[v.n];
+    return m ? `<span class="kv-sent ok">${I.check}עדכון על גרסה ${v.n} נשלח ל${esc(m.to || 'לקוח')} · ${esc(day(m.at))}</span>`
+      : `<span class="kv-sent">עוד לא נשלח ללקוח עדכון על גרסה ${v.n}</span><button data-mailcut>שליחת עדכון: שלומיוורס העלה גרסה ${v.n === 1 ? 'ראשונה' : 'חדשה'}</button>`; };
   async function post(body, owner) {
     const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', ...(owner ? { authorization: `Key ${key}` } : {}) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || r.status); e.code = j.error; throw e; }
-    if (j && j.versions && data) { if (!('scriptCaption' in j)) j.scriptCaption = data.scriptCaption; if (!('scriptLink' in j)) j.scriptLink = data.scriptLink; if (!('team' in j)) j.team = data.team; }
+    if (j && j.versions && data) { if (!('scriptCaption' in j)) j.scriptCaption = data.scriptCaption; if (!('scriptLink' in j)) j.scriptLink = data.scriptLink; if (!('team' in j)) j.team = data.team; if (!('sent' in j)) j.sent = data.sent; }
     return j;
   }
   const notes = () => (data.comments || []).filter((c) => c.v === vn);
@@ -497,12 +532,14 @@ button, input, textarea { font-family: inherit; }
     const rows = sorted(), G = groupsOf(rows), others = (d.comments || []).filter((c) => c.v !== vn).length;
     const scrollY = window.scrollY;
     app.innerHTML = `
-      ${mine ? `<div class="kv-mine">התצוגה שלך - הלקוח רואה את הדף בלי השורה הזו <button id="copy">העתקת הקישור ללקוח</button></div>` : ''}
+      ${mine ? `<div class="kv-mine">התצוגה שלך - הלקוח רואה את הדף בלי השורה הזו <button id="copy">העתקת הקישור ללקוח</button>${sentLine(v)}</div>` : ''}
       <header class="kv-hero">
         <div class="kv-logos">${d.logo ? `<img class="kv-brand-img" src="${esc(d.logo)}" alt="${esc(d.brand)}">` : `<span class="kv-brand">${esc(d.brand)}</span>`}<i>×</i><img class="kv-verse" src="${LOGO}" alt="שלומיוורס"></div>
-        <span class="kv-eyebrow">סרטון ${esc(d.num)}${d.versions.length > 1 ? '' : ` · גרסה ${v.n}`}</span>
+        <span class="kv-eyebrow">סרטון ${esc(d.num)}${d.versions.length > 1 ? (v.n === d.versions[d.versions.length - 1].n ? ' · <b class="kv-new">גרסה חדשה</b>' : '') : ` · גרסה ${v.n}`}</span>
         <h1>${esc(d.title)}</h1>
-        ${d.versions.length > 1 ? `<div class="kv-vers">${d.versions.slice().reverse().map((x) => `<button class="${x.n === vn ? 'on' : ''}" data-ver="${x.n}">גרסה ${x.n}<small>${esc(day(x.at))}</small></button>`).join('')}</div>` : ''}
+        ${d.versions.length > 1 ? (() => { const last = d.versions[d.versions.length - 1].n, cnt = (n) => (d.comments || []).filter((c) => c.v === n && !c.to).length;
+          return `<div class="kv-vd"><button class="kv-vd-btn" data-vdt aria-haspopup="listbox">גרסה ${v.n}<small>${esc(day(v.at))}</small><span class="cnt">${d.versions.length}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="kv-vd-bg" data-vdc></div><div class="kv-vd-panel" role="listbox"><div class="kv-vd-t">גרסאות</div><div class="kv-vd-list">${d.versions.slice().reverse().map((x) => `<button class="kv-vd-it${x.n === vn ? ' on' : ''}" data-ver="${x.n}" role="option"><span><b>גרסה ${x.n}${x.n === last ? '<em>אחרונה</em>' : ''}</b><small>${esc(day(x.at))}</small></span><i>${cnt(x.n) ? `${cnt(x.n)} הערות` : ''}</i></button>`).join('')}</div></div></div>`; })() : ''}
       </header>
       <main class="kv-main" style="--arn:${v.w && v.h ? (v.w / v.h).toFixed(4) : '0.5625'}">
         <section class="kv-play" style="--arn:${v.w && v.h ? (v.w / v.h).toFixed(4) : '0.5625'}">
@@ -572,6 +609,8 @@ button, input, textarea { font-family: inherit; }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && doneOpen) { doneOpen = false; render(); return; } if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.id === 'tx') send(); });
   document.addEventListener('focusin', (e) => { if (e.target.id === 'tx' && !replyTo) { const el = vid(); if (el && !el.paused) el.pause(); } });
+  document.addEventListener('click', (e) => { const w = app.querySelector('.kv-vd.open'); if (w && !w.contains(e.target)) w.classList.remove('open'); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const w = app.querySelector('.kv-vd.open'); if (w) w.classList.remove('open'); } });
   document.addEventListener('click', async (e) => {
     const t = (s) => e.target.closest(s);
     let b;
@@ -583,7 +622,12 @@ button, input, textarea { font-family: inherit; }
     if ((b = t('[data-jump]'))) { const c = notes().find((x) => x.id === b.dataset.jump); if (!c) return; hl = c.id; doneOpen = !!c.resolved; seek(c.t, false); render(); const n = document.getElementById('c-' + c.id); if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { hl = ''; const n2 = document.getElementById('c-' + c.id); if (n2) n2.classList.remove('hl'); }, 2200); return; }
     if (t('[data-atoff]')) { atOn = false; return refreshAt(); }
     if (t('[data-aton]')) { if (at == null) { const el = vid(); at = el ? Math.round(el.currentTime * 10) / 10 : 0; } atOn = true; return refreshAt(); }
-    if ((b = t('[data-ver]'))) { vn = Number(b.dataset.ver); replyTo = ''; at = null; editing = null; history.replaceState(null, '', location.pathname + `?v=${vn}`); return render(true); }
+    if (t('[data-mailcut]')) { if (!confirm(`לשלוח עכשיו ללקוח מייל על גרסה ${vn}?`)) return;
+      try { const r = await post({ op: 'mail', id: data.id, v: vn }, true); if (!r.mailed) return toast('לא נשלח - אין ללקוח איש קשר עם מייל');
+        data.sent = { ...(data.sent || {}), [vn]: { to: r.mailed, at: Date.now() } }; render(); toast('נשלח ל' + r.mailed); } catch { toast('לא נשלח - נסו שוב'); } return; }
+    if (t('[data-vdt]')) { const w = app.querySelector('.kv-vd'); if (w) w.classList.toggle('open'); return; }
+    if (t('[data-vdc]')) { const w = app.querySelector('.kv-vd'); if (w) w.classList.remove('open'); return; }
+    if ((b = t('[data-ver]'))) { if (Number(b.dataset.ver) === vn) { const w = app.querySelector('.kv-vd'); if (w) w.classList.remove('open'); return; } vn = Number(b.dataset.ver); replyTo = ''; at = null; editing = null; history.replaceState(null, '', location.pathname + `?v=${vn}`); return render(true); }
     if ((b = t('[data-reply]'))) { replyTo = b.dataset.reply; render(); const x = document.getElementById('tx'); if (x) { x.focus({ preventScroll: true }); x.closest('.kv-write').scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
     if (t('[data-unreply]')) { replyTo = ''; return render(); }
     if ((b = t('[data-act]'))) { if (b.dataset.act === 'delete' && !confirm('למחוק את ההערה?')) return; return act({ op: 'note', id: data.id, act: b.dataset.act, cid: b.dataset.cid }, true); }

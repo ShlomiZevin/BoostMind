@@ -106,10 +106,11 @@ async function uncomment(b) {
 const firstPara = (t) => String(t || '').trim().split(/\n\s*\n/)[0].trim().slice(0, 420);
 function cutMail(r, v, name) {
   const e = guard.esc, first = String(name || '').trim().split(/\s+/)[0], link = linkOf(r), n = v.n;
-  const head = n === 1 ? 'הגרסה הראשונה של הסרטון מוכנה' : `גרסה ${n} של הסרטון מוכנה`;
-  const subject = `${r.title} · ${n === 1 ? 'הגרסה הראשונה מוכנה לצפייה' : `גרסה ${n} מוכנה לצפייה`}`;
+  // a new version says so plainly (his ask 2026-12-11: "clear that the verse uploaded a new version")
+  const head = n === 1 ? 'הגרסה הראשונה של הסרטון מוכנה' : 'שלומיוורס העלה גרסה חדשה של הסרטון';
+  const subject = `${r.title} · ${n === 1 ? 'הגרסה הראשונה מוכנה לצפייה' : `שלומיוורס העלה גרסה חדשה (גרסה ${n})`}`;
   const note = firstPara(v.note), dur = v.dur ? `${Math.floor(v.dur / 60)}:${String(Math.round(v.dur % 60)).padStart(2, '0')}` : '';
-  const text = `${first ? `היי ${first},\n\n` : ''}${head} - "${r.title}".\nצפו, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.${note ? `\n\nמה כדאי לשים לב אליו:\n${note}` : ''}\n\n${link}\n\nשלומיוורס`;
+  const text = `${first ? `היי ${first},\n\n` : ''}${head} - "${r.title}"${n > 1 ? ` (גרסה ${n}). ההערות על הגרסאות הקודמות נשמרות בדף` : ''}.\nצפו, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.${note ? `\n\nמה כדאי לשים לב אליו:\n${note}` : ''}\n\n${link}\n\nשלומיוורס`;
   const html = `<!doctype html><html lang="he" dir="rtl"><body style="margin:0;background:#070404"><div dir="rtl" style="background:#070404;padding:34px 16px 30px;font-family:Heebo,Arial,sans-serif;text-align:center;color:#ffffff">
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 22px"><tr>
 <td style="padding:0 8px"><img src="${SITE}/verse/logo-160.png" width="64" height="64" alt="שלומיוורס" style="display:block;border:0"></td>
@@ -117,10 +118,11 @@ function cutMail(r, v, name) {
 <td style="padding:0 8px">${r.logo ? `<img src="${e(r.logo)}" width="56" height="56" alt="${e(r.brand)}" style="display:block;border:0;border-radius:14px;background:#ffffff;padding:4px">` : `<span style="font-size:20px;font-weight:800">${e(r.brand)}</span>`}</td></tr></table>
 ${first ? `<div style="font-size:17px;color:#d8d2ce;margin-bottom:6px">היי ${e(first)},</div>` : ''}
 <div style="font-size:26px;line-height:1.25;font-weight:900;margin:0 auto 6px;max-width:460px">${e(head)}</div>
-<div style="font-size:16px;color:#ffb88f;font-weight:700;margin-bottom:22px">${e(r.title)}</div>
+<div style="font-size:16px;color:#ffb88f;font-weight:700;margin-bottom:22px">${e(r.title)}${n > 1 ? ` · גרסה ${n}` : ''}</div>
 ${v.poster ? `<a href="${e(link)}" style="text-decoration:none"><img src="${e(v.poster)}" width="240" alt="${e(r.title)}" style="display:block;margin:0 auto;border:0;border-radius:18px;max-width:70%;height:auto;box-shadow:0 18px 40px rgba(255,106,31,.25)"></a>
 <div style="font-size:13px;color:#8a827c;margin-top:8px">▶ ${e(dur)}${dur ? ' · ' : ''}סרטון ${e(r.num)} · גרסה ${n}</div>` : ''}
 <div style="font-size:16px;line-height:1.6;color:#d8d2ce;max-width:440px;margin:20px auto 0">צפו בסרטון, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.</div>
+${n > 1 ? `<div style="font-size:14px;line-height:1.6;color:#a39b95;max-width:440px;margin:10px auto 0">ההערות על הגרסאות הקודמות נשמרות בדף, אפשר לעבור ביניהן.</div>` : ''}
 ${note ? `<div dir="rtl" style="max-width:440px;margin:20px auto 0;text-align:right;background:#24150c;border-right:3px solid #ff6a1f;border-radius:12px;padding:14px 16px">
 <div style="font-size:13px;font-weight:800;color:#ffb88f;margin-bottom:4px">מה כדאי לשים לב אליו</div><div style="font-size:15px;line-height:1.6;color:#eee8e4">${e(note)}</div></div>` : ''}
 <a href="${e(link)}" style="display:inline-block;margin-top:26px;background:#ff6a1f;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:15px 36px;border-radius:99px">לצפייה ולהערות</a>
@@ -130,7 +132,7 @@ ${note ? `<div dir="rtl" style="max-width:440px;margin:20px auto 0;text-align:ri
 // to = their contact (from the agreement), or him for a preview; returns who it went to (a name), or ''
 async function mailCut(ref, r, n, { preview = false } = {}) {
   const v = (r.versions || []).find((x) => x.n === n);
-  if (!v) return '';
+  if (!v || (r.test && !preview)) return '';   // a test page never mails the customer
   const mailer = require('./mailer');
   const c = preview ? { name: '', email: mailer.OWNER } : await customers.contactOf(r.customer).catch(() => null);
   if (!c || !c.email) return '';
@@ -139,6 +141,8 @@ async function mailCut(ref, r, n, { preview = false } = {}) {
   return ok ? (preview ? 'you' : c.name || 'contact') : '';
 }
 
+// which versions were mailed to the customer (his view shows it, and a button for the ones that weren't)
+const sentOf = (r) => Object.fromEntries((r.versions || []).map((v) => [v.n, v.mailed || null]));
 async function owner(b) {
   if (b.op === 'list') {
     let q = col();
@@ -181,7 +185,7 @@ async function owner(b) {
   const d = idOk(b.id) ? await ref.get() : null;
   if (!d || !d.exists) throw new Stop('missing', 404);
   const r = d.data();
-  if (b.op === 'get') { const sc = await scriptOf(r); return { ...view(d.id, r), scriptCaption: sc.caption, scriptLink: sc.link, mine: mineOf(r), off: !!r.off }; }
+  if (b.op === 'get') { const sc = await scriptOf(r); return { ...view(d.id, r), scriptCaption: sc.caption, scriptLink: sc.link, mine: mineOf(r), off: !!r.off, sent: sentOf(r) }; }
   if (b.op === 'mail') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length) };   // the real mail to the contact, later (an upload made with --no-mail)
   if (b.op === 'mailPreview') return { mailed: await mailCut(d.ref, r, Number(b.v) || (r.versions || []).length, { preview: true }) };   // the same mail, to him
   if (b.op === 'words') {   // his note + links above the comments, for one version (written on the page)
