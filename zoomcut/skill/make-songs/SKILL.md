@@ -117,5 +117,12 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
   Whisper finds the words in the take, the key he sang in is found by itself (scale fit x2 + chord fit), the left
   hand plays the full chords. The video's song: מאוהב בגשם (עופר לוי) - he sang it in F#m (the song's last-chorus
   key), ~25 cents flat. Tests: Downloads/organ-teacher/test-3 (song mode), test-2 (the 10 sounds).
+  **The real video = his range notes** (his plan, 2026-12-11): he records the whole video, then Shift+drags on the ruler
+  over each stretch that needs the keyboard and writes "אורגנית" (or ניגון / ליווי). Then
+  `python tools/organ.py --project <id> --notes --song tools/organ_songs/<song>.txt [--sound organ] [--layer kid]` -
+  his voice under each note (the take's own audio) -> a layer exactly there -> the note answered. Before running it:
+  transcribe what he sang in those stretches and add THOSE lines' chords (tab4u, chord on its word) to the song file -
+  a word not in the file gets no chord (the first one falls back to the first note; none at all = guessed chords).
+  Tested on a hidden project at speed 1.2 (2026-12-11): positions exact, the note answered.
 - `elevenlabs.mjs` (choir, voice changer on HIS takes), `elevenlabs_music.mjs` (new instrumental beds only).
 - Text styles `lyric` / `karaoke` - `skill/edit-video/layers.md`.

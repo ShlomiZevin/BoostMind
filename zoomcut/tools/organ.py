@@ -5,6 +5,9 @@
                         [--min-note 0.16] [--every-note] [--fast]
                         [--project <id> --at <timeline s of the take's second 0> [--layer kid|clean|both]]
                         [--song <chords file> [--transpose N]]
+  python tools/organ.py --project <id> --notes [--song ...] [--sound organ] [--layer kid|clean|both]
+    = every open range note of his (Shift+drag on the ruler) that says אורגנית / ניגון / ליווי: his voice under it
+      -> the keyboard -> a layer right there, and the note answered.
   --song: a known song's chords, as on the chords site, each on the word it sits on ('מול:Fm נרטב:Bbm', or
   '@3.5:Bbm' at a time) + 'key: Fm'. The words are found in the take (Whisper), the key he sang in is found from his
   notes against those chords (he sang 'מאוהב בגשם' a semitone up, in F#m), the left hand plays the full chords and
@@ -357,7 +360,7 @@ def outputs(outdir, versions, voice_src, a, b, total, voices, lvl):
                 mix = np.zeros(max(len(org), len(voice))); mix[:len(voice)] += voice; mix[:len(org)] += org * lvl
                 save(os.path.join(outdir, f'mix_{v}_{name}.wav'), mix / max(1, np.max(np.abs(mix)) / 0.95))
 
-def to_project(ep, outdir, versions, voice, at):
+def to_project(ep, outdir, versions, voice, at, tag=''):
     """Each version's keyboard as an audio layer of a studio project (the studio must be running), starting at `at`
     seconds on the timeline - where the take's second 0 sits."""
     import urllib.request
@@ -365,17 +368,17 @@ def to_project(ep, outdir, versions, voice, at):
     label = {'kid': 'אורגנית (הילד)', 'clean': 'אורגנית (נכון)'}
     for name in versions:
         f = os.path.join(outdir, f'{voice}_{name}.wav')
-        req = urllib.request.Request(f'{api}/api/p/{ep}/assets?name=organ-{name}.wav', data=open(f, 'rb').read())
+        req = urllib.request.Request(f'{api}/api/p/{ep}/assets?name=organ-{name}-{int(at * 1000)}.wav', data=open(f, 'rb').read())
         aid = json.load(urllib.request.urlopen(req))['id']
         v = json.load(urllib.request.urlopen(f'{api}/api/p/{ep}')); p = v.get('project', v)
         ids = {l['id'] for l in p.get('layers', [])}
         lid = next(f'organ-{name}' + (f'-{i}' if i else '') for i in range(99) if f'organ-{name}' + (f'-{i}' if i else '') not in ids)
         secs = len(load(f, SR_IN)) / SR_IN
-        ops = [{'op': 'layer.add', 'layer': {'id': lid, 'kind': 'audio', 'name': label.get(name, name), 'props': {'volume': 0.5},
+        ops = [{'op': 'layer.add', 'layer': {'id': lid, 'kind': 'audio', 'name': label.get(name, name) + tag, 'props': {'volume': 0.5},
                 'items': [{'id': lid + '-1', 'asset': aid, 'in': 0, 'from': round(at * 30, 2), 'dur': round(secs * 30, 2), 'gain': 1}]}}]
         req = urllib.request.Request(f'{api}/api/p/{ep}/ops', data=json.dumps({'rev': p['rev'], 'ops': ops}).encode(),
                                      headers={'content-type': 'application/json'})
-        print(json.load(urllib.request.urlopen(req)).get('ok'), f'- layer "{label.get(name, name)}" added to {ep} at {at:.2f} s')
+        print(json.load(urllib.request.urlopen(req)).get('ok'), f'- layer "{label.get(name, name)}{tag}" added to {ep} at {at:.2f} s')
 
 # ---- a known song: its chords, tied to the words they sit on ----------------------------------------------------
 import re
@@ -430,6 +433,8 @@ def place_chords(marks, words, notes):
             if r >= 0.6 and (best is None or r > best[0] + 0.15): best = (r, k)
             if best and k > best[1] + 3: break
         if best is None:
+            if not out and onsets:                         # the stretch starts inside that word - the chord from the first note
+                print(f'  ! the word "{w}" was not heard - its chord {ch[2]} starts on the first note'); out.append((onsets[0], ch)); continue
             print(f'  ! the word "{w}" was not heard - its chord {ch[2]} is left out'); continue
         j = best[1] + 1
         t = words[best[1]][1]
@@ -477,7 +482,50 @@ def song_hands(notes, chords, t, scale, end):
                        'hand': 'left', 'chord': chord_name(ch, t)})
     return lh
 
+MARK = re.compile(r'אורגנית|ניגון|נגינה|ליווי|organ', re.I)
+
+def from_notes(ep):
+    """His range notes in the editor (Shift+drag on the ruler) whose words say אורגנית / ניגון / ליווי: for each, his
+    voice under that stretch (the take's own audio, not the mix) -> the keyboard -> a layer at exactly that place;
+    the note is answered (notes.mjs done). The other flags (--song, --sound, --kid, --layer...) pass through."""
+    import urllib.request
+    api = 'http://localhost:4747'
+    v = json.load(urllib.request.urlopen(f'{api}/api/p/{ep}')); p = v.get('project', v)
+    marks = [n for n in p.get('notes', []) if n.get('end') and MARK.search(n.get('text', '')) and not n.get('done')]
+    if not marks: print('no open range notes saying אורגנית / ניגון / ליווי in', ep); return
+    fps = p['canvas']['fps']
+    voices = [(l, it) for l in p['layers'] if l['kind'] == 'audio' and not l['id'].startswith('organ')
+              for it in l.get('items', []) if str(it.get('asset', '')).startswith('t.') or l['id'].startswith('voice')]
+    home = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'episodes', ep)
+    passed, skip = [], {'--notes'}
+    rest = sys.argv[1:]
+    for k, a in enumerate(rest):                       # pass every flag on except --project / --notes / --at
+        if a in ('--project', '--at'): skip.add(k + 1); continue
+        if k in skip or a == '--notes': continue
+        passed.append(a)
+    for n in marks:
+        s0, e0 = n['at'], n['end']
+        parts = []
+        for l, it in voices:                            # every clip of his voice the stretch crosses
+            a, b = max(s0, it['from']), min(e0, it['from'] + it['dur'])
+            if b - a > fps * 0.5: parts.append((a, b, l, it))
+        if not parts: print(f'  ! note {n["id"]}: no voice clip under {s0 / fps:.1f}-{e0 / fps:.1f} s'); continue
+        if len({id(it) for *_, it in parts}) > 1: print(f'  note {n["id"]}: crosses {len(parts)} clips - one keyboard per clip')
+        for a, b, l, it in parts:
+            if it.get('rate', 1) != 1 or it.get('tempo', 1) != 1: print('  ! this clip is sped up on its own - the keyboard may drift')
+            src = os.path.join(home, p['assets'][it['asset']]['src'])
+            t0 = it.get('in', 0) + (a - it['from']) / fps
+            out = os.path.join(home, 'work', 'organ', f'{n["id"]}-{int(a)}')
+            cmd = [sys.executable, os.path.abspath(__file__), src, out, '--from', f'{t0:.3f}', '--to', f'{t0 + (b - a) / fps:.3f}',
+                   '--project', ep, '--at', f'{a / fps:.3f}', '--tag', f' · {int(a / fps / (p.get("speed") or 1) // 60)}:{a / fps / (p.get("speed") or 1) % 60:04.1f}'] + passed
+            print(f'note {n["id"]} "{n.get("text", "")[:30]}": {l.get("name", l["id"])} {t0:.2f}s of the take -> timeline {a / fps:.2f}s')
+            subprocess.run(cmd, check=True)
+        done = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'notes.mjs')
+        subprocess.run(['node', done, ep, 'done', n['id'], 'הוספתי ליווי אורגנית מתחת לשירה בקטע הזה - שכבה נפרדת, הקול שלך לא שונה. אפשר להחליף צליל / להשתיק בשכבה.'],
+                       check=False)
+
 def main():
+    if '--notes' in sys.argv and arg('--project'): from_notes(arg('--project')); return
     if len(sys.argv) < 3: print(__doc__); sys.exit(1)
     src, outdir = sys.argv[1], sys.argv[2]
     os.makedirs(outdir, exist_ok=True)
@@ -495,7 +543,7 @@ def main():
             total = max(total, len(load(src, SR_IN, a, b)) / SR_IN)
         name = os.path.splitext(os.path.basename(arg('--render')))[0].replace('events_', '') + '_edited'
         outputs(outdir, [(name, ev)], None if src == '-' else src, a, b, total, voices, lvl)
-        if arg('--project'): to_project(arg('--project'), outdir, [name], voices[0], float(arg('--at', 0)))
+        if arg('--project'): to_project(arg('--project'), outdir, [name], voices[0], float(arg('--at', 0)), arg('--tag', ''))
         print('wrote', outdir); return
     amount = float(arg('--kid', 0.5)); rng = np.random.default_rng(int(arg('--seed', 7)))
     x = load(src, SR_IN, a, b)
@@ -535,7 +583,8 @@ def main():
         words = sung_words(x)
         print('  heard:', ' '.join(w for w, _, _ in words))
         chords = place_chords(marks, words, notes)
-        if not chords: print('none of the chord words were heard - check the song file'); sys.exit(3)
+        if not chords: print('  ! none of the chord words were heard here - chords guessed instead (add these lines to the song file)')
+    if arg('--song') and chords:
         t, tune = find_transpose(notes, chords, scale)
         if arg('--transpose') is not None: t = int(arg('--transpose'))
         for nt in notes: nt['pitch'] -= tune
@@ -551,8 +600,8 @@ def main():
         tonic, mode, scale = key_of(notes)
         for nt in notes: nt['midi'] = snap(nt['pitch'], scale)
     shift = int(arg('--octave', 0)) * 12
-    if arg('--octave') is None:                           # the melody to the organ's middle (around G4)
-        shift = 12 * int(np.floor((67 - np.median([nt['midi'] for nt in notes])) / 12 + 0.5))
+    if arg('--octave') is None:                           # the melody to the organ's middle
+        shift = 12 * int(np.ceil((62 - np.median([nt['midi'] for nt in notes])) / 12))   # median into D4-C#5: the same octave for every stretch
     for nt in notes: nt['midi'] += shift
     print(f'{len(notes)} notes, key {NAMES[tonic]} {mode}, his tuning {tune * 100:+.0f} cents, melody moved {shift:+d}')
     if '--staccato' not in sys.argv:                      # a player holds the key until the next one (not blips)
@@ -571,7 +620,7 @@ def main():
               open(os.path.join(outdir, 'notes.json'), 'w'), indent=1)
     if arg('--project'):
         to_project(arg('--project'), outdir, ['clean', 'kid'] if arg('--layer') == 'both' else [arg('--layer', 'kid')],
-                   voices[0], float(arg('--at', 0)))
+                   voices[0], float(arg('--at', 0)), arg('--tag', ''))
     print('wrote', outdir)
 
 if __name__ == '__main__':
