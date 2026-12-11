@@ -1,0 +1,129 @@
+// A real שמועס conversation as a story video, in שמועס's own look - exactly like the launch ad (his rule, 2026-12-11: "anything
+// that happens in שמועס = שמועס's look and style, like the advertisement"): the ad's navy art (../ad/raw-f5.png), its Suez headline
+// in white + gold with the gold rule, the REAL app recorded inside the ad's phone (the family group, its own typing dots and
+// "ברכי מקלידה..." in the header), the cream address pill, and the ad's own end card. WhatsApp sounds from the Studio library:
+// keys while the guest types, the send pop, the incoming ding for each family message.
+//   node scripts/stories/shmues-video.mjs spec.json out.mp4
+// spec: { "h": "אורח נכנס לקבוצה", "h2": "והתחזה לאמא!", "cps": 35,
+//         "turns": [ { "v": "the guest's line", "replies": [ { "who": "chaimi", "t": "..." }, { "who": "brachi", "t": "..." } ] } ] }
+// who = a member id of public/shmues/app/data.js (hani, avraham-moshe, shterni, brachi, chaimi, ..., yitzchak, perel).
+// The app is served from public/ on a free local port by this script (python http.server) and its server (wikiChat) is played by this script,
+// the way scripts/shmues/shots/launch.mjs shot the ad's screens.
+import puppeteer from '../../zoomcut/render/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SH = path.join(ROOT, 'zoomcut/episodes/_assets/haredit/shmues'), SND = path.join(ROOT, 'zoomcut/library/sounds');
+const [specFile, out] = process.argv.slice(2);
+if (!specFile || !out) { console.error('usage: shmues-video.mjs spec.json out.mp4'); process.exit(1); }
+const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
+const PORT = 8790 + Math.floor(Math.random() * 100);   // 8765 is often taken by another local server
+const FPS = 30, CPS = spec.cps || 35, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shvid-'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b64 = (f) => fs.readFileSync(f).toString('base64');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+
+// ---- the ad's frame around the phone (compose.mjs "phone" frames: raw-f5 at .85, head2 at 70 / 108px, the phone at 400) ----
+const frameHtml = (hole) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Suez; src: url(data:font/ttf;base64,${b64(path.join(SH, 'ad/fonts/SuezOne-Regular.ttf'))}); }
+* { margin: 0; box-sizing: border-box; } html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body { position: relative; direction: rtl; font-family: Suez, serif; color: #fff; background: #0B2A47; }
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.85); }
+.h { position: absolute; left: 40px; right: 40px; text-align: center; line-height: 1.08; text-shadow: 0 6px 22px rgba(0,0,0,.55); }
+.gold { color: #F2CD5C; } .rule { width: 300px; height: 6px; margin: 26px auto 0; background: linear-gradient(90deg, transparent, #C9A227, transparent); }
+.phone { position: absolute; left: 172px; top: 400px; width: 736px; height: 1292px; padding: 18px; background: #0d0d10; border-radius: 70px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 3px #3a3a42 inset; }
+.scr { width: 700px; height: 1256px; border-radius: 52px; background: ${hole ? '#fff' : '#000'}; }
+.pill { position: absolute; top: 1728px; left: 50%; transform: translateX(-50%); padding: 14px 50px; border-radius: 999px; background: #F4EFE4; color: #123E66;
+  font-size: 60px; border: 6px solid #C9A227; white-space: nowrap; direction: ltr; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+</style></head><body>${hole ? '<div style="position:absolute;left:190px;top:418px"><div class="scr"></div></div>' : `
+<img class="bg" src="data:image/png;base64,${b64(path.join(SH, 'ad/raw-f5.png'))}">
+<div class="h" style="top:70px;font-size:108px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>
+<div class="phone"><div class="scr"></div></div>
+<div class="pill">${spec.url || 'shlomiverse.com/shmues'}</div>`}</body></html>`;
+
+const srv = spawn('python', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(ROOT, 'public'), stdio: 'ignore' });
+try {
+  await sleep(1200);
+  const br = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
+  // the frame + the screen's rounded mask
+  const fp = await br.newPage(); await fp.setViewport({ width: 1080, height: 1920 });
+  await fp.setContent(frameHtml(false), { waitUntil: 'load' }); await fp.evaluate(() => document.fonts.ready); await fp.screenshot({ path: path.join(tmp, 'bg.png') });
+  await fp.setContent(frameHtml(true), { waitUntil: 'load' }); await fp.screenshot({ path: path.join(tmp, 'mask.png'), clip: { x: 190, y: 418, width: 700, height: 1256 } });
+  await fp.close();
+  // the real app, its server played from here
+  const p = await br.newPage(); await p.setViewport({ width: 334, height: 600, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  await p.evaluateOnNewDocument(() => {
+    try { localStorage.setItem('ck-seen', '1'); localStorage.setItem('t-ignore', '1'); } catch (e) {}
+    const real = window.fetch.bind(window);
+    window.__q = []; window.__done = false; window.__wake = null;
+    window.__push = (t) => { window.__q.push(t); window.__wake && window.__wake(); };
+    window.__end = () => { window.__done = true; window.__wake && window.__wake(); };
+    window.fetch = (url, o) => {
+      if (!/wikiChat/.test(String(url))) return real(url, o);
+      window.__q = []; window.__done = false;
+      const enc = new TextEncoder();
+      const body = new ReadableStream({ async pull(c) {
+        while (!window.__q.length && !window.__done) await new Promise((r) => { window.__wake = r; });
+        if (window.__q.length) c.enqueue(enc.encode(window.__q.shift())); else c.close();
+      } });
+      return Promise.resolve(new Response(body, { status: 200, headers: { 'content-type': 'text/plain' } }));
+    };
+  });
+  const frames = [], ev = [];   // frames: { f, n } (a screen and how many video frames it stays); ev: sounds { at, k, dur }
+  const now = () => frames.reduce((a, x) => a + x.n, 0) / FPS;
+  const shot = async (n = 1, wait = 30) => { await sleep(wait); const f = path.join(tmp, `s${String(frames.length).padStart(5, '0')}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 90 }); frames.push({ f, n }); };
+  const hold = (s) => { frames[frames.length - 1].n += Math.round(s * FPS); };
+  const push = (t) => p.evaluate((x) => window.__push(x), t);
+  await p.goto(`http://127.0.0.1:${PORT}/shmues/app/#g:friedman`, { waitUntil: 'networkidle0' });
+  await p.evaluate(() => { window.SiteSignIn = { ensure: async () => ({ token: 'test' }) }; });
+  await sleep(900);
+  if (await p.$('#join')) { await p.click('#join'); await sleep(700); }
+  await shot(1, 200); hold(0.6);
+  for (const turn of spec.turns) {
+    // the guest types it in the box (keys), sends it (pop)
+    await p.click('#ta');
+    const v = Array.from(turn.v), nF = Math.max(3, Math.round((v.length / CPS) * FPS)), at = now(); let typed = 0;   // code points: an emoji is never cut in half
+    for (let f = 1; f <= nF; f++) { const n = Math.round((v.length * f) / nF); if (n > typed) { await p.keyboard.type(v.slice(typed, n).join('')); typed = n; } await shot(1, 10); }
+    ev.push({ at, k: 'keys', dur: now() - at });
+    hold(0.25);
+    await p.click('#send'); ev.push({ at: now(), k: 'sent' });
+    await shot(1, 120); hold(0.35);   // the line, being checked
+    // the family: the filter's verdict, then each member types (the app's dots + "X מקליד/ה...") and writes
+    await push(`[[shmues:${JSON.stringify({ status: 'ok', text: turn.v, note: '', who: turn.replies[0].who })}]]\n`);
+    for (let i = 0; i < turn.replies.length; i++) {
+      const r = turn.replies[i];
+      if (i > 0) await push(`\n[[shmues-next:${JSON.stringify({ who: r.who })}]]\n`);
+      for (let d = 0; d < 6; d++) await shot(4, 120);   // ~0.8 s of the typing dots
+      ev.push({ at: now(), k: 'in' });
+      const rt = Array.from(r.t), len = rt.length, nR = Math.max(3, Math.round((len / CPS) * FPS)); let sent = 0;
+      for (let f = 1; f <= nR; f++) { const n = Math.round((len * f) / nR); if (n > sent) { await push(rt.slice(sent, n).join('')); sent = n; } await shot(1, 25); }
+      hold(0.7);
+    }
+    await p.evaluate(() => window.__end()); await sleep(250); await shot(1, 100); hold(0.3);
+  }
+  hold(1.6);
+  await br.close();
+  const T = now(), OUTRO = spec.outroSec || 3.5, total = T + OUTRO;
+  fs.writeFileSync(path.join(tmp, 'list.txt'), frames.map((x) => `file '${x.f.replace(/\\/g, '/')}'\nduration ${(x.n / FPS).toFixed(4)}`).join('\n') + `\nfile '${frames[frames.length - 1].f.replace(/\\/g, '/')}'\n`);
+  // sounds: each library sound delayed to its moment (keys looped for the typing time; the incoming = the first ding only)
+  const ms = (t) => Math.max(0, Math.round(t * 1000)), keys = ev.filter((e) => e.k === 'keys' && e.dur > 0.05), sent = ev.filter((e) => e.k === 'sent'), inn = ev.filter((e) => e.k === 'in');
+  const F = [`[0:v]fps=${FPS},scale=700:1256,format=rgba[s]`, `[2:v]scale=700:1256,format=gray[m]`, `[s][m]alphamerge[sm]`, `[1:v]fps=${FPS},format=rgba[bg]`,
+    `[bg][sm]overlay=190:418:shortest=1,format=yuv420p,setsar=1[chat]`, `[3:v]fps=${FPS},scale=1080:1920,format=yuv420p,setsar=1[end]`, `[chat][end]concat=n=2:v=1:a=0[v]`];
+  const lab = [], split = (src, list, pre, name) => { if (list.length) F.push(`[${src}:a]${pre}aresample=44100,aformat=channel_layouts=stereo,asplit=${list.length}${list.map((_, j) => `[${name}${j}]`).join('')}`); };
+  split(4, keys, '', 'k'); split(5, sent, '', 'p'); split(6, inn, 'atrim=0.25:1.95,asetpts=PTS-STARTPTS,', 'r');
+  keys.forEach((e, j) => { F.push(`[k${j}]atrim=0:${e.dur.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=out:st=${Math.max(0, e.dur - 0.08).toFixed(3)}:d=0.08,volume=0.55,adelay=${ms(e.at)}|${ms(e.at)}[kk${j}]`); lab.push(`[kk${j}]`); });
+  sent.forEach((e, j) => { F.push(`[p${j}]volume=0.9,adelay=${ms(e.at)}|${ms(e.at)}[pp${j}]`); lab.push(`[pp${j}]`); });
+  inn.forEach((e, j) => { F.push(`[r${j}]volume=0.8,adelay=${ms(e.at)}|${ms(e.at)}[rr${j}]`); lab.push(`[rr${j}]`); });
+  F.push(`[7:a]${lab.join('')}amix=inputs=${lab.length + 1}:duration=first:normalize=0[a]`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'),
+    '-loop', '1', '-t', T.toFixed(3), '-i', path.join(tmp, 'bg.png'), '-i', path.join(tmp, 'mask.png'),
+    '-loop', '1', '-t', OUTRO.toFixed(3), '-i', path.join(SH, 'launch/frames/end-fine.png'),
+    '-stream_loop', '-1', '-i', path.join(SND, 'typing.mp3'), '-i', path.join(SND, 'whatsapp-sent.wav'), '-i', path.join(SND, 'whatsapp received.mp3'),
+    '-f', 'lavfi', '-i', `anullsrc=r=44100:cl=stereo:d=${total.toFixed(2)}`,
+    '-filter_complex', F.join(';'), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-c:a', 'aac', '-b:a', '160k',
+    '-movflags', '+faststart', '-t', total.toFixed(2), out]);
+  console.log(out, `${Math.round(total)} s (chat ${Math.round(T)} s + the ad's end card ${OUTRO} s), ${frames.length} screens, ${ev.length} sounds`);
+} finally {
+  srv.kill();
+  fs.rmSync(tmp, { recursive: true, force: true });
+}

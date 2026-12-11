@@ -81,12 +81,17 @@ When the chat needs more than one poster (5+ exchanges), make ONE vertical video
    clicks (`typing.mp3`) while the visitor types, the send pop (`whatsapp-sent.wav`) when it is sent, the incoming ding
    (the first ding of `whatsapp received.mp3`) when a resident's bubble arrives. `--silent` = the old silent track. He still
    adds music in Instagram on top. ~35-47 s for 3-7 exchanges; letters 41-46px.
-   **A שמועס family-group chat** (mode `shmues`, the first one 2026-12-11): the log has no speaker per line - tell them
+   **Anything that happens in שמועס = שמועס's look, exactly like its launch ad** (his rule, 2026-12-11 - never the verse's
+   orange look for it): `node scripts/stories/shmues-video.mjs spec.json out.mp4` - the ad's navy art + Suez headline (white +
+   gold, the gold rule), the REAL app recorded inside the ad's phone (its own dots + "X מקליד/ה..."), the cream
+   shlomiverse.com/shmues pill, the WhatsApp sounds, and the ad's end card (`launch/frames/end-fine.png`). Spec: `{ "h", "h2",
+   "turns": [ { "v": "<guest line>", "replies": [ { "who": "<member id from public/shmues/app/data.js>", "t": "..." } ] } ] }`.
+   The headline = the story's hook in the ad's voice ("אורח נכנס לקבוצה / והתחזה לאמא!"). ~54 s for 6 guest lines.
+   **Reading a שמועס chat from the log** (mode `shmues`, the first one 2026-12-11): the log has no speaker per line - tell them
    from the text and the typing style (Perel: ",," + emoji + "חנהל׳ה"); the visitor's message in the log repeats the whole
-   group transcript - rebuild the real order from `vq` (the visitor's own line) and the answers. Spec: `"name": "משפחת
-   פרידמן"`, `"kicker": "קבוצה בשמועס"`, `"portrait": "public/shmues/img/icon-512.png"`, `"cta": "הצטרפו לקבוצה בשמועס"`,
-   `"path": "/shmues"` (the foot reads shlomiverse.com/shmues). Portraits: hani `public/techietech/team/hani.jpg`, perel
-   `zoomcut/characters/perel/portrait.jpg`, the children `zoomcut/episodes/_assets/haredit/...` (the record says where).
+   group transcript - rebuild the real order from `vq` (the visitor's own line) and the answers. (chat-video's group mode -
+   `cast` + `as` - is for a group in the VERSE's look, e.g. a Syncs meeting; a שמועס chat in the verse's orange look was
+   rejected - his first שמועס story, 2026-12-11.)
 3. **His rules for it**: never over 60 s (a story clip) - his first note was "much, much faster", slow reading-time
    pacing was rejected; typing, not bubbles popping in; numbered parts.
 4. **Look** - pull 3-4 stills (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 x.jpg`) and check them like posters (one with the
