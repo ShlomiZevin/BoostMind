@@ -93,6 +93,14 @@ When the chat needs more than one poster (5+ exchanges), make ONE vertical video
    y 418 - a smaller phone to fit a logo above "looked terrible", his note 2026-12-11): default = the ad's centred 108px head
    alone; `"layout": "side"` = one row - the head smaller (`hSize`, 78) on the right, the Shlomiverse logo in שמועס blue on
    the left, the kosher stamp "נבדק ✓ שמועס" on the phone's top-left corner. Never stack the logo above the head.
+   **The structure he approved (2026-12-11, both stories): hook → chat → end card.** `"hook": { "img": ... }` opens on
+   2.8 s: a gold "מהנעשה בשמועס" label + the story's head over a marketing photo of Hani with a kosher flip phone (NOT a
+   frame from her videos - his rule; `_assets/haredit/shmues/hani-phone/` A/B/C, also in the Studio library), the
+   Shlomiverse logo small on top, a slow push-in, and the kashrut stamp landing with a thud (`kosher-stamp-paper.png` - a
+   round red "כשר למהדרין · בהשגחת ועד הדיבור הכשר · בני ברק" stamp on a cream label, made by
+   `scripts/stories/kosher-stamp.mjs [--paper]`; red ink alone is lost on a dark picture). Then the chat in the default
+   ad header (`adSize` shrinks a long head so it stays on two lines), then the end card. **Show him frames first** (the
+   hook + a chat frame + the end, on Telegram) before rendering whole videos - his rule.
    **Reading a שמועס chat from the log** (mode `shmues`, the first one 2026-12-11): the log has no speaker per line - tell them
    from the text and the typing style (Perel: ",," + emoji + "חנהל׳ה"); the visitor's message in the log repeats the whole
    group transcript - rebuild the real order from `vq` (the visitor's own line) and the answers. (chat-video's group mode -

@@ -5,6 +5,7 @@
 // keys while the guest types, the send pop, the incoming ding for each family message.
 //   node scripts/stories/shmues-video.mjs spec.json out.mp4
 // spec: { "h": "אורח נכנס לקבוצה", "h2": "והתחזה לאמא!", "cps": 35, "chat": "g:friedman" | "dm:hani", "layout": "ad" | "side", "hSize": 78,
+//         "hook": { "img": "zoomcut/episodes/_assets/haredit/shmues/hani-phone/hani-phone-B.png", "sec": 2.8, "kicker": "מהנעשה בשמועס" },
 //         "turns": [ { "v": "the guest's line", "replies": [ { "who": "chaimi", "t": "..." }, { "who": "brachi", "t": "..." } ] } ] }
 // who = a member id of public/shmues/app/data.js (hani, avraham-moshe, shterni, brachi, chaimi, ..., yitzchak, perel).
 // The app is served from public/ on a free local port by this script (python http.server) and its server (wikiChat) is played by this script,
@@ -52,9 +53,34 @@ body { position: relative; direction: rtl; font-family: Suez, serif; color: #fff
 <img class="bg" src="data:image/png;base64,${b64(path.join(SH, 'ad/raw-f5.png'))}">
 ${SIDE ? `<img class="logo" src="data:image/png;base64,${b64(path.join(ROOT, 'public/verse/logo-512.png'))}">
 <div class="hs" style="font-size:${spec.hSize || 78}px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>`
-  : `<div class="h" style="top:70px;font-size:108px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>`}
+  : `<div class="h" style="top:70px;font-size:${spec.adSize || 108}px;white-space:nowrap">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>`}
 <div class="phone"><div class="scr"></div></div>
 <div class="pill">${spec.url || 'shlomiverse.com/shmues'}</div>`}</body></html>`;
+
+// ---- the hook (his note 2026-12-11): "מהנעשה בשמועס" + the story's head over a poster photo of Hani with a kosher phone
+// (spec.hook.img - zoomcut/episodes/_assets/haredit/shmues/hani-phone/), the Shlomiverse logo, and the kashrut stamp
+// (kosher-stamp.png, scripts/stories/kosher-stamp.mjs) landing on it with a thud. Drawn frame by frame: a slow push-in on the photo.
+const HOOK = spec.hook ? { sec: 2.8, stampAt: 0.7, ...spec.hook } : null;
+const hookHtml = () => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Suez; src: url(data:font/ttf;base64,${b64(path.join(SH, 'ad/fonts/SuezOne-Regular.ttf'))}); }
+@font-face { font-family: Frank; src: url(data:font/ttf;base64,${b64(path.join(SH, 'ad/fonts/FrankRuhlLibre.ttf'))}); }
+* { margin:0; box-sizing:border-box } html,body { width:1080px; height:1920px; overflow:hidden }
+body { position:relative; direction:rtl; font-family:Suez,serif; color:#fff; background:#0B2A47 }
+#ph { position:absolute; left:0; top:${HOOK.top ?? 300}px; width:1080px; transform-origin:50% 40% }
+.shade { position:absolute; left:0; right:0; top:0; height:${(HOOK.top ?? 300) + 420}px; background:linear-gradient(#0B2A47 0%, #0B2A47 ${Math.round(((HOOK.top ?? 300) / ((HOOK.top ?? 300) + 420)) * 100)}%, rgba(11,42,71,.55) 85%, rgba(11,42,71,0)) }
+.h { position:absolute; left:40px; right:40px; text-align:center; line-height:1.08; text-shadow:0 6px 22px rgba(0,0,0,.6) }
+.gold { color:#F2CD5C } .rule { width:300px; height:6px; margin:24px auto 0; background:linear-gradient(90deg,transparent,#C9A227,transparent) }
+.kick { position:absolute; top:200px; left:50%; transform:translateX(-50%); white-space:nowrap; font-family:Frank,serif; font-weight:700; font-size:58px; color:#0B2A47;
+  background:linear-gradient(#F6D978,#C9A227); padding:6px 40px 10px; border-radius:14px; box-shadow:0 10px 28px rgba(0,0,0,.5) }
+.logo { position:absolute; top:40px; left:50%; transform:translateX(-50%); width:140px; filter:hue-rotate(190deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 16px rgba(90,160,255,.55)) }
+#st { position:absolute; left:${HOOK.stampX ?? 40}px; top:${HOOK.stampY ?? 1560}px; width:300px; opacity:0; filter:drop-shadow(0 12px 24px rgba(0,0,0,.6)) }
+</style></head><body>
+<img id="ph" src="data:image/png;base64,${b64(path.resolve(ROOT, HOOK.img))}"><div class="shade"></div>
+<img class="logo" src="data:image/png;base64,${b64(path.join(ROOT, 'public/verse/logo-512.png'))}">
+<div class="kick">${HOOK.kicker || 'מהנעשה בשמועס'}</div>
+<div class="h" style="top:330px;font-size:104px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>
+<img id="st" src="data:image/png;base64,${b64(path.join(SH, HOOK.stamp || 'kosher-stamp-paper.png'))}">
+</body></html>`;
 
 const srv = spawn('python', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(ROOT, 'public'), stdio: 'ignore' });
 try {
@@ -65,6 +91,18 @@ try {
   await fp.setContent(frameHtml('bg'), { waitUntil: 'load' }); await fp.evaluate(() => document.fonts.ready); await fp.screenshot({ path: path.join(tmp, 'bg.png') });
   await fp.setContent(frameHtml('mask'), { waitUntil: 'load' }); await fp.screenshot({ path: path.join(tmp, 'mask.png'), clip: { x: SCR.x, y: SCR.y, width: SCR.w, height: SCR.h } });
   await fp.setContent(frameHtml('top'), { waitUntil: 'load' }); await fp.screenshot({ path: path.join(tmp, 'top.png'), omitBackground: true });
+  const hookFrames = [];
+  if (HOOK) {
+    await fp.setContent(hookHtml(), { waitUntil: 'load' }); await fp.evaluate(() => document.fonts.ready);
+    const n = Math.round(HOOK.sec * FPS);
+    for (let i = 0; i < n; i++) {
+      const t = i / FPS, k = Math.min(1, Math.max(0, (t - HOOK.stampAt) / 0.14));   // the stamp drops from 1.6x to 1x in 0.14 s
+      await fp.evaluate((z, sc, op) => { document.getElementById('ph').style.transform = `scale(${z})`; const st = document.getElementById('st'); st.style.opacity = op; st.style.transform = `rotate(-8deg) scale(${sc})`; },
+        1 + 0.06 * (t / HOOK.sec), 1.6 - 0.6 * k, t < HOOK.stampAt ? 0 : 1);
+      const f = path.join(tmp, `h${String(i).padStart(4, '0')}.jpg`); await fp.screenshot({ path: f, type: 'jpeg', quality: 90 }); hookFrames.push(f);
+    }
+    fs.writeFileSync(path.join(tmp, 'hook.txt'), hookFrames.map((f) => `file '${f.replace(/\\/g, '/')}'\nduration ${(1 / FPS).toFixed(5)}`).join('\n') + `\nfile '${hookFrames[hookFrames.length - 1].replace(/\\/g, '/')}'\n`);
+  }
   await fp.close();
   // the real app, its server played from here (334 css px wide = the ad's text size in a 700 px screen)
   const p = await br.newPage(); await p.setViewport({ width: 334, height: Math.round(334 * SCR.h / SCR.w), deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -119,16 +157,19 @@ try {
   }
   hold(1.6);
   await br.close();
-  const T = now(), OUTRO = spec.outroSec || 3.5, total = T + OUTRO;
+  const T = now(), OUTRO = spec.outroSec || 3.5, HS = HOOK ? hookFrames.length / FPS : 0, total = HS + T + OUTRO;
+  if (HOOK) { ev.forEach((e) => { e.at += HS; }); ev.push({ at: HOOK.stampAt, k: 'thud' }); }
   fs.writeFileSync(path.join(tmp, 'list.txt'), frames.map((x) => `file '${x.f.replace(/\\/g, '/')}'\nduration ${(x.n / FPS).toFixed(4)}`).join('\n') + `\nfile '${frames[frames.length - 1].f.replace(/\\/g, '/')}'\n`);
   // sounds: each library sound delayed to its moment (keys looped for the typing time; the incoming = the first ding only)
-  const ms = (t) => Math.max(0, Math.round(t * 1000)), keys = ev.filter((e) => e.k === 'keys' && e.dur > 0.05), sent = ev.filter((e) => e.k === 'sent'), inn = ev.filter((e) => e.k === 'in');
+  const ms = (t) => Math.max(0, Math.round(t * 1000)), keys = ev.filter((e) => e.k === 'keys' && e.dur > 0.05), sent = ev.filter((e) => e.k === 'sent'), inn = ev.filter((e) => e.k === 'in'), thud = ev.filter((e) => e.k === 'thud');
   const F = [`[0:v]fps=${FPS},scale=${SCR.w}:${SCR.h},format=rgba[s]`, `[2:v]scale=${SCR.w}:${SCR.h},format=gray[m]`, `[s][m]alphamerge[sm]`, `[1:v]fps=${FPS},format=rgba[bg]`,
-    `[bg][sm]overlay=${SCR.x}:${SCR.y}:shortest=1[c1]`, `[8:v]fps=${FPS},format=rgba[top]`, `[c1][top]overlay=0:0:shortest=1,format=yuv420p,setsar=1[chat]`, `[3:v]fps=${FPS},scale=1080:1920,format=yuv420p,setsar=1[end]`, `[chat][end]concat=n=2:v=1:a=0[v]`];
+    `[bg][sm]overlay=${SCR.x}:${SCR.y}:shortest=1[c1]`, `[8:v]fps=${FPS},format=rgba[top]`, `[c1][top]overlay=0:0:shortest=1,format=yuv420p,setsar=1[chat]`, `[3:v]fps=${FPS},scale=1080:1920,format=yuv420p,setsar=1[end]`,
+    ...(HOOK ? [`[9:v]fps=${FPS},scale=1080:1920,format=yuv420p,setsar=1[hk]`, `[hk][chat][end]concat=n=3:v=1:a=0[v]`] : [`[chat][end]concat=n=2:v=1:a=0[v]`])];
   const lab = [], split = (src, list, pre, name) => { if (list.length) F.push(`[${src}:a]${pre}aresample=44100,aformat=channel_layouts=stereo,asplit=${list.length}${list.map((_, j) => `[${name}${j}]`).join('')}`); };
   split(4, keys, '', 'k'); split(5, sent, '', 'p'); split(6, inn, 'atrim=0.25:1.95,asetpts=PTS-STARTPTS,', 'r');
   keys.forEach((e, j) => { F.push(`[k${j}]atrim=0:${e.dur.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=out:st=${Math.max(0, e.dur - 0.08).toFixed(3)}:d=0.08,volume=0.55,adelay=${ms(e.at)}|${ms(e.at)}[kk${j}]`); lab.push(`[kk${j}]`); });
   sent.forEach((e, j) => { F.push(`[p${j}]volume=0.9,adelay=${ms(e.at)}|${ms(e.at)}[pp${j}]`); lab.push(`[pp${j}]`); });
+  thud.forEach((e) => { F.push(`[10:a]atrim=0:1.2,asetpts=PTS-STARTPTS,afade=t=out:st=0.9:d=0.3,volume=0.7,aresample=44100,aformat=channel_layouts=stereo,adelay=${ms(e.at)}|${ms(e.at)}[th]`); lab.push('[th]'); });
   inn.forEach((e, j) => { F.push(`[r${j}]volume=0.8,adelay=${ms(e.at)}|${ms(e.at)}[rr${j}]`); lab.push(`[rr${j}]`); });
   F.push(`[7:a]${lab.join('')}amix=inputs=${lab.length + 1}:duration=first:normalize=0[a]`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'),
@@ -136,9 +177,10 @@ try {
     '-loop', '1', '-t', OUTRO.toFixed(3), '-i', path.join(SH, 'launch/frames/end-fine.png'),
     '-stream_loop', '-1', '-i', path.join(SND, 'typing.mp3'), '-i', path.join(SND, 'whatsapp-sent.wav'), '-i', path.join(SND, 'whatsapp received.mp3'),
     '-f', 'lavfi', '-i', `anullsrc=r=44100:cl=stereo:d=${total.toFixed(2)}`, '-loop', '1', '-t', T.toFixed(3), '-i', path.join(tmp, 'top.png'),
+    ...(HOOK ? ['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'hook.txt'), '-i', path.join(SND, 'impact.mp3')] : []),
     '-filter_complex', F.join(';'), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-c:a', 'aac', '-b:a', '160k',
     '-movflags', '+faststart', '-t', total.toFixed(2), out]);
-  console.log(out, `${Math.round(total)} s (chat ${Math.round(T)} s + the ad's end card ${OUTRO} s), ${frames.length} screens, ${ev.length} sounds`);
+  console.log(out, `${Math.round(total)} s (${HOOK ? `hook ${HS.toFixed(1)} s + ` : ''}chat ${Math.round(T)} s + the ad's end card ${OUTRO} s), ${frames.length} screens, ${ev.length} sounds`);
 } finally {
   srv.kill();
   fs.rmSync(tmp, { recursive: true, force: true });
