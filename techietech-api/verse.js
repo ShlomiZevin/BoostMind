@@ -1650,6 +1650,15 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
       // Syncs' AI spend per Israel day (meeting-fn.js syncsCost - the home's AI cost tile adds it to the chat's)
       const syncs = {};
       await db.collection('syncsCost').where('dIL', '>=', from).get().then((q) => q.docs.forEach((x) => { const c = x.data(); syncs[c.dIL] = (syncs[c.dIL] || 0) + (c.usd || 0); })).catch((e) => console.error('syncsCost', e.message));
+      // the chat's REAL AI spend per Israel day (his ask 2026-12-11: "$2 for 10 messages?" - the tile multiplied the wiki chat's
+      // counter by averages and added שמועס's browser-side sends): every answer's own cost from chat_logs + the visitor messages
+      // it answered (a family member chiming in = nx, no new message). His own chats are never kept in chat_logs.
+      const chat = {}, priceU = (u) => (((u[0] || 0) - (u[1] || 0)) * 2 + (u[1] || 0) * 0.2 + (u[2] || 0) * 12) / 1e6;
+      await db.collection('chat_logs').where('t', '>=', Timestamp.fromMillis(Date.now() - (days + 1) * 864e5)).select('t', 'usd', 'u', 'sh', 'nx').get().then((q) => q.docs.forEach((x) => {
+        const c = x.data(); if (!c.t || !c.t.toDate) return;
+        const usd = typeof c.usd === 'number' ? c.usd : Array.isArray(c.u) ? priceU(c.u) : 0, o = chat[dayIL(c.t.toDate())] ||= { usd: 0, n: 0, sh: 0, shn: 0 };
+        if (c.sh) { o.sh += usd; if (!c.nx) o.shn += 1; } else { o.usd += usd; o.n += 1; }
+      })).catch((e) => console.error('chat cost', e.message));
       // how today will end (forecast.js): learned from the per-hour counters of every day it has, fresh on each load
       const all = d.docs.map((x) => x.data());
       let forecast = null;
@@ -1658,7 +1667,7 @@ exports.verseOwner = onRequest({ region: REGION, secrets: LOCAL ? [] : [...new M
       // passport (s) and when they got their number (c) - the page counts them per day like the sign-ups
       const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
       const journey = cz.docs.map((x) => x.data()).filter((x) => !x.own && !x.test).map((x) => ({ s: ms(x.created), c: ms(x.stamped) }));
-      return res.json({ days: all.map(({ h, ...x }) => x), people, forecast, journey, tz, syncs,
+      return res.json({ days: all.map(({ h, ...x }) => x), people, forecast, journey, tz, syncs, chat,
         events: ev.docs.map((x) => { const e = x.data(); delete e.exp; return { ...e, t: e.t.toMillis() }; }) });
     }
     // the conversations (wiki.js keeps them): a time range (from / to in ms), or everything one account said (uid)

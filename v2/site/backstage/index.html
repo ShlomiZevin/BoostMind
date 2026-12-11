@@ -2543,15 +2543,21 @@ function overview() {
   const row = (x) => `<button class="row" data-k="${esc(x.k || "")}" ${x.chat ? `data-chat="${esc(x.chat)}"` : x.person ? `data-person="${x.person}"` : `data-tab="${x.go}"`} style="width:100%;text-align:start">${x.face}<div class="body"><div class="l1"><b>${x.h}</b></div><div class="l2">${x.p}</div></div><time>${ago(x.t)}</time></button>`;
   const n = range, chartList = since ? days(dayGap(since.day, dayIL()) + 8) : days(Math.max(n, 7)), sel = drillDay && chartList.find((d) => d.d === drillDay);
   const ALL = ['visitors', 'joined', 'cz_start', 'cz_done', 'chat_message', 'video', 'download', 'game_start', 'sign_in', 'tz_view', 'ch_view', 'syncs_meet', 'sh_view', 'sh_send'];
-  const shUsd = mval('sh_send', list) * avgSh;
+  // the AI cost of the period (2026-12-11, his "$2 for 10 messages?"): the server's real sum of every answer's cost per day
+  // (stats.chat, from chat_logs) with the visitor messages they answered - the chat + שמועס; Syncs from its own ledger. A server
+  // without it yet = the old estimate (a counter x the average answer).
+  const real = !!S.chat, cd = (f) => sum(list, (d) => (S.chat?.[d.d] || {})[f] || 0);
+  const chUsd = real ? cd('usd') : msgs * avgAnswer, chN = real ? cd('n') : msgs;
+  const shUsd = real ? cd('sh') : mval('sh_send', list) * avgSh, shN = real ? cd('shn') : mval('sh_send', list);
+  const aiUsd = chUsd + shUsd + syCost(list), aiN = chN + shN;
   paint(`
     ${totalsBand()}
     <div class="top"><div><h1>${hi()}, שלומי</h1><p>${since ? `מאז ${dm(since.day)} ${hhmm(since.from)} · כל מספר מול אותן שעות ב-7 הימים שלפני` : `מה קורה בשלומיוורס${range === 1 ? ' היום' : range === 0 ? ' אתמול' : ` ב-${range} הימים האחרונים`}`}</p>
       ${since ? `<button class="since-pill" data-sinceoff title="חזרה לתקופות הרגילות">${IC.x}<span>מאז: ${esc(since.title)}</span></button>` : ''}</div>
       <div class="top-r">${rangeSeg([[1, 'היום'], [0, 'אתמול'], [7, '7 ימים'], [30, '30 ימים'], [45, '45 ימים']].map(([v, l]) => [since ? NaN : v, l, v]))}<button class="rf-d" data-refresh>${IC.refresh}<span>רענון</span></button></div></div>
     <div class="kgrid">${kpi('visitors')}${timeKpi()}${ALL.slice(1).map((m) => kpi(m)).join('')}
-      <button class="k" data-tab="chats"><span class="kh">${IC.dollar}עלות הצ'אט ו-Syncs${IC.chev.replace('<svg', '<svg class="chev"')}</span><b>$${(msgs * avgAnswer + syCost(list) + shUsd).toFixed(2)}</b>
-        <span class="kf"><small class="note">צ'אט $${(msgs * avgAnswer).toFixed(2)} בערך ($${avgAnswer.toFixed(3)} לתשובה${FC('chat_message') ? ` · צפי $${(FC('chat_message').proj * avgAnswer).toFixed(2)}` : ''}) · Syncs $${syCost(list).toFixed(2)} · שמועס $${shUsd.toFixed(2)} ($${avgSh.toFixed(3)} להודעה)</small>${spark('chat_message')}</span></button></div>
+      <button class="k" data-tab="chats"><span class="kh">${IC.dollar}עלות ה-AI בשיחות${IC.chev.replace('<svg', '<svg class="chev"')}</span><b>$${aiUsd.toFixed(2)}</b>
+        <span class="kf"><small class="note">${fmt(aiN)} הודעות${aiN ? ` · $${(aiUsd / aiN).toFixed(3)} להודעה` : ''}${real ? '' : ' · בערך'}<br>צ'אט $${chUsd.toFixed(2)} (${fmt(chN)}) · שמועס $${shUsd.toFixed(2)} (${fmt(shN)}) · Syncs $${syCost(list).toFixed(2)} · בלי השיחות שלך</small>${spark('chat_message')}</span></button></div>
     <div class="cols">
       <div class="card"><div class="card-h"><h2>צריך את תשומת הלב שלך</h2></div>
         <div class="rows">${attn.map(row).join('') || '<div class="empty">הכול מטופל. שקט.</div>'}</div></div>

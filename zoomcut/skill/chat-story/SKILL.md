@@ -25,8 +25,9 @@ them. First one: three posters of Hani's chats. Reply in English; the posters ar
    **Syncs meetings** (since 2026-11-20) come in the same list: key `m:<meetingId>`, tagged `KIND: SYNCS MEETING`, with
    the room, the visitor {name, title}, the full log (lines, `cut` = muted mid-sentence, left, silence) and the recap.
    A meeting is a GROUP chat: several residents, each bubble with its own name + face, the mute cut / someone leaving /
-   the visitor's silence as small system lines, the recap as the closing card. chat-poster / chat-video draw one resident
-   today - add multi-speaker support the first time he marks a meeting. The visitor's made-up title from Amir is part of
+   the visitor's silence as small system lines, the recap as the closing card. chat-poster / chat-video draw a GROUP
+   (since 2026-12-11): `"cast": { "<id>": { "name", "portrait", "g": "m"|"f" } }` + a line `{ "who": "c", "as": "<id>" }` -
+   its own face and the name above the bubble (system lines for a meeting are still to add). The visitor's made-up title from Amir is part of
    the joke and may stay; their real name never (the cleaning rules below).
 1. **Find** - `node scripts/stories/chat-find.cjs <resident id> --days 2 --out <scratch>/chats.md` (his rule: only
    recent ones - the last 2 days unless he says otherwise; every conversation shows its date, Israel time). It lists every
@@ -74,11 +75,24 @@ When the chat needs more than one poster (5+ exchanges), make ONE vertical video
 2. **Render** - `node scripts/stories/chat-video.cjs spec.json out.mp4 [--max 55]` (~3 min to render; prints each part's
    letter size and the final length). What it makes: the poster look, "1/5 ... 5/5" beside the date, every bubble
    TYPED fast with a cursor (speed is set so the whole video fits --max), a short beat after each bubble, 2 s hold at
-   the end. Silent track - he adds the music in Instagram.
+   the end. **Like a real chat, with WhatsApp sounds** (his ask, 2026-12-11 - "you see someone typing"): before every
+   resident bubble the header pill becomes "<name> מקליד/ה..." (spec `"g": "f"` / the cast's `g` = מקלידה) and the
+   bubble shows three moving dots (0.8 s); the sounds come from the Studio library (`zoomcut/library/sounds/`): keyboard
+   clicks (`typing.mp3`) while the visitor types, the send pop (`whatsapp-sent.wav`) when it is sent, the incoming ding
+   (the first ding of `whatsapp received.mp3`) when a resident's bubble arrives. `--silent` = the old silent track. He still
+   adds music in Instagram on top. ~35-47 s for 3-7 exchanges; letters 41-46px.
+   **A שמועס family-group chat** (mode `shmues`, the first one 2026-12-11): the log has no speaker per line - tell them
+   from the text and the typing style (Perel: ",," + emoji + "חנהל׳ה"); the visitor's message in the log repeats the whole
+   group transcript - rebuild the real order from `vq` (the visitor's own line) and the answers. Spec: `"name": "משפחת
+   פרידמן"`, `"kicker": "קבוצה בשמועס"`, `"portrait": "public/shmues/img/icon-512.png"`, `"cta": "הצטרפו לקבוצה בשמועס"`,
+   `"path": "/shmues"` (the foot reads shlomiverse.com/shmues). Portraits: hani `public/techietech/team/hani.jpg`, perel
+   `zoomcut/characters/perel/portrait.jpg`, the children `zoomcut/episodes/_assets/haredit/...` (the record says where).
 3. **His rules for it**: never over 60 s (a story clip) - his first note was "much, much faster", slow reading-time
    pacing was rejected; typing, not bubbles popping in; numbered parts.
-4. **Look** - pull 3-4 stills (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 x.jpg`) and check them like posters, then
-   SendUserFile the mp4.
+4. **Look** - pull 3-4 stills (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 x.jpg`) and check them like posters (one with the
+   dots + "מקליד/ה" in the header, the header pill on ONE line), then **send it to his Telegram** (his ask, 2026-12-11 - he
+   posts the story from his phone): `node roles/shlomiverse-marketing/tools/tg-file.js <file.mp4> "<caption>"` (as a
+   document = full quality), and `chat-find.cjs --done <key>`.
 5. **A cover at the end** (his Yotam story, 2026-11-20): `"outro": { "img": "cover.jpg", "sec": 3.5 }` in the spec - the
    chat types, then a 1080x1920 cover holds (his pick: a painted GTA-style panel cover of the resident, our own title, no
    game logo). Draw the resident from frames of THEIR VIDEOS (zoomcut/episodes/*/out, catalog videos) - a studio portrait
