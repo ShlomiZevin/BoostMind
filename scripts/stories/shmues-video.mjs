@@ -4,7 +4,7 @@
 // "ברכי מקלידה..." in the header), the cream address pill, and the ad's own end card. WhatsApp sounds from the Studio library:
 // keys while the guest types, the send pop, the incoming ding for each family message.
 //   node scripts/stories/shmues-video.mjs spec.json out.mp4
-// spec: { "h": "אורח נכנס לקבוצה", "h2": "והתחזה לאמא!", "cps": 35,
+// spec: { "h": "אורח נכנס לקבוצה", "h2": "והתחזה לאמא!", "cps": 35, "chat": "g:friedman" | "dm:hani", "layout": "ad" | "side", "hSize": 78,
 //         "turns": [ { "v": "the guest's line", "replies": [ { "who": "chaimi", "t": "..." }, { "who": "brachi", "t": "..." } ] } ] }
 // who = a member id of public/shmues/app/data.js (hani, avraham-moshe, shterni, brachi, chaimi, ..., yitzchak, perel).
 // The app is served from public/ on a free local port by this script (python http.server) and its server (wikiChat) is played by this script,
@@ -23,36 +23,38 @@ const b64 = (f) => fs.readFileSync(f).toString('base64');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 // ---- the ad's frame around the phone (compose.mjs "phone" frames: raw-f5 at .85, the Suez head in white + gold, the phone) ----
-// + the Shlomiverse logo in שמועס's blue on top and the kosher stamp "נבדק ✓ שמועס" on the phone's corner (his note 2026-12-11),
-// and the link-sticker zone kept clear: everything above ~1290, plain navy 1300-1500, the address + the supervision line below
-// (feedback: story link zone - the launch stories' layout).
-const PH = { top: 444, h: 800 }, SCR = { x: 190, y: PH.top + 18, w: 700, h: PH.h };
+// The phone is always the ad's big one (his note 2026-12-11: "the phone as you sent it before the logo" - a smaller phone looked
+// terrible). Two headers:
+//   "ad" (default) - the ad's centred head, 108px, nothing else (the impostor story, as he posted it)
+//   "side" - one row: the head smaller and to the right, the Shlomiverse logo in שמועס's blue on the left (same height, no extra row),
+//            and the kosher stamp "נבדק ✓ שמועס" on the phone's top-left corner.
+const SIDE = spec.layout === 'side';
+const PH = { top: 400, h: 1256 }, SCR = { x: 190, y: PH.top + 18, w: 700, h: PH.h };
 const frameHtml = (mode) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: Suez; src: url(data:font/ttf;base64,${b64(path.join(SH, 'ad/fonts/SuezOne-Regular.ttf'))}); }
 * { margin: 0; box-sizing: border-box; } html, body { width: 1080px; height: 1920px; overflow: hidden; }
 body { position: relative; direction: rtl; font-family: Suez, serif; color: #fff; background: ${mode === 'top' ? 'transparent' : '#0B2A47'}; }
 .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.85); }
-.fade { position: absolute; left: 0; right: 0; top: 1150px; bottom: 0; background: linear-gradient(rgba(11,42,71,0), #0B2A47 180px); }
-.logo { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 196px;
-  filter: hue-rotate(190deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 18px rgba(90,160,255,.55)); }
 .h { position: absolute; left: 40px; right: 40px; text-align: center; line-height: 1.08; text-shadow: 0 6px 22px rgba(0,0,0,.55); }
-.gold { color: #F2CD5C; } .rule { width: 300px; height: 6px; margin: 20px auto 0; background: linear-gradient(90deg, transparent, #C9A227, transparent); }
+.gold { color: #F2CD5C; } .rule { width: 300px; height: 6px; margin: 26px auto 0; background: linear-gradient(90deg, transparent, #C9A227, transparent); }
+.hs { position: absolute; top: 58px; right: 64px; left: 300px; text-align: right; line-height: 1.1; text-shadow: 0 6px 22px rgba(0,0,0,.55); }
+.hs .rule { width: 260px; margin: 22px 0 0 auto; background: linear-gradient(270deg, #C9A227, transparent); }
+.logo { position: absolute; top: 46px; left: 56px; width: 210px;
+  filter: hue-rotate(190deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 18px rgba(90,160,255,.55)); }
 .phone { position: absolute; left: 172px; top: ${PH.top}px; width: 736px; height: ${PH.h + 36}px; padding: 18px; background: #0d0d10; border-radius: 70px;
   box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 3px #3a3a42 inset; }
 .scr { width: ${SCR.w}px; height: ${SCR.h}px; border-radius: 52px; background: ${mode === 'mask' ? '#fff' : '#000'}; }
-.stamp { position: absolute; left: 34px; top: ${PH.top - 34}px; width: 330px; transform: rotate(-9deg); filter: drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
-.pill { position: absolute; top: 1530px; left: 50%; transform: translateX(-50%); padding: 12px 46px; border-radius: 999px; background: #F4EFE4; color: #123E66;
-  font-size: 56px; border: 6px solid #C9A227; white-space: nowrap; direction: ltr; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
-.seal { position: absolute; top: 1690px; left: 0; right: 0; text-align: center; font-size: 38px; color: #F2CD5C; }
-.seal .rule { width: 420px; margin: 0 auto 18px; }
+.stamp { position: absolute; left: 40px; top: ${PH.top - 46}px; width: 290px; transform: rotate(-10deg); filter: drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
+.pill { position: absolute; top: 1728px; left: 50%; transform: translateX(-50%); padding: 14px 50px; border-radius: 999px; background: #F4EFE4; color: #123E66;
+  font-size: 60px; border: 6px solid #C9A227; white-space: nowrap; direction: ltr; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
 </style></head><body>${mode === 'mask' ? `<div style="position:absolute;left:${SCR.x}px;top:${SCR.y}px"><div class="scr"></div></div>`
-  : mode === 'top' ? `<img class="stamp" src="data:image/png;base64,${b64(path.join(SH, 'stamp.png'))}">` : `
-<img class="bg" src="data:image/png;base64,${b64(path.join(SH, 'ad/raw-f5.png'))}"><div class="fade"></div>
-<img class="logo" src="data:image/png;base64,${b64(path.join(ROOT, 'public/verse/logo-512.png'))}">
-<div class="h" style="top:182px;font-size:92px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>
+  : mode === 'top' ? (SIDE ? `<img class="stamp" src="data:image/png;base64,${b64(path.join(SH, 'stamp.png'))}">` : '') : `
+<img class="bg" src="data:image/png;base64,${b64(path.join(SH, 'ad/raw-f5.png'))}">
+${SIDE ? `<img class="logo" src="data:image/png;base64,${b64(path.join(ROOT, 'public/verse/logo-512.png'))}">
+<div class="hs" style="font-size:${spec.hSize || 78}px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>`
+  : `<div class="h" style="top:70px;font-size:108px">${spec.h}<br><span class="gold">${spec.h2}</span><div class="rule"></div></div>`}
 <div class="phone"><div class="scr"></div></div>
-<div class="pill">${spec.url || 'shlomiverse.com/shmues'}</div>
-<div class="seal"><div class="rule"></div>בהשגחת ועד הדיבור הכשר · בני ברק</div>`}</body></html>`;
+<div class="pill">${spec.url || 'shlomiverse.com/shmues'}</div>`}</body></html>`;
 
 const srv = spawn('python', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(ROOT, 'public'), stdio: 'ignore' });
 try {
@@ -88,7 +90,7 @@ try {
   const shot = async (n = 1, wait = 30) => { await sleep(wait); const f = path.join(tmp, `s${String(frames.length).padStart(5, '0')}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 90 }); frames.push({ f, n }); };
   const hold = (s) => { frames[frames.length - 1].n += Math.round(s * FPS); };
   const push = (t) => p.evaluate((x) => window.__push(x), t);
-  await p.goto(`http://127.0.0.1:${PORT}/shmues/app/#g:friedman`, { waitUntil: 'networkidle0' });
+  await p.goto(`http://127.0.0.1:${PORT}/shmues/app/#${spec.chat || 'g:friedman'}`, { waitUntil: 'networkidle0' });
   await p.evaluate(() => { window.SiteSignIn = { ensure: async () => ({ token: 'test' }) }; });
   await sleep(900);
   if (await p.$('#join')) { await p.click('#join'); await sleep(700); }
