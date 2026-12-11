@@ -108,6 +108,10 @@ id>": "what they are on it, as the page shows it"}` (owner / employee / the shop
 whose tree it is + the facts the page says about them), in English, through `content.mjs put site <id> --file c.json`. The
 residents' chat reads it (the director's "places of their life"); without it they don't know their part in the site (his
 comment 2026-12-06: Hani denied אופנת חני, where she is the presenter). Never shown on the site.
+**Pictures its residents can send** (since 2026-12-11): `"pics": [{"img": "/<site>/img/x.jpg", "title", "about"}]` on the site
+record (the file in git under public/, a path on shlomiverse.com). The director and the writer see them under that place and
+send one as `[[pic:/path]]` when seeing it answers the visitor - drawn as a picture in the verse chat and in שמועס. First:
+מאפיית ברכת השפע - the עיגוליות box front / back (all the hechshers) and the "ללא" series (allergens).
 
 **A resident's app** (2026-11-30, first Noya's): the app page deployed, then `content.mjs put site <id> --file r.json` with `topic: "app"`,
 `whose: ["<resident>"]`, url, title, tagline, about, img (1200x630), host, no `in`. Its card shows on the resident's page above the games, the chat
