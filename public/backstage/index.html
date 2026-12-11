@@ -2556,8 +2556,8 @@ function overview() {
       ${since ? `<button class="since-pill" data-sinceoff title="חזרה לתקופות הרגילות">${IC.x}<span>מאז: ${esc(since.title)}</span></button>` : ''}</div>
       <div class="top-r">${rangeSeg([[1, 'היום'], [0, 'אתמול'], [7, '7 ימים'], [30, '30 ימים'], [45, '45 ימים']].map(([v, l]) => [since ? NaN : v, l, v]))}<button class="rf-d" data-refresh>${IC.refresh}<span>רענון</span></button></div></div>
     <div class="kgrid">${kpi('visitors')}${timeKpi()}${ALL.slice(1).map((m) => kpi(m)).join('')}
-      <button class="k" data-tab="chats"><span class="kh">${IC.dollar}עלות ה-AI בשיחות${IC.chev.replace('<svg', '<svg class="chev"')}</span><b>$${aiUsd.toFixed(2)}</b>
-        <span class="kf"><small class="note">${fmt(aiN)} הודעות${aiN ? ` · $${(aiUsd / aiN).toFixed(3)} להודעה` : ''}${real ? '' : ' · בערך'}<br>צ'אט $${chUsd.toFixed(2)} (${fmt(chN)}) · שמועס $${shUsd.toFixed(2)} (${fmt(shN)}) · Syncs $${syCost(list).toFixed(2)} · בלי השיחות שלך</small>${spark('chat_message')}</span></button></div>
+      <button class="k" data-tab="chats" title="צ'אט $${chUsd.toFixed(2)} (${fmt(chN)}) · שמועס $${shUsd.toFixed(2)} (${fmt(shN)}) · Syncs $${syCost(list).toFixed(2)} · בלי השיחות שלך"><span class="kh">${IC.dollar}עלות ה-AI בשיחות${IC.chev.replace('<svg', '<svg class="chev"')}</span><b>$${aiUsd.toFixed(2)}</b>
+        <span class="kf"><small class="note">${fmt(aiN)} הודעות${aiN ? ` · $${(aiUsd / aiN).toFixed(3)} להודעה` : ''}${real ? '' : ' · בערך'}</small>${spark('chat_message')}</span></button></div>
     <div class="cols">
       <div class="card"><div class="card-h"><h2>צריך את תשומת הלב שלך</h2></div>
         <div class="rows">${attn.map(row).join('') || '<div class="empty">הכול מטופל. שקט.</div>'}</div></div>
