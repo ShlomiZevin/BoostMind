@@ -631,6 +631,10 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
 - **One person, a short pause taken out (under ~0.33 s) = don't cut it** (same video: "you swallow many words at the start or the
   end"): the two voice handles overlapped on the SAME stretch of the take, so the end of the word played twice 0.1 s apart. Keep the pause,
   the voice split in its quietest point. Elsewhere: the next word starts >= 0.14 s after the last one's soft end, handles ~0.35 s.
+- **Naor / Nahor breathes out while he talks: his last word is almost whispered** (his note, 2026-12-12: "the last words I say in a
+  whisper ... that makes you cut it - know this about Naor"). At -40..-45 dB it looks like silence. Find the end by the breath band
+  (1.5-7 kHz, 50 ms steps): it decays 0.2-0.4 s past the loud part, then a short hole, then the inhale. Picture + voice run to that hole,
+  the soft part is its own voice clip (same source, `gain` ~3.5), no knock / crash on it. Check: transcribe the voice rows WITHOUT a prompt.
 - **scdet misses restarts** at threshold 10 when the framing barely changes (one scored 8.8 - he saw himself start
   recording). Scan again at ~5 and confirm each candidate with the words / a frame.
 - **Two recordings, two room noises** (14 dB apart here): every cut between them jumps. Measure each take's noise floor;
