@@ -550,6 +550,10 @@ row `eyes: true`, and `eyes: false` on the clips where he talks to someone in th
 **A Snapchat logo on the takes** sits on him when he comes close and makes a hole in the cut-out: `tools/nologo.py <in> <out>`
 BEFORE Analyze (same frames, same times), the takes point at the clean copies. Filmed on a plain wall = add `--saved` (the logo
 as learned on nahor-dubai): learning from a flat wall left scribbles on his head (yuval-2).
+**White wall left between his fingers** on a dark set (yuval-2): when the camera stood still the empty wall is known - the median of
+the frames where he isn't - so every matte pixel that equals it goes out (never the head, never a hole in the shirt). Worked code:
+`episodes/yuval-2/work/wall_out.py` (before / after sheet, `--write`) + `wall_in.py` (new previews, the takes point at them).
+**An English take + fast_cut**: its recogniser is Hebrew - write `work/words/<take>.json` first (faster-whisper large-v3-turbo, `en`).
 **NVIDIA eye contact "Content screening is unavailable. Retry later."** = their service is busy, not our credits: it goes through
 now and then - try each take again every ~40 s; don't hand over the v6 fallback as the quality fix without saying so.
 
