@@ -62,7 +62,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
       connected: (e) => (e.IG_TOKEN && e.IG_USER_ID ? { ok: true, handle: '@shlomizevin', until: e.IG_TOKEN_EXPIRES } : { ok: false }),
       limits: { caption: 2200, seconds: 900 },
       async publish(file, post, log) {
-        if (post.customer) return byHand(file, post, log);
+        if (telegramOnly(post)) return byHand(file, post, log);
         let e = env();
         if (e.IG_TOKEN_EXPIRES && Date.parse(e.IG_TOKEN_EXPIRES) - Date.now() < 15 * 864e5) {  // renew a key that ends within 15 days
           const r = await json(await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${e.IG_TOKEN}`));
@@ -225,24 +225,30 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
       async publish(file, post, log, items) {  // (runs after Instagram - ORDER)
         // this run's Reel, else the one already up (Facebook picked on its own, later)
         const ig = items?.instagram?.state === 'done' ? items.instagram : post.published?.instagram;
-        if (post.customer && !ig?.url) return { url: null, note: 'after you post the Reel from the Instagram app: ⋯ → "Share to Facebook"' };
+        if (post.customer && !ig?.url) return { url: null, note: 'after the Reel is up on Instagram: ⋯ → "Share to Facebook"' };
         if (!ig?.url) throw new Error('Instagram didn\'t go out - nothing to share to Facebook');
         await sendTelegramText(`Your Instagram Reel is up ✓\n${ig.url}\n\nNow Facebook: open it in Instagram → ⋯ → "Share to Facebook"`);
         return { url: ig.url, note: 'Telegram reminder sent - share the Reel to Facebook from Instagram' };
       },
     },
   };
-  // A CUSTOMER'S VIDEO goes to Instagram by hand (his call, 2026-12-09, BizDev: "for now - yes - I'm not trusting the edit
-  // thing"): the post needs the paid-partnership label + the brand as collaborator, and the Instagram API has no draft (those
-  // fields need a Facebook-Login token; the studio is on Instagram Login). So the video comes to his Telegram, then the caption
-  // alone (exactly the approved one - never a word added: the customer approved the post text on the script page), then what
-  // to set while posting. A customer's project = episode.json "script": "customers/<id>"; the brand = that script's record.
+  // A CUSTOMER'S VIDEO posts to Instagram like any other (his call, 2026-12-12 - it replaced "always by hand" of 2026-12-09).
+  // The Send window says whose video it is, and Instagram there has one more choice: "Only to my Telegram"
+  // (options.instagram.telegramOnly) - then the video comes to his Telegram, the caption alone (exactly as written - never a
+  // word added), and what to set while posting from the app. The studio can't set Instagram's paid-partnership label itself
+  // (that needs a Facebook-Login token; the studio is on Instagram Login).
+  // A customer's project = episode.json "script": "customers/<id>"; the brand = that script's record.
+  const telegramOnly = (post) => !!(post.customer && post.options?.instagram?.telegramOnly);
+  const brands = {};  // script record id -> its brand (the window asks every second or so while a publish runs)
   async function customerOf(id) {
     const m = /^customers\/([a-z0-9-]+)$/.exec(readJson(epFile(id), {}).script || '');
     if (!m) return null;
-    let brand = '';
-    try { brand = (await (await import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'script-review', 'review.mjs')).href)).get(m[1]))?.brand || ''; } catch {}
-    return { rid: m[1], brand: brand || 'the brand' };
+    if (!brands[m[1]]) {
+      const look = import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'script-review', 'review.mjs')).href).then((r) => r.get(m[1])).then((r) => r?.brand || '').catch(() => '');
+      const brand = await Promise.race([look, sleep(4000).then(() => '')]);  // (offline / slow: the window still opens)
+      if (brand) brands[m[1]] = brand;
+    }
+    return { rid: m[1], brand: brands[m[1]] || 'the brand' };
   }
   async function byHand(file, post, log) {
     log('a customer\'s video - sending it to your Telegram to post from the app…');
@@ -301,7 +307,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
         it.state = 'publishing';
         try {
           // (dry: everything but the platform call - a test of the path, nothing goes out)
-          const res = dry ? (log('dry run - nothing sent'), await sleep(300), { url: null, note: `dry run: ${path.basename(file)} → ${A.name}` }) : await A.publish(file, post, log, r.items);
+          const res = dry ? (log('dry run - nothing sent'), await sleep(300), { url: null, note: `dry run: ${path.basename(file)} → ${p === 'instagram' && telegramOnly(post) ? 'your Telegram (not Instagram)' : A.name}` }) : await A.publish(file, post, log, r.items);
           Object.assign(it, { state: 'done', url: res.url || null, note: res.note || '' });
         } catch (e) { Object.assign(it, { state: 'failed', error: String(e.message || e).slice(0, 300) }); }
         it.ended = Date.now();
@@ -438,7 +444,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     try { const st = fs.statSync(f); file = { name: path.basename(f), size: st.size, exported: st.mtimeMs, stale: !!isStale(q.params.id), social: f !== master(q.params.id) }; } catch {}
     let draft = null;  // a Quick check (half size) - shown in the window, never published
     try { draft = { exported: fs.statSync(draftOf(q.params.id)).mtimeMs }; } catch {}
-    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft,
+    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: await customerOf(q.params.id).catch(() => null),
       cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
   });
   // the video the window shows: the full export, else the Quick check draft

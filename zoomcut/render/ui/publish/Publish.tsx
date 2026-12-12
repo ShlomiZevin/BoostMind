@@ -55,6 +55,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const [on, setOn] = useState<Record<string, boolean>>({});
   const [ch, setCh] = useState<Record<string, boolean>>(() => { try { return JSON.parse(store.get('zc-send-ch') || '{}'); } catch { return {}; } });
   const [opt, setOpt] = useState<any>({ instagram: { reelsOnly: false }, youtube: { privacy: 'public' } });
+  const [customer, setCustomer] = useState<{ brand: string } | null>(null);  // a customer's video (its script is a customer's)
   const [run, setRun] = useState<Run>(null);
   const [sends, setSends] = useState<Record<string, any>>({});  // Telegram / Email going out now (the share endpoint)
   const [err, setErr] = useState('');
@@ -77,6 +78,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
       setTitle(clean);
       setFile(cur.file || null);
       setDraft(cur.draft || null);
+      setCustomer(cur.customer || null);
       const post = cur.post, last = JSON.parse(store.get('zc-publish') || '{}');
       setCaption(post?.caption ?? '');
       setYTitle(post?.title || clean);
@@ -145,7 +147,8 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const n = picked.length + chans.length;
   const go = async () => {
     setErr('');
-    store.set('zc-publish', JSON.stringify({ platforms: post().platforms, options: opt }));
+    // ("only to my Telegram" is this video's choice - never the next one's default)
+    store.set('zc-publish', JSON.stringify({ platforms: post().platforms, options: { ...opt, instagram: { reelsOnly: !!opt.instagram?.reelsOnly } } }));
     store.set('zc-send-ch', JSON.stringify(ch));
     if (exportFirst) {
       if (picked.length) await api(`/api/ep/${ep}/publish`, { ...post(), afterExport: true });
@@ -192,7 +195,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
     <div className="pb" onMouseDown={(e) => { if (e.target === e.currentTarget && !running) onClose(); }}>
       <div className="pb-box">
         <div className="pb-h">
-          <div className="pb-title">Send</div>
+          <div className="pb-title">Send{customer && <span className="pb-cust">Customer video{customer.brand !== 'the brand' && <> · <bdi>{customer.brand}</bdi></>}</span>}</div>
           <button className="pb-x" onClick={onClose} title="Close (Esc)">✕</button>
         </div>
 
@@ -240,8 +243,11 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
         {!running && (on.instagram || on.youtube || xNote) && (
           <div className="pb-opts">
             {on.instagram && <div className="pb-o"><span>Instagram</span>
-              <select value={opt.instagram?.reelsOnly ? 'reels' : 'grid'} onChange={(e) => setOpt({ ...opt, instagram: { reelsOnly: e.target.value === 'reels' } })}>
-                <option value="grid">Grid + Reels</option><option value="reels">Reels tab only</option></select></div>}
+              <select value={customer && opt.instagram?.telegramOnly ? 'telegram' : opt.instagram?.reelsOnly ? 'reels' : 'grid'}
+                onChange={(e) => setOpt({ ...opt, instagram: { reelsOnly: e.target.value === 'reels', telegramOnly: e.target.value === 'telegram' } })}>
+                <option value="grid">Grid + Reels</option><option value="reels">Reels tab only</option>
+                {customer && <option value="telegram">Only to my Telegram</option>}</select>
+              {customer && <em className="pb-note">{opt.instagram?.telegramOnly ? 'not posted - you post it from the app' : 'goes out publicly'}</em>}</div>}
             {on.youtube && <div className="pb-o"><span>YouTube</span>
               <input className="he" dir="auto" value={yTitle} maxLength={100} placeholder="Title" onChange={(e) => setYTitle(e.target.value)} />
               <select value={opt.youtube?.privacy || 'public'} onChange={(e) => setOpt({ ...opt, youtube: { privacy: e.target.value } })}>

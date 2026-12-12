@@ -380,13 +380,13 @@ end must show at once, with the real footage there.
   `spam_risk_too_many_pending_share`): the full-quality export (or, over the bot's 50 MB, the best copy that fits),
   what failed and why, then the caption alone to copy - he uploads by hand (`handBack`, a "send" job). TikTok's inbox
   takes ~5 waiting drafts per 24 h; drafts he never opens keep counting - don't send test drafts.
-  **A customer's video never auto-posts on Instagram** (his call, 2026-12-09 via BizDev: "for now - yes - I'm not trusting
-  the edit thing"): a project whose episode.json has `"script": "customers/<id>"` (Midrag...) - Instagram sends his Telegram
-  the video, then the caption alone (exactly the approved one - never a word added, no "פרסומת" / "בשיתוף"), then one line:
-  post from the app with the paid partnership label + the brand as collaborator (`byHand`; the brand = the script record's
-  `brand`). Why by hand: the API has no draft, and the paid-partnership fields need a Facebook-Login token (the studio is on
-  Instagram Login; a switch is parked until he says). Facebook then only notes "share it after you post"; TikTok's Telegram
-  gets "Branded content on + add <brand> as collaborator". Other projects: unchanged. A hidden `_` project never goes to
+  **A customer's video posts on Instagram like any other** (his call, 2026-12-12 - replaced "never auto-posts" of 2026-12-09):
+  a project whose episode.json has `"script": "customers/<id>"` (Midrag...) shows "Customer video · <brand>" at the top of Send
+  (the brand = the script record's `brand`), and Instagram there has one more choice, **Only to my Telegram**
+  (`options.instagram.telegramOnly`, kept per video, never the next one's default): the video, then the caption alone, then what
+  to set when he posts from the app (`byHand`). Default = posted publicly. The studio can't set Instagram's paid partnership label
+  (a Facebook-Login token only). His disclosure = his own words in the caption ("ממומן על ידי <brand>", first line) - he writes it;
+  a caption is never changed by the code. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
   the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
   **The customer watches a cut on its own review page** (BizDev, 2026-12-09): when he says a customer's cut is ready for
   them ("Midrag video 1"), after HIS export: `node scripts/collab/video.mjs push <export.mp4> --customer midrag --num 1

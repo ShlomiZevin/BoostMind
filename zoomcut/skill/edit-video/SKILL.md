@@ -234,7 +234,7 @@ When he approves the video and says to put it out, do ALL of it, in this order, 
 8. **Tell the other sessions what is live** (`ListAgents` / SendMessage): the one that prepared a release waiting
    for this video (the live strip + a banner waited for the-consultant), Studio Dialoug.
 9. **Hand-over** = the links (verse, each platform) + what he does by hand (Facebook share, TikTok Inbox, the IG story;
-   a customer's video: the Instagram post itself, from his Telegram, with the paid partnership label - editor.md).
+   a customer's video: only if he picked "Only to my Telegram" for Instagram - editor.md).
    A customer's cut for THEIR review (before posting): `scripts/collab/video.mjs push` -> its review page (editor.md).
 
 ## USING THE TOOL RIGHT - what went wrong on gilad-joins (2026-10-22) and the rules from it
