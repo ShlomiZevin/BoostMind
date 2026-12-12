@@ -340,12 +340,14 @@ the editor stay.
 - The book site: `public/homo-useless/` (boostmind-b052c.web.app/homo-useless) - publisher-style page, pre-order
   opens a joke (nothing collected).
 
-- **yuval-2** (2026-12-12, "I am not a robot" / artificial stupidity; prepared before the footage, Reader + Drop `yuval-2`): the same
-  stage with a new book each time = his running gag. Book 2: **Homo Oops - A Brief History of Human Error** (yellow cover, a
-  cave man misses the checkbox; a title that doesn't give away the punchline, since it is on the screen from frame 0). Everything is HTML
-  in `_assets/yuval/book2/` (`cover`, `book-3d`, `slide`, `poster`; `shot.mjs` renders, `set.py` pastes the slide on set6's own
-  screen at 64,606, 1920x801 -> `set7.jpg`) - a third book = new art + new words there. Only the art costs (~$0.04). Set box in the
-  layers = x -196, y 0, 1472x2208 (the old zoom 1.15 / y 144); the hook stays 3 lines or it covers the screen.
+- **yuval-2** (2026-12-12, "I am not a robot" / artificial stupidity): the same stage with a new book each time = his running gag. Book 2:
+  **Artificial Stupidity - A Brief History of Human Error** (yellow cover, a cave man misses the checkbox). My first title, Homo Oops,
+  was not from his text and he asked why - **take the title from his own words**; when it is the punchline, REVEAL it: the screen
+  shows a giant "I am not a robot" box until he says it, then cuts to the book (+ applause). Everything is HTML in
+  `_assets/yuval/artificial-stupidity/` (`cover`, `book-3d`, `slide`, `slide-robot`, `poster`; `shot.mjs` renders, `set.py` pastes the
+  slides on set6's own screen at 64,606, 1920x801 -> `set8-robot.jpg`, `set8-book.jpg`) - a third book = new art + new words there.
+  Only the art costs (~$0.04). Set box in the layers = x -196, y 0, 1472x2208; the hook stays 3 lines or it covers the screen. He
+  stands (not sits) and the orange-black clip mic by his face is part of the comedy - keep it in the cut-out.
 
 ## Series "crypto" - crypto-guru parody ("the coin that will go up yesterday"), crypto-1 2026-10-21
 - Set `_assets/crypto/set.jpg` (night penthouse, trading monitors, gold bull, cash) at bg zoom 1.12 y -60; trap bed
