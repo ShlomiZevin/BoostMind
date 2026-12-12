@@ -624,6 +624,13 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
   file 26 ms) and lesson.py's take audio drops that delay - the voice runs ahead of the lips ("make sure the video is
   synced"; he blamed TikTok's long videos). Check `start_time` on every take; fast_cut plan `"audioOffset": {take: s}`.
   (The engine bug itself is the Studio session's to fix.)
+- **A face filter (Snapchat) holds the picture back: the voice comes BEFORE the lips in the file itself** (nahor-dubai, 2026-12-12:
+  "the sound isn't synced at all"; every file check said 0 ms - the fault was in the clips). Run `tools/av_sync.py <takes>` on
+  every new footage BEFORE the cut: healthy = voice ~60 ms after the mouth; his Snapchat takes were -50..-60. Fix = every video
+  item's `in` += the number it prints (0.12 there); voices, subtitles and sounds stay where they are.
+- **One person, a short pause taken out (under ~0.33 s) = don't cut it** (same video: "you swallow many words at the start or the
+  end"): the two voice handles overlapped on the SAME stretch of the take, so the end of the word played twice 0.1 s apart. Keep the pause,
+  the voice split in its quietest point. Elsewhere: the next word starts >= 0.14 s after the last one's soft end, handles ~0.35 s.
 - **scdet misses restarts** at threshold 10 when the framing barely changes (one scored 8.8 - he saw himself start
   recording). Scan again at ~5 and confirm each candidate with the words / a frame.
 - **Two recordings, two room noises** (14 dB apart here): every cut between them jumps. Measure each take's noise floor;
