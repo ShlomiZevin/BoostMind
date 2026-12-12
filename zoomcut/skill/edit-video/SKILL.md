@@ -440,6 +440,12 @@ in this order:
 **Show them before placing:** numbered files (L01, L02...) sent to him (SendUserFile / Telegram as files), one line on
 what each is; he rates them; mark the ones he rejects REJECTED in the library `about` (+ tag `rejected`) the same day.
 
+**"Put a bang over it" (a spoken name to hide) - nahor-dubai, 2026-12-12:** he means a strong sound ON TOP, the voice stays at full
+level - never mute or duck the voice under it. One thud dies in ~0.3 s and the name is still heard even at full gain: use a dense
+slam that stays full for the whole name (several impacts stacked, 1-4 kHz up, squeezed; library `door-slam-strong`), ~10 dB over the
+voice, plus a harsh ring on its own row (his idea; library `doorbell-hard-2`). Check: transcribe the MIX - the name must not come out,
+the words right after it must.
+
 **A class / crowd laughing - what he kept (rosenblum-2):** the ages are the trap - "class/kids/teens" = little kids,
 "18-year-olds, deep voices" = too old. What worked: "A classroom of high school students, 16 and 17 years old, boys and
 girls, laughing out loud together at the teacher, a big burst of laughter that dies down. Teenage voices, not
