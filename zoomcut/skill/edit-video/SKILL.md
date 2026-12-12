@@ -518,6 +518,13 @@ can play off (last call for HIS flight) goes on its own row, louder, in versions
 on their own row (small room). Script: `_assets/frankfurt/pa/gen.mjs` + `lines.json`. **Link** = a set + its bed (same
 from / dur); a one-shot or an announcement gets its own link (chime + its words) - never the place's, or he can't move it alone.
 
+**Someone shouting behind a closed door (nahor-dubai, 2026-12-12):** the `muffled` fx (two low cuts at 420 Hz) eats the words -
+speech-to-text got nothing. For a line that must be understood: clean v4 takes (Gulf-accent English library voices
+`xa8eOqmKc5EbIYyKGw0u`, `EzoxNTKsg4JNN7wxAgut`; tag `[shouting, commanding]`) + a `-door.wav` copy (ffmpeg highpass 130, +4 dB at
+280, lowpass 1500, light compressor), the clean one stays in Media, and the row's live `room` 0.3. Check the words in the MIX, not
+alone. One-shot sfx prompts of "several blows" often give one hit: measure the onsets and build the series from clips.
+Not heard by him yet.
+
 ## THE CUT-OUT IS BAD - offer the cloud cut-out (his ask, demokratovich-nechamta, 2026-11-26)
 "The cut-out is terrible... go clip by clip, frame by frame." **He decides: say what is wrong and OFFER it ("Do you want
 the cloud cut-out? ~N min, ~N cents") - never run it unasked, never a button.** When he says yes:
