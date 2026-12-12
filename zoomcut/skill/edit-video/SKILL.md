@@ -534,6 +534,17 @@ surrounded, but from behind him"): two see-through pictures (`police-red` / `pol
 the street, beams, a wash on the ceiling, the sofa dark) as two image rows right ABOVE the set and under his cut-out, one
 `link`; the flashing = `anim` opacity + x (a sweep) keyframes, weak while the sirens are far, strong once they stop below. They
 fit any set. Keep red + blue together under 3 flashes a second (safe for the eyes). Worked code: the project's `work/lights.py`.
+**The takes arrive after the sounds are laid** (nahor-dubai, 2026-12-12): fast_cut first (one `whole` line per moment he reacts,
+its `a` = the exact end of the clip before, so the picture runs on), then every knock / shout / translation hangs on HIS clip
+(`work/mix.py`): the knocks start under the end of his sentence, the shout fills his silent look, his answer lands on its last word;
+a second shout after "one minute"; the music dies at the break-in. A translation of the police = yellow, on the background above
+his head, right under the hook (y 490) - never on his face.
+**Eyes fixed only where he talks to the viewers** (his words: "when I answer the police don't fix it - cut that out"): the Person
+row `eyes: true`, and `eyes: false` on the clips where he talks to someone in the room - split the clip there.
+**A Snapchat logo on the takes** sits on him when he comes close and makes a hole in the cut-out: `tools/nologo.py <in> <out>`
+BEFORE Analyze (same frames, same times), the takes point at the clean copies.
+**NVIDIA eye contact "Content screening is unavailable. Retry later."** = their service is busy, not our credits: it goes through
+now and then - try each take again every ~40 s; don't hand over the v6 fallback as the quality fix without saying so.
 
 ## THE CUT-OUT IS BAD - offer the cloud cut-out (his ask, demokratovich-nechamta, 2026-11-26)
 "The cut-out is terrible... go clip by clip, frame by frame." **He decides: say what is wrong and OFFER it ("Do you want
