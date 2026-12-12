@@ -28,7 +28,7 @@ GROUPS = [
 FOLDER = {
     'links': 'verse', 'wiki': 'verse', 'archive': 'verse', 'tziftzif': 'verse', 'charadot': 'verse', 'stats': 'verse', 'backstage': 'verse', 'verse-owner': 'verse', 'all': 'tools', 'mind': 'tools', 'piko': 'tools', 'garden': 'tools', 'micro-comedy': 'verse', 'collab': 'verse', 'shows': 'verse', 'contract': 'verse', 'shlomi-zevin': 'verse',
     'ayelet': 'characters', 'demokratovich': 'characters', 'hindsight': 'characters', 'aidentity': 'characters', 'homo-useless': 'characters',
-    'yotamverse': 'characters', 'techietech': 'characters', 'dorit': 'characters', 'ofnat-hani': 'characters', 'avi-balloons': 'characters', 'neve-tidhar': 'characters', 'ksa': 'characters', 'dr-naomi': 'characters', 'gil': 'characters', 'hanoya': 'characters',
+    'yotamverse': 'characters', 'techietech': 'characters', 'dorit': 'characters', 'ofnat-hani': 'characters', 'avi-balloons': 'characters', 'neve-tidhar': 'characters', 'ksa': 'characters', 'dr-naomi': 'characters', 'gil': 'characters', 'hanoya': 'characters', 'alla': 'characters',
     'friedman': 'characters', 'birkat-hashefa': 'characters', 'shefa-ad': 'characters', 'shmues': 'characters', 'syncs': 'verse', 'greeting': 'verse',
     'studio': 'tools', 'shoot': 'tools', 'drop': 'tools',
     'sketch-studio': 'tools', 'karaoke': 'tools', 'sticker-lab': 'tools', 'storyboard': 'tools', 'concepts': 'tools', 'noam-leads': 'tools',

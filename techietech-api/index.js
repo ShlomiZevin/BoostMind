@@ -21,7 +21,7 @@ const CORS = [/^https:\/\/boostmind-b052c(--[\w-]+)?\.web\.app$/, /^https:\/\/(w
 // Sending anything from a Shlomiverse site needs a Google account (his rule, 2026-11-01: he wants the email of everyone
 // who plays with his sites). The page signs in with the Shlomiverse's Firebase Auth (public/verse/site-signin.js) and
 // sends its ID token; the person is kept in siteUsers and the request in `requests` - both show in /backstage/.
-const SITE_NAMES = { shmues: 'שמועס', aidentity: 'A-Identity.', syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', gil: 'גיל נווה – חיים מיטביים', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי',
+const SITE_NAMES = { alla: 'אלה רומנובה קלימנקו', shmues: 'שמועס', aidentity: 'A-Identity.', syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', gil: 'גיל נווה – חיים מיטביים', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי',
   'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE' };
 // Security (his ask after the 22.11 scripted probe - 11 CVs with shell-injection file names from 5 fresh accounts, because the old
 // limit counted per instance in memory): every send is counted in Firestore across instances (guard.js) per account, per address
@@ -184,6 +184,7 @@ const SITES = {
   'ofnat-hani': { from: 'אופנת חני - האתר', subject: (f) => `אופנת חני | הזמנה לאיסוף: ${f.choice || 'פריט'} · ${f.name}`, choice: 'פריט', page: '/ofnat-hani/' },
   'avi-balloons': { from: 'אבי בלונים ואירועים - האתר', subject: (f) => `אבי בלונים | הצעת מחיר: ${f.choice || 'חבילה'} · ${f.name}`, choice: 'חבילה', page: '/avi-balloons/' },
   ksa: { from: 'KSA GROUP - האתר', subject: (f) => `KSA GROUP | ${f.choice || 'פנייה'} · ${f.name}`, choice: 'נושא', page: '/ksa/' },
+  alla: { from: 'אלה רומנובה קלימנקו - האתר', subject: (f) => `אלה רומנובה קלימנקו | הרשמה: ${f.choice || 'שיעור'} · ${f.name}`, choice: 'מה ללמוד', page: '/alla/' },
   gil: { from: 'גיל נווה - חיים מיטביים', subject: (f) => `גיל נווה | ${f.choice || 'פנייה'} · ${f.name}`, choice: 'שירות', page: '/gil/' },
   'dr-naomi': { from: 'ד״ר נעמי־ציפורה - המחוג שבלב', subject: (f) => `ד״ר נעמי־ציפורה | ${f.choice || 'פנייה'} · ${f.name}`, choice: 'מה מביא אותך', page: '/dr-naomi/' },
   'neve-tidhar': { from: 'המקיף נווה תדהר - המזכירות', subject: (f) => `המקיף נווה תדהר | פנייה למזכירות: ${f.choice || 'פנייה'} · ${f.name}`, choice: 'נושא', page: '/neve-tidhar/' },
