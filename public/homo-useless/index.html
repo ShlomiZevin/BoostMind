@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Homo Useless</title>
-<meta name="description" content="Homo Useless: A Brief History of Human Irrelevance. The new international bestseller by Yuval Know All Harari.">
-<meta property="og:title" content="Homo Useless: A Brief History of Human Irrelevance">
-<meta property="og:description" content="For 70,000 years, Homo sapiens believed it was the crown of creation. Then the router needed checking.">
-<meta property="og:image" content="https://boostmind-b052c.web.app/homo-useless/cover.jpg">
+<title>Artificial Stupidity · Yuval Know All Harari</title>
+<meta name="description" content="Artificial Stupidity: A Brief History of Human Error. The new book by Yuval Know All Harari, author of Homo Useless.">
+<meta property="og:title" content="Artificial Stupidity: A Brief History of Human Error">
+<meta property="og:description" content="Machines now recognise traffic lights better than you do. The only way left to prove you are human is to get it wrong.">
+<meta property="og:image" content="https://shlomiverse.com/homo-useless/artificial-stupidity.jpg">
 <meta property="og:type" content="book">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,6 +65,12 @@
   .lede { color: var(--dim); font-size: 19px; max-width: 34em; margin: 0 0 32px; }
   .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
   .meta { margin-top: 22px; font-size: 13.5px; color: var(--faint); }
+
+  h2.title { font-size: clamp(56px, 9vw, 112px); line-height: 0.92; font-weight: 900; letter-spacing: -0.035em; margin: 22px 0 14px; }
+  .latest h1 { font-size: clamp(50px, 7.6vw, 96px); }
+  .flat { display: block; width: min(370px, 72vw); height: auto; border-radius: 3px 8px 8px 3px; box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+  .hero { scroll-margin-top: 60px; }
+  .latest + .hero { border-top: 1px solid var(--line); }
 
   /* the book: a real 3D render (Blender), turned by hand - 61 frames, pages side to spine */
   .stage { position: relative; display: flex; flex-direction: column; align-items: center; }
@@ -147,6 +153,9 @@
     .hero { padding: 8px 0 48px; }
     .hero .wrap, .about, .toc { grid-template-columns: 1fr; gap: 36px; }
     .stage { order: -1; margin: -8px 0 -18px; }
+    .latest { padding-top: 28px; }
+    .latest .stage { margin: 0; }
+    h2.title { margin: 16px 0 10px; }
     .tag { flex-wrap: wrap; gap: 8px; font-size: 11px; letter-spacing: .1em; }
     .tag b { white-space: nowrap; }
     h1 { margin: 16px 0 10px; }
@@ -173,7 +182,7 @@
     .bar .wrap { gap: 10px; }
     .bar .btn.primary { margin-left: 0; }
     .praise, .formats { grid-template-columns: 1fr; }
-    .nav { display: none; }
+    .nav { display: none; } .theme { margin-left: auto; }
     .ev { grid-template-columns: 1fr; gap: 6px; }
     section { padding: 60px 0; }
     .turn { width: min(400px, 92vw); }
@@ -184,21 +193,39 @@
 
 <header class="bar">
   <div class="wrap">
-    <div class="brand">HOMO <span>USELESS</span></div>
+    <div class="brand">KNOW ALL <span>BOOKS</span></div>
     <nav class="nav">
-      <a href="#about">The book</a><a href="#praise">Praise</a><a href="#contents">Contents</a><a href="#excerpt">Excerpt</a><a href="#events">Events</a>
+      <a href="#new">New book</a><a href="#homo-useless">Homo Useless</a><a href="#praise">Praise</a><a href="#contents">Contents</a><a href="#excerpt">Excerpt</a><a href="#events">Events</a>
     </nav>
     <button class="theme" id="theme" title="Light / dark" aria-label="Switch light or dark">◐</button>
-    <a class="btn primary" href="#buy" style="height:38px;padding:0 16px;font-size:14px">Pre-order</a>
+    <button class="btn primary" data-buy="Artificial Stupidity" style="height:38px;padding:0 16px;font-size:14px">Pre-order</button>
   </div>
 </header>
 
 <main>
-<div class="hero">
+<div class="hero latest" id="new">
   <div class="wrap">
     <div>
       <div class="tag"><b>NEW BOOK</b> WORLD PREMIERE · AI FUTURES SUMMIT 2026</div>
-      <h1>Homo<br>Useless</h1>
+      <h1>Artificial<br>Stupidity</h1>
+      <p class="sub serif">A Brief History of Human Error</p>
+      <div class="author">YUVAL KNOW ALL HARARI</div>
+      <p class="lede">Machines now recognise traffic lights and bicycles better than you do. The only way left to prove you are human is to get it wrong. Enjoy it while it lasts: they are learning that too.</p>
+      <div class="ctas">
+        <button class="btn primary" data-buy="Artificial Stupidity">Pre-order now</button>
+        <a class="btn ghost" href="#homo-useless">The previous book</a>
+      </div>
+      <div class="meta">By the author of Homo Useless</div>
+    </div>
+    <div class="stage"><img class="flat" src="artificial-stupidity.jpg" width="900" height="1350" alt="Artificial Stupidity: a yellow book cover with a cave man pointing at an empty checkbox"></div>
+  </div>
+</div>
+
+<div class="hero" id="homo-useless">
+  <div class="wrap">
+    <div>
+      <div class="tag"><b>THE PREVIOUS BOOK</b></div>
+      <h2 class="title">Homo<br>Useless</h2>
       <p class="sub serif">A Brief History of Human Irrelevance</p>
       <div class="author">YUVAL KNOW ALL HARARI</div>
       <p class="lede">For 70,000 years, Homo sapiens believed it was the crown of creation. This is the story of how we became the guy who stands next to the router, waiting for the little light to turn green.</p>
@@ -206,7 +233,7 @@
         <a class="btn primary" href="#buy">Pre-order now</a>
         <a class="btn ghost" href="#excerpt">Read from Chapter 5</a>
       </div>
-      <div class="meta">Hardcover · E-book · Audiobook &nbsp;—&nbsp; The new international bestseller</div>
+      <div class="meta">Hardcover · E-book · Audiobook &nbsp;—&nbsp; The international bestseller</div>
     </div>
     <div class="stage">
       <div class="turn" id="turn" role="img" aria-label="Homo Useless, hardcover. Drag to turn the book.">
@@ -286,7 +313,7 @@
 
 <section id="buy">
   <div class="wrap">
-    <div class="kicker">PRE-ORDER</div>
+    <div class="kicker">HOMO USELESS · PRE-ORDER</div>
     <h2>Get it before the AI does</h2>
     <div class="formats">
       <div class="fmt"><h3>Hardcover</h3><div class="price">$29.99</div><p>480 pages. Works without Wi-Fi, which makes it the last thing in your home that does.</p><button class="btn primary" data-buy="Hardcover">Pre-order</button></div>
@@ -311,7 +338,7 @@
 
 <footer>
   <div class="wrap">
-    <div><b style="color:var(--text)">Homo Useless</b> · Yuval Know All Harari</div>
+    <div><b style="color:var(--text)">Yuval Know All Harari</b> · Artificial Stupidity, Homo Useless</div>
     <div>© 2026 Know All Books. All rights reserved, for humans, while they last.</div>
   </div>
 </footer>
@@ -369,23 +396,30 @@
     const up = () => { drag = null; box.classList.remove('grab'); };
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     // on a desktop the book turns toward the mouse (before anyone drags it)
-    document.querySelector('.hero').addEventListener('mousemove', (e) => {
+    document.getElementById('homo-useless').addEventListener('mousemove', (e) => {
       if (drag || touched) return;
       const r = box.getBoundingClientRect(), x = (e.clientX - (r.left + r.width / 2)) / innerWidth;
       cur = FRONT + x * 12; draw(cur);
     });
     // scrolling past the hero turns it a little
-    addEventListener('scroll', () => { if (drag || touched) return; const y = Math.min(1, scrollY / 600); if (y > 0.02) { cur = FRONT + y * 10; draw(cur); } }, { passive: true });
+    const past = () => Math.min(1, (60 - box.getBoundingClientRect().top) / 600);
+    addEventListener('scroll', () => { if (drag || touched) return; const y = past(); if (y > 0.02) { cur = FRONT + y * 10; draw(cur); } }, { passive: true });
     const sway = (t) => {
-      if (!touched && !drag && !still && scrollY < 20) { cur = FRONT - Math.sin((t - t0) / 1600) * 4; draw(cur); }
+      if (!touched && !drag && !still && past() <= 0.02) { cur = FRONT - Math.sin((t - t0) / 1600) * 4; draw(cur); }
       requestAnimationFrame(sway);
     };
     requestAnimationFrame(sway);
   })();
   // the pre-order: a joke, nothing is collected
   const modal = document.getElementById('modal'), steps = [...document.querySelectorAll('#steps li')];
+  const words = {
+    'Artificial Stupidity': ['You ticked “I am not a robot”.', 'You missed two traffic lights and a bicycle.', 'Mistake confirmed. You are human.', 'Unfortunately, a machine made a better mistake, and got your copy. No payment was taken.'],
+    other: steps.map((s) => s.lastChild.textContent),
+  };
   document.querySelectorAll('[data-buy]').forEach((b) => b.onclick = () => {
     document.getElementById('fmt').textContent = b.dataset.buy;
+    (words[b.dataset.buy] || words.other).forEach((w, i) => { steps[i].lastChild.textContent = w; });
+    document.getElementById('close').textContent = words[b.dataset.buy] ? 'Make another mistake' : 'Go check the router';
     steps.forEach((s) => s.classList.remove('on'));
     modal.classList.add('open');
     steps.forEach((s, i) => setTimeout(() => s.classList.add('on'), 450 + i * 650));
