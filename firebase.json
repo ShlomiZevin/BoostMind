@@ -15,6 +15,7 @@
       { "source": "/new{,/**}", "destination": "/", "type": 302 },
       { "source": "/c/neve-dugi{,/**}", "destination": "/c/neve-tzafoni", "type": 301 },
       { "source": "/c/neve-dromi{,/**}", "destination": "/c/neve-tzafoni", "type": 301 },
+      { "source": "/c/galina-sokolova{,/**}", "destination": "/c/alla", "type": 301 },
       { "source": "/meeting{,/**}", "destination": "/syncs", "type": 301 },
       {
         "source": "/zvin-collab{,/**}",
