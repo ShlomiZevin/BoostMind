@@ -340,6 +340,13 @@ the editor stay.
 - The book site: `public/homo-useless/` (boostmind-b052c.web.app/homo-useless) - publisher-style page, pre-order
   opens a joke (nothing collected).
 
+- **yuval-2** (2026-12-12, "I am not a robot" / artificial stupidity; prepared before the footage, Reader + Drop `yuval-2`): the same
+  stage with a new book each time = his running gag. Book 2: **Homo Oops - A Brief History of Human Error** (yellow cover, a
+  cave man misses the checkbox; a title that doesn't give away the punchline, since it is on the screen from frame 0). Everything is HTML
+  in `_assets/yuval/book2/` (`cover`, `book-3d`, `slide`, `poster`; `shot.mjs` renders, `set.py` pastes the slide on set6's own
+  screen at 64,606, 1920x801 -> `set7.jpg`) - a third book = new art + new words there. Only the art costs (~$0.04). Set box in the
+  layers = x -196, y 0, 1472x2208 (the old zoom 1.15 / y 144); the hook stays 3 lines or it covers the screen.
+
 ## Series "crypto" - crypto-guru parody ("the coin that will go up yesterday"), crypto-1 2026-10-21
 - Set `_assets/crypto/set.jpg` (night penthouse, trading monitors, gold bull, cash) at bg zoom 1.12 y -60; trap bed
   `music.mp3` (he REJECTED it - he brings an energetic TikTok track). Effects he wants: ka-ching on every "95.4", a bill
