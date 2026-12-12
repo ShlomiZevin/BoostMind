@@ -535,6 +535,12 @@ should be in Arabic ("funnier").** A two-second line in a narrator's voice comes
 DESIGNED as a shouting officer (`text-to-voice/design`, `eleven_ttv_v3`), and the sound-effects model shouting the words; a
 lighter door (lowpass 2400 + 3400, short echoes). Send speech samples BEFORE building the moment on them.
 
+**An instrument under his singing** (organ-teacher, 2026-12-12; the tool = `tools/organ.py`, his voice is never touched): on a whole
+song one run finds the key. On cut-off lines of 3-7 notes the key it finds is unreliable - write each line's chords + melody by hand (the key
+of THAT line, the song's chords on its words), `--render` each, one clip per line on its own row, linked to the sung clip, 7-10 dB under the
+voice, the last chord ringing ~0.35 s into the interruption. He prefers the CLEAN version over the kid's mistakes. Worked code: the
+project's `work/organ/hand.py` + `work/finish.py`.
+
 **Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
 surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
 the street, beams, a wash on the ceiling, the sofa dark) as two image rows right ABOVE the set and under his cut-out, one

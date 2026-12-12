@@ -1,4 +1,8 @@
-# מאוהב בגשם - עופר לוי. Chords from tab4u (piano), each on the word it sits on. Add the lines he will sing.
+# מאוהב בגשם - עופר לוי. Chords from tab4u (piano), each on the word it sits on. A line he starts again and again
+# in the video is written once; a word with no chord of its own keeps the one before.
 key: Fm
 מול:Fm נרטב:Bbm
 מחכה:F רק:Fm מאוהב:C
+אין:Fm לתאר:Bbm
+לפתע:C אחר:Fm
+זה:Fm שובר:C
