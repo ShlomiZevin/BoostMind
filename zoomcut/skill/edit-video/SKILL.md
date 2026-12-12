@@ -541,6 +541,15 @@ of THAT line, the song's chords on its words), `--render` each, one clip per lin
 voice, the last chord ringing ~0.35 s into the interruption. He prefers the CLEAN version over the kid's mistakes. Worked code: the
 project's `work/organ/hand.py` + `work/finish.py`.
 
+**Clips of one character cut at their starts / ends** (organ-teacher, 2026-12-12, his note: "too many places where you cut the beginning or the
+end ... give it more time, don't cut her speech, start it on time"): fast_cut's loud edge (-22 dB) ate up to 0.5 s of soft first syllables
+("לפתע", "מחכה"). A monologue / teacher made of recordings = ONE whole clip per recording: the soft sound's edge (> -45 dB held 60 ms),
+0.22 s of air before, 0.32 s after, no cuts on pauses under ~0.5 s inside. Check: the first and last 0.12 s of every clip is silence
+(< -50 dB). Worked code: the project's `work/refit.py`.
+**A music bed with someone singing / playing in the scene**: the bed stops when they sing (two keys together sound wrong) and goes on from the same
+place after. Alla's beds (cartoon mock-classical): `episodes/_assets/alla/alla-cartoon-minuet.mp3`, `alla-cartoon-ballet.mp3`. ElevenLabs refuses a
+composer's name with "in the style of" (Tchaikovsky) - describe the style without the name.
+
 **Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
 surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
 the street, beams, a wash on the ceiling, the sofa dark) as two image rows right ABOVE the set and under his cut-out, one
