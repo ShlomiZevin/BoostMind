@@ -523,7 +523,11 @@ speech-to-text got nothing. For a line that must be understood: clean v4 takes (
 `xa8eOqmKc5EbIYyKGw0u`, `EzoxNTKsg4JNN7wxAgut`; tag `[shouting, commanding]`) + a `-door.wav` copy (ffmpeg highpass 130, +4 dB at
 280, lowpass 1500, light compressor), the clean one stays in Media, and the row's live `room` 0.3. Check the words in the MIX, not
 alone. One-shot sfx prompts of "several blows" often give one hit: measure the onsets and build the series from clips.
-Not heard by him yet.
+**His verdict (same day): the effects "really good", the shouts "terrible, robotic, doesn't sound like a person" - and they
+should be in Arabic ("funnier").** A two-second line in a narrator's voice comes out robotic. Second round, sent to him to pick
+(`_assets/crypto/dubai/voice/ar/gen.mjs`): longer angry lines that build up (stability 0), voices that shout by nature, voices
+DESIGNED as a shouting officer (`text-to-voice/design`, `eleven_ttv_v3`), and the sound-effects model shouting the words; a
+lighter door (lowpass 2400 + 3400, short echoes). Send speech samples BEFORE building the moment on them.
 
 **Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
 surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
