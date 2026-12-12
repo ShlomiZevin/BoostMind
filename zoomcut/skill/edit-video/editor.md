@@ -385,7 +385,8 @@ end must show at once, with the real footage there.
   (the brand = the script record's `brand`), and Instagram there has one more choice, **Only to my Telegram**
   (`options.instagram.telegramOnly`, kept per video, never the next one's default): the video, then the caption alone, then what
   to set when he posts from the app (`byHand`). Default = posted publicly. The studio can't set Instagram's paid partnership label
-  (a Facebook-Login token only). His disclosure = his own words in the caption ("ממומן על ידי <brand>", first line) - he writes it;
+  (a Facebook-Login token only). His disclosure = his own words in the caption ("ממומן על ידי <brand>", first line) - he writes it, and Send
+  shows a yellow reminder while the caption of a customer's video doesn't say it's paid (`saysPaid`; it never blocks);
   a caption is never changed by the code. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
   the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
   **The customer watches a cut on its own review page** (BizDev, 2026-12-09): when he says a customer's cut is ready for

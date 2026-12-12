@@ -30,6 +30,8 @@ export const Mark = ({ id, size = 34 }: { id: string; size?: number }) => {
   const b = BRAND[id] || { bg: 'var(--panel-3)', fg: 'var(--text)', mark: null };
   return <span className="pb-mark" style={{ width: size, height: size, background: b.bg, color: b.fg }}>{b.mark}</span>;
 };
+// a customer's video: does the caption say it's paid (his ask, 2026-12-12) - a reminder, never a block. "בשיתוף" alone doesn't say it
+const saysPaid = (t: string) => /ממומן|ממומנת|במימון|פרסומת|תוכן שיווקי|שותפות בתשלום|\bsponsored\b|\bpaid partnership\b|#ad\b/i.test(t);
 const CHANNELS = [{ id: 'telegram', name: 'Telegram' }, { id: 'email', name: 'Email' }];
 
 type SendProps = { ep: string; canTest: boolean; onExport: (send: string[]) => void; onTest: () => void; onClose: () => void };
@@ -215,6 +217,8 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
               <span><b>Test on my phone</b><small>fast, low quality - to your Telegram</small></span></button>}
           </div>
         </div>
+
+        {customer && !saysPaid(caption) && <div className="pb-paid">The caption doesn't say it's paid - add <bdi>"ממומן על ידי {customer.brand !== 'the brand' ? customer.brand : '...'}"</bdi> in the first line</div>}
 
         <div className="pb-sec">Send the file</div>
         <div className="pb-tiles two">
