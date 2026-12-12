@@ -525,6 +525,12 @@ speech-to-text got nothing. For a line that must be understood: clean v4 takes (
 alone. One-shot sfx prompts of "several blows" often give one hit: measure the onsets and build the series from clips.
 Not heard by him yet.
 
+**Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
+surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
+the street, beams, a wash on the ceiling, the sofa dark) as two image rows right ABOVE the set and under his cut-out, one
+`link`; the flashing = `anim` opacity + x (a sweep) keyframes, weak while the sirens are far, strong once they stop below. They
+fit any set. Keep red + blue together under 3 flashes a second (safe for the eyes). Worked code: the project's `work/lights.py`.
+
 ## THE CUT-OUT IS BAD - offer the cloud cut-out (his ask, demokratovich-nechamta, 2026-11-26)
 "The cut-out is terrible... go clip by clip, frame by frame." **He decides: say what is wrong and OFFER it ("Do you want
 the cloud cut-out? ~N min, ~N cents") - never run it unasked, never a button.** When he says yes:
