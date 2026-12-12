@@ -542,7 +542,8 @@ his head, right under the hook (y 490) - never on his face.
 **Eyes fixed only where he talks to the viewers** (his words: "when I answer the police don't fix it - cut that out"): the Person
 row `eyes: true`, and `eyes: false` on the clips where he talks to someone in the room - split the clip there.
 **A Snapchat logo on the takes** sits on him when he comes close and makes a hole in the cut-out: `tools/nologo.py <in> <out>`
-BEFORE Analyze (same frames, same times), the takes point at the clean copies.
+BEFORE Analyze (same frames, same times), the takes point at the clean copies. Filmed on a plain wall = add `--saved` (the logo
+as learned on nahor-dubai): learning from a flat wall left scribbles on his head (yuval-2).
 **NVIDIA eye contact "Content screening is unavailable. Retry later."** = their service is busy, not our credits: it goes through
 now and then - try each take again every ~40 s; don't hand over the v6 fallback as the quality fix without saying so.
 

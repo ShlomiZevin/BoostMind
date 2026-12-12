@@ -1,7 +1,8 @@
 """Takes filmed with a Snapchat filter: the little ghost logo out (it sat on his headscarf and made a hole in the cut-out).
 The logo = a see-through dark patch + a white line. Per pixel: seen = k * real + c, learned from all the takes; the patch is
 undone by that sum, only the thin white line is painted in. Same frame times, same sound. 720x1280 takes; the project's takes then point at the clean copies (media/takes), words / timing unchanged.
-.venv/Scripts/python.exe tools/nologo.py <in folder> <out folder>"""
+.venv/Scripts/python.exe tools/nologo.py <in folder> <out folder> [--saved]
+--saved = the logo as learned on nahor-dubai (tools/nologo.npz): for takes on a plain wall, where learning fails (the patch on a head comes out with scribbles - yuval-2)."""
 import sys, glob, os, subprocess, cv2, numpy as np
 src, out = sys.argv[1], sys.argv[2]; X0, Y0, X1, Y1 = 580, 320, 720, 450
 def frames(f):
@@ -24,6 +25,7 @@ A, B = np.stack(A), np.stack(B); ma, mb = A.mean(0), B.mean(0)
 k = ((A - ma) * (B - mb)).mean(0) / np.maximum(((A - ma) ** 2).mean(0), 1e-3); c0 = mb - k * ma
 k[full == 0] = 1; c0[full == 0] = 0; print(len(A), 'calm frames; patch k', np.median(k[(full > 0) & (c0 < 15)]), 'span of background', A.min(), A.max())
 hard = cv2.dilate(((c0 > 18) | line).astype(np.uint8) * 255, el(3))
+if '--saved' in sys.argv: d = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nologo.npz')); k, c0, hard = d['k'].astype(np.float32), d['c'].astype(np.float32), d['hard']
 for f in files:
     o = os.path.join(out, os.path.basename(f)); mask = np.zeros((1280, 720), np.uint8); mask[Y0:Y1, X0:X1] = hard
     tc = o + '.tc.txt'; ts = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'frame=pts', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout.split()
