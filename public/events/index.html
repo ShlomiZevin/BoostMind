@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>אירועי חברה · שלומיוורס</title>
+<meta name="description" content="ספיישל מצולם, מופע חי, או המנכ״ל שעולה להציג. רק שזה לא הוא. הכול נכתב מאפס, מהג׳וס האמיתי של החברה.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="שלומיוורס">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="שלומיוורס | קומדיה שנכתבת על החברה שלכם">
+<meta property="og:description" content="ספיישל מצולם, מופע חי, או המנכ״ל שעולה להציג. רק שזה לא הוא. הכול נכתב מאפס, מהג׳וס האמיתי של החברה.">
+<meta property="og:url" content="https://shlomiverse.com/events/">
+<meta property="og:image" content="https://shlomiverse.com/events/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="שלומיוורס | קומדיה שנכתבת על החברה שלכם">
+<meta name="twitter:description" content="ספיישל מצולם, מופע חי, או המנכ״ל שעולה להציג. רק שזה לא הוא. הכול נכתב מאפס, מהג׳וס האמיתי של החברה.">
+<meta name="twitter:image" content="https://shlomiverse.com/events/og.jpg">
+<link rel="icon" href="/collab/img/favicon-48.png">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* the collab page's look (public/collab/index.html), for the companies' shows */
+:root{--bg:#070404;--dim:rgba(255,255,255,.7);--acc:#ff6a1f;--line:rgba(255,132,54,.32)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:#fff;font:400 1.06rem/1.6 Heebo,Arial,sans-serif;overflow-x:hidden;text-align:center}
+main{overflow:hidden}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding-top:88px;position:relative;isolation:isolate}
+p{text-wrap:pretty}
+.or{color:var(--acc)}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h2{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900;font-size:clamp(1.8rem,7.2vw,2.8rem);line-height:1.15;letter-spacing:-.015em;margin-bottom:30px}
+h2 span{flex:none}
+h2::before,h2::after{content:"";flex:0 1 110px;min-width:8px;height:2px;border-radius:2px;background:linear-gradient(to right,var(--acc),transparent)}
+h2::after{transform:scaleX(-1)}
+/* hero: the planet behind the words */
+.hero{position:relative;padding:34px 20px 0;overflow:hidden;--w:min(170vw,1100px)}
+.hero::before{content:"";position:absolute;z-index:-1;top:150px;left:50%;width:var(--w);height:calc(var(--w)*.6667);margin-left:calc(var(--w)/-2);background:url(/collab/img/planet.webp?v=1) 0 0/100% 100%;opacity:.9;-webkit-mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 10%,#000 58%,transparent 90%);-webkit-mask-composite:source-in;mask:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 10%,#000 58%,transparent 90%);mask-composite:intersect;pointer-events:none}
+.lg{width:132px;display:block;margin:0 auto 14px}
+.eb{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:700;font-size:1.12rem;line-height:1}
+.eb::before,.eb::after{content:"";width:70px;height:2px;background:linear-gradient(to right,var(--acc),transparent)}
+.eb::after{transform:scaleX(-1)}
+h1{font-weight:900;font-size:clamp(2.3rem,10.4vw,4.4rem);line-height:1.08;letter-spacing:-.025em;margin-top:20px}
+h1 span{display:block}
+.ld{max-width:620px;margin:26px auto 0}
+.ld p{font-size:1.18rem;line-height:1.55;color:rgba(255,255,255,.86);text-wrap:balance}
+.ld .key{font-weight:800;color:#fff;font-size:1.26rem;line-height:1.4;margin-top:16px}
+.tags{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:24px}
+.tags span{border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:500;font-size:1rem;background:rgba(7,4,4,.55)}
+/* the residents people already know */
+.sub{font-weight:500;font-size:1.16rem;line-height:1.45;color:rgba(255,255,255,.86);margin:-12px auto 26px;max-width:30em;text-wrap:balance}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
+.res a{color:#fff;text-decoration:none;min-width:0}
+.res img{width:100%;aspect-ratio:9/14;object-fit:cover;object-position:50% 35%;border-radius:24px;display:block;background:#1a0f08;box-shadow:0 0 0 1.5px rgba(255,140,60,.75),0 0 22px rgba(255,106,31,.34)}
+.res b{display:block;font-weight:900;font-size:clamp(1.06rem,4.8vw,1.2rem);white-space:nowrap;line-height:1.2;margin-top:12px}
+.res span{display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.82);font-size:1rem;line-height:1.3;margin-top:4px;font-weight:500}
+.res span svg{width:17px;height:17px;color:#ff3b4e;fill:currentColor;stroke:none;flex:none}
+/* what it is */
+.pill{border-radius:60px;padding:38px 26px 40px;background:radial-gradient(90% 130% at 50% 0,rgba(255,106,31,.28),#0b0504 70%);box-shadow:inset 0 0 0 2px #ff9a4d,inset 0 -14px 34px -14px rgba(255,120,30,.75),0 0 30px rgba(255,106,31,.5)}
+.pill h3{font-weight:900;font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.18;letter-spacing:-.01em}
+.pill p{font-size:1.16rem;line-height:1.45;color:rgba(255,255,255,.86);margin-top:10px;text-wrap:balance}
+.pill.one p{margin:0;color:#fff;font-weight:800;font-size:clamp(1.3rem,5.4vw,1.75rem);line-height:1.4}
+.get{display:grid;grid-template-columns:1fr 1fr;gap:34px 16px;margin-top:44px}
+.orb{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 14px;border-radius:50%;color:#ff9a4d;background:radial-gradient(circle at 50% 115%,rgba(255,120,30,.75),rgba(255,90,10,.1) 46%,rgba(255,90,10,.04) 70%);box-shadow:inset 0 -2px 0 #ff9a4d,inset 0 0 0 1px rgba(255,130,50,.3),0 8px 22px -8px rgba(255,106,31,.8)}
+.orb svg{width:30px;height:30px}
+.get h3{font-weight:800;font-size:1.14rem;line-height:1.25}
+.get p{color:var(--dim);font-size:1rem;line-height:1.4;margin-top:4px;text-wrap:balance}
+/* the tracks */
+.trk{display:grid;gap:56px;text-align:start;max-width:560px;margin:56px auto 0}
+.pan{position:relative;border-radius:30px;padding:28px 24px 26px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.pan.top{background:radial-gradient(130% 110% at 50% 0,rgba(255,106,31,.2),rgba(255,106,31,.02) 65%);box-shadow:inset 0 0 0 1.5px #ff8c3f,0 0 26px rgba(255,106,31,.32)}
+.pan .bd{position:absolute;top:-13px;right:22px;background:var(--acc);color:#fff;font-weight:800;font-size:.86rem;line-height:1;padding:7px 14px;border-radius:99px}
+.pan h3{font-weight:900;font-size:1.45rem;line-height:1.2}
+.pan .en{direction:ltr;text-align:right;font-weight:900;font-size:.95rem;letter-spacing:.14em;color:#ff8c3f;margin-bottom:6px}
+.trk .pan{padding-top:62px}
+.pan .art{position:absolute;top:-44px;left:10px;width:100px;height:100px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55));transform:rotate(-6deg);pointer-events:none}
+.pan .bd.ghost{background:#1c1512;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.pan .ds{color:rgba(255,255,255,.82);line-height:1.45;margin-top:8px}
+.pan ul{list-style:none;padding:0;display:grid;gap:9px;margin:18px 0 0}
+.pan li{display:flex;gap:10px;align-items:flex-start;line-height:1.4;font-weight:500}
+.pan li svg{width:19px;height:19px;flex:none;margin-top:3px;color:#ff8c3f}
+.pan .pr{margin-top:18px;padding:14px 0;border-block:1px solid rgba(255,255,255,.12);font-weight:700;line-height:1.4}
+.pan ul{margin-bottom:24px}.fit .pan ul{margin:0}
+.pan .go{margin-top:auto;display:flex;align-items:center;justify-content:center;height:56px;border-radius:99px;color:#fff;font-weight:800;font-size:1.14rem;text-decoration:none;box-shadow:inset 0 0 0 1.5px #ff8c3f;background:rgba(255,106,31,.14)}
+.terms{margin-top:26px;color:var(--dim);text-wrap:balance}.terms b{color:#fff}
+/* the gossip */
+.pick{font-weight:800;font-size:1.3rem;line-height:1.4;margin:-6px auto 24px;max-width:24em;text-wrap:balance}
+.gos{list-style:none;padding:0;display:grid;gap:12px;max-width:620px;margin:0 auto;text-align:start}
+.gos li{display:flex;gap:14px;align-items:center;border-radius:20px;padding:15px 18px;background:#121013;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);font-weight:500;font-size:1.08rem;line-height:1.4}
+.gos li svg{width:22px;height:22px;flex:none;color:#ff8c3f}
+.safe{margin-top:22px;font-weight:700;font-size:1.12rem;text-wrap:balance}
+/* steps */
+.st{list-style:none;padding:0;display:grid;gap:34px}
+.st .orb{font-weight:900;font-size:1.7rem;color:#fff;margin-bottom:12px}
+.st b{display:block;font-weight:800;font-size:1.3rem;line-height:1.25}
+.st span{display:block;color:var(--dim);line-height:1.45;max-width:21em;margin:4px auto 0;text-wrap:balance}
+/* fit */
+.fit{display:grid;gap:18px;text-align:start}
+.fit .pan.yes{background:radial-gradient(130% 110% at 50% 0,rgba(255,106,31,.16),rgba(255,106,31,.02) 65%);box-shadow:inset 0 0 0 1.5px #ff8c3f,0 0 26px rgba(255,106,31,.32)}
+.fit h3{margin-bottom:14px}
+.fit ul{margin:0}
+.yes h3{color:#ff8c3f}
+.no h3,.no li{color:rgba(255,255,255,.74)}
+.no li svg{color:rgba(255,255,255,.6)}
+.fit li{font-size:1.08rem}
+/* end */
+.end{display:grid;justify-items:center;margin-top:84px;padding:0 20px calc(90px + env(safe-area-inset-bottom));background:radial-gradient(70% 46px at 50% calc(100% - 50px),rgba(255,106,31,.5),transparent),radial-gradient(60% 2px at 50% calc(100% - 50px),#ff9a4d,transparent)}
+.end img{width:124px;height:124px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #ff9a4d,0 0 30px rgba(255,106,31,.75)}
+.end .s{margin-top:22px;color:var(--dim)}
+.end .ql{font-weight:800;font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.28;max-width:20em;margin-top:8px;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;width:min(100%,400px);height:72px;margin-top:30px;border-radius:99px;color:#fff;font-weight:900;font-size:1.36rem;text-decoration:none;background:radial-gradient(120% 140% at 50% 0,#d94f06,#ff6a1f 60%,#e2560b);box-shadow:inset 0 0 0 2px #ffa25c,0 0 34px rgba(255,106,31,.6)}
+.btn{border:0;font-family:inherit;cursor:pointer}.btn[disabled]{opacity:.65;cursor:wait}
+html{scroll-behavior:smooth}
+/* the contact form + WhatsApp */
+.ct{position:relative;width:min(100%,560px);margin-top:64px;scroll-margin-top:24px}
+.ct h2{margin-bottom:14px}
+.ct>p{color:rgba(255,255,255,.86);font-size:1.16rem;line-height:1.45;text-wrap:balance}
+.wa{display:flex;align-items:center;justify-content:center;gap:12px;height:64px;margin-top:24px;border-radius:99px;background:#1faa55;color:#fff;font-weight:800;font-size:1.22rem;text-decoration:none}
+.wa svg{width:28px;height:28px;fill:currentColor;stroke:none;flex:none}
+.ct .or2{display:flex;align-items:center;gap:14px;margin:24px 0 20px;color:var(--dim)}
+.ct .or2::before,.ct .or2::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
+.ct form{display:grid;gap:14px;text-align:start}
+.ct label{display:grid;gap:6px;font-weight:700}
+.ct input,.ct textarea,.ct select{width:100%;min-height:54px;padding:12px 16px;border:1px solid rgba(255,255,255,.24);border-radius:16px;background:#121013;color:#fff;font:500 1.06rem/1.4 Heebo,Arial,sans-serif}
+.ct select{appearance:none;-webkit-appearance:none;padding-inline-end:44px;background:#121013 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8c3f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center/22px}
+.ct textarea{min-height:120px;resize:vertical;display:block}
+.ct input::placeholder,.ct textarea::placeholder{color:rgba(255,255,255,.5)}
+.ct :is(input,textarea,select):focus{outline:2px solid var(--acc);border-color:transparent}
+.ct .two{display:grid;gap:14px}
+.ct .btn{width:100%;margin-top:8px}
+.ct .er{color:#ffb089;font-weight:700;text-align:center}.ct .er:empty{display:none}
+.ct small{text-align:center;color:var(--dim);font-size:.94rem}
+.ct .hp{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.ct .ok{padding:34px 22px;border-radius:30px;box-shadow:inset 0 0 0 1.5px #ff8c3f,0 0 26px rgba(255,106,31,.32);font-size:1.16rem;line-height:1.5}
+.ct .ok b{display:block;font-weight:900;font-size:1.6rem;line-height:1.25;margin-bottom:6px}
+.ct [hidden]{display:none}
+@media(min-width:561px){.ct .two{grid-template-columns:1fr 1fr}}
+.ml{color:#fff;font-weight:700;font-size:1.2rem;direction:ltr;user-select:all;text-decoration:none;padding:14px}
+@media(min-width:561px){
+ .get{grid-template-columns:repeat(3,1fr)}
+ .fit{grid-template-columns:1fr 1fr}
+ .st{grid-template-columns:repeat(2,1fr)}
+ .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
+}
+@media(min-width:1000px){
+ .trk{grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;max-width:1080px}
+}
+@media(min-width:1180px){
+ section{padding-top:120px}
+ h2{margin-bottom:44px}
+ .hero{padding-top:56px}
+ .hero::before{top:120px}
+ .st{grid-template-columns:repeat(5,1fr);gap:22px}
+ .pill{border-radius:90px;padding:54px 40px 58px}
+ .fit .pan{padding:36px 38px}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img class="lg" src="/collab/img/logo.png" alt="שלומיוורס">
+  <div class="eb">אירועי חברה</div>
+  <h1><span>הפעם אתם <span class="or">התוכן.</span></span></h1>
+  <div class="ld"><p>קומדיה מקורית שנכתבת מאפס על החברה שלכם. על העובדים, על המוצר, על הישיבות, על השפה הארגונית, על הניואנסים הקטנים שכולם מכירים מחיי היומיום שלכם, ובעיקר על ההנהלה.</p>
+  <p class="key">על המסך או על הבמה.</p></div>
+  <div class="tags"><span>ערבי חברה</span><span>כנסי עובדים</span><span>אירועי פתיחת שנה</span><span>הרמות כוסית</span><span>השקות</span><span>אירועי גיבוש</span></div>
+</div>
+
+<main><div class="w">
+<section><h2><span>מי מגיע אליכם?</span></h2>
+  <p class="sub">הדמויות של השלומיוורס, שהעובדים שלכם כבר מכירים מהזומים, מה־HR ומהמשרד.</p>
+  <div class="res" id="res"></div>
+</section>
+
+<section><h2><span>מה זה בעצם?</span></h2>
+  <div class="pill one"><p>אני מגיע אליכם, לומד את החברה, מכיר את הנפשות הפועלות, שומע את הסיפורים וכותב קומדיה שאי אפשר להציג בשום חברה אחרת.</p></div>
+  <div class="get">
+    <div><div class="orb"><svg><use href="#ear"/></svg></div><h3>תחקיר אמיתי</h3><p>שיחות עם אנשים אצלכם, כדי להבין מה באמת קורה במסדרונות.</p></div>
+    <div><div class="orb"><svg><use href="#pen"/></svg></div><h3>נכתב מאפס</h3><p>תוכן קומי מקורי שנכתב במיוחד על החברה שלכם.</p></div>
+    <div><div class="orb"><svg><use href="#smile"/></svg></div><h3>מצחיק כי זה מוכר</h3><p>הניואנסים הקטנים מחיי היומיום בחברה, שכל העובדים מזהים ומכירים.</p></div>
+    <div><div class="orb"><svg><use href="#crown"/></svg></div><h3>גם ההנהלה בתסריט</h3><p>באהבה, ברגישות, אבל גם בלי לוותר.</p></div>
+    <div><div class="orb"><svg><use href="#shield"/></svg></div><h3>קווים אדומים</h3><p>מה לא נוגעים בו, אתם מחליטים מראש.</p></div>
+    <div><div class="orb"><svg><use href="#mask"/></svg></div><h3>עולם של דמויות</h3><p>אפשר לשלב דמויות מוכרות מהשלומיוורס או ליצור דמויות חדשות במיוחד עבורכם.</p></div>
+  </div>
+</section>
+
+<section><h2><span>המסלולים</span></h2>
+  <div class="trk">
+    <div class="pan"><img class="art" src="img/special.webp" alt=""><span class="bd ghost">על המסך</span><div class="en">SHLOMIVERSE SPECIAL</div><h3>החברה שלכם נכנסת לשלומיוורס.</h3>
+      <p class="ds">פרק קומי מיוחד על החברה שלכם. הדמויות מהשלומיוורס מדברות בשפה הארגונית שלכם, מכירות את האנשים ומתמודדות עם הסיטואציות שכולם מכירים מחיי היומיום אצלכם.</p>
+      <div class="pr">סרטון של עד 20 דקות</div>
+      <ul data-i="v"><li>תחקיר והיכרות עם החברה</li><li>פיתוח קונספט וכתיבת תסריט</li><li>בחירת דמויות</li><li>מעבר משותף על התכנים</li><li>צילום ועריכה</li><li>סרטון ייעודי להקרנה באירוע שלכם</li></ul><a class="go" href="#contact" data-c="SHLOMIVERSE SPECIAL">צרו קשר</a></div>
+    <div class="pan"><img class="art" src="img/live.webp" alt=""><span class="bd ghost">על הבמה</span><div class="en">SHLOMIVERSE LIVE</div><h3>הפעם ההנהלה יושבת בקהל.</h3>
+      <p class="ds">מופע קומי חי שנכתב במיוחד על החברה שלכם, לפי קונספט שנבנה במיוחד עבורכם. אפשר שאגיע בתור אחת הדמויות מהשלומיוורס, כדמות ייעודית שנבנית עבורכם, או בתור עצמי.</p>
+      <div class="pr">מופע של חצי שעה</div>
+      <ul data-i="v"><li>תחקיר והיכרות עם החברה</li><li>קונספט למופע, עם דמות או בלי</li><li>כתיבת חומרים קומיים בהתאמה אישית</li><li>מעבר משותף על התכנים</li><li>איפור ותלבושת בהתאם לדמות</li><li>מופע חי באירוע שלכם</li></ul><a class="go" href="#contact" data-c="SHLOMIVERSE LIVE">צרו קשר</a></div>
+    <div class="pan"><img class="art" src="img/allhands.webp" alt=""><span class="bd ghost">בכיכוב המנכ״ל</span><div class="en">SHLOMIVERSE ALL HANDS</div><h3>המנכ״ל עולה להציג. רק שזה לא הוא.</h3>
+      <p class="ds">אני עולה בתור המנכ״ל או אחד הבכירים ומעביר את מצגת ההנהלה: הישגי השנה, היעדים, תוכנית העבודה. הכול נראה אמיתי לגמרי, הטון, השקפים, הגרפים והז׳רגון, רק שזו פרודיה וכל שקף מספר מה העובדים באמת חושבים. בדיוק בגלל שזה נראה כל כך אמיתי, זה כל כך מצחיק.</p>
+      <div class="pr">מופע של חצי שעה, עם מצגת אמיתית על המסך</div>
+      <ul data-i="v"><li>תחקיר והיכרות עם החברה וההנהלה</li><li>לימוד הדמות מסרטונים, הקלטות וסיפורים: הטון, המשפטים, המניירות</li><li>כתיבת מצגת פרודית שנראית אמיתית לגמרי: הישגים, יעדים וז׳רגון ניהולי</li><li>מעבר משותף על התכנים</li><li>איפור ותלבושת, לפי הצורך</li><li>מופע חי באירוע שלכם: המצגת מוקרנת על המסך ומוצגת כמו מצגת הנהלה אמיתית</li></ul><a class="go" href="#contact" data-c="SHLOMIVERSE ALL HANDS">צרו קשר</a></div>
+  </div>
+  <p class="terms">רוצים משהו ייחודי משלכם? למשל סרטון מקדים ואחריו מופע על הבמה, או פורמט אחר לגמרי. הכול פתוח לדיון וליצירתיות.</p>
+</section>
+
+<section><h2><span>מה אני צריך מכם?</span></h2>
+  <p class="pick">כמה שיותר ג׳וס. ברצינות.</p>
+  <ul class="gos" data-i="dot">
+    <li>מה העובדים אומרים על ההנהלה כשההנהלה לא בחדר</li>
+    <li>המנהלים שיש להם משפטים שכולם יודעים לחקות</li>
+    <li>הקלטות של ההנהלה ממצגות, מכנסים ומאירועי חברה קודמים</li>
+    <li>המושגים שרק אצלכם בחברה מבינים</li>
+    <li>הפרויקט שהוכרז כהצלחה עוד לפני שהתחיל</li>
+    <li>האירוע מלפני שלוש שנים שעד היום צוחקים עליו</li>
+    <li>היריבויות בין המחלקות</li>
+    <li>הוויכוח הקבוע בסלאק</li>
+    <li>ההרגלים, השריטות והטקסים הקטנים של האנשים שכולם מכירים</li>
+    <li>וכמובן, כל מה שקרה השנה ולא נכנס למצגת סיכום השנה</li>
+  </ul>
+  <p class="safe">ככל שאכיר אתכם טוב יותר, התוצאה תהיה מצחיקה יותר.</p>
+</section>
+
+<section><h2><span>איך זה עובד?</span></h2>
+  <ol class="st">
+    <li><div class="orb">1</div><b>היכרות</b><span>שיחה ראשונית על החברה, מה היא עושה, מי האנשים, מה אופי האירוע ובאיזה פורמט תרצו ללכת.</span></li>
+    <li><div class="orb">2</div><b>תחקיר</b><span>אני מגיע אליכם, פוגש אנשים, מקשיב, שומע סיפורים ולומד את הניואנסים של חיי היומיום בחברה. גם אתם מוזמנים להמשיך להזרים אליי ג׳וס.</span></li>
+    <li><div class="orb">3</div><b>קריאייטיב וכתיבה</b><span>אני בונה את הקונספט וכותב את התסריט במיוחד עבורכם.</span></li>
+    <li><div class="orb">4</div><b>דיוקים</b><span>עוברים יחד על התוכן, מחדדים את הניואנסים ומוודאים שהחומרים מדויקים ומתאימים לקהל.</span></li>
+    <li><div class="orb">5</div><b>על המסך או על הבמה</b><span>צילום ועריכת הספיישל, או הכנת המופע והמצגת והגעה לאירוע.</span></li>
+  </ol>
+</section>
+
+<section><h2><span>למי זה מתאים?</span></h2>
+  <div class="fit">
+    <div class="pan yes"><h3>מתאים</h3><ul data-i="v"><li>חברה שרוצה תוכן קומי ייחודי משלה</li><li>הנהלה שיודעת לצחוק על עצמה</li><li>עובדים שמכירים היטב את ההווי הארגוני</li><li>אנשים שמוכנים לספר לי את הסיפורים האמיתיים</li></ul></div>
+    <div class="pan no"><h3>פחות מתאים</h3><ul data-i="x"><li>מי שמחפש מופע סטנדאפ מהמדף</li><li>הנהלה שלא מוכנה שיצחקו עליה</li><li>מי שמחפש תוכן בהתראה של יומיים</li></ul></div>
+  </div>
+  <p class="terms">אני עושה מספר מצומצם של מופעים וספיישלים, בשל הזמן שאני מקדיש להיכרות, לתחקיר ולכתיבה עבור כל חברה.</p>
+</section>
+</div></main>
+
+<div class="end">
+  <img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/ronit.jpg" alt="רונית">
+  <div class="s">נשמע לכם מתאים? אז כמו שרונית הייתה אומרת בזומים:</div>
+  <div class="ql">״רגע, מי בכלל אישר את זה? גלעד יודע מזה?״</div>
+  <div class="ct" id="contact">
+    <h2><span>בואו נדבר</span></h2>
+    <p>ספרו לי על החברה ועל האירוע, ואחזור אליכם.</p>
+    <a class="wa" href="https://wa.me/972545567213?text=%D7%94%D7%99%D7%99%20%D7%A9%D7%9C%D7%95%D7%9E%D7%99%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%94%D7%93%D7%A3%20%D7%A9%D7%9C%20%D7%90%D7%99%D7%A8%D7%95%D7%A2%D7%99%20%D7%94%D7%97%D7%91%D7%A8%D7%94" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2.200a9.700 9.700 0 0 0-8.400 14.600L2.300 21.700l5-1.300A9.700 9.700 0 1 0 12 2.200zm0 17.700c-1.500 0-2.900-.4-4.100-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8 8 0 1 1 12 19.900zm4.400-6c-.2-.1-1.400-.7-1.700-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.200-.3.200-.5.1-.7-.4-1.400-.7-2-1.400-.6-.5-1-1.200-1.200-1.500-.1-.2 0-.4.1-.5l.4-.4.200-.4v-.4l-.8-1.800c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.300-.2.2-.8.8-.8 1.900s.8 2.200.9 2.400c.1.200 1.600 2.500 4 3.500 1.500.6 2.100.7 2.800.6.400-.1 1.400-.6 1.600-1.100.2-.6.2-1 .1-1.100z"/></svg>
+      <span>דברו איתי בוואטסאפ</span></a>
+    <div class="or2">או השאירו פרטים</div>
+    <form id="f" novalidate>
+      <div class="two">
+        <label>שם<input name="name" maxlength="80" autocomplete="name"></label>
+        <label>חברה<input name="company" maxlength="100" autocomplete="organization"></label>
+      </div>
+      <div class="two">
+        <label>טלפון<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr" style="text-align:right"></label>
+        <label>מה מעניין אתכם?<select name="choice"><option>עוד לא יודעים</option><option>SHLOMIVERSE SPECIAL</option><option>SHLOMIVERSE LIVE</option><option>SHLOMIVERSE ALL HANDS</option><option>משהו אחר</option></select></label>
+      </div>
+      <label>על האירוע<textarea name="message" maxlength="2500" placeholder="מתי, כמה אנשים, ומה חשוב לדעת"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="er" id="er" role="alert"></div>
+      <button class="btn" id="go">שליחה</button>
+      <small>לפני השליחה מזדהים עם Google או עם קוד למייל, כדי שאדע לאן לחזור.</small>
+    </form>
+    <div class="ok" id="ok" role="status" hidden><b>קיבלתי, תודה!</b>אחזור אליכם בהקדם.</div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.500 4-3 6.500-.4 2-1.800 3.500-3.800 3.500A3.200 3.200 0 0 1 7 16"/><path d="M10 9.500a2 2 0 0 1 4 0c0 1.200-1.200 1.700-1.600 2.700"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.500 6.500 4 4"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><path d="M8.300 14c.9 1.600 2.200 2.400 3.700 2.400s2.800-.8 3.700-2.400M9 9.500h.01M15 9.500h.01"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M4 18h16M5 15 3.500 7l5 3.500L12 5l3.500 5.500 5-3.500L19 15z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3.500 19 6v5.500c0 4.300-3 7.500-7 9-4-1.500-7-4.700-7-9V6z"/><path d="M9 12h6"/></symbol>
+<symbol id="mask" viewBox="0 0 24 24"><path d="M4 6c5-1.500 11-1.500 16 0v5c0 4.500-3.600 8-8 8s-8-3.500-8-8z"/><path d="M8 10.500c.8-.7 1.800-.7 2.600 0M13.400 10.500c.8-.7 1.800-.7 2.600 0M9.300 14.500c1.600 1.200 3.800 1.200 5.400 0"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.600 3.500 9.400A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500z"/></symbol>
+<symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.600" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.400" d="M7 7l10 10M17 7 7 17"/></symbol>
+<symbol id="dot" viewBox="0 0 24 24"><path d="M5 6.500h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8l-4.500 3v-3H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+</defs></svg>
+<script>window.__ck = 1;/* no cookie notice over a business page */</script>
+<script src="/t.js" data-site="events" defer></script>
+<script src="/verse/site-signin.js" defer></script>
+<script>
+// the contact form: an email to him + a row in Backstage (siteLead); sending needs an account (/verse/site-signin.js)
+(() => {
+  const form = document.getElementById('f'), go = document.getElementById('go'), er = document.getElementById('er');
+  const t = (ev, x) => { try { window.track && window.track(ev, x); } catch {} };
+  document.querySelector('.wa').addEventListener('click', () => t('click', 'whatsapp'));
+  // a track's button brings the form with that track picked
+  document.querySelectorAll('.go[data-c]').forEach((a) => a.addEventListener('click', () => { form.elements.choice.value = a.dataset.c; t('click', a.dataset.c); }));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (go.disabled) return;
+    const f = form.elements, v = (n) => f[n].value.trim();
+    if (!v('name') || !v('company')) { er.textContent = 'חסרים שם וחברה.'; return; }
+    if (v('phone').replace(/\D/g, '').length < 9) { er.textContent = 'חסר מספר טלפון מלא.'; return; }
+    er.textContent = ''; go.disabled = true;
+    try {
+      const who = await SiteSignIn.ensure('events');
+      if (!who) return;
+      go.textContent = 'שולח…';
+      const fd = new FormData();
+      fd.append('site', 'events'); fd.append('name', v('name')); fd.append('phone', v('phone')); fd.append('choice', v('choice'));
+      fd.append('message', `חברה: ${v('company')}${v('message') ? '\n\n' + v('message') : ''}`); fd.append('website', f.website.value);
+      const r = await fetch('https://europe-west1-boostmind-b052c.cloudfunctions.net/siteLead', { method: 'POST', body: fd, headers: { authorization: 'Bearer ' + who.token } });
+      if (!r.ok) throw new Error(String(r.status));
+      t('lead', v('choice'));
+      form.hidden = true; document.querySelector('.or2').hidden = true;
+      const ok = document.getElementById('ok'); ok.hidden = false; ok.style.marginTop = '24px'; ok.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (x) {
+      er.textContent = x.message === '429' ? 'נשלחו כבר כמה פניות. אפשר לכתוב לי בוואטסאפ.' : 'זה לא נשלח. נסו שוב, או כתבו לי בוואטסאפ.';
+    } finally { go.disabled = false; go.textContent = 'שליחה'; }
+  };
+})();
+</script>
+<script>
+// the office residents, a real frame each; the likes = all their videos on Instagram, 2026-11-30 (same as /collab/)
+document.getElementById('res').innerHTML = [['zoom', 'ישיבות הזום', 'the-consultant', '15K'], ['vova', 'וובה', 'vova-hr-1', '18K'], ['osnat', 'אסנת', 'ig-18101515034506084', '27K'], ['yaniv', 'יניב', 'security-1', '10K']]
+  .map(([i, n, v, l]) => `<a href="/v/${v}" target="_blank"><img src="/collab/img/w/${i}.jpg" alt=""><b>${n}</b><span><svg><use href="#heart"/></svg><bdi dir="ltr">${l}+</bdi> לייקים</span></a>`).join('');
+document.querySelectorAll('ul[data-i] li').forEach((l) => { l.innerHTML = `<svg><use href="#${l.parentNode.dataset.i}"/></svg><span>${l.innerHTML}</span>`; });
+</script>
+</body>
+</html>
