@@ -393,7 +393,9 @@ end must show at once, with the real footage there.
   result line says if YouTube kept it. **The brand is tagged there too** (his call, 2026-12-13; `TAGS` / `tagsOf` / `withTag` in publish.mjs - a new
   customer = a line in `TAGS`; one video's own accounts: publish.json `tags` {x, youtube}, `false` = none): its @name goes after "ממומן על ידי
   <brand>" in X's text and YouTube's description only, and YouTube also gets it as `brandPartner` (the brand sees the numbers and may boost
-  the video; refused = uploaded without the link, the result line says so). Instagram and TikTok are marked by hand in their apps. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
+  the video; refused = uploaded without the link, the result line says so).
+  First real one, 2026-12-13 (yaniv-physio-short): both paid labels on, X's tag real, YouTube took the brand partner - but the @name in YouTube's
+  description stayed plain text right after the upload: to make it a real mention he picks it from the list in YouTube (edit description, @). Instagram and TikTok are marked by hand in their apps. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
   the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
   **A link at the end of the video, on the Shlomiverse** (his ask, 2026-12-13: Midrag's campaign, then others'): Send -> "On the
   Shlomiverse" -> "Link at the end of the video": the link, what the button says (up to 40 characters), and over how many last
