@@ -132,9 +132,9 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
         // (no links: on X's Pay Per Use a post with a URL costs ~13x a plain one - his links page is in his X bio)
         const text = (post.options?.x?.text || post.caption || '').replace(/https?:\/\/\S+/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 280);
         const t = await json(await fetch('https://api.x.com/2/tweets', { method: 'POST', headers: { Authorization: auth('POST', 'https://api.x.com/2/tweets'), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, media: { media_ids: [id] } }) }));
+          body: JSON.stringify({ text, media: { media_ids: [id] }, ...(post.paid ? { paid_partnership: true } : {}) }) }));  // (paidOf)
         if (!t.data?.id) throw new Error('X post: ' + JSON.stringify(t).slice(0, 200));
-        return { url: `https://x.com/${e.X_HANDLE || 'i'}/status/${t.data.id}`, note: 'posted PUBLIC' };
+        return { url: `https://x.com/${e.X_HANDLE || 'i'}/status/${t.data.id}`, note: `posted PUBLIC${post.paid ? ', marked as a paid partnership' : ''}` };
       },
     },
 
@@ -199,10 +199,11 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
         const privacy = ['public', 'unlisted', 'private'].includes(post.options?.youtube?.privacy) ? post.options.youtube.privacy : 'private';
         // #Shorts in the description helps YouTube file a vertical video under Shorts right away
         const description = /#shorts/i.test(post.caption || '') ? post.caption : `${post.caption || ''}\n\n#Shorts`.trim();
-        const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST',
+        const init = await fetch(`https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status${post.paid ? ',paidProductPlacementDetails' : ''}`, { method: 'POST',
           headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': String(size) },
           body: JSON.stringify({ snippet: { title, description, categoryId: '23' },
-            status: { privacyStatus: privacy, selfDeclaredMadeForKids: false } }) });
+            status: { privacyStatus: privacy, selfDeclaredMadeForKids: false },
+            ...(post.paid ? { paidProductPlacementDetails: { hasPaidProductPlacement: true } } : {}) }) });  // "Includes paid promotion" (paidOf)
         const at = init.headers.get('location');
         if (!at) {
           const txt = await init.text();
@@ -214,7 +215,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
         if (!v.id) throw new Error('YouTube: ' + JSON.stringify(v).slice(0, 200));
         // (the log says the visibility YouTube actually gave it)
         const got = v.status?.privacyStatus || 'unknown';
-        return { url: `https://youtube.com/shorts/${v.id}`, note: `uploaded as ${got.toUpperCase()}${got !== privacy ? ` (asked ${privacy})` : ''}` };
+        return { url: `https://youtube.com/shorts/${v.id}`, note: `uploaded as ${got.toUpperCase()}${got !== privacy ? ` (asked ${privacy})` : ''}${post.paid ? (v.paidProductPlacementDetails?.hasPaidProductPlacement ? ', marked as paid promotion' : ' - NOT marked as paid promotion, tick it in YouTube Studio') : ''}` };
       },
     },
 
@@ -250,6 +251,11 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     }
     return { rid: m[1], brand: brands[m[1]] || 'the brand' };
   }
+  // PAID (his ask, 2026-12-13): YouTube and X want a paid video declared in their own setting, not only in the words - the studio sets it
+  // by itself. Paid = a customer's project, a customer's button at its end (a short version has no script link), or a caption that says so
+  // outright ("פרסומת" alone may be a joke). Publish.tsx `declared` shows it before sending - keep the two the same.
+  const saysPaid = (t) => /ממומן על[ -]ידי|ממומן ע["״']י|שותפות בתשלום|\bpaid partnership\b|#ad\b/i.test(t || '');
+  const paidOf = (customer, id, caption) => !!(customer || endLinkOf(epDir(id))?.paid || saysPaid(caption));
   async function byHand(file, post, log) {
     log('a customer\'s video - sending it to your Telegram to post from the app…');
     const send = await sizedCopy(file, 'telegram', () => {});
@@ -296,6 +302,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     const r = (runs[id] = { running: true, started: Date.now(), items: Object.fromEntries(post.platforms.map((p) => [p, { state: 'waiting', log: [] }])) });
     (async () => {
       post.customer = await customerOf(id).catch(() => null);
+      post.paid = paidOf(post.customer, id, post.caption);
       await Promise.resolve(keysFresh?.()).catch(() => {});  // (another computer may have renewed a token: the newest first)
       // every platform at once (his ask, 2026-10-25) - each its own job in the Jobs list; Facebook's reminder waits for
       // Instagram (it needs the Reel's link). Each goes out once: no retries.
@@ -462,7 +469,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     try { const st = fs.statSync(f); file = { name: path.basename(f), size: st.size, exported: st.mtimeMs, stale: !!isStale(q.params.id), social: f !== master(q.params.id) }; } catch {}
     let draft = null;  // a Quick check (half size) - shown in the window, never published
     try { draft = { exported: fs.statSync(draftOf(q.params.id)).mtimeMs }; } catch {}
-    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: await customerOf(q.params.id).catch(() => null),
+    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: await customerOf(q.params.id).catch(() => null), declaresPaid: true,
       cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), endLink: pj?.endLink || null, site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
   });
   // the video the window shows: the full export, else the Quick check draft

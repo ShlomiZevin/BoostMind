@@ -387,7 +387,10 @@ end must show at once, with the real footage there.
   to set when he posts from the app (`byHand`). Default = posted publicly. The studio can't set Instagram's paid partnership label
   (a Facebook-Login token only). His disclosure = his own words in the caption ("ממומן על ידי <brand>", first line) - he writes it, and Send
   shows a yellow reminder while the caption of a customer's video doesn't say it's paid (`saysPaid`; it never blocks);
-  a caption is never changed by the code. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
+  a caption is never changed by the code. **YouTube and X are told it's paid by themselves** (his ask, 2026-12-13; `paidOf` in publish.mjs):
+  YouTube `paidProductPlacementDetails.hasPaidProductPlacement`, X `paid_partnership` - for a customer's project, a customer's end
+  link (`endLink.paid`), or a caption that says it outright ("ממומן על ידי", "שותפות בתשלום", #ad). Send says so before posting; the
+  result line says if YouTube kept it. Instagram and TikTok are marked by hand in their apps. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
   the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
   **A link at the end of the video, on the Shlomiverse** (his ask, 2026-12-13: Midrag's campaign, then others'): Send -> "On the
   Shlomiverse" -> "Link at the end of the video": the link, what the button says (up to 40 characters), and over how many last

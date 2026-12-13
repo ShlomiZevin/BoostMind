@@ -32,6 +32,8 @@ export const Mark = ({ id, size = 34 }: { id: string; size?: number }) => {
 };
 // a customer's video: does the caption say it's paid (his ask, 2026-12-12) - a reminder, never a block. "בשיתוף" alone doesn't say it
 const saysPaid = (t: string) => /ממומן|ממומנת|במימון|פרסומת|תוכן שיווקי|שותפות בתשלום|\bsponsored\b|\bpaid partnership\b|#ad\b/i.test(t);
+// the caption says outright that it's paid -> YouTube and X get it declared even with no customer on the project (as publish.mjs `paidOf`)
+const declares = (t: string) => /ממומן על[ -]ידי|ממומן ע["״']י|שותפות בתשלום|\bpaid partnership\b|#ad\b/i.test(t);
 const CHANNELS = [{ id: 'telegram', name: 'Telegram' }, { id: 'email', name: 'Email' }];
 
 type SendProps = { ep: string; canTest: boolean; onExport: (send: string[]) => void; onTest: () => void; onClose: () => void };
@@ -72,6 +74,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   // the link at the end of the video there: a button over its last seconds (his ask, 2026-12-13 - Midrag, then other campaigns)
   const [link, setLink] = useState<{ url: string; text: string; secs: number; color: string } | null>(null);  // (null: a studio server from before it)
   const [linkPaid, setLinkPaid] = useState(false);
+  const [serverDeclares, setDeclares] = useState(false);  // (a studio not restarted since 2026-12-13 doesn't mark it - then nothing is promised)
   const [linkNote, setLinkNote] = useState<{ bad?: boolean; t: string } | null>(null);
   const [everyone, setEveryone] = useState<{ id: string; name: string; world?: string }[]>([]);
 
@@ -84,7 +87,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
       setTitle(clean);
       setFile(cur.file || null);
       setDraft(cur.draft || null);
-      setCustomer(cur.customer || null);
+      setCustomer(cur.customer || null); setDeclares(!!cur.declaresPaid);
       const post = cur.post, last = JSON.parse(store.get('zc-publish') || '{}');
       setCaption(post?.caption ?? '');
       setYTitle(post?.title || clean);
@@ -194,6 +197,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const started = !!run || Object.keys(sends).length > 0;
   const when = (t: number) => { const d = new Date(t), today = new Date().toDateString() === d.toDateString(); return (today ? 'today ' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ') + d.toTimeString().slice(0, 5); };
   const len = duration ? `${Math.floor(duration / 60)}:${String(Math.round(duration % 60)).padStart(2, '0')}` : '';
+  const paid = !!customer || (linkPaid && !!link.url) || declares(caption);
   const xNote = on.x && (caption.length > 280 || /https?:\/\//.test(caption));
 
   const tile = (id: string, name: string, sel: boolean, toggle: () => void, disabled = false, st?: string) => (
@@ -239,6 +243,8 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
         </div>
 
         {customer && !saysPaid(caption) && <div className="pb-paid">The caption doesn't say it's paid - add <bdi>"ממומן על ידי {customer.brand !== 'the brand' ? customer.brand : '...'}"</bdi> in the first line</div>}
+
+        {paid && serverDeclares && (on.youtube || on.x) && <div className="pb-note pb-declared">{[on.youtube && 'YouTube', on.x && 'X'].filter(Boolean).join(' and ')}: marked as paid by itself{(on.instagram || on.tiktok) && <> · {[on.instagram && 'Instagram', on.tiktok && 'TikTok'].filter(Boolean).join(' and ')}: mark it in the app</>}</div>}
 
         <div className="pb-sec">Send the file</div>
         <div className="pb-tiles two">
