@@ -130,11 +130,11 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
           info = st.data?.processing_info;
         }
         // (no links: on X's Pay Per Use a post with a URL costs ~13x a plain one - his links page is in his X bio)
-        const text = (post.options?.x?.text || post.caption || '').replace(/https?:\/\/\S+/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 280);
+        const text = withTag(post.options?.x?.text || post.caption, post.tags?.x, post.tags?.brand).replace(/https?:\/\/\S+/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 280);
         const t = await json(await fetch('https://api.x.com/2/tweets', { method: 'POST', headers: { Authorization: auth('POST', 'https://api.x.com/2/tweets'), 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, media: { media_ids: [id] }, ...(post.paid ? { paid_partnership: true } : {}) }) }));  // (paidOf)
         if (!t.data?.id) throw new Error('X post: ' + JSON.stringify(t).slice(0, 200));
-        return { url: `https://x.com/${e.X_HANDLE || 'i'}/status/${t.data.id}`, note: `posted PUBLIC${post.paid ? ', marked as a paid partnership' : ''}` };
+        return { url: `https://x.com/${e.X_HANDLE || 'i'}/status/${t.data.id}`, note: `posted PUBLIC${post.paid ? ', marked as a paid partnership' : ''}${post.tags?.x ? `, ${post.tags.x} tagged` : ''}` };
       },
     },
 
@@ -198,12 +198,19 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
         // the platform's default: a post that can't read its setting must not go public
         const privacy = ['public', 'unlisted', 'private'].includes(post.options?.youtube?.privacy) ? post.options.youtube.privacy : 'private';
         // #Shorts in the description helps YouTube file a vertical video under Shorts right away
-        const description = /#shorts/i.test(post.caption || '') ? post.caption : `${post.caption || ''}\n\n#Shorts`.trim();
-        const init = await fetch(`https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status${post.paid ? ',paidProductPlacementDetails' : ''}`, { method: 'POST',
+        const cap = withTag(post.caption, post.tags?.youtube, post.tags?.brand);
+        const description = /#shorts/i.test(cap) ? cap : `${cap}\n\n#Shorts`.trim();
+        // the brand linked to the video officially (it sees the numbers and may boost it - his call). YouTube may refuse the link (not every
+        // channel can): this first call only opens the upload, nothing is up yet, so it's asked again without the link
+        let partner = post.paid ? post.tags?.youtube : null;
+        const open = () => fetch(`https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status${post.paid ? ',paidProductPlacementDetails' : ''}${partner ? ',brandPartner' : ''}`, { method: 'POST',
           headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': String(size) },
           body: JSON.stringify({ snippet: { title, description, categoryId: '23' },
             status: { privacyStatus: privacy, selfDeclaredMadeForKids: false },
-            ...(post.paid ? { paidProductPlacementDetails: { hasPaidProductPlacement: true } } : {}) }) });  // "Includes paid promotion" (paidOf)
+            ...(post.paid ? { paidProductPlacementDetails: { hasPaidProductPlacement: true } } : {}), ...(partner ? { brandPartner: { channelHandle: partner } } : {}) }) });  // "Includes paid promotion" (paidOf)
+        let init = await open();
+        const asked = partner;
+        if (partner && !init.headers.get('location') && [400, 403].includes(init.status)) { log(`YouTube didn't take ${partner} as the brand partner - uploading without the link`); partner = null; init = await open(); }
         const at = init.headers.get('location');
         if (!at) {
           const txt = await init.text();
@@ -215,7 +222,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
         if (!v.id) throw new Error('YouTube: ' + JSON.stringify(v).slice(0, 200));
         // (the log says the visibility YouTube actually gave it)
         const got = v.status?.privacyStatus || 'unknown';
-        return { url: `https://youtube.com/shorts/${v.id}`, note: `uploaded as ${got.toUpperCase()}${got !== privacy ? ` (asked ${privacy})` : ''}${post.paid ? (v.paidProductPlacementDetails?.hasPaidProductPlacement ? ', marked as paid promotion' : ' - NOT marked as paid promotion, tick it in YouTube Studio') : ''}` };
+        return { url: `https://youtube.com/shorts/${v.id}`, note: `uploaded as ${got.toUpperCase()}${got !== privacy ? ` (asked ${privacy})` : ''}${post.paid ? (v.paidProductPlacementDetails?.hasPaidProductPlacement ? ', marked as paid promotion' : ' - NOT marked as paid promotion, tick it in YouTube Studio') : ''}${post.tags?.youtube ? `, ${post.tags.youtube} in the description` : ''}${asked ? (v.brandPartner?.channelId ? ', linked as the brand partner' : ' - not linked as the brand partner') : ''}` };
       },
     },
 
@@ -256,6 +263,25 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   // outright ("פרסומת" alone may be a joke). Publish.tsx `declared` shows it before sending - keep the two the same.
   const saysPaid = (t) => /ממומן על[ -]ידי|ממומן ע["״']י|שותפות בתשלום|\bpaid partnership\b|#ad\b/i.test(t || '');
   const paidOf = (customer, id, caption) => !!(customer || endLinkOf(epDir(id))?.paid || saysPaid(caption));
+  // THE BRAND TAGGED on X and YouTube by itself (his call, 2026-12-13: "you can tag, and they do what they want - they pay me for it").
+  // Its accounts by the brand's name (a new customer = a line here; one video's own: publish.json `tags` {x, youtube}, `false` = no tag).
+  const TAGS = { 'מידרג': { x: '@midragltd', youtube: '@MidragOfficial' } };
+  function tagsOf(customer, id) {
+    const own = readJson(pubFile(id), {}).tags;
+    if (own === false) return {};
+    const brand = customer?.brand || '', paid = endLinkOf(epDir(id))?.paid || '';
+    const of = Object.keys(TAGS).find((b) => [brand, paid].some((n) => typeof n === 'string' && n.includes(b)));
+    return { ...(TAGS[of] || {}), ...(own || {}), brand: of || brand || paid };
+  }
+  // the @name goes right after "ממומן על ידי <brand>" (so X's 280 cut never takes it), else on a line of its own at the top
+  function withTag(text, tag, brand) {
+    text = text || '';
+    if (!tag || text.toLowerCase().includes(tag.toLowerCase())) return text;
+    const at = brand ? text.search(new RegExp(`ממומן (על[ -]ידי|ע["״']י) ${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)) : -1;
+    if (at < 0) return `בשיתוף ${tag}\n\n${text}`.trim();
+    const end = text.indexOf(brand, at) + brand.length;
+    return `${text.slice(0, end)} ${tag}${text.slice(end)}`;
+  }
   async function byHand(file, post, log) {
     log('a customer\'s video - sending it to your Telegram to post from the app…');
     const send = await sizedCopy(file, 'telegram', () => {});
@@ -303,6 +329,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     (async () => {
       post.customer = await customerOf(id).catch(() => null);
       post.paid = paidOf(post.customer, id, post.caption);
+      post.tags = tagsOf(post.customer, id);
       await Promise.resolve(keysFresh?.()).catch(() => {});  // (another computer may have renewed a token: the newest first)
       // every platform at once (his ask, 2026-10-25) - each its own job in the Jobs list; Facebook's reminder waits for
       // Instagram (it needs the Reel's link). Each goes out once: no retries.
@@ -464,12 +491,13 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   });
   // the project's post (what he last chose) + the run now / the last results
   app.get('/api/ep/:id/publish', async (q, res) => {
+    const cust = await customerOf(q.params.id).catch(() => null);
     const e = readJson(epFile(q.params.id), {}), f = forSocials(q.params.id), pj = readJson(pubFile(q.params.id), null);
     let file = null;  // what would go out: the file, its size and when it was exported (the window shows it before he clicks)
     try { const st = fs.statSync(f); file = { name: path.basename(f), size: st.size, exported: st.mtimeMs, stale: !!isStale(q.params.id), social: f !== master(q.params.id) }; } catch {}
     let draft = null;  // a Quick check (half size) - shown in the window, never published
     try { draft = { exported: fs.statSync(draftOf(q.params.id)).mtimeMs }; } catch {}
-    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: await customerOf(q.params.id).catch(() => null), declaresPaid: true,
+    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: cust, declaresPaid: true, tags: tagsOf(cust, q.params.id),
       cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), endLink: pj?.endLink || null, site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
   });
   // the video the window shows: the full export, else the Quick check draft
