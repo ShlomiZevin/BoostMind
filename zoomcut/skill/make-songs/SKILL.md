@@ -102,6 +102,12 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
 - `song_takes.py` - takes -> whole-take layers (offset, girl / boy, words).
 - `song_words.py` - lyrics -> timed `lyric` items.
 - `song_beat.py` - the song's tempo / first beat -> a techno beat (+ layer).
+- `organ_songs/maohav_play.py` - **a song played WELL on a keyboard, for him to sing on** (the teacher herself, the organ-teacher
+  sequel, 2026-12-13): a two-hand arrangement written from his karaoke file. How: Demucs `htdemucs_6s` on the karaoke ->
+  tempo from the drums, a chord per bar from the bass + chroma, the song's own opening theme from the `guitar` stem (CREPE),
+  the gaps between the words from the karaoke's screen -> fills ONLY in those gaps. One performance, three sounds (grand + strings /
+  organ / with drums + bass); `--key N` moves it to his voice. Check: chroma per half bar against the karaoke (0.8-0.97 = right).
+  The grand = Salamander (CC BY 3.0, 1.2 GB, models/organ/piano/salamander.sf2 - from freepats.zenvoid.org, git-ignored).
 - `organ.py` - **a keyboard (אורגנית) that plays along with HIS sung melody** - the organ-teacher-and-the-kid video
   (his ask, 2026-12-11). `python tools/organ.py <take> <out> [--project <id> --at <timeline s of the take's 0>]`:
   CREPE pitch (`crepe_pitch.py`, torchcrepe's net, weights fetched into models/organ/ on first run, torch only) ->
