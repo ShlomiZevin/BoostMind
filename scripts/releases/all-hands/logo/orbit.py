@@ -1,5 +1,5 @@
 # ALL HANDS on OUR logo: the real logo (logo.png, pixels untouched) + the name travelling around the planet.
-#   a second ring under the first one, the same belt (black, orange edge), the name in it like the wordmark is
+#   the name circles the planet from below
 # python orbit.py  ->  A.svg B.svg (drawn by the browser: node ../render.js logo/A.svg ...)
 import math, base64
 from fontTools.ttLib import TTFont
@@ -66,10 +66,10 @@ def words(d,out=0):
     return o+f'<path d="{d[0]}" fill="{WHITE}"/><path d="{d[1]}" fill="{ORANGE}"/>'
 def save(n,body): open(n+'.svg','w',encoding='utf8').write(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{DEF}{body}</svg>')
 LOGO=f'<image href="{IMG}" x="{OX}" y="{OY}" width="860" height="729"/>'
-ring1=ell(388,127.5,-1)
-OUT=f'<clipPath id="out"><path clip-rule="evenodd" d="M0 0H{W}V{H}H0Z{ring1}"/></clipPath>'
-# A
-a,b,dv=364,134,100
-o,i=ell(a,b,dv),ell(a-31,b-9,dv-3)
-A=LOGO+f'<defs>{OUT}</defs><g clip-path="url(#out)">{glow(o,5)}<path d="{o}" fill="url(#r)"/><path d="{i}" fill="#0d0506"/><path d="{o}" fill="none" stroke="#ffb04a" stroke-width="2" opacity=".8"/></g>'+f'<path d="{ell(388,127.5,-1,28,140)}" fill="none" stroke="#ff6a12" stroke-width="7" opacity=".55" stroke-linecap="round" filter="url(#g1)"/><path d="{ell(388,127.5,-1,24,132)}" fill="none" stroke="#ff7d22" stroke-width="3.4" stroke-linecap="round"/>'+words(warp('ALL HANDS',arc(a-28,b-25,dv-2,f0=3,damp=.8),62,30))
-save('all-hands',A)
+# the name circles the planet from outside, on the planet's own circle, turned with the ring. No second ring, no line (his note);
+# nothing of the logo is covered. Colours in the wordmark's order: orange on the left, off-white on the right.
+PX,PY,R=427+OX,368+OY,264; CAPH,GAP=72,17; RB=R+GAP+CAPH; RM=R+GAP+CAPH*.45
+def under(s,h):
+    f=math.pi/2+T*.35-s/RM; return PX+(RB-h)*math.cos(f),PY+(RB-h)*math.sin(f)
+L=warp('ALL HANDS',under,CAPH,12); WHITE,ORANGE=ORANGE,WHITE
+save('all-hands',f'<path d="{L[0]}{L[1]}" fill="none" stroke="#ff5a08" stroke-width="16" opacity=".5" filter="url(#g2)"/>'+LOGO+words(L))
