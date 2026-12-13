@@ -2,6 +2,8 @@
 keyboard arrangement he sings on top of. Measured from his karaoke file: F minor, 68.5 bpm (a chord a bar, 3.504 s),
 Bbm | Fm | C | Fm F7 | Bbm | Fm | C | Fm; the opening = the song's own guitar theme, read off the karaoke.
   python tools/organ_songs/maohav_play.py <out folder> [--key 0] [--bpm 68.5] [--demo = נר-טב alone, for the lesson]
+--outro: she plays on after the singing (the theme again, one more bar) before the last chord - for the end poster; everything
+up to there stays the same, note for note.
 --key: semitones up / down from F minor. The fills sit only where the karaoke has no words.
 Writes piano.wav (a real grand + soft strings), organ.wav (the home organ), band.wav (the piano with the keyboard's own
 rhythm: drums + bass), stems/ and play.mid. Sounds: Salamander Grand (CC BY 3.0, Alexander Holm - models/organ/piano/
@@ -15,7 +17,14 @@ OUT = sys.argv[1]; KEY = int(arg('--key', 0)); BPM = float(arg('--bpm', 68.5))
 U = 60 / BPM / 4                       # a sixteenth; 16 to a bar
 LEAD = 0.25                            # silence before the first note
 SR = K.SR
-rng = np.random.default_rng(5)
+OUTRO = '--outro' in sys.argv
+class Hand:                            # the small human unevenness; it counts its draws, so --outro never shifts the bars before it
+    def __init__(s, seed): s.g = np.random.default_rng(seed); s.n = 0
+    def normal(s, a, b): s.n += 1; return s.g.normal(a, b)
+    def burn(s, n):
+        for _ in range(n): s.normal(0, 1)
+BURN = (54, 30)  # what the short ending draws: its chords, its melody
+rng = main_hand = Hand(5); outro_hand = Hand(6)
 P = {n: i for i, n in enumerate('C Db D Eb E F Gb G Ab A Bb B'.split())}
 def m(s): return P[s[:-1]] + 12 * (int(s[-1]) + 1)
 def ms(s): return [m(x) for x in s.split()]
@@ -55,6 +64,12 @@ MEL = [
  (11,8,2,'C5 Ab5',76),(11,10,1,'G5',68),(11,11,1,'F5',68),(11,12,2,'Ab4 Eb5',72),(11,14,1,'Db5',66),(11,15,1,'C5',64),
  (12,0,3,'F4 Db5',78),(12,3,1,'C5',66),(12,4,2,'Db4 Bb4',72),(12,6,1,'Ab4',62),(12,7,1,'Bb4',64),(12,8,2,'E4 G4',70),(12,10,1,'Ab4',62),(12,11,1,'G4',62),(12,12,2,'E4 Bb4',66),(12,14,2,'E4 G4',60),
 ]
+ENDBAR = 12                              # the singing is over, the ending starts
+if OUTRO:
+    old = [x for x in MEL if x[0] == ENDBAR]
+    BARS[ENDBAR:] = [[(0, 16, 'Bbm')], [(0, 8, 'Fm'), (8, 8, 'C7')]]
+    MEL = ([x for x in MEL if x[0] < ENDBAR] + [(12, *x[1:]) for x in MEL if x[0] == 0]
+           + [(13, *x[1:]) for x in MEL if x[0] == 1 and x[1] < 8] + [(13, *x[1:]) for x in old if x[1] >= 8])
 LASTBAR = len(BARS)
 
 def t_of(bar, u):
@@ -73,6 +88,7 @@ def add(part, bar, u, d, k, v, roll=0.0):
 
 fill = {(b, int(u)) for b, u, *_ in MEL}
 for b, chords in enumerate(BARS):
+    if OUTRO and b == ENDBAR: rng = outro_hand
     sing = b in SING
     for u0, ln, ch in chords:
         bass, arp, mid = C[ch]; arp = ms(arp); mid = ms(mid); r = m(bass)
@@ -97,7 +113,9 @@ for b, chords in enumerate(BARS):
         # the rhythm version's bass: long, a push into the 3rd beat
         pat = [(0, 5, 0), (6, 2, 0), (8, 5, 0), (14, 2, 7)] if ln == 16 else [(0, 5, 0), (6, 2, 7)]
         for u, d, s in pat: add('bass', b, u0 + u, d - .2, r + 12 + s - (12 if r + 12 + s > 50 else 0), 88 if u % 8 == 0 else 74)
+if OUTRO: rng = main_hand; rng.burn(BURN[0])
 for b, u, d, s, v in MEL:
+    if OUTRO and b == ENDBAR: rng = outro_hand
     ks = ms(s)
     for j, k in enumerate(ks):
         add('mel', b, u, d + .15, k, v if j == len(ks) - 1 else v - 16, roll=.01 * j)
@@ -118,6 +136,7 @@ for k in ms('F2 Ab3 C4 F4'): notes['pad'].append((END, 3.4, k + KEY, 50)); notes
 notes['bass'].append((END, 3.2, m('F1') + KEY, 84))
 TOTAL = END + 5.5
 
+if OUTRO: rng = main_hand; rng.burn(BURN[1])
 drums = []
 def hit(b, u, k, v): drums.append((t_of(b, u) + rng.normal(0, .004), .1, k, float(np.clip(v + rng.normal(0, 4), 10, 120))))
 for b in range(LASTBAR):
