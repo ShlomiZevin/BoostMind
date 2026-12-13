@@ -18,6 +18,11 @@ An image, icon, sound or music made for one of his videos (anything that ends up
 the editor's asset library (the studio's Assets page) at once. A file made another way: `node tools/library_add.mjs
 <file> --about ... --tags ...`. Decks, landing pages and other projects' images stay as they are.
 
+## SAFE MARGINS ON EVERY VERTICAL POSTER (his rule, 2026-12-13)
+A poster / end card / picture with words for a video or a story: on 1080x1920 **no word or face above y = 250 or below
+y = 1500** (13% - 78% of the height), sides >= 60 px. The apps' tabs hide the top, the post text hides the bottom. Put it
+in the brief and check the finished picture with the two bands laid over it before showing him. (edit-video -> "SAFE MARGINS".)
+
 ## PICTURE COSTS - READ BEFORE MAKING ANY PICTURE (his rule, 2026-12-02)
 His words: "it's super important to cut in half - it has lots of impact on my expenses" - and in the same breath "I want
 good quality videos". So: the cheapest picture that is good enough WHERE IT IS SEEN. Every session, every role.

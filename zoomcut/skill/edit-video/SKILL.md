@@ -1451,6 +1451,14 @@ He said "I don't think you are utilizing all of its power with annotation". What
   to Hani's ear; only the phone ringing on the desk (in the room, no filter) keeps its level.
 
 ## Pictures - every picture we make (sets, portraits, logos, stickers, posters' art)
+**SAFE MARGINS - words never too high, never too low** (his rule, 2026-12-13: the pupils' concert poster's title was hidden
+under TikTok's For You / Friends tabs - "never choose like that, always keep margins so everything is visible"). Every poster,
+end card and picture with words that goes into a vertical video, on 1080x1920:
+- **nothing important above y = 250** (the app's tabs and top bar) **or below y = 1500** (the post text, the name, the music
+  line); sides >= 60 px, and the lower right keeps ~140 px free of words (the like / share column). Faces too.
+- Above and below that band: background only (the room, a colour) - never the title, the address or a button.
+- Say it in the image brief ("all words and faces between 13% and 78% of the height; above and below only background"),
+  then **check before showing him**: lay the two bands over the picture and look. A word inside a band = make it again.
 **Costs first: openai-leonardo skill -> "PICTURE COSTS"** (his rule, 2026-12-02 - halve them; quality by how it is seen).
 `node zoomcut/tools/leonardo.mjs image <prompt.txt> <out.jpg> <flare|sunburst> LOW|MEDIUM <WxH>` and
 `... portrait <his-frame.jpg> <prompt.txt> <out.jpg> flare LOW|MEDIUM 0.6 1024x1024`; a set = `... set <ref|-> <prompt> <out>` (repaints from a reference: his face,

@@ -55,11 +55,12 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
 - Launch wording is "עלה עכשיו" / "עכשיו ב…" (not "בקרוב") once it's live; the product card on the site is released
   together with the promo, only when he says so.
 
-## The stories (1088x1920 from the model; Instagram keeps ~15% at the bottom clear)
+## The stories (1088x1920 from the model; safe margins: no words in the top 13% or the bottom 22%)
 One prompt per story, written to a file (never Hebrew through the console). Say WHAT is needed, not how it looks:
 1. A shared header: what the brand is, what the product is, who the people in the references are and what must stay
    exactly (faces, glasses, clothes), the modesty rule, "game art from the references is used as-is", "Hebrew spelled
-   exactly, right-to-left", "text never covers faces", "keep the bottom 15% free of text".
+   exactly, right-to-left", "text never covers faces", "all words and faces between 13% and 78% of the height" (safe margins, his rule 2026-12-13: nothing above y = 250
+   or below y = 1500 of 1920 - the apps' tabs and post text hide them; check with the bands laid over it).
 2. Per story: its **purpose** (launch / suspense teaser / how you play / who made it / play now), which reference is
    which, and the **exact text** (label, headline, line, button).
 Typical set: launch (host + cover + "עלה עכשיו!") · suspense (a story page before the twist + a question) · how you play

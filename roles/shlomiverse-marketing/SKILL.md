@@ -51,6 +51,8 @@ copy is Hebrew. When you learn a new rule from his feedback, add it HERE (high l
   words itself, make them big and check every letter).
 - **Instagram safe zones**: nothing important in the top ~250 px (the name bar covers it) or the bottom ~260 px (the
   reply bar). Leave room for any sticker he will add (a poll, a link, a mention).
+- **In a video (TikTok / Reels) the bottom is taller** (his rule, 2026-12-13): no words or faces above y = 250 or below
+  y = 1500 of 1920 - the For You / Friends tabs hide the top, the post text hides the bottom.
 - **Big, noticeable cards.** A pitch card is big enough to read from across the room.
 - **Colour carries meaning**: yellow reads as a play button, so don't use it for a joke card. The parody / nuance card
   gets its own colour (purple worked for Techy-Tech).
