@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#12070f;font-family:Heebo;color:#fff;position:relative}
+.bg{position:absolute;inset:0;width:1080px;height:1920px}
+.halo{position:absolute;left:-60px;top:120px;width:1200px;height:900px;background:radial-gradient(closest-side,rgba(255,138,44,.62),rgba(255,106,26,.22) 55%,transparent)}
+#cast{position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000 760px,transparent 915px)}
+#cast img{position:absolute;filter:drop-shadow(0 10px 26px rgba(10,2,8,.6))}
+#cast .back{filter:drop-shadow(0 10px 22px rgba(10,2,8,.55)) brightness(.93)}
+.floor{position:absolute;left:0;right:0;top:740px;height:880px;background:linear-gradient(transparent,rgba(18,6,16,.9) 260px,rgba(18,6,16,.82) 600px,transparent)}
+.title{position:absolute;width:800px;left:140px;top:752px;-webkit-mask-image:linear-gradient(#000 82%,transparent 89%)}
+.tw{filter:drop-shadow(0 12px 34px rgba(0,0,0,.65))}
+.t{position:absolute;left:0;right:0;text-align:center;direction:rtl;text-shadow:0 2px 14px rgba(10,2,8,.8)}
+.q{top:1232px;font-weight:900;font-size:54px;line-height:1.1;letter-spacing:-.6px;white-space:nowrap}
+.l1{top:1305px;font-weight:700;font-size:43px;line-height:1.2;color:#ffb054}
+.l2{top:1358px;font-weight:500;font-size:37px;line-height:1.2;color:#f3e9e4}
+.cta{top:1422px;display:flex;justify-content:center;text-shadow:none}.cta span{background:linear-gradient(#ffa632,#ff7a1c);color:#1a0800;font-weight:900;font-size:43px;border-radius:99px;padding:11px 42px 13px;line-height:1.1;box-shadow:0 8px 30px rgba(255,120,30,.4)}
+.url{top:1507px;direction:ltr;font-weight:700;font-size:38px;letter-spacing:.4px}
+</style></head><body>
+<img class="bg" src="layout/bg.png"><div class="halo"></div><div id="cast"></div><div class="floor"></div>
+<div class="tw"><img class="title" src="layout/title-cut.png"></div>
+<div class="t q">גם אתם ארגון ש״יודע לצחוק על עצמו״?</div>
+<div class="t l1">המנכ״ל שלכם. המצגת שלכם. השריטות שלכם.</div>
+<div class="t l2">מופע קומי שנכתב במיוחד על החברה שלכם.</div>
+<div class="t cta"><span>אנשי ונשות HR, בואו נדבר.</span></div>
+<div class="t url">shlomiverse.com/shows</div>
+<script>
+// name, centre x, head top y, scale of the 1024x1536 cut-out, back row
+for(const [n,x,y,k,b] of [['ofer',330,238,.45,1],['ronit',752,226,.45,1],['amir',128,322,.46,1],['osnat',990,316,.45,1],['gilad',552,180,.55,0]]){
+ const i=new Image();i.src=`cast/${n}-cut.png`;i.style.cssText=`width:${1024*k}px;left:${x-512*k}px;top:${y}px`;if(b)i.className='back';document.getElementById('cast').append(i)}
+</script></body></html>
