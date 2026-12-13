@@ -68,8 +68,15 @@ def save(n,body): open(n+'.svg','w',encoding='utf8').write(f'<svg xmlns="http://
 LOGO=f'<image href="{IMG}" x="{OX}" y="{OY}" width="860" height="729"/>'
 # the name sits right under the wordmark, inside the planet, on the very curve of the ring's lower line (his note 2026-12-13): the line
 # itself, pushed down along its normal. No second ring. Colours in the wordmark's order: orange on the left, off-white on the right.
-CAPH,GAP,NARROW,SHIFT=53,14,.80,-9
 line=arc(390,131,0,damp=1)                                    # the ring's lower line, by length
-def under(s,h): return line(s*NARROW+SHIFT,h-GAP-CAPH)
-L=warp('ALL HANDS',under,CAPH,6); WHITE,ORANGE=ORANGE,WHITE
-save('all-hands',LOGO+f'<path d="{L[0]}{L[1]}" fill="#0d0506" stroke="#0d0506" stroke-width="16" opacity=".85" filter="url(#g1)"/>'+words(L))
+def logo(name,cap=53,gap=14,narrow=.80,shift=-9,cross=False,out=0):
+    """cap = letter height; cross = white under the orange, orange under the white; out = a crisp dark edge (letters that pass the planet's rim)"""
+    L=warp('ALL HANDS',lambda s,h: line(s*narrow+shift,h-gap-cap),cap,6); l,r=(WHITE,ORANGE) if cross else (ORANGE,WHITE); d=L[0]+L[1]
+    b=f'<path d="{d}" fill="#0d0506" stroke="#0d0506" stroke-width="16" opacity=".85" filter="url(#g1)"/>'
+    if out: b+=f'<path d="{d}" fill="#0d0506" stroke="#0d0506" stroke-width="{out}" stroke-linejoin="round"/>'
+    save(name,LOGO+b+f'<path d="{L[0]}" fill="{l}"/><path d="{L[1]}" fill="{r}"/>')
+logo('all-hands')                                             # approved 2026-12-13
+import sys
+if 'options' in sys.argv:
+    for n,cap,gap,nar,sh,out in (('1',53,14,.80,-9,0),('2',64,15,.80,-6,13),('3',76,16,.82,-4,15)):
+        logo('opt-'+n,cap,gap,nar,sh,False,out); logo('opt-'+n+'x',cap,gap,nar,sh,True,out)
