@@ -20,7 +20,7 @@ const OWNER = 'shlomi@boostart.io';
 function pub(id, a, video) {
   const c = a.coupon || null;
   return { id, sponsor: a.sponsor || '', href: a.href || '', wide: a.wide || '', card: a.card || a.wide || '', alt: a.alt || '', places: a.places || ['home'],
-    order: a.order || 0, look: a.look || '', customer: a.customer || '', video: video || '', coupon: c ? { title: c.title || '', line: c.line || '', fine: c.fine || '', logo: c.logo || '', pic: c.pic || '' } : null };
+    order: a.order || 0, look: a.look || '', customer: a.customer || '', video: video || '', videoAt: a.videoAt || null, coupon: c ? { title: c.title || '', line: c.line || '', fine: c.fine || '', logo: c.logo || '', pic: c.pic || '' } : null };
 }
 
 let cache = null, cacheAt = 0;   // one read a minute per instance is plenty - a new sponsor shows within a minute

@@ -125,7 +125,8 @@ then `node scripts/verse/ads.cjs put scripts/verse/ads/<id>.json` - live within 
 
 **A paying customer's banner** (2026-12-13, Midrag first) = the same record + `customer: "<id>"` (`node scripts/customers/customer.mjs list`): always
 shown, before our own banners, marked as paid by name, opens in its own tab. `video: ["<video id>", ...]` = a second link on a regular banner,
-"לסרטון", to the first of them that is up (a thin strip has no room for it). Put it with `"live": false`, then `on <id>` only after his OK of the
+"לסרטון", to the first of them that is up (a thin strip has no room for it). Its phone picture is low, 1200x250; `videoAt: {"card": [x, y, w, h, 1200], "wide": [x, y, w, h, 1600]}` puts
+that link inside the picture, where the picture leaves room for it (Midrag: his ask). Moving = an animated .webp. Put it with `"live": false`, then `on <id>` only after his OK of the
 picture. Its data (seen / pressed / pressed to the video, per day, where, from where) is counted apart, per customer, never in the site's statistics:
 `shlomiverse.com/customers/<id>/stats` (`techietech-api/custstats.js`, `verse/custhit.js`; a paid button at a video's end counts there too).
 

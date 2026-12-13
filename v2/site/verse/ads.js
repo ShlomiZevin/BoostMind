@@ -14,8 +14,11 @@ let ads = null;
 const seen = new Set();
 
 // the campaign's video, next to who paid (his ask 2026-12-13: a link to the video and a link to the agent) - only once it is up on the site
-const VIDEO = (a) => (a.customer && a.video ? `<a class="ad-vid" href="/v/${esc(a.video)}" data-ad-video="${esc(a.id)}" data-t-skip><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2Z"/></svg>לסרטון</a>` : '');
-const label = (a) => `<div class="ad-h"><span class="ad-by">בחסות ${esc(a.sponsor)}</span><button type="button" class="ad-tag" data-ad-info aria-label="מודעה ממומנת">${INFO}ממומן</button>${VIDEO(a)}</div>`;
+// its place: inside the picture when the record says where (videoAt: {card, wide} = [x, y, w, h, the picture's width] - the picture leaves
+// room for it there), else in the row above
+const AT = (a) => (a.videoAt ? ` style="${['card', 'wide'].map((k) => { const [x, y, w, h, W] = a.videoAt[k].map(Number); return [x, y, w, h].map((n, i) => `--${k[0]}${'xywh'[i]}:${((n / W) * 100).toFixed(2)}`).join(';'); }).join(';')}"` : '');
+const VIDEO = (a) => (a.customer && a.video ? `<a class="ad-vid${a.videoAt ? ' in' : ''}"${AT(a)} href="/v/${esc(a.video)}" data-ad-video="${esc(a.id)}" data-t-skip><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2Z"/></svg>לסרטון</a>` : '');
+const label = (a) => `<div class="ad-h"><span class="ad-by">בחסות ${esc(a.sponsor)}</span><button type="button" class="ad-tag" data-ad-info aria-label="מודעה ממומנת">${INFO}ממומן</button>${a.videoAt ? '' : VIDEO(a)}</div>`;
 const INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>';
 
 // a THIN banner (his OK 2026-11-18, mockup live-strip/4-ksa-banner): the size of a phone ad strip (~6.4:1), one picture, the
@@ -26,9 +29,9 @@ function banner(a) {
   const cu = a.customer ? ` data-cust-ad="${esc(a.id)}"` : '', out = a.customer ? ' target="_blank" rel="noopener sponsored" data-t-skip' : '';
   if (a.look === 'strip') return `<section class="ad ad-thin"${cu}><a class="ad-pic" href="${esc(a.href || '#')}"${out} data-ad-open="${esc(a.id)}"><picture><source media="(min-width: 700px)" srcset="${esc(a.wide)}">
       <img src="${esc(a.card)}" alt="${esc(a.alt)}" loading="lazy"></picture></a>${a.customer ? `<button type="button" class="ad-mark paid" data-ad-info aria-label="מודעה ממומנת">ממומן · ${esc(a.sponsor)}</button>` : MARK}</section>`;
-  return `<section class="ad${a.customer ? ' ad-cust' : ''}"${cu}>${label(a)}
+  return `<section class="ad${a.customer ? ' ad-cust' : ''}"${cu}>${label(a)}<div class="ad-box">
     <a class="ad-pic" href="${esc(a.href || '#')}"${out} data-ad-open="${esc(a.id)}"><picture><source media="(min-width: 700px)" srcset="${esc(a.wide)}">
-      <img src="${esc(a.card)}" alt="${esc(a.alt)}" loading="lazy"></picture></a></section>`;
+      <img src="${esc(a.card)}" alt="${esc(a.alt)}" loading="lazy"></picture></a>${a.videoAt ? VIDEO(a) : ''}</div></section>`;
 }
 
 // the slot's html for a place ('' until the list is here - then every slot on the page fills itself). Every thin strip placed

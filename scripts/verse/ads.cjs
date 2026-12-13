@@ -9,6 +9,7 @@
 // A paying customer's banner (2026-12-13, Midrag first): customer: "<id in Backstage -> לקוחות>" - always shown (before the others), marked as
 // paid by name, its data counted apart: Backstage -> לקוחות -> <customer> -> סטטיסטיקות. live: false = put it without showing it (then: on <id>).
 // video: ["<video id>", ...] = a second link on a regular banner, "לסרטון", to the first of them that is up on the site (none up = no link).
+// videoAt: { card: [x, y, w, h, <the picture's width>], wide: [...] } = that link sits inside the picture, where the picture leaves room for it.
 // json: { id, sponsor, customer, video, live, href, alt, look: "strip" (a thin ~6.4:1 banner, optional), places: ["home", "c/<character>", "board"], order, wide: <file ~7:1 strip>, card: <file 3:1 for phones>,
 //         coupon: { code, title, line, fine, logo: <file>, pic: <file> } } - file paths are relative to the json, or ~/...
 const fs = require('fs');
@@ -31,7 +32,7 @@ async function upload(id, name, file) {
   if (cmd === 'put') {
     const j = JSON.parse(fs.readFileSync(arg, 'utf8')), dir = path.dirname(arg), at = (f) => (f.startsWith('~/') ? path.join(require('os').homedir(), f.slice(2)) : path.resolve(dir, f));
     if (!/^[a-z0-9-]+$/.test(j.id || '')) throw new Error('id: lowercase letters, digits, -');
-    const rec = { sponsor: j.sponsor, href: j.href || '', alt: j.alt || '', places: j.places || ['home'], order: j.order || 0, look: j.look || '', customer: j.customer || '', video: [].concat(j.video || []), live: j.live !== false,
+    const rec = { sponsor: j.sponsor, href: j.href || '', alt: j.alt || '', places: j.places || ['home'], order: j.order || 0, look: j.look || '', customer: j.customer || '', video: [].concat(j.video || []), videoAt: j.videoAt || null, live: j.live !== false,
       wide: await upload(j.id, 'wide', at(j.wide)), card: await upload(j.id, 'card', at(j.card || j.wide)), t: admin.firestore.FieldValue.serverTimestamp() };
     if (rec.customer && !(await db.collection('customers').doc(rec.customer).get()).exists) throw new Error(`no customer "${rec.customer}" (node scripts/customers/customer.mjs list)`);
     if (j.coupon) {

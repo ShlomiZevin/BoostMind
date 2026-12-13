@@ -2508,6 +2508,13 @@ body:not([data-page="home"]) > footer { display: none !important; }
 /* on a phone a customer's banner is low (his note 2026-12-13): a 4.8:1 picture (1200x250) and a thin row above it */
 @media (max-width: 699px) { .ad-cust { margin-top: 16px; padding: 7px; border-radius: 18px; } .ad-cust .ad-h { gap: 8px; padding: 0 5px 6px; } .ad-cust .ad-by { font-size: .82rem; padding-inline-end: 8px; } .ad-cust .ad-tag { font-size: .72rem; min-height: 0; padding-block: 2px; } .ad-cust .ad-tag svg { width: 13px; height: 13px; }
   .ad-cust .ad-vid { position: relative; min-height: 26px; margin-block: 0; padding: 0 10px 0 12px; font-size: .8rem; gap: 4px; } .ad-cust .ad-vid::before { content: ""; position: absolute; inset: -9px -6px -6px; } .ad-cust .ad-vid svg { width: 13px; height: 13px; } .ad-cust .ad-pic { border-radius: 12px; } .ad-cust .ad-pic img { aspect-ratio: 1200 / 250; } }
+/* ... inside the picture, sized with it like a part of it (ads.js AT: percents of the picture's width) */
+.ad-box { position: relative; container-type: inline-size; }
+.ad .ad-vid.in { --x: var(--cx); --y: var(--cy); --w: var(--cw); --h: var(--ch); position: absolute; left: calc(var(--x) * 1cqw); top: calc(var(--y) * 1cqw); width: calc(var(--w) * 1cqw); height: calc(var(--h) * 1cqw); box-sizing: border-box;
+  min-height: 0; margin: 0; padding: 0; justify-content: center; gap: calc(var(--h) * .12cqw); border: max(1.5px, calc(var(--h) * .035cqw)) solid #fff; background: rgba(60, 0, 25, .45); color: #fff; font-size: calc(var(--h) * .44cqw); line-height: 1; }
+.ad .ad-vid.in svg { width: calc(var(--h) * .42cqw); height: calc(var(--h) * .42cqw); }
+.ad .ad-vid.in::before { content: ""; position: absolute; inset: -8px -3px; }
+@media (min-width: 700px) { .ad .ad-vid.in { --x: var(--wx); --y: var(--wy); --w: var(--ww); --h: var(--wh); font-size: calc(var(--h) * .35cqw); } }
 .ad-pic { display: block; border-radius: 14px; overflow: hidden; background: #e9dcc0; }
 .ad-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }   /* a regular ad strip (his note 2026-11-09): ~320x100 on a phone */
 @media (min-width: 700px) { .ad-pic img { aspect-ratio: 1600 / 234; } }   /* ~728x90 on a computer */
