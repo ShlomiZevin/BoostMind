@@ -541,14 +541,19 @@ of THAT line, the song's chords on its words), `--render` each, one clip per lin
 voice, the last chord ringing ~0.35 s into the interruption. He prefers the CLEAN version over the kid's mistakes. Worked code: the
 project's `work/organ/hand.py` + `work/finish.py`.
 
-**Clips of one character cut at their starts / ends** (organ-teacher, 2026-12-12, his note: "too many places where you cut the beginning or the
-end ... give it more time, don't cut her speech, start it on time"): fast_cut's loud edge (-22 dB) ate up to 0.5 s of soft first syllables
-("לפתע", "מחכה"). A monologue / teacher made of recordings = ONE whole clip per recording: the soft sound's edge (> -45 dB held 60 ms),
-0.22 s of air before, 0.32 s after, no cuts on pauses under ~0.5 s inside. Check: the first and last 0.12 s of every clip is silence
-(< -50 dB). Worked code: the project's `work/refit.py`.
-**A music bed with someone singing / playing in the scene**: the bed stops when they sing (two keys together sound wrong) and goes on from the same
-place after. Alla's beds (cartoon mock-classical): `episodes/_assets/alla/alla-cartoon-minuet.mp3`, `alla-cartoon-ballet.mp3`. ElevenLabs refuses a
-composer's name with "in the style of" (Tchaikovsky) - describe the style without the name.
+**One character alone, filmed in several recordings = rule 4b too, at every cut** (organ-teacher, 2026-12-13). Two wrong ways first:
+fast_cut's loud edge (-22 dB) clipped soft first syllables ("too many places where you cut the beginning or the end"); then whole clips
+with 0.2-0.3 s of air on each side = a silence at every cut: "the cuts are a catastrophe - go back to what we do by the skill: cut where she finishes
+talking, stretch the talking a little over the next video, and pull the next video's talking earlier". "Give it more time" never
+means air between clips - it means the VOICE gets handles. What to build: word edges by the SOFT sound (> -45 dB held 50 ms), the next first
+word 0.05 s before the last loud word (> -30 dB) ends, the picture cut in the middle of that overlap, voices on two alternating rows with handles
+(0.25 s before / 0.2 s after). Inside a recording cut only at a sentence end (pause >= 0.3 s); a beat before a punchline stays. Subtitles
+of a clip start on its cut. Worked code: the project's `work/recut.py`; check every join on the rendered voices: `work/joins.py`.
+**A music bed = one unbroken clip from the first frame to the end, also under singing / an instrument playing in the scene** (his note,
+2026-12-13: "leave it also while they play, it should accompany everything"; stopping it there was wrong). **Generated music often opens with
+silence** (Alla's minuet: 2 s; "it takes it time to start") - find the first note and start the clip's `in` there. Alla's bed (he called it
+excellent): `episodes/_assets/alla/alla-cartoon-minuet.mp3`. ElevenLabs refuses a composer's name with "in the style of" (Tchaikovsky) -
+describe the style without the name.
 
 **Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
 surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
