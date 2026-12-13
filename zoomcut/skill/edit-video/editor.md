@@ -389,6 +389,12 @@ end must show at once, with the real footage there.
   shows a yellow reminder while the caption of a customer's video doesn't say it's paid (`saysPaid`; it never blocks);
   a caption is never changed by the code. TikTok's Telegram still says "Branded content on". A hidden `_` project never goes to
   the Shlomiverse after a publish (tested so, `_test-cust`, 2026-12-09).
+  **A link at the end of the video, on the Shlomiverse** (his ask, 2026-12-13: Midrag's campaign, then others'): Send -> "On the
+  Shlomiverse" -> "Link at the end of the video": the link, what the button says (up to 40 characters), and over how many last
+  seconds (5 unless changed - make it the length of the end card). Any video can carry one; a customer's is marked as paid by itself.
+  Kept in publish.json `endLink` {url, text, secs, paid}; `verse.mjs` sends it as `endLink` {url, text, from, paid} (from = length - secs),
+  a video already up there gets a change at once (`POST /api/ep/<id>/endlink`), an empty link takes it off. versePublish refuses a bad one
+  (`bad_link`). Only on the Shlomiverse - a video on Instagram / TikTok can't be tapped.
   **The customer watches a cut on its own review page** (BizDev, 2026-12-09): when he says a customer's cut is ready for
   them ("Midrag video 1"), after HIS export: `node scripts/collab/video.mjs push <export.mp4> --customer midrag --num 1
   --title-file t.txt` from BoostMind (Hebrew only through files; `--note-file n.txt` = his note above the comments,

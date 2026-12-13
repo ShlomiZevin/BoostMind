@@ -69,6 +69,9 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const [cast, setCast] = useState<{ id: string; name: string; fixed: boolean }[]>([]);
   const [site, setSite] = useState<{ at: number; url: string; cast: string[]; castBy: string } | null>(null);
   const [onVerse, setOnVerse] = useState(false);  // the chips are the Shlomiverse's cast (the project knows none)
+  // the link at the end of the video there: a button over its last seconds (his ask, 2026-12-13 - Midrag, then other campaigns)
+  const [link, setLink] = useState<{ url: string; text: string; secs: number } | null>(null);  // (null: a studio server from before it)
+  const [linkNote, setLinkNote] = useState<{ bad?: boolean; t: string } | null>(null);
   const [everyone, setEveryone] = useState<{ id: string; name: string; world?: string }[]>([]);
 
   useEffect(() => {
@@ -90,6 +93,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
       if (post?.options || last.options) setOpt((o: any) => ({ ...o, ...(last.options || {}), ...(post?.options || {}) }));
       setPublished(cur.published || {});
       setCast(cur.cast || []); setSite(cur.site || null);
+      if ('endLink' in cur) { const l = { url: cur.endLink?.url || '', text: cur.endLink?.text || '', secs: cur.endLink?.secs || 5 }; keptLink.current = JSON.stringify(l); setLink(l); }
       if (!(cur.cast || []).length) api(`/api/ep/${ep}/verse`).then((v) => { if (v.found && v.cast?.length) { setCast(v.cast); setOnVerse(true); } }).catch(() => {});  // (the project knows nobody: show who the Shlomiverse has)
       api('/api/characters').then((j) => setEveryone((j.characters || []).map((c: any) => ({ id: c.id, name: c.name || c.id, world: c.world })).sort((a: any, b: any) => a.name.localeCompare(b.name, 'he')))).catch(() => {});
       if (cur.run?.running) setRun(cur.run);  // (a finished run doesn't lock the window - he publishes again whenever he likes)
@@ -141,6 +145,20 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   };
   useEffect(() => { const t = setTimeout(keep, 700); return () => clearTimeout(t); }, [caption, yTitle]);
   useEffect(() => () => keep(), []);
+  // the link is kept when he leaves its row, and before anything is sent (a half-written one never goes out)
+  const keptLink = useRef('');
+  const latestLink = useRef(link);
+  latestLink.current = link;
+  const keepLink = async () => {
+    const l = latestLink.current, now = JSON.stringify(l);
+    if (!l || now === keptLink.current) return true;
+    const j = await api(`/api/ep/${ep}/endlink`, l).catch(() => ({ error: 'The studio did not answer' }));
+    if (j.error) { setLinkNote({ bad: true, t: j.error }); return false; }
+    keptLink.current = now;
+    setLinkNote({ t: !j.endLink ? 'No link on this video' : j.live ? 'Saved - and on the video there now' : 'Saved - goes up with the video' });
+    return true;
+  };
+  useEffect(() => () => { if (latestLink.current?.text || !latestLink.current?.url) keepLink(); }, []);
   const isStale = !!file?.stale;
   // an up-to-date full export goes out as is; otherwise the button exports first - or, his pick, the last export as is
   const outdated = !!file && (isStale || !!(draft && draft.exported > file.exported));
@@ -149,6 +167,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const n = picked.length + chans.length;
   const go = async () => {
     setErr('');
+    if (picked.length && !(await keepLink())) return;
     // ("only to my Telegram" is this video's choice - never the next one's default)
     store.set('zc-publish', JSON.stringify({ platforms: post().platforms, options: { ...opt, instagram: { reelsOnly: !!opt.instagram?.reelsOnly } } }));
     store.set('zc-send-ch', JSON.stringify(ch));
@@ -242,6 +261,20 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
           <span className="pb-verse-t">{!cast.length ? 'Pick at least one - the video goes on their page (else the AI picks from the words)'
             : onVerse ? 'As on the Shlomiverse now' : site ? <>{site.castBy === 'ai' ? 'Cast picked by AI - check it · ' : ''}up since {when(site.at)} · <a href={site.url} target="_blank" rel="noreferrer">open ↗</a></> : ''}</span>
         </div>
+
+        {link && <div className="pb-link" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) keepLink(); }}>
+          <div className="pb-link-l">Link at the end of the video{customer && link.url && <em>marked as paid</em>}</div>
+          <div className="pb-o">
+            <input className="pb-link-u" dir="ltr" value={link.url} disabled={running} placeholder="https://..." onChange={(e) => { setLinkNote(null); setLink({ ...link, url: e.target.value }); }} />
+          </div>
+          {link.url.trim() && <div className="pb-o">
+            <input className="he" dir="auto" value={link.text} disabled={running} maxLength={40} placeholder="What the button says" onChange={(e) => { setLinkNote(null); setLink({ ...link, text: e.target.value }); }} />
+            <em className="pb-note">in the last</em>
+            <input className="pb-link-s" type="number" min={2} max={60} value={link.secs} disabled={running} onChange={(e) => setLink({ ...link, secs: +e.target.value })} />
+            <em className="pb-note">seconds</em>
+          </div>}
+          {linkNote && <div className={`pb-link-n ${linkNote.bad ? 'bad' : ''}`}>{linkNote.t}</div>}
+        </div>}
 
         {/* the few options, only for what's picked */}
         {!running && (on.instagram || on.youtube || xNote) && (

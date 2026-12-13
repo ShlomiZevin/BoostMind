@@ -111,6 +111,13 @@
 .pb-addwho { height: 28px; padding: 0 8px; border-radius: 14px; border: 1px dashed var(--edge-2); background: var(--panel-2); color: var(--dim); font: inherit; font-size: 12.5px; cursor: pointer; }
 .pb-verse-t { flex-basis: 100%; font-size: 11.5px; color: var(--faint); }
 .pb-verse-t a { color: var(--accent); }
+/* the link at the end of the video there */
+.pb-link { display: grid; gap: 6px; margin-top: 12px; }
+.pb-link-l { font-size: 12.5px; font-weight: 600; color: var(--dim); }
+.pb-link-l em { margin-left: 8px; font-style: normal; font-weight: 700; font-size: 11.5px; color: #e9c46a; }
+.pb-o .pb-link-s { flex: none; width: 56px; }
+.pb-link-n { font-size: 11.5px; color: var(--faint); }
+.pb-link-n.bad { color: var(--bad); }
 /* Send for a personal greeting (Greeting.tsx): what it is, then its three steps */
 .gr-what { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
 .gr-for { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }

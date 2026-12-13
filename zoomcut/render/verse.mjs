@@ -126,6 +126,40 @@ export function saveSite(dir, site) {
   fs.writeFileSync(f, JSON.stringify({ ...readJson(f, {}), site }, null, 2));
 }
 
+// THE LINK AT THE END (his ask, 2026-12-13: Midrag's campaign, then others'): a button that comes up over the video's last
+// seconds on the Shlomiverse and opens the link. Set in Send ("On the Shlomiverse"), kept in publish.json endLink {url, text, secs, paid};
+// paid = the brand of a customer's video (the site marks the button as paid).
+// clean -> {link} (null = no link) or {error} - the API's own rules, so it never refuses what Send kept. The API takes
+// {url, text, from, paid}: from = the second of the full video the button comes up at (endLinkFor); null clears, undefined keeps.
+export const END_SECS = 5;
+export function cleanEndLink(b, brand = '') {
+  let url = String(b?.url || '').trim();
+  if (!url) return { link: null };
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
+  try { const u = new URL(url); if (u.protocol !== 'https:' || !/\.[a-z]{2,}$/i.test(u.hostname) || u.username) throw 0; url = u.href; } catch { return { error: 'This is not a link that opens (https://...)' }; }
+  const text = String(b.text || '').replace(/\s+/g, ' ').trim();
+  if (!text) return { error: 'Write what the button says' };
+  if (text.length > 40) return { error: 'The button takes up to 40 characters' };
+  const secs = Math.min(60, Math.max(2, Math.round(+b.secs) || END_SECS));
+  return { link: { url, text, secs, ...(brand ? { paid: brand } : {}) } };
+}
+export function endLinkOf(dir) {
+  const l = readJson(path.join(dir, 'publish.json'), {}).endLink;
+  return l === undefined ? undefined : l?.url ? l : null;
+}
+
+export async function endLinkFor(dir, id) {
+  const l = endLinkOf(dir);
+  if (!l) return l;
+  const len = await new Promise((ok) => {
+    const p = spawn('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(dir, 'out', `${id}.mp4`)], { windowsHide: true });
+    let o = '';
+    p.stdout.on('data', (d) => (o += d));
+    p.on('close', () => ok(parseFloat(o) || 0)); p.on('error', () => ok(0));
+  });
+  return { url: l.url, text: l.text, ...(len > l.secs ? { from: +(len - l.secs).toFixed(2) } : {}), ...(l.paid ? { paid: l.paid } : {}) };
+}
+
 export function verseApi(key) {
   return async (body) => {
     const r = await fetch(process.env.VERSE_PUBLISH_URL || VERSE_API, { method: 'POST', headers: { authorization: 'Key ' + key, 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -193,7 +227,9 @@ export async function toVerse({ id, dir, ROOT, key, port, log = () => {}, dryRun
   // signed-out viewer; a layered project without a split sends null (clears an old one)
   const pj = readJson(path.join(dir, 'project.json'), null), drop = pj?.layers ? dropOf(pj) : undefined;
   if (drop) log(`  · the socials version drops at ${drop.at.toFixed(1)} s - signed out on the Shlomiverse, the signal drops there too`);
-  const out = await api({ op: 'video', id, ...(drop !== undefined ? { drop } : {}), ...(/^https:\/\/(www\.)?instagram\.com\//.test(igUrl) ? { ig: igUrl } : {}), ...(cast.length ? { cast } : {}), transcript: sentWords(dir, Object.fromEntries((await verseDb.characters().catch(() => [])).map((c) => [c.id, c.name]))), ...(onScreenOf(dir) ? { onScreen: onScreenOf(dir) } : {}), ...(cfg.series ? { series: cfg.series } : {}), ...(hookOf(dir) ? { title: hookOf(dir) } : {}), source: 'studio', ...(dryRun ? { dryRun: true } : {}) });
+  const endLink = await endLinkFor(dir, id);
+  if (endLink) log(`  · a link at its end${endLink.from ? ` (from ${endLink.from} s)` : ''}: "${endLink.text}" -> ${endLink.url}`);
+  const out = await api({ op: 'video', id, ...(drop !== undefined ? { drop } : {}), ...(endLink !== undefined ? { endLink } : {}), ...(/^https:\/\/(www\.)?instagram\.com\//.test(igUrl) ? { ig: igUrl } : {}), ...(cast.length ? { cast } : {}), transcript: sentWords(dir, Object.fromEntries((await verseDb.characters().catch(() => [])).map((c) => [c.id, c.name]))), ...(onScreenOf(dir) ? { onScreen: onScreenOf(dir) } : {}), ...(cfg.series ? { series: cfg.series } : {}), ...(hookOf(dir) ? { title: hookOf(dir) } : {}), source: 'studio', ...(dryRun ? { dryRun: true } : {}) });
   if (dryRun) { log(`✔ dry run: "${out.video?.title || ''}" - cast ${out.castBy || '?'}: ${(out.video?.cast || []).join(', ') || 'nobody'} - nothing written`); return out; }
   const live = await api({ op: 'get', id });
   if (!live.live) throw new Error(`written, but ${id} is hidden on the site (/backstage/ סרטונים shows it)`);

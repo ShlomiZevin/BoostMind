@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { execFile, spawn } from 'node:child_process';
 import { sendTelegramText, tgEsc, sendTelegram, sizedCopy } from './share.mjs';
-import { toVerse, castOf, verseApi, saveSite, namesOf } from './verse.mjs';
+import { toVerse, castOf, verseApi, saveSite, namesOf, cleanEndLink, endLinkOf, endLinkFor } from './verse.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -413,6 +413,24 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     }
     res.json({ cast, site, error });
   });
+  // the link at the end of the video on the Shlomiverse (Send, "On the Shlomiverse"): kept in publish.json endLink, sent with
+  // the video; a video already up there gets it at once. An empty url takes it off.
+  app.post('/api/ep/:id/endlink', async (q, res) => {
+    const id = q.params.id, dir = epDir(id), was = endLinkOf(dir);
+    const c = await customerOf(id).catch(() => null);
+    const { link, error: bad } = cleanEndLink(q.body, c ? (c.brand !== 'the brand' ? c.brand : was?.paid || c.brand) : '');
+    if (bad) return res.status(400).json({ error: bad });
+    if (JSON.stringify(link) === JSON.stringify(was ?? null)) return res.json({ endLink: link });
+    writeJson(pubFile(id), { ...readJson(pubFile(id), {}), endLink: link });
+    saved?.(id);
+    const key = env().VERSE_PUBLISH_KEY;
+    let live = false, error = null;
+    if (key && readJson(pubFile(id), {}).site) {
+      try { const api = verseApi(key); if (await api({ op: 'get', id }).catch(() => null)) { await api({ op: 'video', id, endLink: await endLinkFor(dir, id) }); live = true; } }
+      catch (e) { error = String(e.message || e).slice(0, 200); }
+    }
+    res.json({ endLink: link, live, error });
+  });
   // the video as the Shlomiverse has it now (Send shows its cast when the project knows none - a cast fixed there)
   app.get('/api/ep/:id/verse', async (q, res) => {
     const key = env().VERSE_PUBLISH_KEY;
@@ -445,7 +463,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     let draft = null;  // a Quick check (half size) - shown in the window, never published
     try { draft = { exported: fs.statSync(draftOf(q.params.id)).mtimeMs }; } catch {}
     res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: await customerOf(q.params.id).catch(() => null),
-      cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
+      cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), endLink: pj?.endLink || null, site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
   });
   // the video the window shows: the full export, else the Quick check draft
   app.get('/api/ep/:id/publish/video', (q, res) => {
