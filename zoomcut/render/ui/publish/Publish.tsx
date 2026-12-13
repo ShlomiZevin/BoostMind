@@ -74,7 +74,8 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   // the link at the end of the video there: a button over its last seconds (his ask, 2026-12-13 - Midrag, then other campaigns)
   const [link, setLink] = useState<{ url: string; text: string; secs: number; color: string } | null>(null);  // (null: a studio server from before it)
   const [linkPaid, setLinkPaid] = useState(false);
-  const [tags, setTags] = useState<{ x?: string; youtube?: string }>({});  // the brand's accounts, tagged by itself
+  const [tags, setTags] = useState<{ instagram?: string; x?: string; youtube?: string }>({});  // the brand's accounts, tagged by itself
+  const [igPaid, setIgPaid] = useState(false);  // Instagram takes the label too (his Facebook approval is in)
   const [serverDeclares, setDeclares] = useState(false);  // (a studio not restarted since 2026-12-13 doesn't mark it - then nothing is promised)
   const [linkNote, setLinkNote] = useState<{ bad?: boolean; t: string } | null>(null);
   const [everyone, setEveryone] = useState<{ id: string; name: string; world?: string }[]>([]);
@@ -88,7 +89,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
       setTitle(clean);
       setFile(cur.file || null);
       setDraft(cur.draft || null);
-      setCustomer(cur.customer || null); setDeclares(!!cur.declaresPaid); setTags(cur.tags || {});
+      setCustomer(cur.customer || null); setDeclares(!!cur.declaresPaid); setTags(cur.tags || {}); setIgPaid(!!cur.instagramPaid);
       const post = cur.post, last = JSON.parse(store.get('zc-publish') || '{}');
       setCaption(post?.caption ?? '');
       setYTitle(post?.title || clean);
@@ -199,6 +200,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const when = (t: number) => { const d = new Date(t), today = new Date().toDateString() === d.toDateString(); return (today ? 'today ' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ') + d.toTimeString().slice(0, 5); };
   const len = duration ? `${Math.floor(duration / 60)}:${String(Math.round(duration % 60)).padStart(2, '0')}` : '';
   const paid = !!customer || (linkPaid && !!link.url) || declares(caption);
+  const igMarks = igPaid && !(customer && opt.instagram?.telegramOnly);  // (only to his Telegram = he posts and marks it himself)
   const xNote = on.x && (caption.length > 280 || /https?:\/\//.test(caption));
 
   const tile = (id: string, name: string, sel: boolean, toggle: () => void, disabled = false, st?: string) => (
@@ -245,8 +247,8 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
 
         {customer && !saysPaid(caption) && <div className="pb-paid">The caption doesn't say it's paid - add <bdi>"ממומן על ידי {customer.brand !== 'the brand' ? customer.brand : '...'}"</bdi> in the first line</div>}
 
-        {paid && serverDeclares && (on.youtube || on.x) && <div className="pb-note pb-declared">{[on.youtube && 'YouTube', on.x && 'X'].filter(Boolean).join(' and ')}: marked as paid by itself{(on.instagram || on.tiktok) && <> · {[on.instagram && 'Instagram', on.tiktok && 'TikTok'].filter(Boolean).join(' and ')}: mark it in the app</>}</div>}
-        {serverDeclares && ((on.youtube && tags.youtube) || (on.x && tags.x)) && <div className="pb-note pb-declared">Tagged by itself: {[on.youtube && tags.youtube && `YouTube ${tags.youtube}`, on.x && tags.x && `X ${tags.x}`].filter(Boolean).join(' · ')}</div>}
+        {paid && serverDeclares && (on.youtube || on.x || (on.instagram && igMarks)) && <div className="pb-note pb-declared">{[on.instagram && igMarks && 'Instagram', on.youtube && 'YouTube', on.x && 'X'].filter(Boolean).join(', ')}: marked as paid by itself{((on.instagram && !igMarks) || on.tiktok) && <> · {[on.instagram && !igMarks && 'Instagram', on.tiktok && 'TikTok'].filter(Boolean).join(' and ')}: mark it in the app</>}</div>}
+        {serverDeclares && ((on.instagram && igMarks && tags.instagram) || (on.youtube && tags.youtube) || (on.x && tags.x)) && <div className="pb-note pb-declared">Tagged by itself: {[on.instagram && igMarks && tags.instagram && `Instagram ${tags.instagram}`, on.youtube && tags.youtube && `YouTube ${tags.youtube}`, on.x && tags.x && `X ${tags.x}`].filter(Boolean).join(' · ')}</div>}
 
         <div className="pb-sec">Send the file</div>
         <div className="pb-tiles two">

@@ -68,12 +68,31 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
           const r = await json(await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${e.IG_TOKEN}`));
           if (r.access_token) { setEnv({ IG_TOKEN: r.access_token, IG_TOKEN_EXPIRES: new Date(Date.now() + r.expires_in * 1000).toISOString().slice(0, 10) }); e = env(); log('key renewed'); }
         }
-        const G = 'https://graph.instagram.com/v23.0', T = e.IG_TOKEN;
+        // a paid video goes to the SAME account through Facebook's door (his one approval, 2026-12-13: IGFB_*, his "שלומי זוין" page is only the
+        // key to it, nothing is posted there) - the only one that takes the "Paid partnership" label. Not paid, or no such key = as always
+        const fb = !!(post.paid && e.IGFB_TOKEN && e.IGFB_USER_ID);
+        let G = fb ? 'https://graph.facebook.com/v23.0' : 'https://graph.instagram.com/v23.0', T = fb ? e.IGFB_TOKEN : e.IG_TOKEN, U = fb ? e.IGFB_USER_ID : e.IG_USER_ID;
+        const brand = (post.tags?.instagram || '').replace(/^@/, '');
+        let sponsor = '';  // the brand's own id puts its name in the label; not found = the label alone
+        if (fb && brand) sponsor = (await json(await fetch(`${G}/${U}?fields=${encodeURIComponent(`business_discovery.username(${brand}){id}`)}&access_token=${T}`).catch(() => new Response('{}')))).business_discovery?.id || '';
         log('handing Instagram a private link…');
         const link = await privateLink(file);
         try {
-          const c = await json(await fetch(`${G}/${e.IG_USER_ID}/media`, { method: 'POST', body: new URLSearchParams({
-            media_type: 'REELS', video_url: link.url, caption: post.caption || '', share_to_feed: post.options?.instagram?.reelsOnly ? 'false' : 'true', access_token: T }) }));
+          const base = { media_type: 'REELS', video_url: link.url, caption: withTag(post.caption, post.tags?.instagram, post.tags?.brand), share_to_feed: post.options?.instagram?.reelsOnly ? 'false' : 'true' };
+          const tag = brand ? { user_tags: JSON.stringify([{ username: brand }]) } : {}, label = { is_paid_partnership: 'true' };
+          // what it's asked with, the fullest first: a refused one is dropped (nothing is up yet - this only prepares the Reel)
+          const tries = fb ? [...(sponsor ? [{ ...label, branded_content_sponsor_ids: `[${sponsor}]`, ...tag }] : []), { ...label, ...tag }, ...(brand ? [label] : [])] : [{ ...tag }, ...(brand ? [{}] : [])];
+          let c = {}, got = {};
+          for (const extra of tries) {
+            c = await json(await fetch(`${G}/${U}/media`, { method: 'POST', body: new URLSearchParams({ ...base, ...extra, access_token: T }) }));
+            got = extra;
+            if (c.id) break;
+            log(`Instagram: ${c.error?.error_user_msg || c.error?.message || 'refused'}`);
+          }
+          if (!c.id && fb && e.IG_TOKEN) {  // the label refused altogether: the usual door, and the result says it isn't marked
+            G = 'https://graph.instagram.com/v23.0'; T = e.IG_TOKEN; U = e.IG_USER_ID; got = {};
+            c = await json(await fetch(`${G}/${U}/media`, { method: 'POST', body: new URLSearchParams({ ...base, access_token: T }) }));
+          }
           if (!c.id) throw new Error(c.error?.message || 'Instagram refused the Reel');
           for (let i = 0; i < 200; i++) {  // Instagram downloads and processes it (a minute or two for a long one)
             const s = await json(await fetch(`${G}/${c.id}?fields=status_code,status&access_token=${T}`));
@@ -82,10 +101,10 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
             log(`Instagram is processing it… ${i * 3}s`, true);
             await sleep(3000);
           }
-          const pub = await json(await fetch(`${G}/${e.IG_USER_ID}/media_publish`, { method: 'POST', body: new URLSearchParams({ creation_id: c.id, access_token: T }) }));
+          const pub = await json(await fetch(`${G}/${U}/media_publish`, { method: 'POST', body: new URLSearchParams({ creation_id: c.id, access_token: T }) }));
           if (!pub.id) throw new Error(pub.error?.message || 'not published');
           const m = await json(await fetch(`${G}/${pub.id}?fields=permalink&access_token=${T}`));
-          return { url: m.permalink, note: `posted PUBLIC - ${post.options?.instagram?.reelsOnly ? 'Reels tab only' : 'grid + Reels tab'}` };
+          return { url: m.permalink, note: `posted PUBLIC - ${post.options?.instagram?.reelsOnly ? 'Reels tab only' : 'grid + Reels tab'}${post.paid ? (got.is_paid_partnership ? `, marked as a paid partnership${got.branded_content_sponsor_ids ? ` with @${brand}` : ''}` : ' - NOT marked as a paid partnership, mark it in the app (edit the Reel)') : ''}${brand ? (got.user_tags ? `, @${brand} tagged` : `, @${brand} in the caption`) : ''}` };
         } finally { await link.drop(); }
       },
     },
@@ -243,8 +262,8 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   // A CUSTOMER'S VIDEO posts to Instagram like any other (his call, 2026-12-12 - it replaced "always by hand" of 2026-12-09).
   // The Send window says whose video it is, and Instagram there has one more choice: "Only to my Telegram"
   // (options.instagram.telegramOnly) - then the video comes to his Telegram, the caption alone (exactly as written - never a
-  // word added), and what to set while posting from the app. The studio can't set Instagram's paid-partnership label itself
-  // (that needs a Facebook-Login token; the studio is on Instagram Login).
+  // word added), and what to set while posting from the app. Since 2026-12-13 a public one gets Instagram's
+  // paid-partnership label and the brand's tag by itself (IGFB_TOKEN, see instagram.publish).
   // A customer's project = episode.json "script": "customers/<id>"; the brand = that script's record.
   const telegramOnly = (post) => !!(post.customer && post.options?.instagram?.telegramOnly);
   const brands = {};  // script record id -> its brand (the window asks every second or so while a publish runs)
@@ -263,9 +282,9 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   // outright ("פרסומת" alone may be a joke). Publish.tsx `declared` shows it before sending - keep the two the same.
   const saysPaid = (t) => /ממומן על[ -]ידי|ממומן ע["״']י|שותפות בתשלום|\bpaid partnership\b|#ad\b/i.test(t || '');
   const paidOf = (customer, id, caption) => !!(customer || endLinkOf(epDir(id))?.paid || saysPaid(caption));
-  // THE BRAND TAGGED on X and YouTube by itself (his call, 2026-12-13: "you can tag, and they do what they want - they pay me for it").
+  // THE BRAND TAGGED on Instagram, X and YouTube by itself (his call, 2026-12-13: "you can tag, and they do what they want - they pay me for it").
   // Its accounts = the customer's record (the brand types them on its agreement; scripts/customers/customer.mjs socials), by the brand's
-  // name; TAGS = when the site can't be reached. One video's own: publish.json `tags` {x, youtube}, `false` = no tag.
+  // name; TAGS = when the site can't be reached. One video's own: publish.json `tags` {instagram, x, youtube}, `false` = no tag.
   const custs = { at: 0, list: [], job: null };
   async function customersNow() {
     if (Date.now() - custs.at > 60e3 && !custs.job) custs.job = (async () => {
@@ -276,7 +295,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     if (custs.job) await Promise.race([custs.job, sleep(5000)]);  // (offline / slow: the last list, else TAGS)
     return custs.list;
   }
-  const TAGS = { 'מידרג': { x: '@midragltd', youtube: '@MidragOfficial' } };
+  const TAGS = { 'מידרג': { instagram: '@midrag', x: '@midragltd', youtube: '@MidragOfficial' } };
   async function tagsOf(customer, id) {
     const own = readJson(pubFile(id), {}).tags;
     if (own === false) return {};
@@ -286,7 +305,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     let name = of;
     if (typeof brand === 'string' && (brand || typeof paid === 'string' && paid)) {
       const c = (await customersNow()).find((x) => [x.name, ...(x.aka || [])].some(has));
-      if (c) { name = [c.name, ...(c.aka || [])].find(has); for (const n of ['x', 'youtube']) if (c.socials?.[n]) known[n] = '@' + c.socials[n]; }
+      if (c) { name = [c.name, ...(c.aka || [])].find(has); for (const n of ['instagram', 'x', 'youtube']) if (c.socials?.[n]) known[n] = '@' + c.socials[n]; }
     }
     return { ...known, ...(own || {}), brand: name || brand || paid };
   }
@@ -514,7 +533,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     try { const st = fs.statSync(f); file = { name: path.basename(f), size: st.size, exported: st.mtimeMs, stale: !!isStale(q.params.id), social: f !== master(q.params.id) }; } catch {}
     let draft = null;  // a Quick check (half size) - shown in the window, never published
     try { draft = { exported: fs.statSync(draftOf(q.params.id)).mtimeMs }; } catch {}
-    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: cust, declaresPaid: true, tags: await tagsOf(cust, q.params.id).catch(() => ({})),
+    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: cust, declaresPaid: true, instagramPaid: !!env().IGFB_TOKEN, tags: await tagsOf(cust, q.params.id).catch(() => ({})),
       cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), endLink: pj?.endLink || null, site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
   });
   // the video the window shows: the full export, else the Quick check draft
