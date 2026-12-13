@@ -21,7 +21,7 @@ const CORS = [/^https:\/\/boostmind-b052c(--[\w-]+)?\.web\.app$/, /^https:\/\/(w
 // Sending anything from a Shlomiverse site needs a Google account (his rule, 2026-11-01: he wants the email of everyone
 // who plays with his sites). The page signs in with the Shlomiverse's Firebase Auth (public/verse/site-signin.js) and
 // sends its ID token; the person is kept in siteUsers and the request in `requests` - both show in /backstage/.
-const SITE_NAMES = { alla: 'אלה רומנובה קלימנקו', shmues: 'שמועס', aidentity: 'A-Identity.', syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', gil: 'גיל נווה – חיים מיטביים', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי',
+const SITE_NAMES = { shows: 'מופעים לחברות', alla: 'אלה רומנובה קלימנקו', shmues: 'שמועס', aidentity: 'A-Identity.', syncs: 'Syncs', hanoya: 'הנויה','dr-naomi': 'ד״ר נעמי־ציפורה', gil: 'גיל נווה – חיים מיטביים', ksa: 'KSA GROUP', archive: 'הארכיון', tziftzif: 'ציפציפ', charadot: 'ח24', ayelet: 'איילת השחר', hindsight: 'HINDSIGHT VIP', demokratovich: 'שערי בג״ץ', dorit: 'דורית מרקורי',
   'ofnat-hani': 'אופנת חני', 'avi-balloons': 'אבי בלונים', 'neve-tidhar': 'המקיף נווה תדהר', techietech: 'טקי-טק', yotamverse: 'YOTAMVERSE' };
 // Security (his ask after the 22.11 scripted probe - 11 CVs with shell-injection file names from 5 fresh accounts, because the old
 // limit counted per instance in memory): every send is counted in Firestore across instances (guard.js) per account, per address
@@ -166,6 +166,7 @@ exports.techietechApply = onRequest({
 });
 
 // The other characters' sites (shlomiverse.com): a request emailed to Shlomi and kept for /backstage/, nothing charged.
+//   /shows/      - his shows for companies (SPECIAL / LIVE / ALL HANDS): a real business lead, not a character's
 //   /ayelet/     - booking a treatment / the workshop (Ayelet Hashachar)
 //   /hindsight/  - joining a membership plan (HINDSIGHT VIP)
 //   /demokratovich/ - a question for the rabbi's Q&A, or a donation pledge (Kehilat Shaarei Bagatz)
@@ -175,6 +176,7 @@ exports.techietechApply = onRequest({
 //   /aidentity/  - joining A-Identity. (Feiglin-agent's party, feiglin-agent-1): an agent or a human supporter
 //   /hanoya/     - Noya Shenkar's podcast site: personal sessions, the workshop, a lecture, an interview, the journal
 const SITES = {
+  shows: { from: 'שלומיוורס - מופעים לחברות', subject: (f) => `מופעים לחברות | ${f.choice || 'פנייה'} · ${f.name}`, choice: 'מסלול', page: '/shows/' },
   aidentity: { from: 'A-Identity. - תנועה אייג׳נטית ריבונית', subject: (f) => `A-Identity. | הצטרפות: ${f.choice || 'חבר'} · ${f.name}`, choice: 'סוג חברות', page: '/aidentity/' },
   hanoya: { from: 'נויה שנקר - הנויה', subject: (f) => `הנויה | ${f.choice || 'פנייה'} · ${f.name}`, choice: 'נושא', page: '/hanoya/' },
   ayelet: { from: 'איילת השחר - האתר', subject: (f) => `איילת השחר | בקשה ל${f.choice || 'טיפול'} · ${f.name}`, choice: 'טיפול', page: '/ayelet/' },
