@@ -553,7 +553,11 @@ of a clip start on its cut. Worked code: the project's `work/recut.py`; check ev
 2026-12-13: "leave it also while they play, it should accompany everything"; stopping it there was wrong). **Generated music often opens with
 silence** (Alla's minuet: 2 s; "it takes it time to start") - find the first note and start the clip's `in` there. Alla's bed (he called it
 excellent): `episodes/_assets/alla/alla-cartoon-minuet.mp3`. ElevenLabs refuses a composer's name with "in the style of" (Tchaikovsky) -
-describe the style without the name.
+describe the style without the name. **A generated bed also ends with a fade / outro, and he speeds a bed up** (`tempo` 1.05): the 105 s file ran
+out before his end ("it must go on to the end"). Make the bed ~40% longer than the video with one jump back to a place that sounds the
+same (the project's `work/longbed.py`), never let the video reach the outro. The long one: `_assets/alla/alla-cartoon-minuet-long.wav`.
+**Her end poster**: the approved story poster B + the address, `_assets/alla/alla-end-poster.jpg` (made by `scripts/releases/alla/poster/end_poster.py`), 4 s, a
+hard cut on the last word, the music's `lift` 8 dB under it (`work/ending.py`).
 
 **Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
 surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
