@@ -70,7 +70,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const [site, setSite] = useState<{ at: number; url: string; cast: string[]; castBy: string } | null>(null);
   const [onVerse, setOnVerse] = useState(false);  // the chips are the Shlomiverse's cast (the project knows none)
   // the link at the end of the video there: a button over its last seconds (his ask, 2026-12-13 - Midrag, then other campaigns)
-  const [link, setLink] = useState<{ url: string; text: string; secs: number } | null>(null);  // (null: a studio server from before it)
+  const [link, setLink] = useState<{ url: string; text: string; secs: number; color: string } | null>(null);  // (null: a studio server from before it)
   const [linkPaid, setLinkPaid] = useState(false);
   const [linkNote, setLinkNote] = useState<{ bad?: boolean; t: string } | null>(null);
   const [everyone, setEveryone] = useState<{ id: string; name: string; world?: string }[]>([]);
@@ -94,7 +94,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
       if (post?.options || last.options) setOpt((o: any) => ({ ...o, ...(last.options || {}), ...(post?.options || {}) }));
       setPublished(cur.published || {});
       setCast(cur.cast || []); setSite(cur.site || null);
-      if ('endLink' in cur) { const l = { url: cur.endLink?.url || '', text: cur.endLink?.text || '', secs: cur.endLink?.secs || 5 }; keptLink.current = JSON.stringify(l); setLink(l); setLinkPaid(!!(cur.customer || cur.endLink?.paid)); }
+      if ('endLink' in cur) { const l = { url: cur.endLink?.url || '', text: cur.endLink?.text || '', secs: cur.endLink?.secs || 5, color: cur.endLink?.color || '' }; keptLink.current = JSON.stringify(l); setLink(l); setLinkPaid(!!(cur.customer || cur.endLink?.paid)); }
       if (!(cur.cast || []).length) api(`/api/ep/${ep}/verse`).then((v) => { if (v.found && v.cast?.length) { setCast(v.cast); setOnVerse(true); } }).catch(() => {});  // (the project knows nobody: show who the Shlomiverse has)
       api('/api/characters').then((j) => setEveryone((j.characters || []).map((c: any) => ({ id: c.id, name: c.name || c.id, world: c.world })).sort((a: any, b: any) => a.name.localeCompare(b.name, 'he')))).catch(() => {});
       if (cur.run?.running) setRun(cur.run);  // (a finished run doesn't lock the window - he publishes again whenever he likes)
@@ -273,6 +273,8 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
             <em className="pb-note">in the last</em>
             <input className="pb-link-s" type="number" min={2} max={60} value={link.secs} disabled={running} onChange={(e) => setLink({ ...link, secs: +e.target.value })} />
             <em className="pb-note">seconds</em>
+            <input className="pb-link-c" type="color" title={link.color ? `The button's colour: ${link.color}` : "The button's colour (now the Shlomiverse's orange)"} value={link.color || '#ff6a1a'} disabled={running} onChange={(e) => setLink({ ...link, color: e.target.value })} />
+            {link.color && <button type="button" className="pb-link-x" disabled={running} onClick={() => setLink({ ...link, color: '' })}>Back to orange</button>}
           </div>}
           {linkNote && <div className={`pb-link-n ${linkNote.bad ? 'bad' : ''}`}>{linkNote.t}</div>}
         </div>}

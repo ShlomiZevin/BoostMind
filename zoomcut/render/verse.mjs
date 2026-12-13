@@ -127,10 +127,10 @@ export function saveSite(dir, site) {
 }
 
 // THE LINK AT THE END (his ask, 2026-12-13: Midrag's campaign, then others'): a button that comes up over the video's last
-// seconds on the Shlomiverse and opens the link. Set in Send ("On the Shlomiverse"), kept in publish.json endLink {url, text, secs, paid};
+// seconds on the Shlomiverse and opens the link. Set in Send ("On the Shlomiverse"), kept in publish.json endLink {url, text, secs, color, paid};
 // paid = the brand of a customer's video (the site marks the button as paid).
 // clean -> {link} (null = no link) or {error} - the API's own rules, so it never refuses what Send kept. The API takes
-// {url, text, from, paid}: from = the second of the full video the button comes up at (endLinkFor); null clears, undefined keeps.
+// {url, text, from, color, paid}: color = the button's own, "#rrggbb" (none = the Shlomiverse's orange); from = the second of the full video the button comes up at (endLinkFor); null clears, undefined keeps.
 export const END_SECS = 5;
 export function cleanEndLink(b, brand = '') {
   let url = String(b?.url || '').trim();
@@ -141,7 +141,9 @@ export function cleanEndLink(b, brand = '') {
   if (!text) return { error: 'Write what the button says' };
   if (text.length > 40) return { error: 'The button takes up to 40 characters' };
   const secs = Math.min(60, Math.max(2, Math.round(+b.secs) || END_SECS));
-  return { link: { url, text, secs, ...(brand ? { paid: brand } : {}) } };
+  const color = String(b.color || '').trim().toLowerCase();
+  if (color && !/^#[0-9a-f]{6}$/.test(color)) return { error: 'The button colour is #rrggbb' };
+  return { link: { url, text, secs, ...(color ? { color } : {}), ...(brand ? { paid: brand } : {}) } };
 }
 export function endLinkOf(dir) {
   const l = readJson(path.join(dir, 'publish.json'), {}).endLink;
@@ -157,7 +159,7 @@ export async function endLinkFor(dir, id) {
     p.stdout.on('data', (d) => (o += d));
     p.on('close', () => ok(parseFloat(o) || 0)); p.on('error', () => ok(0));
   });
-  return { url: l.url, text: l.text, ...(len > l.secs ? { from: +(len - l.secs).toFixed(2) } : {}), ...(l.paid ? { paid: l.paid } : {}) };
+  return { url: l.url, text: l.text, ...(len > l.secs ? { from: +(len - l.secs).toFixed(2) } : {}), ...(l.color ? { color: l.color } : {}), ...(l.paid ? { paid: l.paid } : {}) };
 }
 
 export function verseApi(key) {
