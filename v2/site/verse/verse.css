@@ -2505,6 +2505,9 @@ body:not([data-page="home"]) > footer { display: none !important; }
 .ad-tag svg { width: 15px; height: 15px; }
 .ad-vid { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-block: -4px 0; margin-inline: auto 0; padding: 0 14px 0 16px; border-radius: 999px; background: var(--vx-or, #ff6a1a); color: #fff; font-weight: 800; font-size: .92rem; text-decoration: none; white-space: nowrap; }   /* a customer's banner: to the campaign's video */
 .ad-vid svg { width: 16px; height: 16px; transform: scaleX(-1); }
+/* on a phone a customer's banner is low (his note 2026-12-13): a 4.8:1 picture (1200x250) and a thin row above it */
+@media (max-width: 699px) { .ad-cust { margin-top: 16px; padding: 7px; border-radius: 18px; } .ad-cust .ad-h { gap: 8px; padding: 0 5px 6px; } .ad-cust .ad-by { font-size: .82rem; padding-inline-end: 8px; } .ad-cust .ad-tag { font-size: .72rem; min-height: 0; padding-block: 2px; } .ad-cust .ad-tag svg { width: 13px; height: 13px; }
+  .ad-cust .ad-vid { position: relative; min-height: 26px; margin-block: 0; padding: 0 10px 0 12px; font-size: .8rem; gap: 4px; } .ad-cust .ad-vid::before { content: ""; position: absolute; inset: -9px -6px -6px; } .ad-cust .ad-vid svg { width: 13px; height: 13px; } .ad-cust .ad-pic { border-radius: 12px; } .ad-cust .ad-pic img { aspect-ratio: 1200 / 250; } }
 .ad-pic { display: block; border-radius: 14px; overflow: hidden; background: #e9dcc0; }
 .ad-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }   /* a regular ad strip (his note 2026-11-09): ~320x100 on a phone */
 @media (min-width: 700px) { .ad-pic img { aspect-ratio: 1600 / 234; } }   /* ~728x90 on a computer */

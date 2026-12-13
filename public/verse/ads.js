@@ -26,7 +26,7 @@ function banner(a) {
   const cu = a.customer ? ` data-cust-ad="${esc(a.id)}"` : '', out = a.customer ? ' target="_blank" rel="noopener sponsored" data-t-skip' : '';
   if (a.look === 'strip') return `<section class="ad ad-thin"${cu}><a class="ad-pic" href="${esc(a.href || '#')}"${out} data-ad-open="${esc(a.id)}"><picture><source media="(min-width: 700px)" srcset="${esc(a.wide)}">
       <img src="${esc(a.card)}" alt="${esc(a.alt)}" loading="lazy"></picture></a>${a.customer ? `<button type="button" class="ad-mark paid" data-ad-info aria-label="מודעה ממומנת">ממומן · ${esc(a.sponsor)}</button>` : MARK}</section>`;
-  return `<section class="ad"${cu}>${label(a)}
+  return `<section class="ad${a.customer ? ' ad-cust' : ''}"${cu}>${label(a)}
     <a class="ad-pic" href="${esc(a.href || '#')}"${out} data-ad-open="${esc(a.id)}"><picture><source media="(min-width: 700px)" srcset="${esc(a.wide)}">
       <img src="${esc(a.card)}" alt="${esc(a.alt)}" loading="lazy"></picture></a></section>`;
 }
