@@ -183,6 +183,16 @@
   .cu-head .tag { margin-top: 6px; }
   .cu-meta .tag { height: auto; min-height: 24px; padding: 3px 10px; line-height: 1.4; white-space: normal; max-width: 100%; }   /* a long tag ("נבחרו: ...") wraps inside itself - a fixed height let it spill over the next one (his iPhone, 2026-12-08) */
   .cu-tile:hover { border-color: rgba(255,106,31,.45); } .cu-tile:active { transform: scale(.98); }
+  .cu-tile.cu-wide { grid-column: 1 / -1; min-height: 0; text-decoration: none; border-color: rgba(255,106,31,.45); }
+  .cs { display: grid; gap: 14px; margin: 0; } .cs h2 { font-size: 1.08rem; line-height: 1.3; } .cs-1 { font-size: 1.75rem; font-weight: 900; line-height: 1.15; }
+  .cs-h { display: flex; gap: 12px; align-items: center; } .cs-h > div { min-width: 0; } .cs-h img { flex: none; object-fit: cover; border-radius: 10px; } .cs-h img.cs-pic-ad { width: 108px; aspect-ratio: 3 / 1; } .cs-h img.cs-pic-end { width: 46px; aspect-ratio: 9 / 16; }
+  .cs-ns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .cs-n { display: grid; align-content: start; gap: 2px; padding: 12px; border-radius: 14px; background: var(--card2); }
+  .cs-n span { color: var(--dim); font-size: .8rem; font-weight: 700; line-height: 1.3; } .cs-n b { font-size: 1.7rem; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; } .cs-n small { color: var(--dim); font-size: .78rem; }
+  .cs-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .cs-t th { text-align: start; color: var(--dim); font-size: .8rem; font-weight: 700; padding: 0 0 6px; } .cs-t td { position: relative; padding: 9px 0; border-top: 1px solid var(--line); }
+  .cs-t th:not(:first-child), .cs-t td:not(:first-child) { padding-inline-start: 12px; } .cs-t td:first-child { white-space: normal; } .cs-t td i { position: absolute; bottom: 3px; inset-inline-start: 12px; height: 3px; border-radius: 3px; background: var(--accent); max-width: calc(100% - 12px); } .cs-t small { color: var(--dim); }
+  .cs-s { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .88rem; color: var(--dim); } .cs-s em { font-style: normal; font-weight: 700; } .cs-s b { color: var(--text); }
+  @media (max-width: 560px) { .cs-t td small { display: block; } .cs-n { padding: 11px 10px; } }
+  .cs-how { color: var(--dim); font-size: .88rem; line-height: 1.5; } .cs-how b { color: var(--text); }
   .cu-tile > svg { width: 22px; height: 22px; color: var(--accent); margin-bottom: 4px; }
   .cu-tile .tl { color: var(--dim); font-size: .8rem; font-weight: 700; }
   .cu-tile b { font-size: 1.02rem; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
@@ -1128,6 +1138,7 @@ async function refreshAll() {   // the refresh button: everything this page has,
   await refetch([...HAVE]);
   if (planId) PLAN = await api('plan', { id: planId }).catch(() => PLAN);
   if (cuId) CUD = await api('customerGet', { id: cuId }).catch(() => CUD);
+  if (cuId && cuSt) CUS = await api('customerStats', { id: cuId }).catch(() => CUS);
   refreshing = false;
   draw();
 }
@@ -1146,6 +1157,7 @@ async function pulse() {
     const moved = PV ? Object.keys(r.v || {}).filter((a) => r.v[a] !== PV[a]) : [];
     PV = r.v || {};
     const keys = new Set(moved.flatMap((a) => AREA[a] || []));
+    if (tab === 'customers' && cuSt && CUS && Date.now() - CUS.read > 60e3) keys.add('CUS');   // a campaign's numbers: every minute while he looks
     const old = (k) => HAVE.has(k) && Date.now() - (AT[k] || 0) > OLD;
     if ((NEED[tab] || []).includes('S') && old('S')) keys.add('S');
     if (tab === 'overview') ['SIM', 'CZ', 'AB'].filter(old).forEach((k) => keys.add(k));
@@ -1155,7 +1167,7 @@ async function pulse() {
       : k === 'MT' ? (HAVE.has('CH') ? loadMeetings().then(() => cacheSave('CH')) : null)
       : k === 'PLAN' ? (planId && PLAN ? api('plan', { id: planId }).then((x) => { if (x.plan?.id === planId) PLAN = x; }) : null)
       : k === 'CUD' ? (cuId && CUD ? api('customerGet', { id: cuId }).then((x) => { if (x.id === cuId) CUD = x; }) : null)
-      : HAVE.has(k) ? refetch([k]) : null)).filter(Boolean);
+      : k === 'CUS' ? loadCuStats() : HAVE.has(k) ? refetch([k]) : null)).filter(Boolean);
     if (jobs.length) { await Promise.allSettled(jobs); later(); }
   } catch (e) {}
   pulsing = false;
@@ -1464,7 +1476,8 @@ function more() {
 let CU = { customers: [] }, CUD = null, cuErr = null, cuLoading = null;
 // his customers have real addresses (2026-12-06): shlomiverse.com/customers/ -> /customers/<id>/ -> /customers/<id>/scripts/<n> (the script, Storyboard)
 let cuId = (location.pathname.match(/^\/customers\/([a-z0-9][a-z0-9-]{1,40})/) || location.hash.match(/^#customers\/([a-z0-9][a-z0-9-]{1,40})/) || [])[1] || null;
-const cuPath = () => (cuId ? `/customers/${cuId}/` : '/customers/');
+let cuSt = /^\/customers\/[a-z0-9-]+\/stats/.test(location.pathname), CUS = null;   // his campaign's numbers: /customers/<id>/stats (custstats.js)
+const cuPath = () => (cuId ? `/customers/${cuId}/${cuSt ? 'stats' : ''}` : '/customers/');
 const cuNis = (n) => `${Number(n || 0).toLocaleString('he-IL')} ₪`;
 const cuDay = (t) => (t ? new Date(t).toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'long', year: 'numeric' }) : '');
 const cuTag = (st) => ({ done: 'ok', signed: 'or', open: 'ye' }[st] || '');
@@ -1495,7 +1508,7 @@ function cuMd(src) {
   return out.join('');
 }
 function customers() {
-  if (cuId) return customerView();
+  if (cuId) return cuSt ? customerStats() : customerView();
   const list = CU.customers || [];
   const card = (c) => `<button class="cu-card" data-cu="${esc(c.id)}">${cuLogo(c)}<div class="body"><b>${esc(c.name)}</b>
     <div class="cu-meta"><span class="tag ${cuTag(c.status)}">${esc(cuShort(c))}</span><span>${c.videos ? `תסריטים ${c.scripts || 0} מתוך ${c.videos}` : c.scripts ? `${c.scripts} תסריטים` : 'אין עדיין תסריטים'}</span>${c.pays ? `<span>שולמו ${c.paid} מתוך ${c.pays}</span>` : ''}</div></div>${IC.chev}</button>`;
@@ -1514,7 +1527,7 @@ async function openCustomer(id) {
   cuLoading = id;
   try { const x = await api('customerGet', { id }); if (cuId === id) CUD = x; } catch (e) { if (cuId === id) cuErr = e.status === 404 ? 'אין לקוח כזה' : e.message; }
   cuLoading = null;
-  if (tab === 'customers' && cuId === id) customerView();
+  if (tab === 'customers' && cuId === id && !cuSt) customerView();
 }
 let cuOpen = null;
 // the money and the dates (his ask 2026-12-08: "when I signed, how long since, how much they paid so far, and by when they must
@@ -1558,6 +1571,7 @@ function customerView() {
   const fin = a ? a.people.filter((p) => p.final) : [], who = fin.length ? fin : a ? a.people : [];
   const total = a ? (a.facts.find((f) => /עלות|מחיר|סה"כ|סה״כ/.test(f[0])) || [])[1] || '' : '';
   const tiles = [
+    `<a class="cu-tile cu-wide" href="/customers/${esc(c.id)}/stats" data-custats>${IC.stats}<span class="tl">סטטיסטיקות</span><b>כמה ראו וכמה לחצו</b><small>הבאנרים והכפתורים שלהם, בנפרד מהמספרים של האתר</small></a>`,
     tile('deal', 'deal', 'ההסכם', a ? esc(cuShort(a)) : 'אין עדיין', a ? esc([of ? `${of} סרטונים` : '', total].filter(Boolean).join(' · ')) : ''),
     tile('pays', 'dollar', 'תשלומים', pays.length ? `${paid} מתוך ${pays.length}` : '—', pays.length ? (paid === pays.length ? 'הכל התקבל' : 'שולמו') : 'אחרי החתימה'),
     tile('people', 'people', 'מי מאשר', who.length ? esc(who.map((p) => p.name).join(', ')) : '—', who.length ? 'מופיע בכל תסריט שלהם' : ''),
@@ -1586,6 +1600,41 @@ function customerView() {
         <div class="cu-scr-acts"><button class="cu-b" data-cucopy="${esc(x.link)}">${IC.share}להעתיק את הלינק ללקוח</button><a class="cu-b" href="${esc(x.link)}" target="_blank">${IC.out}כמו שהלקוח רואה</a></div></div>`).join('') || '<p class="hint">כל גרסה של סרטון עולה מהסטודיו לדף משלה - הלקוח צופה ומעיר ברגע המדויק.</p>'}</div></section>
     <p class="cu-gpt">ה-ChatGPT שלך קורא את כל זה דרך ה-MCP של השלומיוורס (<code>get_customer ${esc(c.id)}</code>) וכותב לכאן תסריטים (<code>save_script</code>). הלוגו ומי שמאשר נכנסים לכל תסריט לבד.</p></div>`);
   if (cuOpen && !document.querySelector('.sheet.cu-sh')) cuOpen = null;
+}
+// ---------- סטטיסטיקות לקוח (his ask 2026-12-13: "count the banner in a dedicated place of customer statistics - for now only for me,
+// later for my customers too") - techietech-api/custstats.js. One card per banner / button: the whole campaign's numbers, then the days.
+// People are never added up across days or cards (the same person would count twice) - the server counts them.
+async function loadCuStats() { const id = cuId; const x = await api('customerStats', { id }); if (cuId === id) CUS = { ...x, read: Date.now() }; }
+function customerStats() {
+  const id = cuId, top = (name) => `<nav class="cu-crumbs"><button data-cuback>${IC.prev}לקוחות</button><span>/</span><button data-cuhome>${esc(name)}</button><span>/</span><b>סטטיסטיקות</b></nav>`;
+  if (!CUS || CUS.id !== id) {
+    CUS = null;
+    paint(`<div class="cu-page">${top(CUD && CUD.id === id ? CUD.name : id)}<div class="empty">טוען…</div></div>`);
+    loadCuStats().then(() => { if (tab === 'customers' && cuSt && cuId === id) customerStats(); }, (e) => { if (cuSt && cuId === id) paint(`<div class="cu-page">${top(id)}<div class="empty">לא נטען (${esc(e.message)}) · <button class="ev-more" data-cuagain>לנסות שוב</button></div></div>`); });
+    return;
+  }
+  const s = CUS, pct = (a, b) => (b ? `${(Math.round((a / b) * 1000) / 10).toLocaleString('he-IL')}%` : '-');
+  const PLACE = (k) => (k === 'home' ? 'דף הבית' : k.startsWith('c_') ? `הדף של ${cname(k.slice(2))}` : k === 'feed' ? 'פיד הסרטונים' : k === 'player' ? 'דף הסרטון' : 'אחר');
+  const dayName = (d) => (d === s.today ? 'היום' : new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' }));
+  const split = (key, f, name) => { const t = {}; for (const d of s.days) for (const [k, v] of Object.entries((d.i[key] || {})[f] || {})) t[k] = (t[k] || 0) + v; const all = Object.values(t).reduce((a, b) => a + b, 0);
+    return Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<span>${esc(name(k))} <b>${pct(v, all)}</b></span>`).join(''); };
+  const num = (l, v, sub = '') => `<div class="cs-n"><span>${l}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const card = (x) => {
+    const days = s.days.filter((d) => d.i[x.key]).slice(-14).reverse(), max = Math.max(1, ...days.map((d) => d.i[x.key].view || 0));
+    const at = split(x.key, 'at', PLACE), src = split(x.key, 'src', (k) => SRC[k] || 'אחר');
+    return `<section class="card cs"><div class="cs-h">${x.pic ? `<img class="cs-pic-${x.kind}" src="${esc(x.pic)}" alt="">` : ''}<div><h2>${esc(x.title)}</h2>
+        <p class="cu-meta"><span class="tag ${x.live ? 'ok' : ''}">${x.live ? 'באוויר' : 'לא באוויר'}</span><span>${x.kind === 'ad' ? 'באנר' : `כפתור בסוף סרטון${x.text ? `: ${esc(x.text)}` : ''}`}</span></p></div></div>
+      <div class="cs-ns">${num('אנשים שראו', fmt(x.viewU), `${fmt(x.view)} הופעות`)}${num(x.video ? 'לחצו על הבאנר' : 'אנשים שלחצו', fmt(x.clickU), `${x.video ? `${pct(x.clickU, x.viewU)} ממי שראו` : `${fmt(x.click)} לחיצות`}`)}${x.video ? num('לחצו לסרטון', fmt(x.playU), `${pct(x.playU, x.viewU)} ממי שראו`) : num('לחצו מתוך מי שראו', pct(x.clickU, x.viewU))}</div>
+      ${days.length ? `<table class="cs-t"><thead><tr><th>יום</th><th>ראו</th><th>${x.video ? 'באנר' : 'לחצו'}</th>${x.video ? '<th>סרטון</th>' : ''}</tr></thead><tbody>${days.map((d) => { const n = d.i[x.key]; return `<tr><td>${dayName(d.d)}</td><td><i style="width:${Math.round(((n.view || 0) / max) * 100)}%"></i><b>${fmt(n.viewU)}</b> <small>${fmt(n.view)} הופעות</small></td><td><b>${fmt(n.clickU)}</b></td>${x.video ? `<td><b>${fmt(n.playU)}</b></td>` : ''}</tr>`; }).join('')}</tbody></table>
+      ${at ? `<div class="cs-s"><em>איפה ראו</em>${at}</div>` : ''}${src ? `<div class="cs-s"><em>מאיפה הגיעו</em>${src}</div>` : ''}` : `<p class="hint">${x.live ? 'עוד אף אחד לא ראה.' : 'עוד לא עלה.'}</p>`}</section>`;
+  };
+  const items = [...s.items].sort((a, b) => (b.live - a.live) || (b.view - a.view));
+  const plays = s.plays.map((p) => ({ ...p, n: Object.values(p.days).reduce((a, b) => a + b, 0), t: p.days[s.today] || 0 }));
+  paint(`<div class="cu-page">${top(s.name)}
+    <div><h1 class="cs-1">סטטיסטיקות</h1><p class="hint">רק אתה רואה את הדף הזה.</p></div>
+    ${items.map(card).join('') || '<div class="empty">עוד אין באנר או כפתור של הלקוח הזה. ברגע שאחד עולה, הוא מופיע כאן לבד.</div>'}
+    ${plays.length ? `<section class="card cs"><h2>הסרטונים שלהם בשלומיוורס</h2><table class="cs-t"><thead><tr><th>סרטון</th><th>צפיות</th><th>היום</th></tr></thead><tbody>${plays.map((p) => `<tr><td>${esc(p.title)}</td><td><b>${fmt(p.n)}</b></td><td><b>${fmt(p.t)}</b></td></tr>`).join('')}</tbody></table></section>` : ''}
+    <section class="cs-how"><b>איך זה נספר</b><p>הופעה: לפחות חצי מהבאנר היה על המסך שנייה שלמה. אותו דפדפן נספר שוב רק אחרי חצי שעה. "אנשים" הם דפדפנים שונים. אתה, הבדיקות שלנו ובוטים לא נספרים. הצפיות בסרטונים הן הספירה הרגילה של האתר, ואינסטגרם וטיקטוק לא נכללים.</p></section></div>`);
 }
 // the windows (cuOpen = the one open now)
 const CU_SH = {
@@ -1645,13 +1694,14 @@ document.addEventListener('change', async (e) => {
 });
 const cuReload = async () => { const x = await api('customerGet', { id: cuId }); if (x.id === cuId) CUD = x; refetch(['CU']); redraw(); if (cuOpen && document.querySelector('.sheet.cu-sh')) cuSheet(cuOpen); };
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet],[data-custartreset],[data-cuvid]');
+  const t = e.target.closest('[data-cu],[data-cuback],[data-curetry],[data-cupaid],[data-cucopy],[data-cufile],[data-cudel],[data-cunotedel],[data-cusheet],[data-custartreset],[data-cuvid],[data-custats],[data-cuhome],[data-cuagain]');
   if (!t || tab !== 'customers') return;
+  if (t.hasAttribute('data-custats') || t.hasAttribute('data-cuhome') || t.hasAttribute('data-cuagain')) { e.preventDefault(); cuSt = !t.hasAttribute('data-cuhome'); CUS = cuSt && CUS && CUS.id === cuId ? CUS : null; history.replaceState(null, '', cuPath()); scrollTo(0, 0); return draw(); }
   if (t.dataset.cuvid) { const [contract, n] = t.dataset.cuvid.split(':'); t.disabled = true; try { await api('customerVideos', { id: cuId, contract, done: +n }); await cuReload(); } catch (x) { t.disabled = false; } return; }
   if (t.dataset.custartreset) { t.disabled = true; try { await api('customerStart', { id: cuId, contract: t.dataset.custartreset, start: '' }); await cuReload(); } catch (x) { t.disabled = false; } return; }
   if (t.dataset.cusheet) { if (CUD) cuSheet(t.dataset.cusheet); return; }
   if (t.dataset.cu) { scrollTo(0, 0); return openCustomer(t.dataset.cu); }
-  if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; cuOpen = null; closeSheet(); scrollTo(0, 0); return draw(); }
+  if (t.hasAttribute('data-cuback')) { cuId = null; CUD = null; cuSt = false; CUS = null; cuOpen = null; closeSheet(); scrollTo(0, 0); return draw(); }
   if (t.hasAttribute('data-curetry')) { cuErr = null; return openCustomer(cuId); }
   if (t.dataset.cucopy) { const was = t.innerHTML; navigator.clipboard.writeText(t.dataset.cucopy).then(() => { t.innerHTML = `${IC.check}הועתק`; setTimeout(() => { if (t.isConnected) t.innerHTML = was; }, 1500); }, () => {}); return; }
   if (t.dataset.cupaid) {

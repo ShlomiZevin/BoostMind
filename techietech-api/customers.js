@@ -357,12 +357,13 @@ const OPS = {
   customerGet: async (b) => { const c = await get(b.id); if (!c) throw new Stop('missing'); c.contracts.forEach((a) => delete a.doc); return c; },
   customerPut: put, customerBrief: addBrief, customerBriefDel: delBrief, customerBriefFile: briefFile, customerPaid: paid, customerStart: start, customerVideos: videosDone,
   customerNote: addNote, customerNoteDel: delNote,
+  customerStats: async (b) => { const s = await require('./custstats').read(b.id); if (!s) throw new Stop('missing'); return s; },   // the campaign's numbers (custstats.js)
 };
 async function owner(op, b) {
   if (!Object.hasOwn(OPS, op)) return null;
   try { return await OPS[op](b || {}); } catch (e) { if (e instanceof Stop) return { error: e.message }; throw e; }
 }
-const READS = ['customerList', 'customerGet', 'customerBriefFile'];
+const READS = ['customerList', 'customerGet', 'customerBriefFile', 'customerStats'];
 
 // ---- as text, for the MCP ----
 const day = (t) => (t ? new Date(t).toISOString().slice(0, 10) : '');

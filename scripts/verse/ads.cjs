@@ -6,7 +6,10 @@
 //   node scripts/verse/ads.cjs list                              what's up, where, and how many citizens took the coupon
 // The home's notice board (verse/board.js, 2026-11-19) uses the same records: places ["board"], look "notice", one 3:2 picture = the whole notice
 // (e.g. ads/police-night-guy.json); `off <id>` takes a notice down.
-// json: { id, sponsor, href, alt, look: "strip" (a thin ~6.4:1 banner, optional), places: ["home", "c/<character>", "board"], order, wide: <file ~7:1 strip>, card: <file 3:1 for phones>,
+// A paying customer's banner (2026-12-13, Midrag first): customer: "<id in Backstage -> לקוחות>" - always shown (before the others), marked as
+// paid by name, its data counted apart: Backstage -> לקוחות -> <customer> -> סטטיסטיקות. live: false = put it without showing it (then: on <id>).
+// video: ["<video id>", ...] = a second link on a regular banner, "לסרטון", to the first of them that is up on the site (none up = no link).
+// json: { id, sponsor, customer, video, live, href, alt, look: "strip" (a thin ~6.4:1 banner, optional), places: ["home", "c/<character>", "board"], order, wide: <file ~7:1 strip>, card: <file 3:1 for phones>,
 //         coupon: { code, title, line, fine, logo: <file>, pic: <file> } } - file paths are relative to the json, or ~/...
 const fs = require('fs');
 const path = require('path');
@@ -28,14 +31,15 @@ async function upload(id, name, file) {
   if (cmd === 'put') {
     const j = JSON.parse(fs.readFileSync(arg, 'utf8')), dir = path.dirname(arg), at = (f) => (f.startsWith('~/') ? path.join(require('os').homedir(), f.slice(2)) : path.resolve(dir, f));
     if (!/^[a-z0-9-]+$/.test(j.id || '')) throw new Error('id: lowercase letters, digits, -');
-    const rec = { sponsor: j.sponsor, href: j.href || '', alt: j.alt || '', places: j.places || ['home'], order: j.order || 0, look: j.look || '', live: true,
+    const rec = { sponsor: j.sponsor, href: j.href || '', alt: j.alt || '', places: j.places || ['home'], order: j.order || 0, look: j.look || '', customer: j.customer || '', video: [].concat(j.video || []), live: j.live !== false,
       wide: await upload(j.id, 'wide', at(j.wide)), card: await upload(j.id, 'card', at(j.card || j.wide)), t: admin.firestore.FieldValue.serverTimestamp() };
+    if (rec.customer && !(await db.collection('customers').doc(rec.customer).get()).exists) throw new Error(`no customer "${rec.customer}" (node scripts/customers/customer.mjs list)`);
     if (j.coupon) {
       rec.coupon = { code: j.coupon.code, title: j.coupon.title || '', line: j.coupon.line || '', fine: j.coupon.fine || '',
         logo: j.coupon.logo ? await upload(j.id, 'logo', at(j.coupon.logo)) : '', pic: j.coupon.pic ? await upload(j.id, 'pic', at(j.coupon.pic)) : '' };
     }
     await db.collection('ads').doc(j.id).set(rec, { merge: true });
-    console.log(`ad ${j.id} is live on ${rec.places.join(', ')} (the site shows it within a minute)`);
+    console.log(!rec.live ? `ad ${j.id} is saved, not shown (on ${j.id} = show it)` : `ad ${j.id} is live on ${rec.places.join(', ')} (the site shows it within a minute)`);
   } else if (cmd === 'off' || cmd === 'on') {
     await db.collection('ads').doc(arg).update({ live: cmd === 'on' });
     console.log(`ad ${arg} ${cmd === 'on' ? 'is back' : 'is down'}`);

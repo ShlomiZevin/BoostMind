@@ -2503,6 +2503,8 @@ body:not([data-page="home"]) > footer { display: none !important; }
 .ad-tag { display: inline-flex; align-items: center; gap: 5px; border: 0; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700; color: #e6e6ea;
   background: rgba(255, 255, 255, .14); padding: 2px 10px 2px 8px; border-radius: 999px; }
 .ad-tag svg { width: 15px; height: 15px; }
+.ad-vid { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-block: -4px 0; margin-inline: auto 0; padding: 0 14px 0 16px; border-radius: 999px; background: var(--vx-or, #ff6a1a); color: #fff; font-weight: 800; font-size: .92rem; text-decoration: none; white-space: nowrap; }   /* a customer's banner: to the campaign's video */
+.ad-vid svg { width: 16px; height: 16px; transform: scaleX(-1); }
 .ad-pic { display: block; border-radius: 14px; overflow: hidden; background: #e9dcc0; }
 .ad-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; }   /* a regular ad strip (his note 2026-11-09): ~320x100 on a phone */
 @media (min-width: 700px) { .ad-pic img { aspect-ratio: 1600 / 234; } }   /* ~728x90 on a computer */
@@ -2514,6 +2516,7 @@ body:not([data-page="home"]) > footer { display: none !important; }
 @media (min-width: 700px) { .ad-thin .ad-pic img { aspect-ratio: 1092 / 160; } }
 .ad-mark { position: absolute; bottom: 0; left: 0; display: inline-flex; align-items: center; gap: 3px; height: 12px; padding: 0 5px 0 6px; border: 0; border-radius: 0 5px 0 12px;   /* a corner tab, like Google's ad mark - clear of the sponsor's button at every width */
   background: rgba(240, 240, 244, .88); color: #3a3d46; font: 700 8.5px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .01em; cursor: pointer; direction: ltr; }
+.ad-mark.paid { direction: rtl; height: 16px; font-size: 11px; padding: 0 8px; color: #1a1b20; }   /* a paying customer's: plain words, readable */
 .ad-mark svg { width: 9px; height: 9px; }
 .ad-mark::before { content: ""; position: absolute; inset: -8px -6px; }   /* a finger-sized target around the small mark */
 /* the coupon window (W1): the sponsor's paper and red inside the sheet, the dark site dimmed behind it */
