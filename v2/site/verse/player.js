@@ -11,6 +11,7 @@ import { appMoment, whenCalm } from './install.js';
 import { offerPush } from './push.js';
 import { videoDone, ask3Moment } from './status.js';
 import { appShell } from './gates.js';
+import { endLink } from './endlink.js';
 import { castSheet } from './cast.js';   // APP SHELL round 2: the face in the head = their card over the video
 
 let P = null;   // the open player
@@ -97,6 +98,9 @@ export function openPlayer(id, q = {}) {
   // the locked version (signal-lost.js): a video with a socials ending drops its signal there for a signed-out viewer
   if (v.drop) import('./signal-lost.js').then(({ lockedVersion }) => { if (P && P.video === video) { const g = lockedVersion({ video, stage: $('.vp-stage', el), drop: v.drop, host: el }); P.off.push(() => g.destroy()); } });
 
+  // a link at the video's end (endlink.js): a button at the picture's bottom, the episode card steps aside for it
+  if (v.endLink) { const l = endLink({ v, video, host: $('.vp-stage', el), root: el }); P.off.push(() => l.destroy()); }
+
   // live counts under the video
   P.off.push(F.onSnapshot(F.doc(db, 'videoStats', id), (s) => { const d = s.data() || {}; P && (P.stats = d, $('[data-count-c]', el).textContent = d.comments ? String(d.comments) : ''); }, () => {}));
   P.off.push(onState(() => P && paint()));
@@ -149,7 +153,7 @@ export function openPlayer(id, q = {}) {
   // he wants to look at the sides while it keeps playing. Stopping is the play/pause button (or space). A paused video
   // starts again from a tap too.
   $('.vp-stage', el).addEventListener('click', (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     if (video.muted && $('.vp-sound', el)) { video.muted = false; $('.vp-sound', el).remove(); return; }
     if (video.paused) { video.play(); return; }
     setUi(!el.classList.contains('ui'));

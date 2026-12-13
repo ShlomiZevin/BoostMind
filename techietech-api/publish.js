@@ -5,7 +5,7 @@
 //   (not "Bearer": Google's front door takes a Bearer for a Google identity token and refuses it before it gets here)
 //   {op: 'uploadUrl', id, kind: 'video' | 'poster', contentType}   -> {uri}: PUT the whole file there (same content type)
 //                                                                     - wiki/v/<id>.mp4 / wiki/v/<id>.jpg
-//   {op: 'video', id, title?, teaser?, cast?, series?, date?, t?, transcript?, onScreen?, archive?, ig?, url?, card?, drop?, dryRun?}
+//   {op: 'video', id, title?, teaser?, cast?, series?, date?, t?, transcript?, onScreen?, archive?, ig?, url?, card?, drop?, endLink?, dryRun?}
 //        (onScreen: the words burned into the video - feeds the title / card and the chat, kept like the transcript)
 //        the record, by id, again and again: a field not sent keeps its value, nothing is ever blanked. Its files must be
 //        in the bucket (or `url` for a video that lives elsewhere). No title / teaser = Terra writes them from the words;
@@ -110,7 +110,26 @@ function cleanDrop(d) {
   return { at: n(at), glitches };
 }
 
+// endLink: a button that comes up at the video's end and opens a link (his ask 2026-12-13, Midrag's videos first; the site:
+// v2/site/verse/endlink.js): {url: https only, text: the button's words (up to 40), from?: the second it comes up (none = the
+// last 6), paid?: the brand's name - then it says "ממומן"}. null clears it. A bad one is refused, never dropped quietly: it is
+// what a customer paid for.
+function cleanEndLink(l) {
+  if (l === null) return { link: null };
+  const bad = (detail) => ({ error: 'bad_link', detail });
+  if (typeof l !== 'object' || Array.isArray(l)) return bad('endLink = {url, text, from?, paid?} or null');
+  let u; try { u = new URL(String(l.url || '')); } catch (e) { return bad('endLink.url is not an address'); }
+  if (u.protocol !== 'https:' || u.username || u.password || u.href.length > 600) return bad('endLink.url must be a plain https address');
+  const text = String(l.text || '').replace(/\s+/g, ' ').trim(), paid = String(l.paid || '').replace(/\s+/g, ' ').trim();
+  if (!text || text.length > 40) return bad('endLink.text: the button words, 1-40 characters');
+  if (paid.length > 30) return bad('endLink.paid: the brand name, up to 30 characters');
+  if (l.from != null && !(+l.from > 0)) return bad('endLink.from: seconds in the full file');
+  return { link: { url: u.href, text, ...(l.from != null ? { from: +(+l.from).toFixed(2) } : {}), ...(paid ? { paid } : {}) } };
+}
+
 async function video(b) {
+  const el = b.endLink !== undefined ? cleanEndLink(b.endLink) : null;
+  if (el?.error) return el;
   const ref = db.collection('catalogVideos').doc(b.id), was = (await ref.get()).data() || null;
   const src = b.url ? null : await mediaUrl(admin, `v/${b.id}.mp4`), poster = await mediaUrl(admin, `v/${b.id}.jpg`);
   if (!b.url && !src && !was?.url) return { error: 'no_file', detail: `upload wiki/v/${b.id}.mp4 first (op uploadUrl)` };
@@ -127,6 +146,7 @@ async function video(b) {
     ...(b.url || was?.url ? { url: b.url || was.url } : {}), ...(b.archive || was?.archive ? { archive: true } : {}), ...(b.ig || was?.ig ? { ig: b.ig || was.ig } : {}),
     card: b.card || was?.card || '', hidden: was?.hidden || false, source: b.source || was?.source || 'publish', seq: was?.seq || 0,
     drop: b.drop !== undefined ? cleanDrop(b.drop) : was?.drop || null,
+    endLink: el ? el.link : was?.endLink || null,
   };
   const tw = (await db.collection('catalogTranscripts').doc(b.id).get()).data() || {};
   const words = b.transcript != null ? String(b.transcript) : tw.text || '', onScreen = b.onScreen != null ? String(b.onScreen) : tw.onScreen || '';

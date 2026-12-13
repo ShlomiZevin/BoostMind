@@ -13,6 +13,7 @@ import { st, onState, save } from './state.js';
 import { openComments, stickerMenu, share, download, remember, watched } from './player.js';
 import { castSheet } from './cast.js';   // round 2: a face = a card over the video; "לדבר" = the heads-up, then the chat
 import { videoDone } from './status.js';
+import { endLink } from './endlink.js';
 
 const FT = T.feed;
 const SOUND = 'vx-feed-sound';
@@ -219,7 +220,7 @@ export function unmount() {
   statsOff(FD);
   FD.off.forEach((u) => u && u());
   FD.ctx?.cm?.close('away');
-  FD.gate?.destroy();
+  FD.gate?.destroy(); FD.link?.destroy();
   FD.pool.forEach((vd) => { vd.pause(); vd.removeAttribute('src'); try { vd.load(); } catch (e) { /* gone */ } vd.remove(); });
   FD.el.removeEventListener('click', onClick);
   FD = null;
@@ -270,6 +271,9 @@ function activate(i) {
   // moment for a signed-out viewer - signing in brings it back
   FD.gate?.destroy(); FD.gate = null;
   if (v.drop) { const s = FD.slides[i]; import('./signal-lost.js').then(({ lockedVersion }) => { if (FD && FD.idx === i && cur() === vd) FD.gate = lockedVersion({ video: vd, stage: $('.fd-media', s), drop: v.drop, host: s }); }); }
+  // a link at the video's end (endlink.js): its button takes the cast's row in the last seconds
+  FD.link?.destroy();
+  FD.link = endLink({ v, video: vd, host: $('.fd-info', FD.slides[i]), root: FD.slides[i], again: () => { if (FD && cur() === vd && !blocked() && !FD.userPaused) play(); } });
   // the comment count of the video on screen, live
   statsNear(FD, [i - 1, i, i + 1].map((k) => FD.list[k] && FD.list[k].id).filter(Boolean), (id) => { if (FD && FD.list[FD.idx].id === id) paintRail(); });
   paintRail();
@@ -325,7 +329,7 @@ function blockCheck() {
   const vd = cur();
   if (!vd) return;
   if (blocked()) vd.pause();
-  else if (!FD.userPaused && vd.paused) play();
+  else if (!FD.userPaused && vd.paused && !FD.link?.holding()) play();
 }
 
 // ---------- the three ways to watch (his notes + mockup app-shell/r9): "מלא" (the feed with everything), "נקי" (only the
@@ -440,7 +444,7 @@ function stripTime() {
 function togglePlay() {
   const vd = cur();
   if (!vd || !FD) return;
-  if (vd.paused) { FD.userPaused = false; play(); } else { FD.userPaused = true; vd.pause(); }
+  if (vd.paused) { FD.userPaused = false; FD.link?.over(); play(); } else { FD.userPaused = true; vd.pause(); }
   const s = FD.slides[FD.idx];
   s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');   // the soft big sign, for a moment
   s.querySelector('.fd-big').innerHTML = vd.paused ? I.play : ICON_PAUSE;

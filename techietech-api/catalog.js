@@ -27,6 +27,7 @@ function siteVideo(v) {
   if (v.archive) o.archive = true;
   if (v.ig) o.ig = v.ig;
   if (v.drop && v.drop.at > 0) o.drop = v.drop;   // the socials version's drop - the site's locked version (publish.js cleanDrop)
+  if (v.endLink && v.endLink.url) o.endLink = v.endLink;   // the button at the video's end (publish.js cleanEndLink)
   return o;
 }
 
