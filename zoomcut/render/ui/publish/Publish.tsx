@@ -71,6 +71,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const [onVerse, setOnVerse] = useState(false);  // the chips are the Shlomiverse's cast (the project knows none)
   // the link at the end of the video there: a button over its last seconds (his ask, 2026-12-13 - Midrag, then other campaigns)
   const [link, setLink] = useState<{ url: string; text: string; secs: number } | null>(null);  // (null: a studio server from before it)
+  const [linkPaid, setLinkPaid] = useState(false);
   const [linkNote, setLinkNote] = useState<{ bad?: boolean; t: string } | null>(null);
   const [everyone, setEveryone] = useState<{ id: string; name: string; world?: string }[]>([]);
 
@@ -93,7 +94,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
       if (post?.options || last.options) setOpt((o: any) => ({ ...o, ...(last.options || {}), ...(post?.options || {}) }));
       setPublished(cur.published || {});
       setCast(cur.cast || []); setSite(cur.site || null);
-      if ('endLink' in cur) { const l = { url: cur.endLink?.url || '', text: cur.endLink?.text || '', secs: cur.endLink?.secs || 5 }; keptLink.current = JSON.stringify(l); setLink(l); }
+      if ('endLink' in cur) { const l = { url: cur.endLink?.url || '', text: cur.endLink?.text || '', secs: cur.endLink?.secs || 5 }; keptLink.current = JSON.stringify(l); setLink(l); setLinkPaid(!!(cur.customer || cur.endLink?.paid)); }
       if (!(cur.cast || []).length) api(`/api/ep/${ep}/verse`).then((v) => { if (v.found && v.cast?.length) { setCast(v.cast); setOnVerse(true); } }).catch(() => {});  // (the project knows nobody: show who the Shlomiverse has)
       api('/api/characters').then((j) => setEveryone((j.characters || []).map((c: any) => ({ id: c.id, name: c.name || c.id, world: c.world })).sort((a: any, b: any) => a.name.localeCompare(b.name, 'he')))).catch(() => {});
       if (cur.run?.running) setRun(cur.run);  // (a finished run doesn't lock the window - he publishes again whenever he likes)
@@ -263,7 +264,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
         </div>
 
         {link && <div className="pb-link" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) keepLink(); }}>
-          <div className="pb-link-l">Link at the end of the video{customer && link.url && <em>marked as paid</em>}</div>
+          <div className="pb-link-l">Link at the end of the video{linkPaid && link.url && <em>marked as paid</em>}</div>
           <div className="pb-o">
             <input className="pb-link-u" dir="ltr" value={link.url} disabled={running} placeholder="https://..." onChange={(e) => { setLinkNote(null); setLink({ ...link, url: e.target.value }); }} />
           </div>

@@ -418,7 +418,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   app.post('/api/ep/:id/endlink', async (q, res) => {
     const id = q.params.id, dir = epDir(id), was = endLinkOf(dir);
     const c = await customerOf(id).catch(() => null);
-    const { link, error: bad } = cleanEndLink(q.body, c ? (c.brand !== 'the brand' ? c.brand : was?.paid || c.brand) : '');
+    const { link, error: bad } = cleanEndLink(q.body, c && c.brand !== 'the brand' ? c.brand : was?.paid || c?.brand || '');  // (a copy of a customer's video - a short version - has no script link: it stays paid)
     if (bad) return res.status(400).json({ error: bad });
     if (JSON.stringify(link) === JSON.stringify(was ?? null)) return res.json({ endLink: link });
     writeJson(pubFile(id), { ...readJson(pubFile(id), {}), endLink: link });
