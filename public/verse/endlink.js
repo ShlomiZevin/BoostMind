@@ -10,6 +10,7 @@ import { custHit } from './custhit.js';
 
 const LAST = 6, HOLD = 9000;   // seconds before the end / how long the last picture waits
 const OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5H6a1.500 1.500 0 0 0-1.500 1.500V18A1.500 1.500 0 0 0 6 19.500h11.500A1.500 1.500 0 0 0 19 18v-7"/><path d="M11 13 19.500 4.500M14.500 4.500h5v5"/></svg>';
+const ARROW = '<svg viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3 3 12l8 9"/></svg>';
 
 export function endLink({ v, video, host, root, again }) {
   const l = v.endLink, none = { holding: () => false, over() {}, destroy() {} };
@@ -23,7 +24,9 @@ export function endLink({ v, video, host, root, again }) {
   // in the brand's own colour, its words white or dark - whichever reads on it
   const c = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(l.color || '');
   if (c) { a.style.setProperty('--el-c', l.color); a.style.setProperty('--el-t', [.299, .587, .114].reduce((s, k, i) => s + k * parseInt(c[i + 1], 16), 0) > 150 ? '#111' : '#fff'); }
-  a.innerHTML = `<span class="el-b">${wa ? I.whatsapp : OUT}<span><b>${esc(l.text)}</b>${l.paid ? `<small>ממומן · ${esc(l.paid)}</small>` : ''}</span></span>`;
+  // "לחצו כאן" + arrows that blink toward it (his note 2026-12-13: low on the picture, people may not see it or not know it is
+  // a button) - the link's own words under it; a light ring leaves the button every couple of seconds (verse.css .el-b)
+  a.innerHTML = `<span class="el-b">${wa ? I.whatsapp : OUT}<span class="el-w"><b>לחצו כאן</b><em>${esc(l.text)}</em>${l.paid ? '<small>ממומן</small>' : ''}</span><i class="el-go" aria-hidden="true">${ARROW.repeat(3)}</i></span>`;
   a.addEventListener('click', (e) => { e.stopPropagation(); hit('click'); });
   host.append(a);
   let on = false, seen = false, hold = 0;
