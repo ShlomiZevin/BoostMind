@@ -558,6 +558,10 @@ out before his end ("it must go on to the end"). Make the bed ~40% longer than t
 same (the project's `work/longbed.py`), never let the video reach the outro. The long one: `_assets/alla/alla-cartoon-minuet-long.wav`.
 **Her end poster**: the approved story poster B + the address, `_assets/alla/alla-end-poster.jpg` (made by `scripts/releases/alla/poster/end_poster.py`), 4 s, a
 hard cut on the last word, the music's `lift` 8 dB under it (`work/ending.py`).
+**The teacher's red pen** (on the copy `organ-teacher-pen`, 2026-12-13, waiting for his verdict): a torn strip of sheet music above her head - the real notes
+appear as the pupil plays, her red marks land on her words (clefs on "מפתח סול, מפתח פה", circles on "אקורדים") - plus punch-ins on her outbursts.
+Drawn by `_assets/alla/pen/draw.mjs` (SVG, Bravura music font; `direction: ltr` on music signs), placed by the project's `work/pen.py`. A big new idea on a
+video he already likes = **on a copy** (his words: "do it in a copy project, because it's already good as it is").
 
 **Police lights behind him** (nahor-dubai, 2026-12-12 - "a blue-red effect from the backgrounds, as if the building is
 surrounded, but from behind him"): two see-through pictures (`police-red` / `police-blue` in the asset library: a glow from
