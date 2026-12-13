@@ -3176,6 +3176,13 @@ button:hover > .lk img.pl { filter: grayscale(.4) brightness(1.2) opacity(.85); 
 /* ---------- the home's live strip (livestrip.js, his OK 2026-11-18, mockup live-strip/3-drop-strip-r2) ---------- */
 #live-band { width: 100%; max-width: 620px; margin: 12px auto 2px; }
 #live-band:empty { display: none; }
+#live-band .ad-wait { aspect-ratio: 1200 / 250; }
+/* a paying customer's banner in the band (ads.js heroAd): just its picture, at every width the phone one */
+.ad.ad-hero { margin: 0; padding: 0; border: 0; background: none; border-radius: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.ad.ad-hero .ad-pic { border-radius: 16px; } .ad.ad-hero .ad-pic img { aspect-ratio: 1200 / 250; }
+.ad.ad-hero .ad-vid.in { --x: var(--cx); --y: var(--cy); --w: var(--cw); --h: var(--ch); font-size: calc(var(--h) * .44cqw); }
+.ad.ad-hero .ad-mark.paid { border-radius: 0 8px 0 16px; padding-inline: 8px 10px; }
+.shb-low:empty { display: none; } .shb-low { margin-top: 14px; }
 .live { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 72px; padding-inline: 12px 12px; border-radius: 16px; overflow: hidden;
   text-decoration: none; color: #fff; background: #120b08; box-shadow: 0 0 0 1.5px rgba(255, 122, 48, .9), 0 0 18px rgba(255, 106, 31, .32); -webkit-tap-highlight-color: transparent; }
 .live:active { transform: scale(.99); }

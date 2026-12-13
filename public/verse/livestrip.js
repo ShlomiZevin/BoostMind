@@ -9,6 +9,7 @@ import { esc, abs, track } from './ui.js';
 import { SYNCS_PANEL, syncsPanel } from './syncspanel.js';
 import { AID_PANEL, aidPanel } from './aidpanel.js';
 import { SHMUES_PANEL, shmuesPanel } from './shmuespanel.js';
+import { heroAd, adsReady } from './ads.js';
 
 const DAYS = 7;
 const MEDIA = 'https://storage.googleapis.com/shlomiverse-media/wiki/';
@@ -25,10 +26,20 @@ export function liveVideo() {
   return W.videos.find((v) => v.drop && v.drop.at > 0 && !v.archive && v.src && (v.date || '') >= since) || null;
 }
 
+// the שמועס strip further down, under the sponsor's banner (pages.js homeSlot), while a paying customer has the band
+export const shmuesLower = () => `<div class="shb-low">${SHMUES_PANEL && heroAd() ? shmuesPanel() : ''}</div>`;
+const isHome = () => !!document.getElementById('live-band');
+adsReady.then(() => { if (!isHome()) return; mountLive(); if (SHMUES_PANEL && heroAd()) for (const s of document.querySelectorAll('.shb-low:empty')) s.innerHTML = shmuesPanel(); });
+
 const seen = new Set();
 export function mountLive() {
   const el = document.getElementById('live-band');
   if (!el) return false;
+  // a paying customer's banner has the band before everything (his ask 2026-12-13, Midrag) - ads.js heroAd. Until the records come the
+  // place is kept empty, so nothing jumps
+  const paid = heroAd();
+  if (paid === undefined) { el.dataset.v = 'wait'; el.innerHTML = '<div class="ad-wait"></div>'; return true; }
+  if (paid) { if (el.dataset.v !== 'paid' || !el.querySelector('.ad-hero')) { el.dataset.v = 'paid'; el.innerHTML = paid; } return true; }
   // the Syncs panel has the band (his ask 2026-11-25) - syncspanel.js; SYNCS_PANEL = false gives it back to the drop video
   // the A-Identity strip has the band first (his ask 2026-12-08, feiglin-agent-1) - aidpanel.js; AID_PANEL = false gives it back
   // the שמועס strip has the band before all (his ask 2026-12-10, from its launch) - shmuespanel.js; SHMUES_PANEL = false (until then) gives it back

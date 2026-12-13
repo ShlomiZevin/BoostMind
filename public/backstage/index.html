@@ -1614,7 +1614,7 @@ function customerStats() {
     return;
   }
   const s = CUS, pct = (a, b) => (b ? `${(Math.round((a / b) * 1000) / 10).toLocaleString('he-IL')}%` : '-');
-  const PLACE = (k) => (k === 'home' ? 'דף הבית' : k.startsWith('c_') ? `הדף של ${cname(k.slice(2))}` : k === 'feed' ? 'פיד הסרטונים' : k === 'player' ? 'דף הסרטון' : 'אחר');
+  const PLACE = (k) => (k === 'home' ? 'דף הבית, הבאנר למטה' : k === 'hero' ? 'דף הבית, למעלה' : k.startsWith('c_') ? `הדף של ${cname(k.slice(2))}` : k === 'feed' ? 'פיד הסרטונים' : k === 'player' ? 'דף הסרטון' : 'אחר');
   const dayName = (d) => (d === s.today ? 'היום' : new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' }));
   const split = (key, f, name) => { const t = {}; for (const d of s.days) for (const [k, v] of Object.entries((d.i[key] || {})[f] || {})) t[k] = (t[k] || 0) + v; const all = Object.values(t).reduce((a, b) => a + b, 0);
     return Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<span>${esc(name(k))} <b>${pct(v, all)}</b></span>`).join(''); };

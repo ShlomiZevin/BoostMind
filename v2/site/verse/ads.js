@@ -54,6 +54,15 @@ export const adsReady = (async () => {
 })();
 const placeOf = (el) => el.closest('[data-ad-place]')?.dataset.adPlace || '';
 
+// THE HERO BAND (his ask 2026-12-13, Midrag): a paying customer's record with "hero" among its places takes the band under the question box
+// (livestrip.js) before everything: the phone picture at every width, no row above it - a small "ממומן" in its corner.
+// undefined = the records aren't here yet, '' = nobody has it.
+export function heroAd() {
+  if (!ads) return undefined;
+  const a = ads.find((x) => x.customer && (x.places || []).includes('hero'));
+  return a ? `<div data-ad-place="hero"><section class="ad ad-cust ad-hero" data-cust-ad="${esc(a.id)}"><div class="ad-box"><a class="ad-pic" href="${esc(a.href || '#')}" target="_blank" rel="noopener sponsored" data-t-skip data-ad-open="${esc(a.id)}"><img src="${esc(a.card)}" alt="${esc(a.alt)}"></a>${a.videoAt ? VIDEO(a) : ''}<button type="button" class="ad-mark paid" data-ad-info aria-label="מודעה ממומנת">ממומן</button></div></section></div>` : '';
+}
+
 // ---------- the coupon window (mockup W1) ----------
 function ticket(a, code, locked) {
   return `<div class="adc-ticket${locked ? ' locked' : ''}"><b class="adc-code">${locked ? '' : code ? esc(code) : '<i class="adc-wait"></i>'}</b>
