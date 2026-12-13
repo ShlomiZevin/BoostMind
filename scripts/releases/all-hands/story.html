@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800;900&family=Rubik:wght@900&display=block" rel="stylesheet">
+<style>
+/* Instagram: nothing important above y 250 or below 1660; y 1290-1500 stays empty for his link sticker */
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#12070f;font-family:Heebo;color:#fff;position:relative}
+.bg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.halo{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,138,44,.7),rgba(255,106,26,.25) 55%,transparent)}
+.cast{position:absolute;inset:0}.cast img{position:absolute;filter:drop-shadow(0 12px 28px rgba(10,2,8,.6))}
+.floor{position:absolute;left:0;right:0}
+.t{position:absolute;left:0;right:0;text-align:center;direction:rtl;font-weight:900;text-shadow:0 4px 26px rgba(10,2,8,.85)}
+.logo{position:absolute;left:50%;width:370px;margin-left:-185px;top:1440px;filter:drop-shadow(0 0 26px rgba(10,2,8,.95))}
+.dim{position:absolute;left:0;right:0;top:1450px;height:440px;background:radial-gradient(420px 200px at 50% 130px,rgba(14,5,12,.82),transparent)}
+b{font-weight:900;color:#ff7a1c}
+.chips{position:absolute;left:60px;right:60px;direction:rtl;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chips span{display:flex;align-items:center;justify-content:center;gap:20px;background:#fff6ee;color:#1a0a12;border-radius:20px;font-weight:900;font-size:48px;line-height:1;height:98px;padding-bottom:4px;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.chips span i{position:relative;top:2px;width:46px;height:46px;border-radius:50%;background:linear-gradient(45deg,transparent 43%,#e8380d 43% 57%,transparent 57%),#fff6ee;border:8px solid #e8380d;flex:none}
+</style></head><body><img class="bg" src="layout/bg.png"><div id="x"></div><div class="dim"></div><img class="logo" src="logo/all-hands.png">
+<script>
+const im=(n,x,y,k,e='')=>`<img src="cast/${n}-cut.png" style="width:${1024*k}px;left:${x-512*k}px;top:${y}px;${e}">`,
+ cast=(h,a,b)=>`<div class="cast" style="-webkit-mask-image:linear-gradient(#000 ${a}px,transparent ${b}px)">${h}</div>`,
+ floor=(y,h,o=.92)=>`<div class="floor" style="top:${y}px;height:${h}px;background:linear-gradient(transparent,rgba(18,6,16,${o}) 45%,rgba(18,6,16,.75) 75%,transparent)"></div>`,
+ halo=(x,y,w,h)=>`<div class="halo" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
+const S={
+1:halo(-80,330,1240,1000)+cast(im('gilad',562,484,.74),980,1120)+floor(900,650)
+ +`<div class="t" style="top:232px;font-size:124px;line-height:1;letter-spacing:-3px">״אותי מעניין<br>מה הביזנס.״</div>
+ <div class="t" style="top:1104px;font-size:118px;line-height:1;letter-spacing:-2px"><b>מה מצחיק בזה?</b></div>`,
+2:halo(-60,330,1200,800)+cast(im('ofer',330,492,.40)+im('ronit',742,482,.40)+im('amir',140,560,.41)+im('osnat',968,556,.40)+im('gilad',548,440,.49),850,985)+floor(800,700)
+ +`<div class="t" style="top:244px;font-size:96px;line-height:1.02;letter-spacing:-2px">קיבלתי<br><b>חופש יצירתי מלא.</b></div>
+ <div class="t" style="top:912px;font-size:66px;line-height:1">רק לא לגעת ב:</div>
+ <div class="chips" style="top:1002px"><span><i></i>AI</span><span><i></i>חזרה למשרדים</span><span><i></i>הרה־ארגון</span><span><i></i>יעדים</span></div>`,
+3:halo(-80,200,1240,950)+cast(im('gilad2',800,330,.62)+im('gilad',318,268,.68),850,1010)+floor(790,740)
+ +`<div class="t" style="top:936px;font-size:92px;line-height:1;letter-spacing:-2px">המנכ״ל עולה להציג.</div>
+ <div class="t" style="top:1034px;font-size:122px;line-height:1;letter-spacing:-3px"><b>רק שזה לא הוא.</b></div>
+ <div class="t" style="top:1186px;font-size:44px;font-weight:700;line-height:1.2;color:#f6ece6">מופע קומי שנכתב במיוחד על החברה שלכם.</div>`};
+document.getElementById('x').innerHTML=S[location.hash.slice(1)];
+</script></body></html>

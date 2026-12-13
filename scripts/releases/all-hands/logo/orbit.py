@@ -75,7 +75,7 @@ def logo(name,cap=53,gap=14,narrow=.80,shift=-9,cross=False,out=0):
     b=f'<path d="{d}" fill="#0d0506" stroke="#0d0506" stroke-width="16" opacity=".85" filter="url(#g1)"/>'
     if out: b+=f'<path d="{d}" fill="#0d0506" stroke="#0d0506" stroke-width="{out}" stroke-linejoin="round"/>'
     save(name,LOGO+b+f'<path d="{L[0]}" fill="{l}"/><path d="{L[1]}" fill="{r}"/>')
-logo('all-hands')                                             # approved 2026-12-13
+logo('all-hands',64,15,.80,-6,True,13)                        # his pick 2026-12-13: number 5 - bigger, colours crossed
 import sys
 if 'options' in sys.argv:
     for n,cap,gap,nar,sh,out in (('1',53,14,.80,-9,0),('2',64,15,.80,-6,13),('3',76,16,.82,-4,15)):
