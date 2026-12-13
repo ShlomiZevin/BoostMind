@@ -390,8 +390,8 @@ end must show at once, with the real footage there.
   a caption is never changed by the code. **YouTube and X are told it's paid by themselves** (his ask, 2026-12-13; `paidOf` in publish.mjs):
   YouTube `paidProductPlacementDetails.hasPaidProductPlacement`, X `paid_partnership` - for a customer's project, a customer's end
   link (`endLink.paid`), or a caption that says it outright ("ממומן על ידי", "שותפות בתשלום", #ad). Send says so before posting; the
-  result line says if YouTube kept it. **The brand is tagged there too** (his call, 2026-12-13; `TAGS` / `tagsOf` / `withTag` in publish.mjs - a new
-  customer = a line in `TAGS`; one video's own accounts: publish.json `tags` {x, youtube}, `false` = none): its @name goes after "ממומן על ידי
+  result line says if YouTube kept it. **The brand is tagged there too** (his call, 2026-12-13; `tagsOf` / `withTag` in publish.mjs - its accounts
+  come from the customer's record: the brand types them on its agreement, or `scripts/customers/customer.mjs socials`; one video's own accounts: publish.json `tags` {x, youtube}, `false` = none): its @name goes after "ממומן על ידי
   <brand>" in X's text and YouTube's description only, and YouTube also gets it as `brandPartner` (the brand sees the numbers and may boost
   the video; refused = uploaded without the link, the result line says so).
   First real one, 2026-12-13 (yaniv-physio-short): both paid labels on, X's tag real, YouTube took the brand partner - but the @name in YouTube's

@@ -98,6 +98,8 @@ h2{font-weight:900;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em;margin
 .per{border-radius:16px;padding:14px 14px 8px;border:1px solid var(--hair);display:grid;gap:10px}
 .fm .fin{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 .fm input[type=radio]{accent-color:var(--acc);width:22px;height:22px;flex:none;margin:0}
+/* their account on each platform, a row each */
+.fm.soc{gap:10px}.fm.soc label{display:grid;grid-template-columns:5.4em 1fr;align-items:center;gap:8px}.fm.soc input:not([type=radio]){margin-top:0;direction:ltr;text-align:left}.fm.soc input::placeholder{color:#9a8d81}
 .add{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:50px;line-height:48px;border-radius:99px;font-weight:800;padding:0 26px;border:1.5px solid var(--acc);color:var(--acc)}
 .add:focus-visible,.pad button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .pad{position:relative;border-radius:16px;background:#fff;border:1.5px solid #cdbfb0;height:200px;overflow:hidden;margin-top:5px}
@@ -206,7 +208,7 @@ function render() {
 <section class="tx"><h2>${esc(d.pay.title)}</h2><div class="tot">${T(d.pay.total)}</div>
 <table class="py"><thead><tr>${d.pay.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.pay.rows.map((r) => `<tr><td>${T(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>${paras(d.pay.text)}</section>
 <section class="tx nt"><h2>${esc(d.notes.title)}</h2>${d.notes.items.map((n) => `<div><h3>${esc(n.name)}</h3>${paras(n.text)}</div>`).join('')}</section>
-${live ? form(d) : `<section class="tx"><h2>${esc(d.people.title)}</h2>${paras(d.people.text)}<ul class="ppl">${C.people.map((p) => `<li><b>${esc(p.name)}</b> <bdi>${esc(p.email)}</bdi>${p.final ? ' (אישור סופי)' : ''}</li>`).join('')}</ul></section>
+${live ? form(d) : `<section class="tx"><h2>${esc(d.people.title)}</h2>${paras(d.people.text)}<ul class="ppl">${C.people.map((p) => `<li><b>${esc(p.name)}</b> <bdi>${esc(p.email)}</bdi>${p.final ? ' (אישור סופי)' : ''}</li>`).join('')}</ul></section>${socList()}
 <section id="sigs"><h2>${esc(d.sign.title)}</h2><div class="sg">${sigCard(a, C.client, '')}${sigCard('שלומיוורס', C.owner, '')}</div>${st === 'done' ? stamp() : ''}
 ${st === 'signed' && mine ? mineForm() : ''}${st === 'done' && mine ? autoBox() : ''}<p class="noprint pdf"><button class="add" onclick="print()">לשמור כ-PDF</button></p></section>`}
 </article>`;
@@ -252,11 +254,16 @@ function wireOwn() {
     catch (x) { btn.disabled = false; er.textContent = ERR[x.message] || ERR.server; }
   };
 }
+// their accounts, so the videos tag them (his ask, 2026-12-13). Optional; kept with the agreement and shown on the signed copy
+const NETS = [['instagram', 'אינסטגרם'], ['tiktok', 'טיקטוק'], ['youtube', 'יוטיוב'], ['facebook', 'פייסבוק'], ['x', 'X']];
+const socForm = () => `<section id="soc" class="tx noprint"><h2>החשבונות שלכם</h2><p>שם המשתמש שלכם בכל רשת, כדי שנתייג אתכם בסרטונים. לא חובה.</p><div class="fm soc">${NETS.map(([k, n]) => `<label>${n}<input name="s_${k}" maxlength="300" placeholder="@" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`).join('')}</div></section>`;
+const socList = () => { const s = NETS.filter(([k]) => (C.socials || {})[k]); return s.length ? `<section class="tx"><h2>חשבונות לתיוג</h2><ul class="ppl">${s.map(([k, n]) => `<li><b>${n}</b> <bdi dir="ltr">@${esc(C.socials[k])}</bdi></li>`).join('')}</ul></section>` : ''; };
 const person = (i) => `<div class="per" data-p="${i}"${i ? ' hidden' : ''}><label>שם<input name="pn${i}" autocomplete="off" maxlength="80"></label><label>מייל<input name="pe${i}" type="email" autocomplete="off" maxlength="254"></label><label class="fin"><input type="radio" name="final" value="${i}"${i ? '' : ' checked'}>אישור סופי</label></div>`;
 const padHtml = `<div class="pad"><canvas></canvas><div class="ph"></div><button type="button">ניקוי</button></div>`;
 function form(d) {
   return `<form id="sgn" novalidate><section id="people" class="tx"><h2>${esc(d.people.title)}</h2>${paras(d.people.text)}
 <div class="fm noprint">${[0, 1, 2].map(person).join('')}<button type="button" class="add">להוסיף איש קשר</button></div></section>
+${socForm()}
 <section id="sign" class="noprint"><h2>${esc(d.sign.title)}</h2>
 <div class="fm"><label>שם החברה<input name="company" autocomplete="organization" maxlength="120"></label><label>ח.פ / ע.מ<input name="companyId" inputmode="numeric" maxlength="12"></label><label>מייל לחשבוניות<input name="invoiceEmail" type="email" maxlength="254"></label>
 <label>שם החותם<input name="name" autocomplete="name" maxlength="80"></label><label>תפקיד<input name="role" autocomplete="organization-title" maxlength="80"></label><label>מייל של איש הקשר<input name="email" type="email" autocomplete="email" maxlength="254"></label>
@@ -306,14 +313,14 @@ function pad(box) {
   const len = () => strokes.reduce((n, s) => n + s.reduce((m, p, i) => m + (i ? Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : 0), 0), 0);
   return { ok: () => len() > 60, png: () => { draw(); return cv.toDataURL('image/png'); } };
 }
-const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'חסרים שם או מייל של איש קשר.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', bank: 'חסר אחד מפרטי הבנק.', no_owner: 'בהסכם הזה אין עדיין חתימה שלך.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
+const ERR = { company: 'חסר שם החברה.', companyId: 'מספר החברה או העוסק צריך להיות 8 או 9 ספרות.', name: 'חסר שם החותם.', role: 'חסר התפקיד.', email: 'המייל של איש הקשר לא נראה תקין.', invoiceEmail: 'המייל לחשבוניות לא נראה תקין.', people: 'חסרים שם או מייל של איש קשר.', consent: 'צריך לסמן שקראתם ושאתם מסכימים.', signature: 'חסרה חתימה.', slow: 'יותר מדי ניסיונות. נסו שוב עוד קצת.', closed: 'ההסכם כבר לא פתוח לחתימה. רעננו את הדף.', changed: 'ההסכם התעדכן בזמן שקראתם. רעננו את הדף וקראו את הגרסה החדשה.', not_him: 'החתימה הזאת היא רק של שלומי.', bank: 'חסר אחד מפרטי הבנק.', s_instagram: 'שם המשתמש באינסטגרם לא נראה תקין.', s_tiktok: 'שם המשתמש בטיקטוק לא נראה תקין.', s_youtube: 'שם המשתמש ביוטיוב לא נראה תקין.', s_facebook: 'שם המשתמש בפייסבוק לא נראה תקין.', s_x: 'שם המשתמש ב-X לא נראה תקין.', no_owner: 'בהסכם הזה אין עדיין חתימה שלך.', net: 'אין חיבור. נסו שוב.', server: 'משהו השתבש. נסו שוב.' };
 const mailOk = (s) => /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(s.trim());
 function wireForm() {
   const f = $('#sgn'), v = (n) => f.elements[n].value.trim(), er = $('.er', f), p = pad($('.pad', f));
   const bad = (n, code) => { const e = n && f.elements[n]; if (e && e.classList) { e.classList.add('bad'); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } er.textContent = ERR[code] || ERR.server; };
   f.addEventListener('input', (e) => { e.target.classList.remove('bad'); er.textContent = ''; save(); });
   // half a form isn't lost when the page reloads (this browser only; never the signature)
-  const K = 'contract-' + id, fields = ['company', 'companyId', 'name', 'role', 'email', 'invoiceEmail', 'pn0', 'pe0', 'pn1', 'pe1', 'pn2', 'pe2'];
+  const K = 'contract-' + id, fields = ['company', 'companyId', 'name', 'role', 'email', 'invoiceEmail', 'pn0', 'pe0', 'pn1', 'pe1', 'pn2', 'pe2', ...NETS.map(([k]) => 's_' + k)];
   const save = () => { try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(fields.map((n) => [n, f.elements[n].value])))); } catch {} };
   try { const o = JSON.parse(localStorage.getItem(K) || '{}'); for (const n of fields) if (o[n]) f.elements[n].value = o[n]; } catch {}
   const per = $$('.per', f), add = $('.add', f);
@@ -331,7 +338,7 @@ function wireForm() {
     if (!f.elements.consent.checked) return void (er.textContent = ERR.consent);
     const btn = $('.btn', f), was = btn.textContent; btn.disabled = true; btn.textContent = 'רגע...';
     try {
-      C = await api('sign', { print: C.print, people: ppl, company: v('company'), companyId: v('companyId'), name: v('name'), role: v('role'), email: v('email'), invoiceEmail: v('invoiceEmail'), consent: true, signature: p.png() });
+      C = await api('sign', { print: C.print, people: ppl, company: v('company'), companyId: v('companyId'), name: v('name'), role: v('role'), email: v('email'), invoiceEmail: v('invoiceEmail'), consent: true, socials: Object.fromEntries(NETS.map(([k]) => [k, v('s_' + k)])), signature: p.png() });
       try { localStorage.removeItem(K); } catch {}
       render(); $('#sigs').scrollIntoView();
     } catch (x) { btn.disabled = false; btn.textContent = was; bad(f.elements[x.message] && f.elements[x.message].tagName ? x.message : '', x.message); }

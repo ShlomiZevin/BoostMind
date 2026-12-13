@@ -264,14 +264,31 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   const saysPaid = (t) => /ממומן על[ -]ידי|ממומן ע["״']י|שותפות בתשלום|\bpaid partnership\b|#ad\b/i.test(t || '');
   const paidOf = (customer, id, caption) => !!(customer || endLinkOf(epDir(id))?.paid || saysPaid(caption));
   // THE BRAND TAGGED on X and YouTube by itself (his call, 2026-12-13: "you can tag, and they do what they want - they pay me for it").
-  // Its accounts by the brand's name (a new customer = a line here; one video's own: publish.json `tags` {x, youtube}, `false` = no tag).
+  // Its accounts = the customer's record (the brand types them on its agreement; scripts/customers/customer.mjs socials), by the brand's
+  // name; TAGS = when the site can't be reached. One video's own: publish.json `tags` {x, youtube}, `false` = no tag.
+  const custs = { at: 0, list: [], job: null };
+  async function customersNow() {
+    if (Date.now() - custs.at > 60e3 && !custs.job) custs.job = (async () => {
+      const { ownerKey } = await import(pathToFileURL(path.join(ROOT, '..', 'scripts', 'owner-key.mjs')).href);
+      const r = await fetch('https://europe-west1-boostmind-b052c.cloudfunctions.net/verseOwner?op=customerList', { method: 'POST', headers: { authorization: 'Key ' + ownerKey(), 'content-type': 'application/json' }, body: '{}' });
+      if (r.ok) custs.list = (await r.json()).customers || [];
+    })().catch(() => {}).finally(() => { custs.at = Date.now(); custs.job = null; });
+    if (custs.job) await Promise.race([custs.job, sleep(5000)]);  // (offline / slow: the last list, else TAGS)
+    return custs.list;
+  }
   const TAGS = { 'מידרג': { x: '@midragltd', youtube: '@MidragOfficial' } };
-  function tagsOf(customer, id) {
+  async function tagsOf(customer, id) {
     const own = readJson(pubFile(id), {}).tags;
     if (own === false) return {};
     const brand = customer?.brand || '', paid = endLinkOf(epDir(id))?.paid || '';
-    const of = Object.keys(TAGS).find((b) => [brand, paid].some((n) => typeof n === 'string' && n.includes(b)));
-    return { ...(TAGS[of] || {}), ...(own || {}), brand: of || brand || paid };
+    const has = (b) => b && b.length > 1 && [brand, paid].some((n) => typeof n === 'string' && n.includes(b));
+    const of = Object.keys(TAGS).find(has), known = { ...(TAGS[of] || {}) };
+    let name = of;
+    if (typeof brand === 'string' && (brand || typeof paid === 'string' && paid)) {
+      const c = (await customersNow()).find((x) => [x.name, ...(x.aka || [])].some(has));
+      if (c) { name = [c.name, ...(c.aka || [])].find(has); for (const n of ['x', 'youtube']) if (c.socials?.[n]) known[n] = '@' + c.socials[n]; }
+    }
+    return { ...known, ...(own || {}), brand: name || brand || paid };
   }
   // the @name goes right after "ממומן על ידי <brand>" (so X's 280 cut never takes it), else on a line of its own at the top
   function withTag(text, tag, brand) {
@@ -329,7 +346,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     (async () => {
       post.customer = await customerOf(id).catch(() => null);
       post.paid = paidOf(post.customer, id, post.caption);
-      post.tags = tagsOf(post.customer, id);
+      post.tags = await tagsOf(post.customer, id).catch(() => ({}));
       await Promise.resolve(keysFresh?.()).catch(() => {});  // (another computer may have renewed a token: the newest first)
       // every platform at once (his ask, 2026-10-25) - each its own job in the Jobs list; Facebook's reminder waits for
       // Instagram (it needs the Reel's link). Each goes out once: no retries.
@@ -497,7 +514,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
     try { const st = fs.statSync(f); file = { name: path.basename(f), size: st.size, exported: st.mtimeMs, stale: !!isStale(q.params.id), social: f !== master(q.params.id) }; } catch {}
     let draft = null;  // a Quick check (half size) - shown in the window, never published
     try { draft = { exported: fs.statSync(draftOf(q.params.id)).mtimeMs }; } catch {}
-    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: cust, declaresPaid: true, tags: tagsOf(cust, q.params.id),
+    res.json({ post: pj, run: runs[q.params.id] || null, published: publishedOf(q.params.id), title: e.title || q.params.id, file, draft, customer: cust, declaresPaid: true, tags: await tagsOf(cust, q.params.id).catch(() => ({})),
       cast: await castOf(ROOT, q.params.id, epDir(q.params.id), true).catch(() => []), endLink: pj?.endLink || null, site: pj?.site || null, siting: sites.cur?.id === q.params.id || sites.queue.includes(q.params.id) });
   });
   // the video the window shows: the full export, else the Quick check draft

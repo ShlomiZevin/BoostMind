@@ -10,6 +10,8 @@
 //   node scripts/customers/customer.mjs paid <id> <agreement id> <n> [--no]    payment n arrived (--no = it didn't)
 //   node scripts/customers/customer.mjs note <id> --file n.txt [--why-file w.txt]   what we learned about this brand (his ChatGPT: add_customer_note)
 //   node scripts/customers/customer.mjs note-del <id> <n>
+//   node scripts/customers/customer.mjs socials <id> [--instagram n] [--tiktok n] [--youtube n] [--facebook n] [--x n]   their accounts for
+//        tagging (new agreements ask the brand itself); the ones given change, the others stay, "" removes one; the Studio tags from here
 // The brief is THEIR words, kept exactly as they wrote them. Hebrew always through files. Nothing here sends anything to anyone.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +44,11 @@ try {
   } else if (cmd === 'put') {
     const r = await api('customerPut', { id, name: readOpt('name-file') || undefined, contract: opt('contract') || undefined, aka: opt('aka-file') ? readOpt('aka-file').split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : undefined });
     console.log(r.created ? 'new' : 'updated', r.id, r.link);
+  } else if (cmd === 'socials') {
+    const nets = ['instagram', 'tiktok', 'youtube', 'facebook', 'x'], cur = (await api('customerGet', { id })).socials || {};
+    const given = Object.fromEntries(nets.filter((n) => process.argv.includes('--' + n)).map((n) => [n, opt(n) || '']));
+    if (Object.keys(given).length) await api('customerPut', { id, socials: { ...cur, ...given } });
+    console.log(JSON.stringify((await api('customerGet', { id })).socials));
   } else if (cmd === 'brief') {
     const docx = opt('docx'), md = readOpt('md');
     if (!docx && !md) die('--docx file or --md file');

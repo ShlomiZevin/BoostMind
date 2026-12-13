@@ -19,6 +19,7 @@ const { onRequest } = require('firebase-functions/v2/https');
 const guard = require('./guard');
 const mailer = require('./mailer');
 const customers = require('./customers');
+const socials = require('./socials');
 
 if (!admin.apps.length) admin.initializeApp();
 const db = () => admin.firestore();
@@ -81,7 +82,7 @@ async function view(id, c, pay) {
   const one = async (who, s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', companyId: s.companyId || '', address: s.address || '', email: s.email || '', at: ms(s.at), img: await img(id, who, s) } : null);
   const [client, owner] = await Promise.all([one('client', c.client), one('owner', c.owner)]);
   return { id, status: c.status, version: c.version, brand: c.brand, print: printOf(c), doc: JSON.parse(c.docJson), logo: c.logo || null, client, owner,
-    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })),
+    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), socials: c.socials || {},
     ...(pay && c.status !== 'draft' ? { pays: paysOf(c), bank: await bankOf(), to: (c.client && c.client.company) || c.brand, invoiceEmail: (c.client && c.client.invoiceEmail) || '' } : {}) };
 }
 
@@ -119,6 +120,8 @@ async function sign(b, req) {
   if (!EMAIL.test(s.email)) throw new Stop('email');
   if (!EMAIL.test(s.invoiceEmail)) throw new Stop('invoiceEmail');
   if (b.consent !== true) throw new Stop('consent');
+  const soc = socials.clean(b.socials);   // their accounts, for tagging (optional; a name that isn't one is said at its field)
+  if (soc.bad) throw new Stop(`s_${soc.bad}`);
   const who = people(b.people), sig = png(b.signature);
   if (await guard.limit(`contract:sign:${guard.ip(req)}`, 30, guard.HOUR)) throw new Stop('slow', 429);
   await keep(b.id, 'client', sig);
@@ -126,7 +129,7 @@ async function sign(b, req) {
     const x = (await t.get(ref)).data();
     if (x.status !== 'open') return 'closed';
     if (!same(b.print, printOf(x))) return 'changed';   // the text moved while they were reading
-    t.update(ref, { status: 'signed', people: who, client: { ...s, at: Timestamp.now(), ip: guard.ip(req), ua: guard.text(req.get('user-agent'), 300), print: printOf(x), sig: sha(sig), consent: true } });
+    t.update(ref, { status: 'signed', people: who, socials: soc.socials, client: { ...s, at: Timestamp.now(), ip: guard.ip(req), ua: guard.text(req.get('user-agent'), 300), print: printOf(x), sig: sha(sig), consent: true } });
     return 'ok';
   });
   if (r !== 'ok') throw new Stop(r, r === 'closed' || r === 'changed' ? 409 : 400);

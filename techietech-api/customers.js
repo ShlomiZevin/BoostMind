@@ -2,7 +2,7 @@
 // all part of our website, our MCP, our server and our data"). One record per brand, the one truth about them:
 //   Firestore `customers/<id>` (no client rule - only functions read it; never in git, the repo is public)
 //     { name, aka: [other names], contracts: [agreement ids - contracts/<id>], briefs: [{ n, title, md, file, fileName, at }],
-//       notes: [{ n, text, why, by, at }], createdAt, updatedAt }
+//       notes: [{ n, text, why, by, at }], socials: {instagram, tiktok, youtube, facebook, x} (socials.js), createdAt, updatedAt }
 //   notes = what we learned about THIS brand while writing for them (2026-12-04: "write back our conclusions") - what they liked,
 //   refused, asked to change. Only this brand's; how we write ads in general is the ads guide (scriptcraft.js, kind "ad").
 //   a brief = their words exactly as they sent them, kept as Markdown (a Word file is turned into Markdown here, its original kept
@@ -120,7 +120,7 @@ async function agreement(id) {
   });
   return { id, link: `${SITE}/offer/${id}`, status: c.status, statusText: STATUS[c.status] || c.status, version: c.version, brand: c.brand, title: doc.title, lead: doc.lead,
     facts: doc.facts || [], videos: videosOf(doc), client: who(c.client), owner: who(c.owner), invoiceEmail: (c.client && c.client.invoiceEmail) || '', test: !!c.test,
-    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), pays, logo: c.logo || null, doc,
+    people: (c.people || []).map((p) => ({ name: p.name, email: p.email, final: !!p.final })), socials: c.socials || {}, pays, logo: c.logo || null, doc,
     workStart: ms(c.workStart), payBy: c.payBy || '', videosDone: c.videosDone || 0 };
 }
 // ---- the money and the dates (his ask 2026-12-08: "when we signed, how long since, how much they paid, and by when they must
@@ -172,7 +172,7 @@ async function list() {
   const s = await col().get();
   const rows = await Promise.all(s.docs.map(async (d) => {
     const r = d.data(), [a, sc] = await Promise.all([(r.contracts || []).length ? agreement(r.contracts[0]) : null, scriptsOf(r).catch(() => [])]);
-    return { id: d.id, name: r.name, logo: a ? a.logo : null, status: a ? a.status : '', statusText: a ? a.statusText : 'אין הסכם', briefs: (r.briefs || []).length,
+    return { id: d.id, name: r.name, aka: r.aka || [], socials: { ...((a && a.socials) || {}), ...(r.socials || {}) }, logo: a ? a.logo : null, status: a ? a.status : '', statusText: a ? a.statusText : 'אין הסכם', briefs: (r.briefs || []).length,
       videos: Math.max(a ? a.videos || 0 : 0, ...sc.map((x) => x.of || 0)), scripts: sc.length, approved: sc.filter((x) => x.status === 'approved').length,
       paid: a ? a.pays.filter((p) => p.paid).length : 0, pays: a ? a.pays.length : 0, updatedAt: ms(r.updatedAt), link: page(d.id) };
   }));
@@ -184,7 +184,7 @@ async function get(q) {
   const contracts = (await Promise.all((r.contracts || []).map(agreement))).filter(Boolean);
   const briefAt = (r.briefs || []).map((b) => ({ at: ms(b.at) }));
   contracts.forEach((a) => { a.money = moneyOf(a, briefAt); });
-  return { id: r.id, name: r.name, aka: r.aka || [], logo: (contracts[0] || {}).logo || null, link: page(r.id),
+  return { id: r.id, name: r.name, aka: r.aka || [], socials: { ...((contracts[0] || {}).socials || {}), ...(r.socials || {}) }, logo: (contracts[0] || {}).logo || null, link: page(r.id),
     briefs: (r.briefs || []).map((b) => ({ n: b.n, title: b.title, md: b.md, fileName: b.fileName || '', hasFile: !!b.file, at: ms(b.at) })),
     notes: (r.notes || []).map((x) => ({ n: x.n, text: x.text, why: x.why || '', by: x.by || '', at: ms(x.at) })),
     contracts, scripts: await scriptsOf(r), concepts: await require('./concepts').ofCustomer(r.id).catch(() => []),
@@ -239,13 +239,18 @@ async function put(b) {
   if (!name || name.length < 2) throw new Stop('name');
   const up = { name, updatedAt: FieldValue.serverTimestamp() };
   if (Array.isArray(b.aka)) up.aka = b.aka.map((x) => clip(x, 80).trim()).filter(Boolean).slice(0, 8);
+  if (b.socials) {   // the whole set, replaced
+    const s = require('./socials').clean(b.socials);
+    if (s.bad) throw new Stop(`s_${s.bad}`);
+    up.socials = s.socials;
+  }
   if (b.contract) {
     const c = idOk(b.contract) ? await db().collection('contracts').doc(b.contract).get() : null;
     if (!c || !c.exists) throw new Stop('contract');
     up.contracts = [...new Set([...((cur && cur.contracts) || []), b.contract])];
   }
   if (!cur) Object.assign(up, { contracts: up.contracts || [], briefs: [], aka: up.aka || [], createdAt: FieldValue.serverTimestamp() });
-  await ref.set(up, { merge: true });
+  if (cur) await ref.update(up); else await ref.set(up);
   return { id, created: !cur, link: page(id) };
 }
 // a brand signed an offer (contract.js): it is a customer from now on - same id as the agreement's address; never renames one
@@ -389,6 +394,7 @@ function text(c) {
   c.briefs.forEach((b, i) => out.push(`## Brief${c.briefs.length > 1 ? ` ${i + 1}` : ''}: ${b.title}${b.at ? ` (${day(b.at)})` : ''}`, '', b.md, ''));
   if (!c.briefs.length) out.push('## Brief', 'No brief yet.', '');
   if (c.notes.length) out.push('## What we learned about this brand (from earlier writing sessions - follow it like the brief)', ...c.notes.map((x) => `- ${day(x.at)}: ${x.text}`), '');
+  if (Object.keys(c.socials || {}).length) out.push(`Their accounts, for tagging: ${Object.entries(c.socials).map(([k, v]) => `${k} @${v}`).join(', ')}`, '');
   for (const a of c.contracts) {
     out.push(`## Agreement - ${a.link}`, `Status: ${a.statusText}${a.client ? `. Signed by ${a.client.name}, ${a.client.role}${a.client.company ? `, ${a.client.company}` : ''} on ${day(a.client.at)}` : ''}${a.owner ? `; countersigned ${day(a.owner.at)}` : ''}.`);
     if (a.videos) out.push(`Videos in this agreement: ${a.videos} (each script is one of them - list_scripts shows which already exist).`);
