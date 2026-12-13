@@ -23,7 +23,7 @@ const [, , cmd, arg] = process.argv;
 async function upload(id, name, file) {
   const buf = fs.readFileSync(file), h = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8);
   const ext = path.extname(file).toLowerCase(), dest = `ads/${id}/${name}-${h}${ext}`;
-  await bucket.file(dest).save(buf, { contentType: ext === '.png' ? 'image/png' : 'image/jpeg', metadata: { cacheControl: 'public, max-age=31536000' } });
+  await bucket.file(dest).save(buf, { contentType: { '.png': 'image/png', '.webp': 'image/webp' }[ext] || 'image/jpeg', metadata: { cacheControl: 'public, max-age=31536000' } });
   return `https://storage.googleapis.com/shlomiverse-media/${dest}`;
 }
 
