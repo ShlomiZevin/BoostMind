@@ -1,7 +1,7 @@
 """מאוהב בגשם, the chorus "מול ביתך" - played WELL (the teacher herself, the sequel; his ask 2026-12-13): a two-hand
 keyboard arrangement he sings on top of. Measured from his karaoke file: F minor, 68.5 bpm (a chord a bar, 3.504 s),
 Bbm | Fm | C | Fm F7 | Bbm | Fm | C | Fm; the opening = the song's own guitar theme, read off the karaoke.
-  python tools/organ_songs/maohav_play.py <out folder> [--key 0] [--bpm 68.5] [--demo = the half step of נר-טב alone]
+  python tools/organ_songs/maohav_play.py <out folder> [--key 0] [--bpm 68.5] [--half move|twice] [--demo = the half step of נר-טב alone]
 --key: semitones up / down from F minor. The fills sit only where the karaoke has no words.
 Writes piano.wav (a real grand + soft strings), organ.wav (the home organ), band.wav (the piano with the keyboard's own
 rhythm: drums + bass), stems/ and play.mid. Sounds: Salamander Grand (CC BY 3.0, Alexander Holm - models/organ/piano/
@@ -103,9 +103,14 @@ for b, u, d, s, v in MEL:
         add('mel', b, u, d + .15, k, v if j == len(ks) - 1 else v - 16, roll=.01 * j)
     if v >= 78 and d >= 2:                 # a quick grace note from above into the long ones
         t, dd, k, vv = notes['mel'][-1]; notes['mel'].append((max(0, t - .055), .06, k + 1 if (k - KEY) % 12 in (0, 7) else k + 2, vv - 22))
-# נר-טב (his ask, 2026-12-13): the half step down, Db -> C, right on the words - the karaoke has it at the same moment
-for b, u, d, n, v in ((4, 14, 1.95, 'Db5', 90), (5, 0, 7, 'C5', 96)):
-    notes['mel'].append((t_of(b, u), t_of(b, u + d) - t_of(b, u), m(n) + KEY, v))
+# the half step down, Db -> C (his ask, 2026-12-13), INSIDE the last syllable: "נר-טָ-אב" - Db on "טָ", C on "אב" (his
+# correction: the first try had it one syllable early). --half move = only there; twice = once into the syllable, once more in it
+HALF = arg('--half', 'twice')
+NAR = {'move': [(5, 0, 3.95, 'Db5', 96), (5, 4, 5, 'C5', 102)],
+       'twice': [(4, 14, 1.95, 'Db5', 88), (5, 0, 1.95, 'C5', 84), (5, 2, 1.95, 'Db5', 98), (5, 4, 5, 'C5', 102)]}[HALF]
+for b, u, d, n, v in NAR: notes['mel'].append((t_of(b, u), t_of(b, u + d) - t_of(b, u), m(n) + KEY, v))
+notes['mid'] = [n for n in notes['mid'] if not (n[2] == m('C4') + KEY and abs(n[0] - t_of(5, 0)) < .1) and abs(n[0] - t_of(5, 4)) > .1]   # no C under the Db, no chord on the C
+REPEDAL = [t_of(b, u) for b, u, *_ in NAR if b == 5 and u]                                              # each note clean of the one before
 # the last chord, rolled from the bottom up
 for j, k in enumerate(ms('F1 C2 F2 Ab2 C3 F3 Ab3 C4 F4 Ab4 C5 F5')):
     notes['lh' if j < 5 else 'mid'].append((END + .05 * j, 4.2 - .05 * j, k + KEY, 60 + j * 1.2))
@@ -145,6 +150,7 @@ def midi(path, tracks, pedal=False):
             for b, cs in enumerate(BARS):
                 for u0, ln, _ in cs:
                     t = t_of(b, u0); ev += [(tick(max(0, t - .02)), 2, bytes([0xB0 | ch, 64, 0])), (tick(t + .07), 4, bytes([0xB0 | ch, 64, 100]))]
+            for t in REPEDAL: ev += [(tick(t - .02), 2, bytes([0xB0 | ch, 64, 0])), (tick(t + .07), 4, bytes([0xB0 | ch, 64, 100]))]
             ev += [(tick(END - .02), 2, bytes([0xB0 | ch, 64, 0])), (tick(END + .03), 4, bytes([0xB0 | ch, 64, 127])), (tick(END + 4.6), 2, bytes([0xB0 | ch, 64, 0]))]
     ev.sort(key=lambda e: (e[0], e[1])); tr = bytearray(vlq(0) + bytes([0xFF, 0x51, 3]) + (500000).to_bytes(3, 'big')); now = 0
     for t, _, d in ev: tr += vlq(t - now) + d; now = t
@@ -180,10 +186,10 @@ def main():
     print(f'{TOTAL:.1f} s; the singing starts at {t_of(4, 0):.2f} s; the last chord {END:.2f} s; key {KEY:+d}')
 def demo():
     """--demo: the teacher shows the pupil the half step of נר-טב, keys only (no rhythm): 1 the two notes alone, slowly;
-    2 the same with the chords that change under them (Bbm -> Fm); 3 with a little turn (סלסול) on the way down."""
+    2 the same over the chord of that word (Fm: Db pulls, C lets go); 3 with a little turn (סלסול) on the way down."""
     global TOTAL
     one = [(.1, 1.15, m('Db5'), 86), (1.2, 2.2, m('C5'), 78)]
-    chords = [(.1 + .012 * j, 1.5, k, 36) for j, k in enumerate(ms('Bb2 F3 Bb3'))] + [(1.65 + .012 * j, 2.6, k, 34) for j, k in enumerate(ms('F2 C3 Ab3'))]
+    chords = [(.1 + .012 * j, 4.1, k, 36) for j, k in enumerate(ms('F2 F3 Ab3'))]
     two = [(.1, 1.52, m('Db5'), 98), (1.65, 2.6, m('C5'), 94)]
     turn = [(.1, .62, m('Db5'), 88), (.70, .13, m('Eb5'), 76), (.82, .13, m('Db5'), 76), (.94, .13, m('C5'), 72), (1.06, .58, m('Db5'), 94), (1.65, 2.6, m('C5'), 94)]
     for name, ns, length in (('demo-1-notes', one, 4.4), ('demo-2-chords', chords + two, 5.2), ('demo-3-turn', chords + turn, 5.2)):
