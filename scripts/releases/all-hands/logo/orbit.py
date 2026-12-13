@@ -1,5 +1,5 @@
 # ALL HANDS on OUR logo: the real logo (logo.png, pixels untouched) + the name travelling around the planet.
-#   the name circles the planet from below
+#   the name right under the wordmark, on the ring's own curve
 # python orbit.py  ->  A.svg B.svg (drawn by the browser: node ../render.js logo/A.svg ...)
 import math, base64
 from fontTools.ttLib import TTFont
@@ -66,10 +66,10 @@ def words(d,out=0):
     return o+f'<path d="{d[0]}" fill="{WHITE}"/><path d="{d[1]}" fill="{ORANGE}"/>'
 def save(n,body): open(n+'.svg','w',encoding='utf8').write(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{DEF}{body}</svg>')
 LOGO=f'<image href="{IMG}" x="{OX}" y="{OY}" width="860" height="729"/>'
-# the name circles the planet from outside, on the planet's own circle, turned with the ring. No second ring, no line (his note);
-# nothing of the logo is covered. Colours in the wordmark's order: orange on the left, off-white on the right.
-PX,PY,R=427+OX,368+OY,264; CAPH,GAP=72,17; RB=R+GAP+CAPH; RM=R+GAP+CAPH*.45
-def under(s,h):
-    f=math.pi/2+T*.35-s/RM; return PX+(RB-h)*math.cos(f),PY+(RB-h)*math.sin(f)
-L=warp('ALL HANDS',under,CAPH,12); WHITE,ORANGE=ORANGE,WHITE
-save('all-hands',f'<path d="{L[0]}{L[1]}" fill="none" stroke="#ff5a08" stroke-width="16" opacity=".5" filter="url(#g2)"/>'+LOGO+words(L))
+# the name sits right under the wordmark, inside the planet, on the very curve of the ring's lower line (his note 2026-12-13): the line
+# itself, pushed down along its normal. No second ring. Colours in the wordmark's order: orange on the left, off-white on the right.
+CAPH,GAP,NARROW,SHIFT=53,14,.80,-9
+line=arc(390,131,0,damp=1)                                    # the ring's lower line, by length
+def under(s,h): return line(s*NARROW+SHIFT,h-GAP-CAPH)
+L=warp('ALL HANDS',under,CAPH,6); WHITE,ORANGE=ORANGE,WHITE
+save('all-hands',LOGO+f'<path d="{L[0]}{L[1]}" fill="#0d0506" stroke="#0d0506" stroke-width="16" opacity=".85" filter="url(#g1)"/>'+words(L))
