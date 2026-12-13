@@ -182,6 +182,10 @@ button, input, textarea { font-family: inherit; }
 .kv-links a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kv-links a:hover { background: rgba(255,122,26,.2); }
 .kv-links a svg { color: var(--a); }
+.kv-save { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 170px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--a); color: #fff; font: 700 .95rem/1.2 'Heebo', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.kv-save.busy { background: rgba(255,122,26,.16); box-shadow: inset 0 0 0 1px rgba(255,122,26,.45); cursor: default; }
+.kv-save.busy::before { content: ""; position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 0; width: var(--p); background: rgba(255,106,31,.55); }
+.kv-save.ready { box-shadow: 0 0 0 4px rgba(255,106,31,.25); }
 .kv-edit-btn { border: 1px solid var(--line); background: transparent; color: rgba(255,255,255,.85); border-radius: 999px; font: inherit; font-size: .82rem; font-weight: 700; min-height: 32px; padding: 0 12px; cursor: pointer; }
 .kv-edit-btn:hover { background: var(--glass-2); }
 .kv-note.sticky { margin: 2px 0 4px; border-radius: 18px; border: 1px solid rgba(255,122,26,.42); border-inline-start: 4px solid var(--a);
@@ -468,7 +472,35 @@ button, input, textarea { font-family: inherit; }
   }
   const linksDef = (v) => { const auto = [{ label: 'הורדת הסרטון', url: v.url }, ...(data && data.scriptLink ? [{ label: 'התסריט המאושר', url: data.scriptLink }] : [])];   // automatic: the file itself + the approved script, from the verse
     return [...auto, ...(v.links || []).filter((l) => !auto.some((x) => x.url === l.url))]; };
-  const linksOf = (v) => (linksDef(v).length ? `<div class="kv-links kv-files">${linksDef(v).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`).join('')}</div>` : '');
+  // SAVE TO PHOTOS (his ask 2026-12-13): on a phone the first link is a button - it brings the whole file into the page, then iPhone's own
+  // window saves it ("Save Video" -> Photos); Android: an ordinary download, which its gallery shows. An iPhone opens that window only right
+  // after a tap, and a 130 MB file outlives the tap - so when it is ready the button asks for one more. A computer keeps the plain link.
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), DROID = /Android/.test(navigator.userAgent);
+  const canSave = (() => { try { return DROID || (IOS && !!navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], 'a.mp4', { type: 'video/mp4' })] })); } catch { return false; } })();
+  let sv = { n: 0, pct: 0, file: null };   // one file at a time, kept across redraws
+  const svLabel = (n) => (sv.n !== n ? (IOS ? 'שמירה לתמונות' : 'שמירה לטלפון') : sv.file ? 'מוכן, לחצו לשמור' : `מביאים… ${sv.pct}%`);
+  const svBtn = (v) => `<button type="button" class="kv-save${sv.n === v.n ? (sv.file ? ' ready' : ' busy') : ''}" data-save style="--p:${sv.n === v.n ? (sv.file ? 100 : sv.pct) : 0}%">${I.down}<span>${svLabel(v.n)}</span></button>`;
+  const svDraw = () => { const b = app.querySelector('[data-save]'); if (b) b.outerHTML = svBtn(ver()); };
+  async function svShare(n, file) {
+    try { await navigator.share({ files: [file] }); if (sv.n === n) sv = { n: 0, pct: 0, file: null }; }
+    catch (e) { if (sv.n === n && !sv.file) sv = { n, pct: 100, file }; }   // too long since the tap, or closed: one more tap opens it at once
+    svDraw();
+  }
+  async function saveVideo() {
+    const v = ver();
+    if (sv.n === v.n) { if (sv.file) await svShare(v.n, sv.file); return; }
+    const me = (sv = { n: v.n, pct: 0, file: null }); svDraw();
+    try {
+      const r = await fetch(v.url); if (!r.ok || !r.body) throw 0;
+      const all = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; if (sv !== me) { rd.cancel(); return; } parts.push(value); got += value.length; const p = all ? Math.min(99, Math.floor((got / all) * 100)) : 0; if (p !== me.pct) { me.pct = p; svDraw(); } }
+      if (all && got !== all) throw 0;
+      const file = new File(parts, `shlomiverse-${m ? m[2] : 'video'}-${data.num || 1}-v${v.n}.mp4`, { type: 'video/mp4' });
+      if (DROID) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); sv = { n: 0, pct: 0, file: null }; svDraw(); return toast('הסרטון נשמר בטלפון'); }
+      await svShare(v.n, file);
+    } catch { if (sv === me) { sv = { n: 0, pct: 0, file: null }; svDraw(); toast('לא הצלחנו להביא את הסרטון - נסו שוב'); } }
+  }
+  const linksOf = (v) => (linksDef(v).length ? `<div class="kv-links kv-files">${linksDef(v).map((l) => (canSave && l.url === v.url ? svBtn(v) : `<a href="${esc(l.url)}" target="_blank" rel="noopener">${fileLike(l.url) ? I.down : I.out}<span>${esc(l.label)}</span></a>`)).join('')}</div>` : '');
   function groupsOf(rows) {
     const ids = new Set(rows.map((x) => x.id)), groups = [];
     for (const x of rows) { if (!x.to || !ids.has(x.to)) groups.push([x]); else groups[groups.length - 1].push(x); }
@@ -616,6 +648,7 @@ button, input, textarea { font-family: inherit; }
     let b;
     if (!app.contains(e.target)) return;
     if (t('[data-send]')) return send();
+    if (t('[data-save]')) return saveVideo();
     if (t('[data-done]')) { doneOpen = true; return render(); }
     if (e.target.matches('[data-mclose]') || t('.kv-x[data-mclose]')) { doneOpen = false; return render(); }
     if ((b = t('[data-seek]'))) { if (doneOpen) { doneOpen = false; render(); } return seek(Number(b.dataset.seek)); }
