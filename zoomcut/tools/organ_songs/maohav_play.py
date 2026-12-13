@@ -106,7 +106,7 @@ for b, u, d, s, v in MEL:
 # the half step down, Db -> C (his ask, 2026-12-13), INSIDE the last syllable: "נר-טָ-אב" - Db on "טָ", C on "אב" (his
 # correction: the first try had it one syllable early). --half move = only there; twice = once into the syllable, once more in it
 HALF = arg('--half', 'twice')
-NAR = {'move': [(5, 0, 3.95, 'Db5', 96), (5, 4, 5, 'C5', 102)],
+NAR = {'move': [(5, 2, 1.95, 'Db5', 98), (5, 4, 5, 'C5', 102)],
        'twice': [(4, 14, 1.95, 'Db5', 88), (5, 0, 1.95, 'C5', 84), (5, 2, 1.95, 'Db5', 98), (5, 4, 5, 'C5', 102)]}[HALF]
 for b, u, d, n, v in NAR: notes['mel'].append((t_of(b, u), t_of(b, u + d) - t_of(b, u), m(n) + KEY, v))
 notes['mid'] = [n for n in notes['mid'] if not (n[2] == m('C4') + KEY and abs(n[0] - t_of(5, 0)) < .1) and abs(n[0] - t_of(5, 4)) > .1]   # no C under the Db, no chord on the C
