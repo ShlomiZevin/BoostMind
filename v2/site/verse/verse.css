@@ -3349,12 +3349,11 @@ button:hover > .lk img.pl { filter: grayscale(.4) brightness(1.2) opacity(.85); 
    buttons step aside, the ending is often the customer's own card; a paid one says so inside it ---------- */
 .el { display: none; color: #fff; text-decoration: none; }
 .el-on .el { display: block; animation: el-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
-.el-b { box-sizing: border-box; width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px 18px; border-radius: 99px; background: var(--vx-accent, #ff6a1f); color: #111; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.el-b { box-sizing: border-box; width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px 18px; border-radius: 99px; background: var(--el-c, var(--vx-accent, #ff6a1f)); color: var(--el-t, #111); border: 2px solid #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
 .el-b > span { display: flex; flex-direction: column; align-items: center; }
 .el-b b { font-size: 1.08rem; font-weight: 800; line-height: 1.2; }
 .el-b small { font-size: .76rem; font-weight: 700; line-height: 1.2; }
 .el-b svg { flex: none; width: 26px; height: 26px; }
-.el-b.wa { background: #25d366; color: #06210f; }
 .el:active .el-b { transform: scale(.98); }
 .fd-s.el-on .fd-t, .fd-s.el-on .fd-cast, .vp.el-on .vp-ep { display: none; }
 html.el-end #fd-rail, html.el-end #fd-cmh { opacity: 0; visibility: hidden; }

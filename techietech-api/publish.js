@@ -112,19 +112,21 @@ function cleanDrop(d) {
 
 // endLink: a button that comes up at the video's end and opens a link (his ask 2026-12-13, Midrag's videos first; the site:
 // v2/site/verse/endlink.js): {url: https only, text: the button's words (up to 40), from?: the second it comes up (none = the
-// last 6), paid?: the brand's name - then it says "ממומן"}. null clears it. A bad one is refused, never dropped quietly: it is
+// last 6), paid?: the brand's name - then it says "ממומן", color?: the
+// brand's own colour, #rrggbb - the button wears it (his note: not WhatsApp green); none = the verse's orange}. null clears it. A bad one is refused, never dropped quietly: it is
 // what a customer paid for.
 function cleanEndLink(l) {
   if (l === null) return { link: null };
   const bad = (detail) => ({ error: 'bad_link', detail });
-  if (typeof l !== 'object' || Array.isArray(l)) return bad('endLink = {url, text, from?, paid?} or null');
+  if (typeof l !== 'object' || Array.isArray(l)) return bad('endLink = {url, text, from?, paid?, color?} or null');
   let u; try { u = new URL(String(l.url || '')); } catch (e) { return bad('endLink.url is not an address'); }
   if (u.protocol !== 'https:' || u.username || u.password || u.href.length > 600) return bad('endLink.url must be a plain https address');
   const text = String(l.text || '').replace(/\s+/g, ' ').trim(), paid = String(l.paid || '').replace(/\s+/g, ' ').trim();
   if (!text || text.length > 40) return bad('endLink.text: the button words, 1-40 characters');
   if (paid.length > 30) return bad('endLink.paid: the brand name, up to 30 characters');
   if (l.from != null && !(+l.from > 0)) return bad('endLink.from: seconds in the full file');
-  return { link: { url: u.href, text, ...(l.from != null ? { from: +(+l.from).toFixed(2) } : {}), ...(paid ? { paid } : {}) } };
+  if (l.color && !/^#[0-9a-f]{6}$/i.test(l.color)) return bad('endLink.color: #rrggbb');
+  return { link: { url: u.href, text, ...(l.from != null ? { from: +(+l.from).toFixed(2) } : {}), ...(paid ? { paid } : {}), ...(l.color ? { color: l.color.toLowerCase() } : {}) } };
 }
 
 async function video(b) {
