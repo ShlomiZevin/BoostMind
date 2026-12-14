@@ -2,7 +2,7 @@
 third lesson (his ask, 2026-12-14). Measured from Yishai Levi's performance he downloaded: F# minor, 108 bpm 4/4, chorus =
 F#m | F#m | G#m7b5 | C#7 | F#m F#m/E | D Bm | C#7sus4 C#7 | F#m; melody = his sung line (the same in all three choruses, and the song's
 own opening plays it).   python tools/organ_songs/yafa_play.py <out folder> [--key 0] [--bpm 108]
-Writes sing.wav (opening, accompaniment to sing on, the opening again; no melody under the singing), play.wav (she plays
+Writes full.wav (the one to film with: opening, the chorus with her playing the melody, the opening again), sing.wav (opening, accompaniment to sing on, the opening again; no melody under the singing), play.wav (she plays
 the chorus herself, no words) and play-rhythm.wav. Sounds as maohav_play.py (Salamander Grand CC BY 3.0 + GeneralUser GS)."""
 import os, subprocess, sys
 import numpy as np
@@ -164,6 +164,10 @@ def main():
     mel = at(THEME_MEL, 0) + [(4 + b, *x) for b, l in FILLS.items() for x in l] + at(THEME_MEL, 12)
     t_of, END = render('sing', bars, mel, range(4, 12), True)
     print(f'sing: {END + 5.5:.1f} s; "יפה" at {t_of(3, 12):.2f} s, "שלי" at {t_of(4, 8):.2f} s; the singing ends {t_of(12, 0):.2f} s')
+    # THE one he films with: the opening, then she PLAYS the chorus melody while he sings on it, then the opening again
+    full = at(THEME_MEL, 0) + [(3, *x) for x in PICKUP] + at(CHORUS_MEL, 4) + at(THEME_MEL, 12)
+    t_of, END = render('full', THEME + CHORUS + THEME[:3] + [bar('F#m')], full, range(4, 12), True)
+    print(f'full: {END + 5.5:.1f} s; sing from {t_of(3, 12):.2f} s to {t_of(12, 0):.2f} s')
     # she plays it herself, no words
     bars = [bar('C#7')] + CHORUS
     mel = [(0, *x) for x in PICKUP] + at(CHORUS_MEL, 1)
