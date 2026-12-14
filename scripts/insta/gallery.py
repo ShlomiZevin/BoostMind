@@ -77,12 +77,23 @@ try:
 except Exception as e:
     print('no character names:', e)
 
+# the words on the cover, for posts whose Instagram caption is empty / only hashtags (most of 2023-24): without them the
+# archive shows no text and its search can't find them. {ig id: text}, written by hand when he looks for something.
+cover = load(os.path.join(HERE, 'cover_text.json'), {})
+
+
+def cap(m):
+    c = (m.get('caption') or '').strip()
+    t = cover.get(m['id'])
+    return (t + ('\n' + c if c else '') if t and t not in c else c)[:400]
+
+
 items = []
 for m in media:
     hit = by_id.get(m['id']) or by_code.get(m['permalink'].rstrip('/').split('/')[-1])
     vid, cast = (hit['id'], hit['cast']) if hit else (None, [])
     items.append({'id': m['id'], 'd': m['timestamp'][:10], 'l': m.get('like_count') or 0, 'c': m.get('comments_count') or 0,
-                  'cap': (m.get('caption') or '').strip()[:400], 'p': m['permalink'].rstrip('/').split('/')[-1],
+                  'cap': cap(m), 'p': m['permalink'].rstrip('/').split('/')[-1],
                   'h': list(dict.fromkeys(re.findall(r'#(\w+)', m.get('caption') or ''))),   # from the FULL caption
                   'k': 'v' if m.get('media_type') == 'VIDEO' else 'i',
                   't': os.path.exists(os.path.join(THUMBS, m['id'] + '.jpg')),

@@ -61,6 +61,10 @@ op `wish`, the 2.0 session's backend: `wishes/<ig>`). Marks are open to every re
 - **Refresh the list** (new posts, today's numbers, what's in the verse): `zoomcut/.venv/Scripts/python scripts/insta/gallery.py`
   - free, no AI: list.mjs + new covers (320 px) -> gs://shlomiverse-media/insta/{list.json, t/<id>.jpg}. Run it after
   every batch so the badges are right.
+- **A post he can't find** = its Instagram caption is empty (~1,045 of 1,361; the joke is written on the cover), so the archive
+  showed no text and its search missed it. Put the cover's words in `scripts/insta/cover_text.json` ({ig id: text}, the characters' names
+  and the place in brackets) and run gallery.py. Finding one: contact sheets of `work/thumbs/` by month, then read them (2026-12-14:
+  "Ami and Oren in Thailand, February 2023" was 2-9 March 2024).
 - **"Bring what I marked":** `node scripts/insta/wishes.mjs` (Firestore, this computer's login - no owner key) = the open
   marks, most-asked first, each with its ig media id and the notes people wrote -> the steps below per id (reel.py <id>, to_wiki.py <id> <cast>).
   **Close every wish yourself right after publishing** (his rule 2026-11-20: "next time close the request, I don't want to
