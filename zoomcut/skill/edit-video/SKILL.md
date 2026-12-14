@@ -151,6 +151,11 @@ them below stay as reference for when he asks.
      sound); a pause = a gap between loud runs at a word boundary - a breath (-37..-44 dB) is a pause, cut it; never a
      cut that saves under ~0.12 s (a tiny jump inside one take plays the picture off the sound). Never start a picture
      on a "quiet word" search - it finds noise and opens silence.
+   - **A retake: no handle into the try you dropped** (alla-brel, 2026-12-14 - "you see the word לקחת twice"): the clip before a
+     re-done line ends on its last word and its voice gets NO tail there - the 0.14 s tail carried the first "לק..." in.
+   - **Fast talk + a song / music he performs in one video: the project's speed = the SONG's (1-1.1), the talk groups get their own
+     faster pace** (`tools/pace.mjs --from 0 --to <talk end> --pace 1.3`). Never the other way round (project 1.3, the song slowed
+     back to 1): the clip gets `rate` < 1, every ~3rd frame is doubled, and it looks like slow motion although its length is right.
    - **A passage he calls strong** (a joke building to a laugh) stays one continuous clip - no cuts inside it.
    - Worked code: `recipes/call-from-takes.example.py` (`pieces()` = where to cut, `handles()` + `hani_piece()` = the
      voice overlap on two rows).
