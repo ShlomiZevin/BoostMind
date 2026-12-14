@@ -10,13 +10,15 @@ const CORS = [/^https:\/\/boostmind-b052c(--[\w-]+)?\.web\.app$/, /^https:\/\/(w
 const DAYS = 7, HOW_MANY = 6, KEEP = 3600e3;
 // impressions of real people: this list stands on a page for brands, which shows only residents who are his own invention
 const REAL = new Set(['feiglin', 'bennett', 'eisenkot', 'mordechai-david', 'yinon-magal', 'yoram-shaftel', 'yotam-zamri', 'lior-slime', 'yuval', 'omer-koli', 'oded', 'naor-zion', 'alex-daniel']);
+// residents he keeps off the brands' page (2026-12-14)
+const NOT_HERE = new Set(['night-guy', 'demokratovich']);
 // what each action says about interest: opening their page or a chat is a choice, a video in the feed less so
 const ON_CHARACTER = { character: 3, chat_open: 3, follow: 10, wall: 5 };
 const ON_VIDEO = { video: 1, feed: 1, share: 5, like: 5, comment: 5, download: 5, sticker_create: 5 };
 
 // days = the analytics_days records, w = wiki.json -> the residents, hottest first
 function rank(days, w) {
-  const who = new Map(w.characters.filter((c) => c.img && !REAL.has(c.id)).map((c) => [c.id, c]));
+  const who = new Map(w.characters.filter((c) => c.img && !REAL.has(c.id) && !NOT_HERE.has(c.id)).map((c) => [c.id, c]));
   const cast = new Map(w.videos.map((v) => [v.id, (v.cast || [])]));
   const score = {};
   const add = (id, n) => { if (who.has(id)) score[id] = (score[id] || 0) + n; };
