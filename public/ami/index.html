@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>העדג׳ים של עמי – העדג׳ בעין</title>
+<meta name="description" content="החדשות בזמן אמת, עם יחס. עמי פותח ליין על כל כותרת ומוצא את העדג׳.">
+<meta property="og:title" content="העדג׳ים של עמי">
+<meta property="og:description" content="החדשות בזמן אמת, עם יחס. העדג׳ בעין.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://shlomiverse.com/ami/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://shlomiverse.com/ami/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23002a8f'/%3E%3Cpath d='M4 25l8-9 5 5 10-14' fill='none' stroke='%23ffd800' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@900&display=swap" rel="stylesheet">
+<style>
+:root { --navy: #001d78; --blue: #0a3fb0; --yellow: #ffd800; --red: #cf0a12; --green: #0a7d19; --line: #b7c3df; --pale: #eef3ff; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: #111; font: 16px/1.45 Arial, "Arial Hebrew", sans-serif; background: #5f6f96 repeating-linear-gradient(45deg, #5a6a91 0 6px, #64749b 6px 12px); }
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: #0000d0; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #ff8a00; outline-offset: 2px; }
+.page { max-width: 560px; margin: 0 auto; background: #dfe5f3; min-height: 100vh; box-shadow: 0 0 18px #0008; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.n { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
+
+/* the running board */
+.board { background: #000; color: #fff; position: sticky; top: 0; z-index: 5; border-bottom: 2px solid #444; }
+.board p { margin: 0; padding: 5px 10px 2px; display: flex; justify-content: space-between; gap: 8px; color: var(--yellow); font-weight: bold; font-size: 14px; }
+.board p b { color: #ff2a2a; letter-spacing: -2px; }
+#stamp { color: #9d9d9d; font-weight: normal; }
+.run { overflow: hidden; white-space: nowrap; padding: 3px 0 7px; font-size: 17px; font-weight: bold; }
+.run > div { display: inline-flex; animation: run 60s linear infinite; will-change: transform; }
+.run:active > div { animation-play-state: paused; }
+.run > div > span { padding-inline-start: 26px; }
+.up { color: #21e03a; } .dn { color: #ff4040; }
+@keyframes run { to { transform: translateX(50%); } }
+
+header { position: relative; height: 206px; overflow: hidden; color: #fff; background: radial-gradient(circle at 22% 70%, #37a5ff 0, #0b50c8 34%, #00237f 76%); border-bottom: 4px solid var(--yellow); }
+header .odds { position: absolute; inset: 92px auto auto 172px; direction: ltr; color: #6fc3ff; opacity: .42; font: bold 21px/1.2 "Courier New", monospace; }
+header svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; opacity: .5; }
+header img { position: absolute; left: -22px; bottom: -8px; width: 188px; height: 188px; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff); }
+h1 { position: absolute; right: 12px; top: 24px; margin: 0; font: 900 clamp(43px, 12.6vw, 60px)/.92 Rubik, Arial, sans-serif; transform: rotate(-3deg) skewX(-7deg); transform-origin: right; color: var(--yellow); text-shadow: 1px 1px 0 #7c5600, 2px 2px 0 #7c5600, 3px 3px 0 #5b3f00, 5px 6px 4px #0009; }
+h1 small { display: block; font-size: .78em; color: #fff; text-shadow: 1px 1px 0 #556, 2px 2px 0 #445, 3px 3px 0 #334, 5px 6px 4px #0009; }
+.slogan { position: absolute; right: 16px; bottom: 22px; margin: 0; padding: 3px 14px 5px; background: #fff; color: var(--navy); font: 900 22px/1.2 Rubik, Arial, sans-serif; transform: rotate(-2deg); border-bottom: 4px solid var(--red); box-shadow: 3px 3px 0 #0006; }
+
+nav { display: flex; overflow-x: auto; background: linear-gradient(#fff, #bccbea); border-bottom: 1px solid #7288b8; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav a { flex: none; padding: 11px 13px; min-height: 44px; font-weight: bold; font-size: 15px; color: var(--navy); text-decoration: none; border-inline-end: 1px solid #93a6cf; }
+nav a:first-child { background: linear-gradient(#0b46c0, var(--navy)); color: #fff; }
+
+section { margin: 12px 8px; scroll-margin-top: 66px; }
+h2 { margin: 0; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 20px; line-height: 1.2; color: #fff; background: linear-gradient(#0d49c4, var(--navy)); border-radius: 6px 6px 0 0; }
+h2 small { font-size: 13.5px; color: var(--yellow); font-weight: normal; white-space: nowrap; }
+.box { background: #fff; border: 1px solid var(--navy); border-top: 0; padding: 12px; }
+.box p { margin: 0 0 10px; } .box p:last-child { margin: 0; }
+
+/* the bet of the hour */
+#hot { position: relative; margin-top: 20px; background: #fff; border: 5px solid var(--yellow); outline: 1px solid #a08400; box-shadow: 0 3px 8px #0005; }
+.burst { position: absolute; top: -18px; right: -9px; z-index: 1; width: 116px; padding: 37px 0; text-align: center; color: var(--yellow); background: var(--red); font: 900 17px/1.05 Rubik, Arial, sans-serif; transform: rotate(-9deg); clip-path: polygon(50% 0, 60% 13%, 76% 4%, 79% 20%, 96% 18%, 90% 35%, 100% 50%, 90% 64%, 97% 82%, 79% 80%, 75% 96%, 60% 87%, 50% 100%, 40% 87%, 25% 96%, 21% 80%, 3% 82%, 10% 64%, 0 50%, 10% 35%, 4% 18%, 21% 20%, 24% 4%, 40% 13%); animation: pop 1.1s steps(2) infinite; }
+@keyframes pop { 50% { background: #ff3b00; } }
+#hot .q { margin: 0; padding: 14px 112px 10px 12px; min-height: 96px; display: flex; align-items: center; font-size: 21px; line-height: 1.25; font-weight: bold; }
+.why { padding: 9px 12px 10px; margin: 0; }
+.why b { color: var(--navy); }
+.four { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff9d6; border-block: 1px solid #d9c45a; text-align: center; }
+.four div { padding: 7px 2px; border-inline-start: 1px solid #d9c45a; font-size: 13.5px; font-weight: bold; }
+.four div:first-child { border: 0; }
+.four .n { display: block; font-size: clamp(19px, 5.8vw, 23px); line-height: 1.2; color: #0a22c9; }
+.four .e .n { color: var(--green); }
+.four .mine { background: #ffe878; }
+.src { margin: 0; padding: 7px 12px; font-size: 14px; color: #444; background: #f5f5f5; }
+
+.take { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 9px 10px; background: #e9eefb; }
+.take button { min-height: 46px; border: 2px outset #fff; border-radius: 4px; font-weight: bold; background: linear-gradient(#fff, #cdd5e6); color: #111; }
+.take button:active, .take button.on { border-style: inset; }
+.take .w.on { background: linear-gradient(#18a62c, #0a7018); color: #fff; } .take .a.on { background: linear-gradient(#e8323a, #9d0007); color: #fff; }
+
+/* the lines */
+.grid { border: 1px solid var(--navy); border-top: 0; background: #fff; }
+.row, .th { display: grid; grid-template-columns: 1fr 52px 52px 68px; align-items: stretch; width: 100%; }
+.th { background: #cbd7f1; color: var(--navy); font-weight: bold; font-size: 14px; text-align: center; }
+.th span { padding: 5px 4px; border-inline-start: 1px solid var(--line); } .th span:first-child { border: 0; text-align: right; padding-inline-start: 10px; }
+.row { padding: 0; border: 0; border-top: 1px solid var(--line); background: #fff; color: #111; text-align: right; }
+.line:nth-child(odd) .row { background: var(--pale); }
+.row > span { display: flex; align-items: center; justify-content: center; border-inline-start: 1px solid var(--line); padding: 8px 2px; font-weight: bold; font-size: 15px; }
+.row > span:first-child { border: 0; display: block; padding: 9px 10px; font-size: 16px; line-height: 1.3; }
+.row em { display: block; font-style: normal; font-weight: normal; font-size: 13.5px; color: #555; margin-top: 2px; }
+.row em i { font-style: normal; color: #fff; background: var(--red); padding: 0 5px; font-weight: bold; }
+.row .o { color: #0a22c9; } .row .o.mine { background: #ffef9c; }
+.row .e { background: #d9f7d6; color: var(--green); font-size: 14px; }
+.row .fu { color: #078a1a; } .row .fd { color: #d40000; }
+.more { display: none; border-top: 1px dashed var(--line); background: #fffdf0; }
+.line.on .more { display: block; }
+#wait { padding: 12px; text-align: center; font-weight: bold; color: var(--navy); background: #fff9d6; border-top: 1px solid var(--line); }
+#wait:empty { display: none; }
+
+/* the two balances */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.two div { padding: 9px 6px 10px; text-align: center; font-weight: bold; border: 3px solid; border-radius: 6px; }
+.two .n { display: block; font-size: clamp(22px, 6.6vw, 29px); line-height: 1.25; }
+.two .g { background: #dcf8d6; color: var(--green); border-color: #49ae49; } .two .r { background: #ffe1e1; color: #c00009; border-color: #de6a6e; }
+.note { margin: 8px 0 0; padding: 8px 10px; background: #fff; border: 1px dashed #7a8bb5; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--navy); border-top: 0; font-size: 15px; }
+th, td { border: 1px solid var(--line); padding: 8px; text-align: right; vertical-align: top; }
+th { background: #cbd7f1; color: var(--navy); font-size: 14px; }
+tr:nth-child(even) td { background: var(--pale); }
+td.win { color: var(--green); font-weight: bold; white-space: nowrap; } td.loss { color: #c00009; font-weight: bold; white-space: nowrap; }
+
+#slip li { padding: 9px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+#slip ul { list-style: none; margin: 0; padding: 0; }
+#slip li small { display: block; color: #555; font-size: 13.5px; }
+#slip li button { flex: none; width: 44px; height: 44px; border: 2px outset #eee; background: #ddd; color: #111; font-weight: bold; font-size: 18px; }
+#slip .sum { margin-top: 10px; padding: 8px 10px; background: #fff9d6; border: 1px solid #d9c45a; }
+
+.calc label { display: block; font-weight: bold; margin-bottom: 4px; }
+.calc input[type=number] { width: 100%; padding: 9px; font: bold 20px Arial; direction: ltr; text-align: center; border: 2px inset #ccc; border-radius: 0; background: #fff; color: #000; }
+.calc input[type=range] { width: 100%; height: 34px; margin: 0; accent-color: var(--blue); }
+.calc .res { margin: 12px 0 0; padding: 10px; text-align: center; border: 3px double #999; background: #f6f6f6; }
+.calc .res .n { display: block; font: 900 34px/1.15 Rubik, Arial; }
+.calc button { display: block; width: 100%; min-height: 48px; margin-top: 10px; font-weight: bold; font-size: 17px; border: 3px outset #fff0a0; background: linear-gradient(#ffe95a, #f2b800); color: #000; }
+.calc button:active { border-style: inset; } .calc button:disabled { filter: grayscale(1); opacity: .6; }
+
+dl { margin: 0; } dt { font-weight: bold; color: var(--navy); margin-top: 11px; } dt:first-child { margin-top: 0; } dd { margin: 1px 0 0; }
+.vids { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
+.vids a { color: var(--navy); font-weight: bold; font-size: 14.5px; line-height: 1.25; text-decoration: none; }
+.vids img { display: block; width: 100%; aspect-ratio: 3/4; object-fit: cover; border: 3px solid var(--navy); margin-bottom: 4px; background: #002; }
+.vids a:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 44% 1fr; gap: 10px; align-items: center; font-size: 17px; }
+.chat { display: block; margin-top: 12px; padding: 13px; text-align: center; color: #fff; font-weight: bold; font-size: 18px; text-decoration: none; background: linear-gradient(#18a62c, #0a7018); border: 3px outset #7fe08b; }
+footer { margin: 18px 8px 0; padding: 12px; text-align: center; font-size: 14px; color: #222; background: #c6d0e6; border: 1px solid #8d9cc0; }
+footer p { margin: 0 0 7px; }
+
+/* Ruhama walks in */
+.panic { position: fixed; z-index: 10; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); background: linear-gradient(#e8ecf6, #aab6d3); border-top: 2px solid #fff; }
+.panic button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; border: 3px outset #ff8a8a; border-radius: 10px; color: #fff; font: 900 23px/1 Rubik, Arial, sans-serif; background: linear-gradient(#ff3b3b, #a80008); text-shadow: 1px 2px 0 #5d0004; }
+.panic button:active { border-style: inset; }
+.panic svg { width: 32px; height: 32px; }
+#wood { display: none; }
+.hush .page, .hush .panic { display: none; }
+body.hush { background: #f4f0e8; }
+.hush #wood { display: block; max-width: 560px; margin: 0 auto; min-height: 100vh; background: #fffdf8; color: #3b2f22; font: 17px/1.6 Georgia, "David", "Times New Roman", serif; padding: 18px 18px 40px; }
+#wood h2 { background: none; color: #6a4520; font-size: 29px; padding: 0 0 8px; display: block; border-bottom: 1px solid #d9c9ae; border-radius: 0; }
+#wood h3 { margin: 20px 0 4px; color: #6a4520; font-size: 20px; }
+#wood table { border: 1px solid #d9c9ae; font-size: 16px; } #wood th { background: #efe5d3; color: #6a4520; } #wood th, #wood td { border-color: #d9c9ae; } #wood tr:nth-child(even) td { background: #fbf6ec; }
+#wood button { display: block; margin: 34px auto 0; padding: 12px 16px; min-height: 44px; border: 0; background: none; color: #806c4e; text-decoration: underline; font-size: 16px; }
+#toast { position: fixed; z-index: 11; top: 74px; left: 50%; transform: translate(-50%, -16px); opacity: 0; pointer-events: none; transition: .2s; width: max-content; max-width: 88vw; padding: 11px 16px; background: #000; color: var(--yellow); border: 2px solid var(--yellow); font-weight: bold; text-align: center; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .burst { animation: none; } .run { overflow-x: auto; } .run > div { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page" id="top">
+<div class="board">
+  <p><span><b>&gt;&gt;&gt;</b>&nbsp; החדשות בזמן אמת, עם יחס</span><span id="stamp"></span></p>
+  <div class="run" aria-hidden="true"><div id="run"><span>עמי קורא את הכותרות</span></div></div>
+</div>
+
+<header>
+  <div class="odds" aria-hidden="true">1.50<br>2.20<br>3.40<br>6.75</div>
+  <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 108l34-9 22 8 36-30 30 14 34-36 28 15 40-38 34 20 40-34 34 10 68-28" fill="none" stroke="#39ff5a" stroke-width="3"/></svg>
+  <img src="img/ami.webp" alt="עמי" width="188" height="188">
+  <h1>העדג׳ים<small>של עמי</small></h1>
+  <p class="slogan">העדג׳ בעין</p>
+</header>
+<nav aria-label="תפריט"><a href="#lines">ליינים פתוחים</a><a href="#slip">הטופס שלך</a><a href="#money">איפה אני עומד</a><a href="#past">היסטוריה</a><a href="#calc">מחשבון עדג׳</a><a href="#words">מילון</a><a href="#who">מי זה עמי</a></nav>
+
+<main>
+<section><div id="hot"><div class="burst">ההימור<br>של השעה</div><p class="q">רגע. אני על הכותרות.</p></div></section>
+
+<section id="lines">
+  <h2>ליינים פתוחים מהחדשות <small id="cnt"></small></h2>
+  <div class="grid"><div class="th"><span>מה יקרה</span><span>כן</span><span>לא</span><span>עדג׳</span></div><div id="rows"></div><div id="wait" role="status">פותח ליינים...</div></div>
+</section>
+
+<section id="slip"><h2>הטופס שלך</h2><div class="box" id="slipbox"></div></section>
+
+<section id="money">
+  <div class="two"><div class="g">בתוחלת<span class="n" id="paper">+412,300 ₪</span></div><div class="r">בכיס<span class="n" id="pocket">−8,140 ₪</span></div></div>
+  <p class="note" id="gap">הפער בין שני המספרים נקרא שונות. זה זמני.</p>
+</section>
+
+<section id="past">
+  <h2>היסטוריה מלאה <small id="rec"></small></h2>
+  <table><thead><tr><th>הליין</th><th>יצא</th></tr></thead><tbody id="done"></tbody>
+  <tbody>
+    <tr><td><b>ברזיל נגד ישראל, נבחרות צעירות.</b> לקחתי ברזיל, עשרת אלפים שקל.<br>הקריאה הייתה נכונה. ישראל לא הייתה אמורה לעלות.</td><td class="loss">שונות</td></tr>
+    <tr><td><b>ערב אגרוף תאילנדי.</b> לקחתי את הפייבוריט, כל הבטים שהיו בארנק.<br>הייתי כבר חמישים אלף למעלה. אז הוא התחיל להתאגרף.</td><td class="loss">שונות</td></tr>
+    <tr><td><b>הארוחה על חשבון הבית.</b> שמתי על זה שרוחמה תתלונן. ארבעים שנה היא מתלוננת, זה בנקר.<br>באותו ערב הכול היה לה טעים.</td><td class="loss">מנחוס</td></tr>
+    <tr><td><b>אס ביד, הולין בריבר.</b> קראתי שהוא מבלף.<br>הוא לא ידע שהוא לא מבלף.</td><td class="loss">שונות</td></tr>
+    <tr><td><b>וגאס.</b> מאה אלף דולר.<br>זה סמפל קטן. צריך עוד נסיעה כדי לדעת.</td><td class="loss">בבדיקה</td></tr>
+  </tbody></table>
+</section>
+
+<section id="calc" class="calc">
+  <h2>מחשבון עדג׳</h2>
+  <div class="box">
+    <label for="odd">איזה יחס נותנים לך</label>
+    <input id="odd" type="number" inputmode="decimal" min="1.01" max="100" step="0.05" value="2.20">
+    <label for="prob" style="margin-top:12px">כמה אחוז שזה קורה, לדעתך: <span class="n" id="pv">40%</span></label>
+    <input id="prob" type="range" min="1" max="99" value="40">
+    <div class="res" role="status"><span>העדג׳ שלך</span><span class="n" id="ev"></span><span id="evsay"></span></div>
+    <button id="fix" type="button">תמצא לי עדג׳</button>
+  </div>
+</section>
+
+<section id="words">
+  <h2>מילון למתחילים</h2>
+  <div class="box"><dl>
+    <dt>עדג׳</dt><dd>כשאתה יודע משהו שהשוק לא יודע. או מרגיש.</dd>
+    <dt>תוחלת</dt><dd>הסכום שהיית מרוויח אם היית משחק את זה אינסוף פעמים. נשארו לי עוד כמה.</dd>
+    <dt>בנקר</dt><dd>הימור שאין מצב שהוא נופל. יש לי אחד בכל יום.</dd>
+    <dt>שונות</dt><dd>הסיבה.</dd>
+    <dt>אנדר</dt><dd>שיהיה פחות ממה שכולם חושבים. אם רוחמה שואלת, אמרתי בלנדר.</dd>
+    <dt>הכסף החכם</dt><dd>הכסף שלי, לפני.</dd>
+    <dt>כסף של הציבור</dt><dd>כל מי שהימר נגדי.</dd>
+    <dt>מאוזן</dt><dd>פלוס מינוס. ההפרש הוא עניין פרטי.</dd>
+    <dt>ארביטראז׳</dt><dd>לקחת את שני הצדדים ולהרוויח בכל מקרה. ניסיתי. הפסדתי בשניהם.</dd>
+  </dl></div>
+</section>
+
+<section id="who">
+  <h2>מי זה עמי</h2>
+  <div class="box">
+    <p>אני לא מהמר. מהמר זה מי שמקווה. אני קורא.</p>
+    <p>אנשים פותחים חדשות ורואים חדשות. אני רואה ליינים. כל כותרת היא מספר שעוד לא כתבו, ומי שכותב אותו ראשון יושב על העדג׳.</p>
+    <p>עברתי הכול: פוקר, כדורגל, אגרוף תאילנדי, דיונים בבג״ץ, ברבי נגד אופנהיימר. לאורך זמן הכול מתיישר. אני כבר הרבה זמן לאורך זמן.</p>
+    <dl>
+      <dt>אורן שואל: אז למה אתה בלי כסף?</dt><dd>כי אתה מסתכל נקודתית. צריך להסתכל רוחבית.</dd>
+      <dt>אורן שואל: כמה יצאת החודש?</dt><dd>מאוזן.</dd>
+      <dt>אורן שואל: ומתי זה מתיישר?</dt><dd>יש גם את מחר, אורן.</dd>
+      <dt>אורן שואל: רוחמה יודעת על האתר?</dt><dd>בשביל זה יש כפתור.</dd>
+    </dl>
+    <a class="chat" href="/chat?with=ami">לשאול את עמי על ליין</a>
+  </div>
+</section>
+
+<section id="vids">
+  <h2>עמי ואורן בתאילנד</h2>
+  <div class="box vids" id="vbox"></div>
+</section>
+</main>
+
+<footer>
+  <p>האתר לא מקבל הימורים ולא משלם זכיות. הוא רק צודק.</p>
+  <p>הליינים נפתחים על כותרות אמיתיות של ynet, וואלה ומעריב. מה שעמי חושב עליהן זה עמי.</p>
+  <p>הימורים ממכרים. אם זה כבר לא משחק, אפשר לדבר עם ער״ן בטלפון <a href="tel:1201">1201</a>, בכל שעה.</p>
+  <p>האתר נבנה על ידי הבן שלי, תמורת 3% מהתוחלת.</p>
+  <p>עמי הוא תושב <a href="/">שלומיוורס</a></p>
+</footer>
+</div>
+
+<div class="panic"><button type="button" id="panic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 21L20 3"/></svg>רוחמה נכנסה לחדר</button></div>
+
+<div id="wood">
+  <h2>נגרות ביתית עם אורן</h2>
+  <p>השבוע בקורס: <b>גימור</b>. אין מה למהר. גימור טוב עושים לאט, ועם חלון פתוח.</p>
+  <h3>מה צריך</h3>
+  <p>נייר זכוכית 120 ו־220, מטלית יבשה, לכה על בסיס מים ומברשת רחבה. מי שמערבב צבע לבד, שייקח בלנדר ישן.</p>
+  <h3>זמני ייבוש, בשעות</h3>
+  <table><thead><tr><th>העץ</th><th>שכבה 1</th><th>שכבה 2</th></tr></thead><tbody id="dry"></tbody></table>
+  <h3>טיפ מאורן</h3>
+  <p>לא לשים את כל הלכה על לוח אחד.</p>
+  <button type="button" id="back">היא יצאה</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id), API = '/ami/api';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const N = (s) => `<span class="n">${s}</span>`, odd = (o) => o.toFixed(2);
+const nis = (v) => (v < 0 ? '−' : '+') + Math.abs(v).toLocaleString('en-US') + ' ₪';
+const safe = (u) => (/^https:\/\//.test(u) ? esc(u) : '#');
+const clock = (t) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t);
+const when = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'נפתח עכשיו' : m < 60 ? `לפני ${m} דק׳` : m < 120 ? 'לפני שעה' : m < 180 ? 'לפני שעתיים' : m < 1440 ? `לפני ${Math.floor(m / 60)} שעות` : m < 2880 ? 'מאתמול' : `לפני ${Math.floor(m / 1440)} ימים`; };
+const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2600); };
+const store = { get: () => { try { return JSON.parse(localStorage.getItem('ami-slip') || '{}'); } catch (e) { return {}; } }, set: (v) => { try { localStorage.setItem('ami-slip', JSON.stringify(v)); } catch (e) {} } };
+let D = { lines: [] }, slip = store.get(), openId = null;
+const other = (s) => (s === 'yes' ? 'no' : 'yes'), word = (s) => (s === 'yes' ? 'כן' : 'לא');
+
+// the market breathes: each odd moves up to 3% around its line, the same for everyone at the same second
+const seedOf = (id) => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
+const live = (l, side, t = Date.now()) => { const s = seedOf(l.id), w = Math.sin(t / 19000 + s) * .6 + Math.sin(t / 7300 + s * 1.7) * .4; return Math.max(1.01, l[side] * (1 + (side === 'yes' ? 1 : -1) * .03 * w)); };
+const pct = (e) => '+' + (e >= 100 ? Math.round(e) : Math.max(.1, e).toFixed(1)) + '%';
+
+const took = (l) => `<div class="take" data-id="${esc(l.id)}"><button type="button" class="w${slip[l.id]?.side === 'with' ? ' on' : ''}" data-s="with">אני עם עמי</button><button type="button" class="a${slip[l.id]?.side === 'against' ? ' on' : ''}" data-s="against">אני נגד עמי</button></div>`;
+const about = (l) => `<p class="why"><b>עמי לוקח ${word(l.pick)}${l.banker ? ', בנקר' : ''}.</b> ${esc(l.why)}</p><p class="src">הכותרת: <a href="${safe(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a> (${esc(l.src)})</p>${took(l)}`;
+
+function draw() {
+  const open = D.lines.filter((l) => l.status === 'open'), past = D.lines.filter((l) => l.status === 'won' || l.status === 'lost');
+  $('stamp').textContent = D.at ? 'עודכן ' + clock(D.at) : '';
+  $('cnt').textContent = open.length ? `${open.length} על השולחן` : '';
+  // the running board: the open lines, twice, so the loop has no seam
+  if (open.length) {
+    const one = open.map((l) => `<span>${esc(l.short)} <span data-o="${esc(l.id)}"></span></span>`).join('');
+    $('run').innerHTML = one + one; $('run').style.animationDuration = open.length * 5.5 + 's';
+  } else $('run').innerHTML = `<span>${D.silent ? 'היום לא פותחים ליינים' : 'השולחן ריק. עמי קורא'}</span>`;
+  const hot = open.find((l) => l.banker && Date.now() - l.t < 864e5) || open.slice().sort((a, b) => b.edge - a.edge)[0];
+  $('hot').innerHTML = '<div class="burst">ההימור<br>של השעה</div>' + (hot ? `<p class="q">${esc(hot.q)}</p>
+    <div class="four"><div class="${hot.pick === 'yes' ? 'mine' : ''}">כן${N(odd(hot.yes))}</div><div class="${hot.pick === 'no' ? 'mine' : ''}">לא${N(odd(hot.no))}</div><div>הסיכוי לפיי${N(hot.p + '%')}</div><div class="e">עדג׳${N(pct(hot.edge))}</div></div>${about(hot)}`
+    : `<p class="q">${D.silent ? 'היום אני לא נוגע בחדשות. גם לי יש גבול.' : 'אין כרגע ליין ששווה אותי.'}</p>`);
+  $('rows').innerHTML = open.map((l) => `<div class="line${openId === l.id ? ' on' : ''}" data-l="${esc(l.id)}"><button type="button" class="row" aria-expanded="${openId === l.id}"><span>${esc(l.q)}<em>${l.banker ? '<i>בנקר</i> ' : ''}${esc(l.cat)} · ${when(l.t)}</em></span><span class="o${l.pick === 'yes' ? ' mine' : ''}" data-y>${N(odd(l.yes))}</span><span class="o${l.pick === 'no' ? ' mine' : ''}" data-n>${N(odd(l.no))}</span><span class="e" data-e></span></button><div class="more">${openId === l.id ? about(l) : ''}</div></div>`).join('');
+  if (D.paper != null) { $('paper').textContent = nis(D.paper); $('pocket').textContent = nis(D.pocket); $('gap').textContent = `הפער בין שני המספרים, ${Math.abs(D.paper - D.pocket).toLocaleString('en-US')} שקל, נקרא שונות. זה זמני.`; }
+  $('rec').textContent = D.won || D.lost ? `תפס ${D.won} · נפל ${D.lost}` : '';
+  $('done').innerHTML = past.map((l) => `<tr><td><b>${esc(l.q)}</b> לקחתי ${word(l.pick)}, יחס ${N(odd(l[l.pick]))}.<br>${esc(l.say)}${l.by ? `<br><small>לפי: <a href="${safe(l.by.url)}" target="_blank" rel="noopener">${esc(l.by.title)}</a></small>` : ''}</td><td class="${l.status === 'won' ? 'win' : 'loss'}">${l.status === 'won' ? 'תפס' : 'נפל'}</td></tr>`).join('');
+  $('dry').innerHTML = (open.length ? open : [{ yes: 1.85, no: 2.2 }, { yes: 1.67, no: 2.4 }]).slice(0, 5).map((l, i) => `<tr><td>${['אורן', 'אלון', 'אגוז', 'בוק', 'דובדבן'][i]}</td><td>${N(odd(Math.min(l.yes, 9)))}</td><td>${N(odd(Math.min(l.no, 9)))}</td></tr>`).join('');
+  drawSlip(); tick();
+}
+
+function drawSlip() {
+  const by = Object.fromEntries(D.lines.map((l) => [l.id, l])), items = Object.entries(slip).map(([id, s]) => ({ id, s, l: by[id] || s.l })).filter((x) => x.l);
+  if (!items.length) { $('slipbox').innerHTML = '<p>הטופס ריק. תבחרו ליין ותגידו אם אתם איתי או נגדי. כסף אין פה, כבוד יש.</p>'; return; }
+  const mine = ({ s, l }) => (s.side === 'with' ? l.pick : other(l.pick));
+  const open = items.filter((x) => x.l.status === 'open'), mult = open.reduce((a, x) => a * x.l[mine(x)], 1), against = open.filter((x) => x.s.side === 'against').length;
+  $('slipbox').innerHTML = '<ul>' + items.map((x) => {
+    const { id, s, l } = x, hit = l.status === 'open' || l.status === 'void' ? null : (l.status === 'won') === (s.side === 'with');
+    return `<li><span><b>${esc(l.q)}</b><small>${word(mine(x))}, יחס ${N(odd(l[mine(x)]))}, ${s.side === 'with' ? 'עם עמי' : 'נגד עמי'}${hit === null ? (l.status === 'void' ? '. לא הוכרע' : '') : hit ? '. <b style="color:#0a7d19">תפס</b>' : '. <b style="color:#c00009">נפל</b>'}</small></span><button type="button" data-x="${esc(id)}" aria-label="להוריד מהטופס">×</button></li>`; }).join('') + '</ul>'
+    + (open.length ? `<p class="sum">יחס משולב: <b>${N(mult > 999 ? Math.round(mult).toLocaleString('en-US') : mult.toFixed(2))}</b>. ${open.length === 1 ? 'ליין אחד זה לא טופס, זה חשש.' : against === open.length ? 'הכול נגדי. אתם ואורן הייתם מסתדרים.' : mult > 50 ? 'ככה בונים טופס. על אחד כזה קונים דירה.' : 'טופס שפוי. אפשר להוסיף.'}</p>` : '');
+}
+
+// every four seconds the numbers move
+let last = {};
+function tick() {
+  const t = Date.now();
+  for (const l of D.lines) {
+    if (l.status !== 'open') continue;
+    const mine = live(l, l.pick, t), was = last[l.id] || mine, up = mine >= was;
+    document.querySelectorAll(`[data-o="${CSS.escape(l.id)}"]`).forEach((e) => { e.className = up ? 'up' : 'dn'; e.innerHTML = N(`${odd(mine)} ${up ? '▲' : '▼'}`); });
+    const r = document.querySelector(`[data-l="${CSS.escape(l.id)}"]`);
+    if (r) {
+      for (const [k, side] of [['[data-y]', 'yes'], ['[data-n]', 'no']]) { const e = r.querySelector(k).firstElementChild; e.textContent = odd(live(l, side, t)); e.className = 'n' + (side === l.pick && last[l.id] ? (up ? ' fu' : ' fd') : ''); }
+      r.querySelector('[data-e]').innerHTML = N(pct((l.p / 100 * mine - 1) * 100));
+    }
+    last[l.id] = mine;
+  }
+}
+setInterval(tick, 4000);
+
+// the news: what is there at once, then Ami looks at what came in since
+async function load(fresh) {
+  try {
+    const r = await fetch(API + (fresh ? '?fresh=1' : ''));
+    if (!r.ok) throw 0;
+    const had = new Set(D.lines.map((l) => l.id)), first = !D.lines.length, next = await r.json();
+    if (next.at < (D.at || 0)) return;   // (the CDN's copy is a minute old - never go back)
+    D = next;
+    const add = D.lines.filter((l) => l.status === 'open' && !had.has(l.id)).length;
+    for (const l of D.lines) if (slip[l.id]) slip[l.id].l = l;   // (a line on the visitor's slip keeps its last state after it leaves the table)
+    store.set(slip); const y = scrollY; draw(); if (!first) scrollTo({ top: y, behavior: 'instant' });
+    if (add && !first) toast(add === 1 ? 'ליין חדש על השולחן' : `${add} ליינים חדשים על השולחן`);
+    $('wait').textContent = '';
+    if (!fresh && D.stale && !D.silent) { $('wait').textContent = 'עמי עובר על הכותרות האחרונות...'; load(true); }
+    else if (!D.lines.some((l) => l.status === 'open')) $('wait').textContent = D.silent ? 'היום לא פותחים ליינים.' : 'אין ליינים כרגע. אני קורא.';
+  } catch (e) { $('wait').textContent = D.lines.length ? '' : 'הקו תפוס. כולם נכנסו על הליינים. נסו שוב עוד רגע.'; }
+}
+load(); setInterval(() => { if (!document.hidden) load(); }, 120000);
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.take button'), x = e.target.closest('[data-x]'), row = e.target.closest('.row'), y = scrollY;
+  if (b) {
+    const id = b.parentNode.dataset.id, side = b.dataset.s, l = D.lines.find((q) => q.id === id);
+    if (slip[id]?.side === side) delete slip[id];
+    else { slip[id] = { side, t: Date.now(), l }; toast(side === 'with' ? 'יפה. ראית את זה גם אתה.' : 'כסף של הציבור. רשמתי.'); window.track && window.track('click', 'ami-' + side); }
+    store.set(slip); draw(); scrollTo({ top: y, behavior: 'instant' });
+  } else if (x) { delete slip[x.dataset.x]; store.set(slip); draw(); }
+  else if (row) { const id = row.parentNode.dataset.l; openId = openId === id ? null : id; draw(); scrollTo({ top: y, behavior: 'instant' }); }
+});
+
+// the calculator: there is always an edge, it depends on what you think
+const calc = () => {
+  const o = Math.max(1.01, +$('odd').value || 1.01), p = +$('prob').value, e = (p / 100 * o - 1) * 100;
+  $('pv').textContent = p + '%'; $('ev').textContent = (e >= 0 ? '+' : '−') + Math.abs(e).toFixed(1) + '%'; $('ev').style.color = e > 0 ? '#0a7d19' : '#c00009';
+  $('evsay').textContent = e > 60 ? 'זה בנקר. אין מה לחשוב.' : e > 15 ? 'עדג׳ יפה. אני בפנים.' : e > 0 ? 'עדג׳ קטן. ככה מתחילים.' : e > -15 ? 'כמעט. אתם פסימיים מדי.' : 'אין עדג׳. תחשבו שוב כמה זה סביר.';
+  $('fix').disabled = e > 60 || p >= 99;
+};
+$('odd').oninput = $('prob').oninput = calc; calc();
+$('fix').onclick = () => { const o = Math.max(1.01, +$('odd').value || 1.01), p = $('prob'); p.value = Math.min(99, Math.max(+p.value + 6, Math.ceil(108 / o))); calc(); toast('תיקנתי לכם את הסיכוי.'); };
+
+// Ruhama
+let at = 0; const title = document.title;
+const hush = (on) => { if (on) at = scrollY; document.body.classList.toggle('hush', on); document.title = on ? 'נגרות ביתית עם אורן' : title; scrollTo({ top: on ? 0 : at, behavior: 'instant' }); $('toast').classList.remove('on'); if (on) window.track && window.track('click', 'ami-ruhama'); else toast('איפה היינו.'); };
+$('panic').onclick = () => hush(true); $('back').onclick = () => hush(false);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') hush(!document.body.classList.contains('hush')); });
+
+const M = 'https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-';
+$('vbox').innerHTML = [['17917046498869344', 'החבר המהמר הזה שהסתבך עם המקומיים'], ['17915661380896936', 'לא משנה איפה הוא נמצא, חייב למצוא קזינו'], ['18006928763123927', 'הפסיד כל המזומנים בארנק'], ['18060801835525632', 'מנסה להסתיר מאשתו שהוא הולך להמר'], ['18229689292251416', 'מוצא הזדמנויות הימורים גם ברחוב בחו״ל']]
+  .map(([id, t]) => `<a href="/v/ig-${id}"><img src="${M}${id}.jpg" alt="" loading="lazy"><span>${t}</span></a>`).join('');
+</script>
+<script src="/t.js" data-site="ami" defer></script>
+</body>
+</html>
