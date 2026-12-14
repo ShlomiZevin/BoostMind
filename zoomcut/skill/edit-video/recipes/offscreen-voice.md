@@ -233,6 +233,12 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   one; one sentence a row, his words untouched), her lines = Danit v4, stability 0.15, similarity 0.8, seeds 101 + 202, ONE request at a time, every take
   transcribed; then the rows `girl` (tempo 1.35, volume 0.263), park, hook at rough places + the post saved, her takes as one file to his Telegram. Worked code:
   `_assets/night-guy/laugh/voice.mjs` + `setup.py`. A tag that is itself a sentence (`[oh, I see, then curious]`) is READ ALOUD - tags are moods only; "אמא שלה" needs vowel marks.
+- **night-guy-laugh, the cut (2026-12-14):** the rain builder with 5 takes straight through; he re-says the last sentence of nearly every take at the
+  start of the next one -> end the earlier take before it (his rule: "take the later one"). Her line longer than his pause = close the pause inside HER line
+  (two clips, "מה," + the rest) and end it as he starts to answer. Level: measure it in the exported file (~12 dB under him); `stems/girl.wav` does not
+  follow a gain change. A subtitle that starts with Latin letters ("AI, מלא AI.") needs U+200F first or its punctuation flips. Builder: `_assets/night-guy/laugh/build.py`.
+- **The Drop says "Invalid Credentials"** (`GET /api/drop` -> `error`): the studio holds an expired gcloud token for up to 40 min - a new project's Drop folder is
+  silently not made and a pull brings nothing. Check `gcloud storage ls gs://boostmind-drop/<id>/` before telling him it is ready; make `<id>/.keep` / copy the takes with gcloud (check md5).
 - **YouTube without `options.youtube.privacy: "public"` in the post goes up PRIVATE** - both parts did (publish log), while I
   reported "published". Save the option in the first pass, and read every platform's `note` before saying it is out.
 
