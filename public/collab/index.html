@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>שיתופי פעולה · שלומיוורס</title>
-<meta name="description" content="איך אני עובד עם מותגים, מה מקבלים ומה קנה המידה.">
+<meta name="description" content="איך השלומיוורס עובד עם מותגים, מה מקבלים ומה קנה המידה.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="שלומיוורס">
 <meta property="og:locale" content="he_IL">
 <meta property="og:title" content="שיתופי פעולה | שלומיוורס">
-<meta property="og:description" content="איך אני עובד עם מותגים, מה מקבלים ומה קנה המידה.">
+<meta property="og:description" content="איך השלומיוורס עובד עם מותגים, מה מקבלים ומה קנה המידה.">
 <meta property="og:url" content="https://shlomiverse.com/collab/">
 <meta property="og:image" content="https://shlomiverse.com/collab/img/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -69,6 +69,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 .br img{max-width:100%;max-height:58px;object-fit:contain}
 .br img[src$=".svg"]{height:58px;width:100%}
 .br img[src*="buyme"]{height:82px;max-height:82px;margin:-11px 0}
+.br{display:flex;flex-wrap:wrap;justify-content:center}.br div{flex:0 0 calc(50% - 7px)}.br .mi{background:#bd1854}.br .mi img{max-height:92px;height:92px;margin:-14px 0}
 .br .t{color:#00a5d8;font-weight:900;font-size:2rem;letter-spacing:-.03em}
 .more span{flex:none}
 .more{font-weight:800;font-size:clamp(1.14rem,5.2vw,1.4rem);margin-top:34px;display:flex;align-items:center;justify-content:center;gap:14px}
@@ -99,12 +100,12 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 #pl .cl svg{width:26px;height:26px}
 #pl video{display:block;width:100%;height:calc(100vh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;background:#000}
 /* residents */
-.res{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
-.res a{color:#fff;text-decoration:none;min-width:0}
-.res img{width:100%;aspect-ratio:9/14;object-fit:cover;object-position:50% 35%;border-radius:24px;display:block;background:#1a0f08;box-shadow:0 0 0 1.5px rgba(255,140,60,.75),0 0 22px rgba(255,106,31,.34)}
-.res b{display:block;font-weight:900;font-size:clamp(1.06rem,4.8vw,1.2rem);white-space:nowrap;line-height:1.2;margin-top:12px}
-.res span{display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.82);font-size:1rem;line-height:1.3;margin-top:4px;font-weight:500}
-.res span svg{width:17px;height:17px;color:var(--acc);flex:none}
+.res{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 10px;margin-top:30px}
+.res a{color:#fff;text-decoration:none;width:calc((100% - 20px)/3);text-align:center}
+.res img{width:min(100%,104px);aspect-ratio:1;object-fit:cover;object-position:50% 22%;border-radius:50%;display:block;margin:0 auto;background:#1a0f08;box-shadow:0 0 0 2px rgba(255,140,60,.85),0 0 24px rgba(255,106,31,.4);transition:transform .2s}
+.res a:hover img{transform:scale(1.05)}
+.res b{display:block;font-weight:900;font-size:1.06rem;line-height:1.2;margin-top:13px;text-wrap:balance}
+.res span{display:block;color:rgba(255,255,255,.8);font-size:.93rem;line-height:1.35;margin-top:4px;text-wrap:balance}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);margin-top:36px}
 .nums b{display:block;font-weight:900;font-size:2.5rem;line-height:1.05}
 .nums span{color:var(--dim)}
@@ -159,8 +160,7 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .get{grid-template-columns:repeat(3,1fr)}
  .fit{grid-template-columns:1fr 1fr}
  .st{grid-template-columns:repeat(2,1fr)}
- .res{grid-template-columns:repeat(4,1fr);gap:28px 18px}
- .res b{font-size:1.16rem}
+ .res{gap:32px 20px}.res a{width:calc((100% - 100px)/6)}.res img{width:min(100%,128px)}
  .ep{gap:18px;max-width:760px;margin-inline:auto}.ep .f{border-radius:24px}
 }
 @media(min-width:561px) and (max-width:1179px){
@@ -180,9 +180,8 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .ld{position:absolute;inset:404px calc(50% - 540px) auto auto;width:400px;padding:0;margin:0}
  .ld b{font-size:1.4rem;margin-bottom:6px}
  .ld p{font-size:1.1rem;text-wrap:pretty}.ld .key{font-size:1.16rem;margin-top:12px}
- .br{grid-template-columns:repeat(3,1fr);gap:18px}
+ .br{gap:18px}.br div{flex-basis:calc(33.333% - 12px)}.br .mi img{max-height:118px;height:118px}
  .br div{height:124px}
- .res{gap:36px 22px}
  .nums{max-width:760px;margin-inline:auto;margin-top:48px}.nums b{font-size:3.2rem}
  .st{grid-template-columns:repeat(4,1fr);gap:24px}
  .pan{padding:36px 38px}
@@ -233,17 +232,29 @@ html{scroll-behavior:smooth}
 .two a,.to,summary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;margin-top:18px;border-radius:99px;border:1.5px solid var(--acc);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 0 16px rgba(255,106,31,.28);cursor:pointer}
 .to{min-height:46px;margin-top:20px}
 summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:none}summary svg{width:20px;height:20px;transform:rotate(180deg);transition:transform .2s}details[open] summary svg{transform:none}
+.ep.one{grid-template-columns:min(46%,200px);justify-content:center}.ep.one a{color:#fff;text-decoration:none}
 .bk{max-width:430px;margin:28px auto}.bk a{color:#fff;text-decoration:none;min-width:0}.bk .f{border-radius:16px}.bk b{font-size:1.06rem;margin-top:9px}
 @media(min-width:561px){.two{grid-template-columns:1fr 1fr}.bk{max-width:480px}}
-/* the comments roll by themselves, a hand on them stops them */
-.run{height:452px;overflow:hidden;padding-block:0;-webkit-mask:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask:linear-gradient(transparent,#000 13%,#000 87%,transparent);background:#121013}
-.run ul{list-style:none;padding:0;margin:0}
-.run ul+ul li:first-child,.run li{border-top:1px solid rgba(255,255,255,.07)}
-.run .z svg{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.8}
-.run.go1 ul{animation:roll var(--t,60s) linear infinite}
-.run:hover ul,.run.hold ul{animation-play-state:paused}
-@keyframes roll{to{transform:translateY(-100%)}}
-@media(prefers-reduced-motion:reduce){.run{overflow-y:auto}.run.go1 ul{animation:none}}
+/* a campaign and what people wrote under it: the picture stands still, only the comments come up, one at a time */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:350px;margin:0 auto 22px}
+.tabs button{all:unset;cursor:pointer;min-height:46px;padding:0 20px;display:grid;place-items:center;border-radius:99px;font-weight:800;font-size:1.08rem;color:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26);-webkit-tap-highlight-color:transparent}
+.tabs [aria-pressed=true]{color:#fff;background:rgba(255,106,31,.28);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.tabs button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.stage{display:flex;flex-wrap:wrap;justify-content:center;gap:56px 40px}
+.lv{flex:0 1 350px;min-width:0}.lv.off{display:none}
+.lv button{all:unset;display:block;position:relative;width:100%;aspect-ratio:9/14;border-radius:32px;overflow:hidden;isolation:isolate;cursor:pointer;background:#120a06;box-shadow:0 0 0 2px rgba(255,150,70,.85),0 0 34px rgba(255,106,31,.42);-webkit-tap-highlight-color:transparent}
+.lv button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.lv .im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:inherit}
+.lv .sh{position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgba(7,4,4,.86) 30%,rgba(7,4,4,.98) 52%);border-radius:0 0 32px 32px}
+.lv ul{list-style:none;margin:0;padding:0 16px 14px;position:absolute;inset:auto 0 0;height:47%;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;text-align:start;-webkit-mask:linear-gradient(transparent,#000 24%);mask:linear-gradient(transparent,#000 24%)}
+.lv li{display:grid;grid-template-columns:32px 1fr auto;gap:11px;align-items:center;padding:9px 0;flex:none}
+.lv li>i{width:32px;height:32px;border-radius:50%;background:#3a353d;color:#8b8590;display:grid;place-items:end center;overflow:hidden}.lv li>i svg{width:25px;height:25px;fill:currentColor;stroke:none}
+.lv li p{font-size:1.06rem;line-height:1.34;font-weight:500;color:#fff;text-wrap:pretty}
+.lv li>span{display:grid;justify-items:center;gap:3px;min-width:28px;font-size:.84rem;line-height:1;color:rgba(255,255,255,.8)}.lv li>span svg{width:17px;height:17px;color:#ff3b4e;fill:currentColor;stroke:none}.lv li>span.z svg{fill:none;stroke:rgba(255,255,255,.6)}
+.lv .nm{font-weight:900;font-size:1.24rem;line-height:1.3;margin-top:18px}.lv .ds{color:rgba(255,255,255,.82);line-height:1.4;margin-top:3px;text-wrap:balance}.lv .ds span{color:#ff8c3f;font-weight:700}
+.lv .go2{all:unset;display:inline-flex;direction:ltr;align-items:center;gap:10px;width:auto;aspect-ratio:auto;min-height:48px;padding:0 26px 0 20px;margin-top:16px;border-radius:99px;overflow:visible;background:none;box-shadow:inset 0 0 0 1.5px var(--acc),0 0 16px rgba(255,106,31,.28);font-weight:700;cursor:pointer}
+.lv .go2 svg{width:17px;height:17px;fill:var(--acc);stroke:none}
+@media(min-width:1000px){.tabs{display:none}.lv.off{display:block}.lv{flex:0 0 300px}}
 </style>
 </head>
 <body>
@@ -251,54 +262,28 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
   <div class="scene"><div class="art"></div>
   <div class="top"><img class="lg" src="/collab/img/logo.png" alt="שלומיוורס"><div class="eb">שיתופי פעולה</div>
   <h1><span>בואו נעשה פרסומת</span> <span>שאנשים ירצו <span class="or">ממנה עוד</span></span></h1></div></div>
-  <div class="ld"><p><b>כיף שהגעתם.</b> אני עושה מעט שיתופי פעולה, ובוחר אותם בקפידה. הרעיון הוא לא להכניס פרסומת לסרטון, אלא ליצור סרטון שהמותג הוא חלק טבעי ממנו.</p>
-  <p class="key">כזה שהצופים היו נהנים ממנו גם אם אף אחד לא היה משלם לי לעשות אותו.</p>
+  <div class="ld"><p><b>כיף שהגעתם.</b> השלומיוורס עושה מעט שיתופי פעולה, ובוחר אותם בקפידה. הרעיון הוא לא להכניס פרסומת לסרטון, אלא ליצור סרטון שהמותג הוא חלק טבעי ממנו.</p>
+  <p class="key">כזה שהצופים היו נהנים ממנו גם אם אף אחד לא היה משלם עליו.</p>
   <p class="new"><a href="#ways">שתי דרכים לעבוד יחד <svg><use href="#up"/></svg></a></p></div>
 </div>
 
 <main><div class="w">
-<section><h2><span>לא אני אמרתי.</span></h2>
-  <div class="cm run"><ul>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>וואי אני שונאת פרסומות אבל זאת מעולה ואלגנטית</p></div><span><svg><use href="#like"/></svg>33</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>אני מודאג שהבנתי את כל המושגים 😂</p></div><span><svg><use href="#like"/></svg>931</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>אהבתי את הפרסומת, ככה עושים את זה יפה 👏</p></div><span><svg><use href="#like"/></svg>13</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>ליטרלי בכיתי מצחוק בקטע שהקלטת לו את כל הבעיות</p></div><span><svg><use href="#like"/></svg>26</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:98px"></em><p>למה אנשים באים לKSP לפני שהם יודעים מה הם רוצים לקנות ותוקעים את התור 😭</p></div><span><svg><use href="#like"/></svg>600</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:78px"></em><p>כמה כשרון ושנינות!! הפאנץ' בסוף כל כך טוב שלא אכפת לי שזו פרסומת</p></div><span><svg><use href="#like"/></svg>1</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:70px"></em><p>אני מחכה כל הסרטון רק ל״ זה בסדר, זה בסדר״. לא מאכזב אפעם 😂</p></div><span><svg><use href="#like"/></svg>555</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:88px"></em><p>הדיוק הטכנולוגי לא נורמלי 😂</p></div><span><svg><use href="#like"/></svg>220</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:60px"></em><p>למה לא כל הפרסומות ככה</p></div><span class=z><svg><use href="#like"/></svg></span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:96px"></em><p>תודה לאל שמישהו ליטרלי נותן לך קומפנסיישן על זה</p></div><span><svg><use href="#like"/></svg>36</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>אני מת על זה שאתה משלב בין דמויות 😂😂😂😂😂😂</p></div><span><svg><use href="#like"/></svg>98</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>מבין הפרסומות היחידות שלא מעוררות אנטגוניזם, יפייפה וסופר מצחיק👏 congratulations buddy</p></div><span><svg><use href="#like"/></svg>1</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>הטון כל כך מדוייק שהתעצבנתי</p></div><span><svg><use href="#like"/></svg>50</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>אני יכול להריח את הבל הפה שלו מהמסך</p></div><span><svg><use href="#like"/></svg>12</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:98px"></em><p>אתה גאוןןןןןן איזה כיף לצפות בפרסומת מושקעת כל כך</p></div><span class=z><svg><use href="#like"/></svg></span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:78px"></em><p>הדמות הזו עושה לי טיקים בעין</p></div><span><svg><use href="#like"/></svg>302</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:70px"></em><p>הדיוק בתוכן זה פרייסלס</p></div><span><svg><use href="#like"/></svg>15</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:88px"></em><p>הסוכן IT שבר אותי😂</p></div><span><svg><use href="#like"/></svg>2</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:60px"></em><p>אין את זה ביותר מדויק אין</p></div><span><svg><use href="#like"/></svg>24</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:96px"></em><p>מחכה שארץ נהדרת יגלו אותך</p></div><span><svg><use href="#like"/></svg>3</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>לא נעים לי זה אמיתי מדי</p></div><span><svg><use href="#like"/></svg>6</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>מה יהיה עם הגאונות הזאת!!! 🤣🤣🤣🤣🤣🤣🤣</p></div><span><svg><use href="#like"/></svg>4</span></li>
-  </ul></div>
-  <p class="by">תגובות אמיתיות מאינסטגרם, מקמפיינים שעשיתי. <a href="#wolt">לסרטונים</a></p>
+<section><h2><span>הקהל אמר.</span></h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="stage" id="stage"></div>
+  <p class="by">תגובות אמיתיות מאינסטגרם.</p>
 </section>
 
 <section><h2><span>כבר נכנסו לשלומיוורס.</span></h2>
-  <div class="br"><div class="t">Wolt</div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div></div>
+  <div class="br"><div class="t">Wolt</div><div class="mi"><img src="/collab/img/midrag.png" alt="מידרג"></div><div><img style="filter:contrast(1.08) brightness(1.05)" src="/collab/img/ksp.jpg" alt="KSP"></div><div><img src="/collab/img/hebrew-academy.png" alt="האקדמיה ללשון העברית"></div><div><img src="/collab/img/mta.png" alt="המכללה האקדמית תל אביב-יפו"></div><div><img src="/collab/img/buyme.svg" alt="BuyMe"></div><div><img src="/collab/img/steimatzky.svg" alt="סטימצקי"></div></div>
   <div class="more"><span>ועוד, ואולי בקרוב גם אתם</span></div>
   <div class="dome"><div class="big">500K+</div><div class="t2">צפיות אורגניות לקמפיין של Wolt.<br>שלושה סרטונים, בלי תקציב מדיה.</div></div>
 </section>
 
-<section id="wolt"><h2><span>HIRING</span></h2>
-  <p class="ser">מיקרו-קומדיה בשלושה פרקים, בשיתוף Wolt. הסרטונים המלאים.</p>
-  <div class="ep" id="ep"></div>
-</section>
-
 <section><h2><span>מי גר כאן</span></h2>
+  <p class="say">התושבים הלוהטים של השבוע.</p>
   <div class="res" id="res"></div>
-  <div class="nums"><div><b>98</b><span>תושבים</span></div><div><b>356</b><span>סרטונים</span></div><div><b>23</b><span>משחקים</span></div></div>
+  <div class="nums"><div><b id="n-r">98</b><span>תושבים</span></div><div><b id="n-v">356</b><span>סרטונים</span></div><div><b id="n-g">23</b><span>משחקים</span></div></div>
   <p class="go"><a href="/" target="_blank">להסתובב קצת בשלומיוורס</a></p>
 </section>
 
@@ -310,25 +295,25 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
       <p class="g">ככה נעשה הקמפיין של Wolt, עם יותר מ-500 אלף צפיות.</p>
       <div class="rp">45,000 ₪ <small>+ מע"מ</small></div><a href="#campaign" data-open>לשמוע עוד</a></div>
     <div class="pan"><small>חדש</small><h3>אינסטנט</h3>
-      <p>חודש שלם שבו אני שלכם. סרטונים, סטוריז, אתר ומשחק, בלי לעצור לאישורים.</p>
+      <p>חודש שלם שבו השלומיוורס שלכם. סרטונים, סטוריז, אתר ומשחק, בלי לעצור לאישורים.</p>
       <p class="g">למי שרוצה להיות בכל מקום, ומהר.</p>
       <div class="rp">55,000 ₪ <small>+ מע"מ</small></div><a href="#instant">לשמוע עוד</a></div>
   </div>
 </section>
 
 <section id="instant"><div class="eb2">שלומיוורס אינסטנט</div>
-  <div class="ins"><span>קחו אותי לחודש</span><span class="or">ותנו לי לרוץ</span></div>
-  <p class="say">30 יום שבהם המותג שלכם בכל מקום אצלי: בסרטונים, בסטוריז, במשחק ובתוך השלומיוורס. בלי מכסה, ובלי לעצור לאישורים.</p>
+  <div class="ins"><span>השלומיוורס שלכם</span><span class="or">לחודש שלם</span></div>
+  <p class="say">30 יום שבהם המותג שלכם בכל מקום בשלומיוורס: בסרטונים, בסטוריז, באתר ובמשחק. בלי מכסה, ובלי לעצור לאישורים.</p>
   <h3 class="mid">למה זה עובד?</h3>
-  <p class="say"><b>בסושיאל אף אחד לא יודע מראש מה יתפוס.</b> לא אני, לא אתם וגם לא האלגוריתם.</p>
-  <p class="say">אפשר ללטש סרטון אחד חודש שלם ולקוות. ואפשר לשחרר, לראות איך הקהל מגיב, ולתת לזה להחליט מה עושים מחר. ככה עובדים הסרטונים שלי, וככה אפשר לעבוד גם עם המותג שלכם.</p>
+  <p class="say"><b>בסושיאל אף אחד לא יודע מראש מה יתפוס.</b> לא מותגים, לא יוצרים וגם לא האלגוריתם.</p>
+  <p class="say">אפשר ללטש סרטון אחד חודש שלם ולקוות. ואפשר לשחרר, לראות איך הקהל מגיב, ולתת לזה להחליט מה עושים מחר. ככה עובדים הסרטונים של השלומיוורס, וככה אפשר לעבוד גם עם המותג שלכם.</p>
   <div class="mon">
     <div class="pan no old"><h3>חודש על סרטון אחד</h3>
       <div class="wk"><div><small>שבוע 1</small><span>תסריט</span></div><div><small>שבוע 2</small><span>הערות</span></div><div><small>שבוע 3</small><span>צילום</span></div><div><small>שבוע 4</small><span class="up">סרטון</span></div></div>
       <p class="c">ניסיון אחד. אם הוא לא תפס, החודש נגמר.</p></div>
     <div class="pan in"><h3>חודש אינסטנט</h3>
       <div class="wk"><div><small>שבוע 1</small><span class="up">סרטון</span><span class="up">סרטון</span><span>סטורי</span></div><div><small>שבוע 2</small><span class="up">סרטון</span><span class="up">סרטון</span><span>משחק</span></div><div><small>שבוע 3</small><span class="up">סרטון</span><span class="up">סרטון</span><span>סטורי</span></div><div><small>שבוע 4</small><span class="up">סרטון</span><span class="up">סרטון</span><span>ועוד</span></div></div>
-      <p class="c">כשזה רץ, גם 2-3 סרטונים בשבוע. וכל אחד מלמד אותי מה לעשות בבא אחריו.</p></div>
+      <p class="c">כשזה רץ, גם 2-3 סרטונים בשבוע. וכל אחד מלמד מה לעשות בבא אחריו.</p></div>
   </div>
   <p class="by">להמחשה. בפועל הקצב נקבע לפי מה שעובד.</p>
   <ol class="st t3">
@@ -338,36 +323,36 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
   </ol>
   <h3 class="mid">ואיך זה כל כך מהר?</h3>
   <p class="say"><b>כי הכל כבר שם.</b> התושבים, האתר, המשחקים והקהל. לא בונים לכם עולם מאפס, אתם נכנסים לאחד שכבר חי.</p>
-  <p class="say">ואני עושה הכל לבד: כותב, משחק, מצלם, עורך ומעלה. אין צוות שצריך לתאם.</p>
+  <p class="say">והכל קורה במקום אחד: כתיבה, משחק, צילום, עריכה והעלאה. אין צוותים שצריך לתאם.</p>
 </section>
 
 <section class="world"><h2><span>חלק מהעולם</span></h2>
-  <p class="say"><b>מכירים את העיגוליות של מאפיית ברכת השפע?</b> המצאתי אותן בשביל סרטון אחד של חני. היום יש למאפייה אתר, הן במבצע בשפע עד, והן אפילו נכנסו למשחק.</p>
+  <p class="say"><b>מכירים את העיגוליות של מאפיית ברכת השפע?</b> הן נולדו בסרטון אחד של חני. היום יש למאפייה אתר, הן במבצע בשפע עד, והן אפילו נכנסו למשחק.</p>
   <div class="ep bk"><a href="/v/haredit-2" target="_blank"><span class="f"><img src="/collab/img/b/1.jpg" alt="חני עם קופסת עיגוליות"></span><b>הסרטון</b></a><a href="/birkat-hashefa/" target="_blank"><span class="f"><img src="/collab/img/b/2.jpg" alt="האתר של מאפיית ברכת השפע"></span><b>האתר</b></a><a href="/shefa-ad/" target="_blank"><span class="f"><img src="/collab/img/b/3.jpg" alt="חוברת ההנחות של שפע עד"></span><b>המבצע</b></a></div>
-  <p class="say">בחודש אינסטנט אני עושה את זה למותג שלכם. הוא לא מתארח לרגע בסרטון, הוא נהיה חלק מהשלומיוורס: התושבים מדברים עליו, נתקלים בו וחיים איתו. ככה הקהל מכיר אותו, כמו שהוא מכיר את חני.</p>
+  <p class="say">בחודש אינסטנט זה קורה למותג שלכם. הוא לא מתארח לרגע בסרטון, הוא נהיה חלק מהשלומיוורס: התושבים מדברים עליו, נתקלים בו וחיים איתו. ככה הקהל מכיר אותו, כמו שהוא מכיר את חני.</p>
 </section>
 
 <section><h2><span>מה מקבלים</span></h2>
-  <div class="pill"><h3>אני שלכם לחודש</h3><p>לפחות ארבעה סרטונים, וכשזה רץ גם 2-3 בשבוע. אין מכסה.</p></div>
+  <div class="pill"><h3>חודש שלם, הכל כלול</h3><p>לפחות ארבעה סרטונים, וכשזה רץ גם 2-3 בשבוע. אין מכסה.</p></div>
   <div class="get">
-    <div><div class="orb"><svg><use href="#film"/></svg></div><h3>סרטונים</h3><p>מהכתיבה ועד ההעלאה, לכל הרשתות שלי.</p></div>
+    <div><div class="orb"><svg><use href="#film"/></svg></div><h3>סרטונים</h3><p>מהכתיבה ועד ההעלאה, לכל הרשתות.</p></div>
     <div><div class="orb"><svg><use href="#story"/></svg></div><h3>סטוריז</h3><p>לאורך כל החודש, ברשתות ובשלומיוורס.</p></div>
     <div><div class="orb"><svg><use href="#ban"/></svg></div><h3>מקום בשלומיוורס</h3><p>אתר קטן משלכם בתוך העולם, ובאנר כל החודש.</p></div>
     <div><div class="orb"><svg><use href="#game"/></svg></div><h3>משחק</h3><p>משחק של התושבים, עם המותג שלכם בפנים.</p></div>
     <div><div class="orb"><svg><use href="#ppl"/></svg></div><h3>התושבים</h3><p>מדברים על המותג, נתקלים בו, מסתבכים איתו.</p></div>
     <div><div class="orb"><svg><use href="#mega"/></svg></div><h3>מודעות ממומנות</h3><p>אפשר להריץ את הסרטונים גם כממומן אצלכם.</p></div>
   </div>
-  <div class="pan safe"><h3>וכל רעיון שיבוא בדרך</h3><p>שלי או שלכם. עלה לכם משהו? שולחים לי בוואטסאפ. אם זה טוב, זה כבר בדרך לאוויר. אם פחות, אני אגיד.</p></div>
-  <p class="why">בסוף אני מחליט מה עולה, כמה ומתי. <b>זאת לא רשימת משימות, וזה מה שגורם לזה לעבוד.</b></p>
+  <div class="pan safe"><h3>וכל רעיון שיבוא בדרך</h3><p>של השלומיוורס או שלכם. עלה לכם משהו? שולחים בוואטסאפ. אם זה טוב, זה כבר בדרך לאוויר. אם פחות, תדעו מיד.</p></div>
+  <p class="why">בסוף השלומיוורס מחליט מה עולה, כמה ומתי. <b>זאת לא רשימת משימות, וזה מה שגורם לזה לעבוד.</b></p>
 </section>
 
 <section><h2><span>בלי אישורים. עם גבולות.</span></h2>
   <ol class="st t3" style="margin-top:0">
     <li><div class="orb">1</div><b>פגישה אחת</b><span>שעה וחצי. מה מקדמים, מה מצחיק אצלכם ומה רגיש.</span></li>
     <li><div class="orb">2</div><b>עמוד אחד</b><span>מה חייב להיות נכון, ומה הקווים האדומים. מי שצריך לאשר אצלכם, מאשר אותו פעם אחת.</span></li>
-    <li><div class="orb">3</div><b>אני רץ</b><span>בלי אישור תסריטים ובלי סבבי תיקונים.</span></li>
+    <li><div class="orb">3</div><b>יוצאים לדרך</b><span>בלי אישור תסריטים ובלי סבבי תיקונים.</span></li>
   </ol>
-  <div class="pan safe"><h3>ומה אם משהו לא בסדר?</h3><p>עלה משהו לא נכון על המוצר, או משהו שחצה קו אדום שכתבנו? אני מתקן או מוריד באותו יום. ״פחות התחברנו״ זה לא קו אדום.</p></div>
+  <div class="pan safe"><h3>ומה אם משהו לא בסדר?</h3><p>עלה משהו לא נכון על המוצר, או משהו שחצה קו אדום שכתבנו? זה מתוקן או יורד באותו יום. ״פחות התחברנו״ זה לא קו אדום.</p></div>
 </section>
 
 <section><h2><span>מה מתאים לכם</span></h2>
@@ -381,7 +366,7 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
   <div class="dome price"><div class="l">חודש אחד, הכל כלול</div>
     <div class="p">55,000 ₪</div><div class="v">+ מע"מ</div>
     <div class="d">חצי לפני שמתחילים, חצי ביום ה-15.</div></div>
-  <ul class="lst"><li><svg><use href="#v"/></svg><span><b>מותג אחד בכל חודש במסלול הזה.</b> ויש רק חודש אחד בחודש.</span></li><li><svg><use href="#v"/></svg><span>בסוף החודש מקבלים סיכום: מה עלה, כמה ראו וכמה הקליקו.</span></li><li><svg><use href="#v"/></svg><span>רוצים עוד חודש? אם הוא פנוי, ממשיכים. אין התחייבות קדימה.</span></li><li><svg><use href="#v"/></svg><span>כל התוכן מסומן כממומן. הסרטונים והתושבים נשארים שלי, והתשלום לא תלוי בצפיות.</span></li></ul>
+  <ul class="lst"><li><svg><use href="#v"/></svg><span><b>מותג אחד בכל חודש במסלול הזה.</b> ויש רק חודש אחד בחודש.</span></li><li><svg><use href="#v"/></svg><span>בסוף החודש מקבלים סיכום: מה עלה, כמה ראו וכמה הקליקו.</span></li><li><svg><use href="#v"/></svg><span>רוצים עוד חודש? אם הוא פנוי, ממשיכים. אין התחייבות קדימה.</span></li><li><svg><use href="#v"/></svg><span>כל התוכן מסומן כממומן. הסרטונים והתושבים נשארים של השלומיוורס, והתשלום לא תלוי בצפיות.</span></li></ul>
 </section>
 
 <section id="campaign"><h2><span>קמפיין, המסלול המקורי</span></h2>
@@ -398,9 +383,9 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
   </div>
   <h3 class="mid">איך זה עובד</h3>
   <ol class="st">
-    <li><div class="orb">1</div><b>היכרות</b><span>ספרו לי על המותג ומה חשבתם.</span></li>
-    <li><div class="orb">2</div><b>תסריט</b><span>לכל סרטון תקבלו קודם תסריט. אתם מגיבים, אני מדייק.</span></li>
-    <li><div class="orb">3</div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. אני עובד מהר ומסודר.</span></li>
+    <li><div class="orb">1</div><b>היכרות</b><span>ספרו על המותג ומה חשבתם.</span></li>
+    <li><div class="orb">2</div><b>תסריט</b><span>לכל סרטון תקבלו קודם תסריט. אתם מגיבים, והתסריט מתחדד.</span></li>
+    <li><div class="orb">3</div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. מהר ומסודר.</span></li>
     <li><div class="orb">4</div><b>עולים לאוויר</b><span>בכל הרשתות ובשלומיוורס.</span></li>
   </ol>
   </details>
@@ -416,7 +401,7 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
   <a class="ml" href="mailto:shlomi@boostart.io?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9E%D7%99%D7%95%D7%95%D7%A8%D7%A1">shlomi@boostart.io</a>
 </div>
 
-<dialog id="pl" aria-label="HIRING"><div class="bar"></div><video controls playsinline preload="metadata"></video></dialog>
+<dialog id="pl" aria-label="הסרטונים"><div class="bar"></div><video controls playsinline preload="metadata"></video></dialog>
 
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
@@ -436,42 +421,62 @@ summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:
 <script>window.__ck = 1;/* no cookie notice over a business page */</script>
 <script src="/t.js" data-site="collab" defer></script>
 <script>
-// the rolling comments: the list twice, one after the other
-{ const r = document.querySelector('.run'), u = r.firstElementChild;
-  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    const c = u.cloneNode(true); c.setAttribute('aria-hidden', 'true'); r.append(c);
-    const pace = () => r.style.setProperty('--t', u.offsetHeight / 34 + 's'); pace(); addEventListener('resize', pace); if (document.fonts) document.fonts.ready.then(pace);
-    r.classList.add('go1');
-    r.addEventListener('touchstart', () => r.classList.add('hold'), { passive: true });
-    for (const e of ['touchend', 'touchcancel']) r.addEventListener(e, () => r.classList.remove('hold'));
-  } }
+// the campaigns, each with what people really wrote under it on Instagram (the likes = 2026-12-14)
+// his paid campaigns: picture, real comments with their likes (Instagram, 2026-12-14), and the videos from start to end
+const ADS = [{"id": "wolt-1", "img": "/collab/live/h1.jpg", "brand": "Wolt 1", "name": "HIRING, פרק 1", "line": "AI Beyond AI", "by": "Wolt", "go": "לפרק המלא", "eps": [["פרק 1", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-17879784561539472.mp4", "/collab/img/h/1.jpg"], ["פרק 2", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-18116882686729347.mp4", "/collab/img/h/2.jpg"], ["פרק 3", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-17856304503638234.mp4", "/collab/img/h/3.jpg"]], "at": 0, "say": [["יותם דיבר מהמעלית?? חחח גדול😂", 167], ["הטון כל כך מדוייק שהתעצבנתי", 50], ["אני מת על זה שאתה משלב בין דמויות 😂😂😂😂😂😂", 98], ["וואו יש פה יקום שלם", 0], ["באיזו קומה תפסת אותו?", 10], ["הקרוסאובר מטורף😂", 16], ["חחחחחחחח והעולם קורס מאחורה", 4], ["יותם: \"זה היה בסדר, אבל גם קצת מביך\"", 32], ["אנחנו בישיבת צוות היום בבוקר 😂", 0], ["גדולללל זה כלכך מדוייק🤣🤣 באסה שהשקיות של וולט חותכות את הידיים", 3]]}, {"id": "wolt-2", "img": "/collab/live/h2x.jpg", "brand": "Wolt 2", "name": "HIRING, פרק 2", "line": "Wolt-Work Balance", "by": "Wolt", "go": "לפרק המלא", "eps": [["פרק 1", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-17879784561539472.mp4", "/collab/img/h/1.jpg"], ["פרק 2", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-18116882686729347.mp4", "/collab/img/h/2.jpg"], ["פרק 3", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-17856304503638234.mp4", "/collab/img/h/3.jpg"]], "at": 1, "say": [["וואי אני שונאת פרסומות אבל זאת מעולה ואלגנטית", 33], ["אני מודאג שהבנתי את כל המושגים 😂", 931], ["אני מחכה כל הסרטון רק ל״ זה בסדר, זה בסדר״. לא מאכזב אפעם 😂", 555], ["תודה לאל שמישהו ליטרלי נותן לך קומפנסיישן על זה", 36], ["הדמות הזו עושה לי טיקים בעין", 302], ["אני לא מבינה כלום אבל אני מתה על זה", 0], ["התפוררו לי כל העצמות בכל האצבעות מרוב כעס. עוד כאלה בבקשה.", 0], ["צריכה להיות אזהרת טריגר לפני השימוש במילה \"ליטרלי\"", 7]]}, {"id": "wolt-3", "img": "/collab/live/h3.jpg", "brand": "Wolt 3", "name": "HIRING, פרק 3", "line": "קומה חדשה, חיים חדשים", "by": "Wolt", "go": "לפרק המלא", "eps": [["פרק 1", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-17879784561539472.mp4", "/collab/img/h/1.jpg"], ["פרק 2", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-18116882686729347.mp4", "/collab/img/h/2.jpg"], ["פרק 3", "https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-17856304503638234.mp4", "/collab/img/h/3.jpg"]], "at": 2, "say": [["הדיוק הטכנולוגי לא נורמלי 😂", 220], ["כמה כשרון ושנינות!! הפאנץ' בסוף כל כך טוב שלא אכפת לי שזו פרסומת", 1], ["רציתי שהמעלית תיתקע", 164], ["למה לא כל הפרסומות ככה", 0], ["לא נעים לי זה אמיתי מדי", 6], ["הקרוסאובר שכולם חיכו לו", 0], ["איפה זה היה בסדרררר", 55], ["זה כמו הנוקמים. אחרי שכל אחד קיבל סרט משלו. הם כולם ביחד", 0], ["ממש ראיתי אתכם מצטלמים בעזריאלי שרונה בסלוט השלישי של המעליות", 0], ["והמקום החדש הוא בסדר?", 3]]}, {"id": "midrag", "img": "/collab/live/yaniv.jpg", "brand": "מידרג", "name": "יניב מחפש פיזיותרפיסט", "line": "האיש סיקיוריטי השבור", "go": "לסרטון המלא", "eps": [["יניב", "https://storage.googleapis.com/shlomiverse-media/wiki/v/yaniv-physio-short.mp4", "/collab/img/h/4.jpg"]], "say": [["ליטרלי בכיתי מצחוק בקטע שהקלטת לו את כל הבעיות", 26], ["אהבתי את הפרסומת, ככה עושים את זה יפה 👏", 13], ["הסוכן IT שבר אותי😂", 2], ["מבין הפרסומות היחידות שלא מעוררות אנטגוניזם, יפייפה וסופר מצחיק👏 congratulations buddy", 1], ["הוא פשוט שובר חחחחחח בא לי לקחת אותו לחופשה בתאילנד", 0], ["אתה גאוןןןןןן איזה כיף לצפות בפרסומת מושקעת כל כך", 0], ["אני שומע את עצמי בדיליי😂😂", 1], ["מחכה שארץ נהדרת יגלו אותך", 3]], "by": "מידרג"}, {"id": "buyme", "img": "/collab/live/buyme.jpg", "brand": "BuyMe", "name": "המורה ויו״ר הוועד", "line": "מתנת סוף שנה", "go": "לסרטון המלא", "eps": [["המורה", "/collab/live/buyme-full.mp4", "/collab/live/buyme.jpg"]], "say": [["למה אני יכולה להריח את הפה שלו?", 32], ["לא צריכים שום מתנות, רק מילה טובה ❤️", 2], ["הדלקת עיניים עברה והתחילו בעיות מוטוריות... מסכן..", 71], ["בדוק המורה רעות שומרת את כל הביי מי לבתי קפה של החופש הגדול.", 2], ["הנפילה שהוא נשען 😂😂😂", 25], ["מפחדים לקבל עוד ערכת סבונים מללין 😂", 2], ["אני יכול להריח את הבל הפה שלו מהמסך", 12], ["😂 זה לא כסף אבל כסף", 2], ["אמא יודעת הכי טוב זה מעולה", 1], ["מי עושה מבחן בשבוע האחרון של השנה??????", 1], ["חחחחחח כזה אמיתי👏", 0]], "by": "BuyMe"}];
+const wide = matchMedia('(min-width:1000px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+{ const STEP = 2800, ic = (n) => `<svg viewBox="0 0 24 24"><use href="#${n}"/></svg>`, stage = document.getElementById('stage'), tabs = document.getElementById('tabs');
+  let now = 0, timer = 0, seen = false;
+  const row = (a) => { const [t, l] = a.say[a.k++ % a.say.length], li = document.createElement('li');
+    li.innerHTML = `<i>${ic('man')}</i><p dir="auto"></p><span${l ? '' : ' class="z"'}>${ic('like')}${l || ''}</span>`; li.querySelector('p').textContent = t; return li; };
+  // the new one comes in from below and the rest make room for it, in one slow move
+  const say = (a) => { const li = row(a); a.ul.append(li); const h = li.offsetHeight;
+    if (!calm) { for (const x of a.ul.children) x.animate([{ transform: `translateY(${h}px)`, ...(x === li ? { opacity: 0 } : {}) }, { transform: 'none', ...(x === li ? { opacity: 1 } : {}) }], { duration: 650, easing: 'cubic-bezier(.25,.8,.3,1)' }); }
+    while (a.ul.children.length > 7) a.ul.firstChild.remove(); };
+  ADS.forEach((a, i) => { const el = document.createElement('div'); el.className = 'lv'; a.el = el; a.k = 0;
+    el.innerHTML = `<button type="button" data-w="${i}" aria-label="${a.go}, ${a.name}"><img class="im" src="${a.img}" alt=""><div class="sh"></div><ul></ul></button><div class="nm" dir="rtl">${a.name}</div><div class="ds"><bdi>${a.line}</bdi> <span>עם <bdi>${a.by}</bdi></span></div><button type="button" class="go2" data-w="${i}">${ic('play')}<span>${a.go}</span></button>`;
+    stage.append(el); a.ul = el.querySelector('ul'); for (let k = 0; k < 4; k++) a.ul.append(row(a)); });
+  tabs.innerHTML = ADS.map((a, i) => `<button type="button" data-t="${i}"><bdi>${a.brand}</bdi></button>`).join('');
+  const show = (n) => { now = n; ADS.forEach((a, i) => a.el.classList.toggle('off', i !== n)); tabs.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
+  show(0);
+  // only one thing moves at a time: on a phone the chosen campaign, on a wide screen each in its turn; nothing while it is off the screen
+  let turn = 0;
+  const tick = () => { if (!wide.matches) return say(ADS[now]);
+    const on = ADS.filter((a) => { const b = a.ul.getBoundingClientRect(); return b.top > 0 && b.bottom < innerHeight; }); if (on.length) say(on[turn++ % on.length]); };
+  const run = () => { clearInterval(timer); if (seen && !document.hidden && !calm) timer = setInterval(tick, wide.matches ? STEP * .65 : STEP); };
+  tabs.onclick = (e) => { const b = e.target.closest('button'); if (b) { show(+b.dataset.t); run(); } };
+  stage.onclick = (e) => { const b = e.target.closest('[data-w]'); if (b) openAd(+b.dataset.w); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, { threshold: .1 }).observe(stage);
+  document.addEventListener('visibilitychange', run); wide.addEventListener('change', run); }
 // a link to the campaign opens its details
 document.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', () => { document.getElementById('more').open = true; }));
 // who people watch: a real frame of a video everybody knows; the likes = all their videos on Instagram, 2026-11-30
-document.getElementById('res').innerHTML = [['hani', 'חני', 'haredit-1', '36K'], ['zoom', 'ישיבות הזום', 'the-consultant', '15K'], ['yotam', 'יותם', 'ig-18097331743968131', '93K'], ['rosenblum', 'המורה רוזנבלום', 'rosenblum-2', '102K'],
-  ['osnat', 'אסנת', 'ig-18101515034506084', '27K'], ['vova', 'וובה', 'vova-hr-1', '18K'], ['yaniv', 'יניב', 'security-1', '10K'], ['naomi', 'ד״ר נעמי', 'naomi-1-tight', '6K']]
-  .map(([i, n, v, l]) => `<a href="/v/${v}" target="_blank"><img src="/collab/img/w/${i}.jpg" alt=""><b>${n}</b><span><svg><use href="#heart"/></svg><bdi dir="ltr">${l}+</bdi> לייקים</span></a>`).join('');
-// the Wolt series, the published videos from start to end
-const EPS = [['17879784561539472', 'AI Beyond AI', '1:44'], ['18116882686729347', 'Wolt-Work Balance', '1:43'], ['17856304503638234', 'קומה חדשה, חיים חדשים', '1:40']];
+const faces = (list) => { document.getElementById('res').innerHTML = list.map(([id, n, line, img]) => `<a href="/c/${id}" target="_blank"><img src="${img}" alt="" loading="lazy"><b>${n}</b><span>${line}</span></a>`).join(''); };
+faces([["hani", "חני פרידמן", "Backend, ברכות וסייעתא דשמיא", "https://storage.googleapis.com/shlomiverse-media/wiki/img/c/hani.jpg?v=f3adcbdb"], ["yotam", "יותם", "ה-System Architect של החיים", "https://storage.googleapis.com/shlomiverse-media/wiki/img/c/yotam.jpg?v=fc4cd55e"], ["daniel", "דניאל", "רק תנו לו לסיים", "https://storage.googleapis.com/shlomiverse-media/wiki/img/c/daniel.jpg?v=d8973d03"], ["amir", "אמיר", "מייצר מומנטום בלי מחויבות", "https://storage.googleapis.com/shlomiverse-media/wiki/img/c/amir.jpg?v=30644591"], ["rosenblum", "המורה רוזנבלום", "תנסה לחשוב, למדתם את זה", "https://storage.googleapis.com/shlomiverse-media/wiki/img/c/rosenblum.jpg?v=488fc798"], ["ofer", "עופר", "חד משמעית, אבל מאתגר", "https://storage.googleapis.com/shlomiverse-media/wiki/img/c/ofer.jpg?v=123cebb3"]]);
+// the order of this week, and how many live here by now (techietech-api/hot.js); no answer = the list above stays
+fetch('https://europe-west1-boostmind-b052c.cloudfunctions.net/verseHot').then((r) => (r.ok ? r.json() : Promise.reject())).then((h) => {
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  if (h.list && h.list.length === 6) faces(h.list.map((c) => [c.id, c.name, c.line, c.img].map(esc)));
+  for (const [k, n] of [['r', h.residents], ['v', h.videos], ['g', h.games]]) if (n > 0) document.getElementById('n-' + k).textContent = n;
+}).catch(() => {});
+// the player: a campaign's videos, one after the other
 const pl = document.getElementById('pl'), vid = pl.querySelector('video'), bar = pl.querySelector('.bar');
-document.getElementById('ep').innerHTML = EPS.map(([, t, d], i) => `<button type="button" data-n="${i}" aria-label="לנגן את פרק ${i + 1}, ${t}"><span class="f"><img src="/collab/img/h/${i + 1}.jpg?v=2" alt=""><span class="pl"><i><svg viewBox="0 0 24 24"><use href="#play"/></svg></i>${d}</span></span><b>פרק ${i + 1}</b><span class="n"><bdi>${t}</bdi></span></button>`).join('');
-bar.innerHTML = EPS.map((e, i) => `<button type="button" data-n="${i}">פרק ${i + 1}</button>`).join('') + '<button type="button" class="cl" aria-label="סגירה"><svg viewBox="0 0 24 24"><use href="#x"/></svg></button>';
-let cur = 0;
+let eps = [], cur = 0;
 const playEp = (n) => {
   cur = n;
   bar.querySelectorAll('[data-n]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === n));
-  vid.poster = `/collab/img/h/${n + 1}.jpg`;
-  vid.src = `https://storage.googleapis.com/shlomiverse-media/wiki/v/ig-${EPS[n][0]}.mp4`;
+  vid.poster = eps[n][2]; vid.src = eps[n][1];
   vid.play().catch(() => {});
 };
-document.getElementById('ep').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b) return;
+function openAd(i) {
+  eps = ADS[i].eps;
+  bar.innerHTML = (eps.length > 1 ? eps.map((e, n) => `<button type="button" data-n="${n}">${e[0]}</button>`).join('') : '') + '<button type="button" class="cl" aria-label="סגירה"><svg viewBox="0 0 24 24"><use href="#x"/></svg></button>';
   pl.showModal(); document.documentElement.style.overflow = 'hidden';
   history.pushState({ pl: 1 }, '');   // the phone's back button closes the video, not the page
-  playEp(+b.dataset.n);
-};
+  playEp(ADS[i].at || 0);
+}
 bar.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n) playEp(+b.dataset.n); else pl.close(); };
-vid.onended = () => { if (cur < EPS.length - 1 && !document.fullscreenElement && pl.open) playEp(cur + 1); };
+vid.onended = () => { if (cur < eps.length - 1 && !document.fullscreenElement && pl.open) playEp(cur + 1); };
 pl.onclose = () => { vid.pause(); vid.removeAttribute('src'); vid.load(); document.documentElement.style.overflow = ''; if (history.state && history.state.pl) history.back(); };
 addEventListener('popstate', () => { if (pl.open) pl.close(); });
 document.querySelectorAll('ul[data-i] li').forEach((l) => { l.innerHTML = `<svg><use href="#${l.parentNode.dataset.i}"/></svg><span>${l.innerHTML}</span>`; });
