@@ -263,6 +263,7 @@ exports.verseTzRun = tz.verseTzRun;
 exports.verseTzOnPost = tz.verseTzOnPost;
 exports.verseTzPage = tz.verseTzPage;   // ציפציפ / ח24's link previews
 exports.verseHot = require('./hot').verseHot;   // the hottest residents of the week, for the collab page (hot.js)
+exports.verseAmi = require('./ami').verseAmi;   // העדג׳ים של עמי - betting lines on the day's real news (ami.js, /ami/)
 exports.verseAds = require('./ads').verseAds;
 exports.verseMcp = require('./mcp').verseMcp;   // the Shlomiverse as a read-only MCP server for his ChatGPT (mcp.js, shlomiverse.com/mcp/<key>)   // the sponsored banners ("ממומן", first sponsor עיגוליות) - see ads.js
 exports.verseMeeting = require('./meeting-fn').verseMeeting;   // ישיבת זום · טקי-טק - the Zoom meeting with the Techy-Tech team (meeting-fn.js + meeting.js; owner-only, /meeting)

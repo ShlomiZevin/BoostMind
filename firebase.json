@@ -103,6 +103,13 @@
         }
       },
       {
+        "source": "/ami/api",
+        "function": {
+          "functionId": "verseAmi",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/video-api",
         "function": {
           "functionId": "verseVideoReview",
