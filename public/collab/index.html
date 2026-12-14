@@ -188,6 +188,62 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
  .pan{padding:36px 38px}
  .pill{border-radius:90px;padding:54px 40px 58px}
 }
+/* why instant: the same month, two ways */
+.say{max-width:620px;margin:0 auto;font-size:1.16rem;line-height:1.55;color:rgba(255,255,255,.86);text-wrap:balance}
+.say+.say{margin-top:14px}.say b{color:#fff;font-weight:800}
+.mon{max-width:720px;margin:34px auto 0;display:grid;gap:18px}
+.mon .pan{padding:22px 16px 20px}
+.mon h3{font-weight:900;font-size:1.34rem;line-height:1.2}
+.mon .in h3{color:#ff8c3f}.mon .old h3{color:rgba(255,255,255,.74)}
+.wk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;align-items:start}
+.wk>div{display:grid;gap:7px;align-content:start;min-width:0}
+.wk small{font-size:.9rem;line-height:1.2;color:rgba(255,255,255,.62);white-space:nowrap}
+.wk span{display:block;border-radius:12px;padding:9px 2px;font-weight:700;font-size:.98rem;line-height:1.2;white-space:nowrap}
+.old .wk span{color:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.wk .up{background:#d94f06;color:#fff!important;box-shadow:inset 0 0 0 1.5px #ffa25c!important}
+.in .wk span:not(.up){color:#ffd9bd;box-shadow:inset 0 0 0 1px rgba(255,140,60,.55)}
+.mon .c{margin-top:14px;font-weight:500;font-size:1.06rem;line-height:1.4;color:rgba(255,255,255,.84);text-wrap:balance}
+.st.t3{margin-top:46px}
+.punch{font-weight:900;font-size:clamp(1.4rem,6vw,2rem);line-height:1.25;margin:44px auto 0;max-width:17em;text-wrap:balance}
+.st b+span{font-size:1.06rem}
+.safe{max-width:640px;margin:40px auto 0;text-align:start}
+.safe h3{font-weight:900;font-size:1.34rem;line-height:1.25;color:#ff8c3f;margin-bottom:8px}
+.safe p{font-size:1.1rem;line-height:1.5}
+.lst{list-style:none;padding:0;max-width:600px;margin:40px auto 0;display:grid;gap:14px;text-align:start}
+.lst li{display:flex;gap:12px;font-size:1.1rem;line-height:1.45}
+.lst svg{width:21px;height:21px;flex:none;margin-top:4px;color:#ff8c3f}
+.alt{margin-top:44px;color:rgba(255,255,255,.84)}.alt a{color:#fff;font-weight:700;text-underline-offset:4px}
+@media(min-width:561px){.st.t3{grid-template-columns:repeat(3,1fr)}.wk span{font-size:1.06rem}.mon .pan{padding:26px 26px 24px}}
+@media(min-width:1180px){.st.t3{grid-template-columns:repeat(3,1fr)}}
+
+/* the way to the instant track from the top, and its own opening */
+.new{margin-top:26px}.new a{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:99px;color:#fff;font-weight:800;text-decoration:none;background:#d94f06;box-shadow:inset 0 0 0 1.5px #ffa25c,0 0 22px rgba(255,106,31,.5)}
+.new svg{width:20px;height:20px;transform:rotate(180deg)}
+.ins{font-weight:900;font-size:clamp(2.5rem,11.5vw,4.6rem);line-height:1.08;letter-spacing:-.03em;margin-bottom:22px}.ins span{display:block}
+.eb2{font-weight:800;font-size:1.2rem;color:#ff8c3f;margin-bottom:10px}
+h3.mid{font-weight:900;font-size:clamp(1.5rem,6.4vw,2.1rem);line-height:1.2;margin:64px 0 16px}
+.reg .lst li{color:rgba(255,255,255,.84)}.reg{max-width:640px;margin:0 auto}.reg h3{font-weight:900;font-size:1.5rem;line-height:1.25}.reg .lst{margin-top:20px}
+.reg .rp{margin-top:24px;font-weight:900;font-size:2.4rem;line-height:1.1}.reg .rp small{font-size:1.1rem;font-weight:800;color:#ff8c3f}
+.reg .d{color:var(--dim);margin-top:6px}
+html{scroll-behavior:smooth}
+.two{display:grid;gap:18px;margin-top:32px}.two .pan{display:flex;flex-direction:column;align-items:center;padding:26px 22px 24px}
+.two .pan>small,.eb2{font-weight:800;font-size:1.06rem;color:#ff8c3f}.two h3{font-weight:900;font-size:2rem;line-height:1.15;margin:2px 0 12px}
+.two p{font-size:1.12rem;line-height:1.45;color:rgba(255,255,255,.88);text-wrap:balance}.two .g{color:var(--dim);font-size:1.02rem;margin-top:10px}
+.rp{margin-top:20px;font-weight:900;font-size:2.1rem;line-height:1.1}.rp small{font-size:1.05rem;font-weight:800;color:#ff8c3f}.two .rp{margin-top:auto;padding-top:20px}.big2{font-size:2.8rem;margin-top:38px}
+.two a,.to,summary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;margin-top:18px;border-radius:99px;border:1.5px solid var(--acc);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 0 16px rgba(255,106,31,.28);cursor:pointer}
+.to{min-height:46px;margin-top:20px}
+summary{list-style:none;margin-top:30px}summary::-webkit-details-marker{display:none}summary svg{width:20px;height:20px;transform:rotate(180deg);transition:transform .2s}details[open] summary svg{transform:none}
+.bk{max-width:430px;margin:28px auto}.bk a{color:#fff;text-decoration:none;min-width:0}.bk .f{border-radius:16px}.bk b{font-size:1.06rem;margin-top:9px}
+@media(min-width:561px){.two{grid-template-columns:1fr 1fr}.bk{max-width:480px}}
+/* the comments roll by themselves, a hand on them stops them */
+.run{height:452px;overflow:hidden;padding-block:0;-webkit-mask:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask:linear-gradient(transparent,#000 13%,#000 87%,transparent);background:#121013}
+.run ul{list-style:none;padding:0;margin:0}
+.run ul+ul li:first-child,.run li{border-top:1px solid rgba(255,255,255,.07)}
+.run .z svg{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.8}
+.run.go1 ul{animation:roll var(--t,60s) linear infinite}
+.run:hover ul,.run.hold ul{animation-play-state:paused}
+@keyframes roll{to{transform:translateY(-100%)}}
+@media(prefers-reduced-motion:reduce){.run{overflow-y:auto}.run.go1 ul{animation:none}}
 </style>
 </head>
 <body>
@@ -196,18 +252,37 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
   <div class="top"><img class="lg" src="/collab/img/logo.png" alt="שלומיוורס"><div class="eb">שיתופי פעולה</div>
   <h1><span>בואו נעשה פרסומת</span> <span>שאנשים ירצו <span class="or">ממנה עוד</span></span></h1></div></div>
   <div class="ld"><p><b>כיף שהגעתם.</b> אני עושה מעט שיתופי פעולה, ובוחר אותם בקפידה. הרעיון הוא לא להכניס פרסומת לסרטון, אלא ליצור סרטון שהמותג הוא חלק טבעי ממנו.</p>
-  <p class="key">כזה שהצופים היו נהנים ממנו גם אם אף אחד לא היה משלם לי לעשות אותו.</p></div>
+  <p class="key">כזה שהצופים היו נהנים ממנו גם אם אף אחד לא היה משלם לי לעשות אותו.</p>
+  <p class="new"><a href="#ways">שתי דרכים לעבוד יחד <svg><use href="#up"/></svg></a></p></div>
 </div>
 
 <main><div class="w">
 <section><h2><span>לא אני אמרתי.</span></h2>
-  <ul class="cm">
+  <div class="cm run"><ul>
     <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>וואי אני שונאת פרסומות אבל זאת מעולה ואלגנטית</p></div><span><svg><use href="#like"/></svg>33</span></li>
     <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>אני מודאג שהבנתי את כל המושגים 😂</p></div><span><svg><use href="#like"/></svg>931</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>הדיוק הטכנולוגי לא נורמלי 😂</p></div><span><svg><use href="#like"/></svg>220</span></li>
-    <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>תודה לאל שמישהו ליטרלי נותן לך קומפנסיישן על זה</p></div><span><svg><use href="#like"/></svg>36</span></li>
-  </ul>
-  <p class="by">תגובות אמיתיות מאינסטגרם, מהקמפיין של Wolt. <a href="#wolt">לסרטונים</a></p>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>אהבתי את הפרסומת, ככה עושים את זה יפה 👏</p></div><span><svg><use href="#like"/></svg>13</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>ליטרלי בכיתי מצחוק בקטע שהקלטת לו את כל הבעיות</p></div><span><svg><use href="#like"/></svg>26</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:98px"></em><p>למה אנשים באים לKSP לפני שהם יודעים מה הם רוצים לקנות ותוקעים את התור 😭</p></div><span><svg><use href="#like"/></svg>600</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:78px"></em><p>כמה כשרון ושנינות!! הפאנץ' בסוף כל כך טוב שלא אכפת לי שזו פרסומת</p></div><span><svg><use href="#like"/></svg>1</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:70px"></em><p>אני מחכה כל הסרטון רק ל״ זה בסדר, זה בסדר״. לא מאכזב אפעם 😂</p></div><span><svg><use href="#like"/></svg>555</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:88px"></em><p>הדיוק הטכנולוגי לא נורמלי 😂</p></div><span><svg><use href="#like"/></svg>220</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:60px"></em><p>למה לא כל הפרסומות ככה</p></div><span class=z><svg><use href="#like"/></svg></span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:96px"></em><p>תודה לאל שמישהו ליטרלי נותן לך קומפנסיישן על זה</p></div><span><svg><use href="#like"/></svg>36</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>אני מת על זה שאתה משלב בין דמויות 😂😂😂😂😂😂</p></div><span><svg><use href="#like"/></svg>98</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>מבין הפרסומות היחידות שלא מעוררות אנטגוניזם, יפייפה וסופר מצחיק👏 congratulations buddy</p></div><span><svg><use href="#like"/></svg>1</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:84px"></em><p>הטון כל כך מדוייק שהתעצבנתי</p></div><span><svg><use href="#like"/></svg>50</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:66px"></em><p>אני יכול להריח את הבל הפה שלו מהמסך</p></div><span><svg><use href="#like"/></svg>12</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:98px"></em><p>אתה גאוןןןןןן איזה כיף לצפות בפרסומת מושקעת כל כך</p></div><span class=z><svg><use href="#like"/></svg></span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:78px"></em><p>הדמות הזו עושה לי טיקים בעין</p></div><span><svg><use href="#like"/></svg>302</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:70px"></em><p>הדיוק בתוכן זה פרייסלס</p></div><span><svg><use href="#like"/></svg>15</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:88px"></em><p>הסוכן IT שבר אותי😂</p></div><span><svg><use href="#like"/></svg>2</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:60px"></em><p>אין את זה ביותר מדויק אין</p></div><span><svg><use href="#like"/></svg>24</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:96px"></em><p>מחכה שארץ נהדרת יגלו אותך</p></div><span><svg><use href="#like"/></svg>3</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:92px"></em><p>לא נעים לי זה אמיתי מדי</p></div><span><svg><use href="#like"/></svg>6</span></li>
+    <li><i><svg><use href="#man"/></svg></i><div><em style="width:74px"></em><p>מה יהיה עם הגאונות הזאת!!! 🤣🤣🤣🤣🤣🤣🤣</p></div><span><svg><use href="#like"/></svg>4</span></li>
+  </ul></div>
+  <p class="by">תגובות אמיתיות מאינסטגרם, מקמפיינים שעשיתי. <a href="#wolt">לסרטונים</a></p>
 </section>
 
 <section><h2><span>כבר נכנסו לשלומיוורס.</span></h2>
@@ -223,21 +298,96 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 
 <section><h2><span>מי גר כאן</span></h2>
   <div class="res" id="res"></div>
-  <div class="nums"><div><b>94</b><span>תושבים</span></div><div><b>337</b><span>סרטונים</span></div><div><b>21</b><span>משחקים</span></div></div>
+  <div class="nums"><div><b>98</b><span>תושבים</span></div><div><b>356</b><span>סרטונים</span></div><div><b>23</b><span>משחקים</span></div></div>
   <p class="go"><a href="/" target="_blank">להסתובב קצת בשלומיוורס</a></p>
 </section>
 
-<section><h2><span>למי זה מתאים</span></h2>
-  <p class="pick">אם זה לא עובד כתוכן, זה לא עובד גם כשיתוף פעולה.</p>
-  <div class="fit">
-    <div class="pan yes"><h3>מתאים</h3><ul data-i="v"><li>סיפור שהקהל רוצה לדעת איך הוא ממשיך</li><li>מותג שמשתלב טבעי בחיים של התושבים</li><li>חופש יצירתי בהומור</li></ul></div>
-    <div class="pan no"><h3>לא מתאים</h3><ul data-i="x"><li>סרטון בודד</li><li>תסריט מוכן שרק צריך לצלם</li><li>ברטר</li></ul></div>
+<section id="ways"><h2><span>שתי דרכים לעבוד יחד</span></h2>
+  <p class="say">אותם תושבים, אותו הומור ואותו קהל. ההבדל הוא רק איך נוח לכם לעבוד.</p>
+  <div class="two">
+    <div class="pan"><small>המסלול המקורי</small><h3>קמפיין</h3>
+      <p>3 סרטונים שמספרים סיפור אחד. לכל סרטון יש תסריט, ואתם מאשרים אותו לפני שמצלמים.</p>
+      <p class="g">ככה נעשה הקמפיין של Wolt, עם יותר מ-500 אלף צפיות.</p>
+      <div class="rp">45,000 ₪ <small>+ מע"מ</small></div><a href="#campaign" data-open>לשמוע עוד</a></div>
+    <div class="pan"><small>חדש</small><h3>אינסטנט</h3>
+      <p>חודש שלם שבו אני שלכם. סרטונים, סטוריז, אתר ומשחק, בלי לעצור לאישורים.</p>
+      <p class="g">למי שרוצה להיות בכל מקום, ומהר.</p>
+      <div class="rp">55,000 ₪ <small>+ מע"מ</small></div><a href="#instant">לשמוע עוד</a></div>
   </div>
-  <p class="why"><b>למה שלושה סרטונים?</b> סרטון אחד הוא הימור על האלגוריתם. שלושה כבר בונים סיפור.</p>
+</section>
+
+<section id="instant"><div class="eb2">שלומיוורס אינסטנט</div>
+  <div class="ins"><span>קחו אותי לחודש</span><span class="or">ותנו לי לרוץ</span></div>
+  <p class="say">30 יום שבהם המותג שלכם בכל מקום אצלי: בסרטונים, בסטוריז, במשחק ובתוך השלומיוורס. בלי מכסה, ובלי לעצור לאישורים.</p>
+  <h3 class="mid">למה זה עובד?</h3>
+  <p class="say"><b>בסושיאל אף אחד לא יודע מראש מה יתפוס.</b> לא אני, לא אתם וגם לא האלגוריתם.</p>
+  <p class="say">אפשר ללטש סרטון אחד חודש שלם ולקוות. ואפשר לשחרר, לראות איך הקהל מגיב, ולתת לזה להחליט מה עושים מחר. ככה עובדים הסרטונים שלי, וככה אפשר לעבוד גם עם המותג שלכם.</p>
+  <div class="mon">
+    <div class="pan no old"><h3>חודש על סרטון אחד</h3>
+      <div class="wk"><div><small>שבוע 1</small><span>תסריט</span></div><div><small>שבוע 2</small><span>הערות</span></div><div><small>שבוע 3</small><span>צילום</span></div><div><small>שבוע 4</small><span class="up">סרטון</span></div></div>
+      <p class="c">ניסיון אחד. אם הוא לא תפס, החודש נגמר.</p></div>
+    <div class="pan in"><h3>חודש אינסטנט</h3>
+      <div class="wk"><div><small>שבוע 1</small><span class="up">סרטון</span><span class="up">סרטון</span><span>סטורי</span></div><div><small>שבוע 2</small><span class="up">סרטון</span><span class="up">סרטון</span><span>משחק</span></div><div><small>שבוע 3</small><span class="up">סרטון</span><span class="up">סרטון</span><span>סטורי</span></div><div><small>שבוע 4</small><span class="up">סרטון</span><span class="up">סרטון</span><span>ועוד</span></div></div>
+      <p class="c">כשזה רץ, גם 2-3 סרטונים בשבוע. וכל אחד מלמד אותי מה לעשות בבא אחריו.</p></div>
+  </div>
+  <p class="by">להמחשה. בפועל הקצב נקבע לפי מה שעובד.</p>
+  <ol class="st t3">
+    <li><div class="orb"><svg><use href="#up"/></svg></div><b>משחררים</b><span>רעיון טוב עולה כשהוא עוד חם.</span></li>
+    <li><div class="orb"><svg><use href="#eye"/></svg></div><b>רואים מה תפס</b><span>צפיות, תגובות, שיתופים. הקהל אומר את האמת.</span></li>
+    <li><div class="orb"><svg><use href="#fwd"/></svg></div><b>ממשיכים משם</b><span>מה שעבד מקבל המשך. מה שלא, הלאה.</span></li>
+  </ol>
+  <h3 class="mid">ואיך זה כל כך מהר?</h3>
+  <p class="say"><b>כי הכל כבר שם.</b> התושבים, האתר, המשחקים והקהל. לא בונים לכם עולם מאפס, אתם נכנסים לאחד שכבר חי.</p>
+  <p class="say">ואני עושה הכל לבד: כותב, משחק, מצלם, עורך ומעלה. אין צוות שצריך לתאם.</p>
+</section>
+
+<section class="world"><h2><span>חלק מהעולם</span></h2>
+  <p class="say"><b>מכירים את העיגוליות של מאפיית ברכת השפע?</b> המצאתי אותן בשביל סרטון אחד של חני. היום יש למאפייה אתר, הן במבצע בשפע עד, והן אפילו נכנסו למשחק.</p>
+  <div class="ep bk"><a href="/v/haredit-2" target="_blank"><span class="f"><img src="/collab/img/b/1.jpg" alt="חני עם קופסת עיגוליות"></span><b>הסרטון</b></a><a href="/birkat-hashefa/" target="_blank"><span class="f"><img src="/collab/img/b/2.jpg" alt="האתר של מאפיית ברכת השפע"></span><b>האתר</b></a><a href="/shefa-ad/" target="_blank"><span class="f"><img src="/collab/img/b/3.jpg" alt="חוברת ההנחות של שפע עד"></span><b>המבצע</b></a></div>
+  <p class="say">בחודש אינסטנט אני עושה את זה למותג שלכם. הוא לא מתארח לרגע בסרטון, הוא נהיה חלק מהשלומיוורס: התושבים מדברים עליו, נתקלים בו וחיים איתו. ככה הקהל מכיר אותו, כמו שהוא מכיר את חני.</p>
 </section>
 
 <section><h2><span>מה מקבלים</span></h2>
-  <div class="pill"><h3>קמפיין של 3 סרטונים<br>עם התושבים</h3><p>סיפור אחד שנבנה סביב המותג, עם תושבים שהקהל כבר מכיר.</p></div>
+  <div class="pill"><h3>אני שלכם לחודש</h3><p>לפחות ארבעה סרטונים, וכשזה רץ גם 2-3 בשבוע. אין מכסה.</p></div>
+  <div class="get">
+    <div><div class="orb"><svg><use href="#film"/></svg></div><h3>סרטונים</h3><p>מהכתיבה ועד ההעלאה, לכל הרשתות שלי.</p></div>
+    <div><div class="orb"><svg><use href="#story"/></svg></div><h3>סטוריז</h3><p>לאורך כל החודש, ברשתות ובשלומיוורס.</p></div>
+    <div><div class="orb"><svg><use href="#ban"/></svg></div><h3>מקום בשלומיוורס</h3><p>אתר קטן משלכם בתוך העולם, ובאנר כל החודש.</p></div>
+    <div><div class="orb"><svg><use href="#game"/></svg></div><h3>משחק</h3><p>משחק של התושבים, עם המותג שלכם בפנים.</p></div>
+    <div><div class="orb"><svg><use href="#ppl"/></svg></div><h3>התושבים</h3><p>מדברים על המותג, נתקלים בו, מסתבכים איתו.</p></div>
+    <div><div class="orb"><svg><use href="#mega"/></svg></div><h3>מודעות ממומנות</h3><p>אפשר להריץ את הסרטונים גם כממומן אצלכם.</p></div>
+  </div>
+  <div class="pan safe"><h3>וכל רעיון שיבוא בדרך</h3><p>שלי או שלכם. עלה לכם משהו? שולחים לי בוואטסאפ. אם זה טוב, זה כבר בדרך לאוויר. אם פחות, אני אגיד.</p></div>
+  <p class="why">בסוף אני מחליט מה עולה, כמה ומתי. <b>זאת לא רשימת משימות, וזה מה שגורם לזה לעבוד.</b></p>
+</section>
+
+<section><h2><span>בלי אישורים. עם גבולות.</span></h2>
+  <ol class="st t3" style="margin-top:0">
+    <li><div class="orb">1</div><b>פגישה אחת</b><span>שעה וחצי. מה מקדמים, מה מצחיק אצלכם ומה רגיש.</span></li>
+    <li><div class="orb">2</div><b>עמוד אחד</b><span>מה חייב להיות נכון, ומה הקווים האדומים. מי שצריך לאשר אצלכם, מאשר אותו פעם אחת.</span></li>
+    <li><div class="orb">3</div><b>אני רץ</b><span>בלי אישור תסריטים ובלי סבבי תיקונים.</span></li>
+  </ol>
+  <div class="pan safe"><h3>ומה אם משהו לא בסדר?</h3><p>עלה משהו לא נכון על המוצר, או משהו שחצה קו אדום שכתבנו? אני מתקן או מוריד באותו יום. ״פחות התחברנו״ זה לא קו אדום.</p></div>
+</section>
+
+<section><h2><span>מה מתאים לכם</span></h2>
+    <div class="fit">
+    <div class="pan yes"><h3>אינסטנט מתאים לכם</h3><ul><li><svg><use href="#v"/></svg><span>יש אצלכם אדם אחד שיכול להגיד כן</span></li><li><svg><use href="#v"/></svg><span>הוא זמין בוואטסאפ ועונה באותו יום</span></li><li><svg><use href="#v"/></svg><span>אתם יודעים לצחוק על עצמכם</span></li></ul></div>
+    <div class="pan yes"><h3>קמפיין מתאים לכם</h3><ul><li><svg><use href="#v"/></svg><span>אתם רוצים לקרוא ולאשר כל תסריט</span></li><li><svg><use href="#v"/></svg><span>כמה אנשים אצלכם צריכים להגיד כן</span></li><li><svg><use href="#v"/></svg><span>חשוב לכם לדעת מראש מה יעלה ומתי</span></li></ul><a class="to" href="#campaign" data-open>לקמפיין</a></div>
+  </div>
+</section>
+
+<section><h2><span>כמה עולה אינסטנט</span></h2>
+  <div class="dome price"><div class="l">חודש אחד, הכל כלול</div>
+    <div class="p">55,000 ₪</div><div class="v">+ מע"מ</div>
+    <div class="d">חצי לפני שמתחילים, חצי ביום ה-15.</div></div>
+  <ul class="lst"><li><svg><use href="#v"/></svg><span><b>מותג אחד בכל חודש במסלול הזה.</b> ויש רק חודש אחד בחודש.</span></li><li><svg><use href="#v"/></svg><span>בסוף החודש מקבלים סיכום: מה עלה, כמה ראו וכמה הקליקו.</span></li><li><svg><use href="#v"/></svg><span>רוצים עוד חודש? אם הוא פנוי, ממשיכים. אין התחייבות קדימה.</span></li><li><svg><use href="#v"/></svg><span>כל התוכן מסומן כממומן. הסרטונים והתושבים נשארים שלי, והתשלום לא תלוי בצפיות.</span></li></ul>
+</section>
+
+<section id="campaign"><h2><span>קמפיין, המסלול המקורי</span></h2>
+  <div class="pill"><h3>3 סרטונים, סיפור אחד</h3><p>סרטון אחד הוא הימור על האלגוריתם. שלושה כבר בונים סיפור שהקהל רוצה לדעת איך הוא ממשיך.</p></div>
+  <details id="more"><summary>לשמוע עוד על הקמפיין <svg><use href="#up"/></svg></summary>
+  <h3 class="mid">מה מקבלים</h3>
   <div class="get">
     <div><div class="orb"><svg><use href="#all"/></svg></div><h3>הכל כלול</h3><p>כתיבה, צילום, עריכה, סאונד, תמונות, כתוביות וסבבי תיקונים.</p></div>
     <div><div class="orb"><svg><use href="#net"/></svg></div><h3>כל הרשתות</h3><p>כל סרטון עולה לטיקטוק, אינסטגרם, פייסבוק ועוד.</p></div>
@@ -246,31 +396,20 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
     <div><div class="orb"><svg><use href="#ban"/></svg></div><h3>באנר בשלומיוורס</h3><p>לאורך כל הקמפיין, עם לינק ייעודי אליכם.</p></div>
     <div><div class="orb"><svg><use href="#bar"/></svg></div><h3>דוח באנר</h3><p>כמה ראו אותו, וכמה הקליקו.</p></div>
   </div>
-</section>
-
-<section><h2><span>איך זה עובד</span></h2>
+  <h3 class="mid">איך זה עובד</h3>
   <ol class="st">
     <li><div class="orb">1</div><b>היכרות</b><span>ספרו לי על המותג ומה חשבתם.</span></li>
     <li><div class="orb">2</div><b>תסריט</b><span>לכל סרטון תקבלו קודם תסריט. אתם מגיבים, אני מדייק.</span></li>
     <li><div class="orb">3</div><b>צילום ועריכה</b><span>רק אחרי שאישרתם. אני עובד מהר ומסודר.</span></li>
     <li><div class="orb">4</div><b>עולים לאוויר</b><span>בכל הרשתות ובשלומיוורס.</span></li>
   </ol>
-</section>
-
-<section><h2><span>קנה המידה</span></h2>
-  <div class="dome price"><div class="l">קמפיין של 3 סרטונים, הכל כלול</div>
-    <div class="p">45,000 ₪</div><div class="v">+ מע"מ</div>
-    <div class="d">30% בחתימה, והשאר עם עליית הסרטונים.</div></div>
-  <div class="else"><h3>יש לכם משהו אחר בראש?</h3>
-    <p>אני פתוח לרעיונות, וכל דבר נסגר לגופו. זה סדר הגודל שבו אני עובד. אם תכננתם משהו רחוק מזה, כנראה שלא נתאים, ונישאר ידידים.</p>
-    <div class="tags"><span>משחק ממותג</span><span>קמפיין ארוך יותר</span><span>נוכחות קבועה בשלומיוורס</span><span>הרעיון שלכם</span></div></div>
+  </details>
+  <div class="rp big2">45,000 ₪ <small>+ מע"מ</small></div><p class="by" style="margin-top:6px">30% בחתימה, והשאר עם עליית הסרטונים.</p>
 </section>
 </div></main>
 
 <div class="end">
-  <img src="https://storage.googleapis.com/shlomiverse-media/wiki/img/c/amir.jpg" alt="אמיר">
-  <div class="s">נשמע לכם מתאים? אז כמו שאמיר אומר בזומים:</div>
-  <div class="ql">״בואו נייצר פה התקדמות שלא מייצרת מחויבות, אבל כן מייצרת מומנטום.״</div>
+  <div class="ql">אז איך בא לכם לעבוד?</div>
   <a class="btn" href="mailto:shlomi@boostart.io?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9E%D7%99%D7%95%D7%95%D7%A8%D7%A1">בואו נכתוב משהו מצחיק</a>
   <a class="ml" href="mailto:shlomi@boostart.io?subject=%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94%20%D7%91%D7%A9%D7%9C%D7%95%D7%9E%D7%99%D7%95%D7%95%D7%A8%D7%A1">shlomi@boostart.io</a>
 </div>
@@ -291,10 +430,21 @@ h1 span{display:block;white-space:nowrap}h1 .or{display:inline}
 <symbol id="v" viewBox="0 0 24 24"><path stroke-width="2.6" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.200c0-1 1.100-1.600 2-1.100l10 6.800c.8.5.8 1.700 0 2.200l-10 6.800c-.9.5-2-.1-2-1.100z"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path stroke-width="2.4" d="M7 7l10 10M17 7 7 17"/></symbol>
-</defs></svg>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5M5.500 11.500 12 5l6.500 6.500"/></symbol><symbol id="eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol><symbol id="fwd" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500v4.200h-4.200"/></symbol><symbol id="game" viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M7.500 10.500v4M5.500 12.500h4M15 11.500h.01M17.500 13.800h.01"/></symbol><symbol id="ppl" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c0-3.600 2.900-5.800 6.500-5.800s6.500 2.200 6.500 5.800M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.300c2.200.7 3.500 2.600 3.500 5.200"/></symbol></defs></svg>
 <script>window.__ck = 1;/* no cookie notice over a business page */</script>
 <script src="/t.js" data-site="collab" defer></script>
 <script>
+// the rolling comments: the list twice, one after the other
+{ const r = document.querySelector('.run'), u = r.firstElementChild;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const c = u.cloneNode(true); c.setAttribute('aria-hidden', 'true'); r.append(c);
+    const pace = () => r.style.setProperty('--t', u.offsetHeight / 34 + 's'); pace(); addEventListener('resize', pace); if (document.fonts) document.fonts.ready.then(pace);
+    r.classList.add('go1');
+    r.addEventListener('touchstart', () => r.classList.add('hold'), { passive: true });
+    for (const e of ['touchend', 'touchcancel']) r.addEventListener(e, () => r.classList.remove('hold'));
+  } }
+// a link to the campaign opens its details
+document.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', () => { document.getElementById('more').open = true; }));
 // who people watch: a real frame of a video everybody knows; the likes = all their videos on Instagram, 2026-11-30
 document.getElementById('res').innerHTML = [['hani', 'חני', 'haredit-1', '36K'], ['zoom', 'ישיבות הזום', 'the-consultant', '15K'], ['yotam', 'יותם', 'ig-18097331743968131', '93K'], ['rosenblum', 'המורה רוזנבלום', 'rosenblum-2', '102K'],
   ['osnat', 'אסנת', 'ig-18101515034506084', '27K'], ['vova', 'וובה', 'vova-hr-1', '18K'], ['yaniv', 'יניב', 'security-1', '10K'], ['naomi', 'ד״ר נעמי', 'naomi-1-tight', '6K']]
