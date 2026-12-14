@@ -108,6 +108,10 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
   the gaps between the words from the karaoke's screen -> fills ONLY in those gaps. One performance, three sounds (grand + strings /
   organ / with drums + bass); `--key N` moves it to his voice. Check: chroma per half bar against the karaoke (0.8-0.97 = right).
   The grand = Salamander (CC BY 3.0, 1.2 GB, models/organ/piano/salamander.sf2 - from freepats.zenvoid.org, git-ignored).
+- `organ_songs/yafa_play.py` - a sung melody played on the keyboard, measured from the singer's own performance (the Brel
+  lesson, 2026-12-14). **Melody rhythm: never from Whisper's word times** (they put "יפה" a whole beat early and he
+  heard it). Read each syllable's start off the separated voice drawn over the beat grid (spectrogram + loudness), draw
+  my notes over the sung pitch to check, and before sending hear-check it as a mix: the singer's voice stem on my track.
 - `organ.py` - **a keyboard (אורגנית) that plays along with HIS sung melody** - the organ-teacher-and-the-kid video
   (his ask, 2026-12-11). `python tools/organ.py <take> <out> [--project <id> --at <timeline s of the take's 0>]`:
   CREPE pitch (`crepe_pitch.py`, torchcrepe's net, weights fetched into models/organ/ on first run, torch only) ->
