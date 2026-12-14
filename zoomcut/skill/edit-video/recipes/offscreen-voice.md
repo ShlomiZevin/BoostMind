@@ -229,6 +229,10 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   ("אה…") = "just a strange sound" -> a word ("מה?"). "AI" in her line is written `AI` in Latin letters, stability 0.3 (אֵיי-אַיי came
   out "AA"). A "yes" that answers must FALL in pitch (`[confident, definite, matter-of-fact answer] כֵּן.`, cut out the first one);
   a rising one sounds like a question. **Fix, send, he listens - no recogniser / level checks first** (his words).
+- **Before he films (night-guy-rain 2026-12-06, night-guy-laugh 2026-12-14 - "exactly like the last ones"):** the script -> `/api/new-from-script` (`like`: the last
+  one; one sentence a row, his words untouched), her lines = Danit v4, stability 0.15, similarity 0.8, seeds 101 + 202, ONE request at a time, every take
+  transcribed; then the rows `girl` (tempo 1.35, volume 0.263), park, hook at rough places + the post saved, her takes as one file to his Telegram. Worked code:
+  `_assets/night-guy/laugh/voice.mjs` + `setup.py`. A tag that is itself a sentence (`[oh, I see, then curious]`) is READ ALOUD - tags are moods only; "אמא שלה" needs vowel marks.
 - **YouTube without `options.youtube.privacy: "public"` in the post goes up PRIVATE** - both parts did (publish log), while I
   reported "published". Save the option in the first pass, and read every platform's `note` before saying it is out.
 
