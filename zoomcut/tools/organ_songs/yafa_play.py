@@ -31,25 +31,21 @@ C = {
 }
 def bar(*c): return [(0, 16, c[0])] if len(c) == 1 else [(0, 8, c[0]), (8, 8, c[1])]
 CHORUS = [bar('F#m'), bar('F#m'), bar('G#m7b5'), bar('C#7'), bar('F#m', 'F#m/E'), bar('D', 'Bm'), bar('C#7sus4', 'C#7'), bar('F#m')]
-THEME = [bar('D'), bar('D', 'C#7'), bar('C#7'), bar('F#m', 'C#7')]
-# the melody, (sixteenth, length, notes, loudness) per bar
-THEME_MEL = [
- [(0,2,'A4',74),(2,2,'B4',66),(4,6,'A4',78),(10,4,'B4',70),(14,2,'A4',66)],
- [(0,2,'A4',74),(2,2,'B4',66),(4,6,'A4',78),(10,2,'A#4',62),(12,4,'G#4',72)],
- [(0,6,'F4',76),(6,2,'G#4',64),(8,2,'F#5',68),(10,2,'G#4',62),(12,4,'F4',70)],
- [(0,10,'F#4',72)],
-]
-PICKUP = [(12,2,'C#5',72),(14,8,'C#5',82)]            # "יָ-פָה"
+# the melody, (sixteenth, length, notes, loudness) per bar. ONE NOTE PER SYLLABLE, where HE puts it (read off his separated
+# voice on the beat grid - spectrogram + pitch, two choruses that agree). "יָ-" is ON the first beat of bar 1, not a pickup.
 CHORUS_MEL = [
- [(6,2,'D5',76),(8,6,'C#5',82),(14,2,'C#5',70)],                                            # שֶׁ-לִּי, אַתְּ
- [(4,2,'C#5',74),(6,2,'C#5',70),(8,2,'C5',76),(10,2,'C#5',70),(12,2,'C#5',72),(14,2,'C#5',70)],   # the quick run
- [(0,2,'C#5',76),(2,2,'E5',84),(4,2,'E5',76),(6,2,'D5',72),(8,4,'C#5',80),(12,2,'B4',68),(14,2,'B4',72)],
- [(0,2,'C#5',78),(2,4,'B4',74),(6,2,'A#4',60),(8,2,'C#5',72),(10,2,'B4',66),(12,2,'C#5',70),(14,2,'B4',68)],
- [(0,2,'C5',70),(2,2,'D5',80),(4,2,'C#5',74),(6,4,'B4',74),(10,4,'A4',76),(14,2,'A4',66)],
- [(0,2,'F#4',62),(2,2,'A4',72),(4,8,'A4',82),(12,2,'G#4',68),(14,2,'A4',72)],
- [(0,4,'A4',78),(4,2,'B4',70),(6,4,'A4',74),(10,6,'G#4',76)],
+ [(0,3,'C#5',82),(4,1,'C#5',76),(5,4,'D5',80),(9,1,'C#5',66),(10,2,'C#5',72),(12,4,'C#5',80)],          # יָ-פָה שֶׁ-לִּי
+ [(6,2,'C#5',74),(8,3,'C#5',78),(11,1,'C#5',68),(12,5,'C#5',80)],                                       # אַתְּ יְ-חִי-דָה
+ [(1,1,'C#5',66),(2,4,'E5',86),(6,2,'D5',76),(8,3,'C#5',74),(11,1,'C#5',68),(12,4,'B4',76)],            # וּמְ-כֻ-שָּׁ-פָה שֶׁ-לִּי
+ [(0,2,'C#5',66),(2,4,'B4',68),(6,2,'A#4',68),(8,2,'C#5',80),(10,1,'B4',66),(11,1,'B4',68),(12,2,'C#5',78),(14,2,'B4',72)],  # מְאוֹר הַ-שַּׁ-חַר עַד
+ [(0,2,'C#5',68),(2,2,'D5',80),(4,2,'C#5',74),(6,5,'B4',78),(11,5,'A4',76)],                            # לְ-בוֹא לַיְ-לִי
+ [(0,2,'A4',76),(2,2,'A4',68),(4,1,'A4',74),(5,4,'A4',76),(10,4,'A4',80),(14,2,'A4',70)],               # אוֹ-הֵב אוֹ-תָךְ אוֹ-הֵב
+ [(0,4,'A4',80),(4,1,'B4',72),(5,1,'C#5',70),(6,4,'A4',76),(10,6,'G#4',76)],                            # עֲדַ-יִן
  [(0,14,'A4',78)],
 ]
+# the opening and the ending = the chorus's own last line (לבוא לילי ... עדיין), with C#7 at the end to lead him in
+THEME = CHORUS[4:7] + [bar('F#m', 'C#7')]
+THEME_MEL = CHORUS_MEL[4:7] + [[(0,7,'A4',76)]]
 FILLS = {0: [(10,2,'F#5',46),(12,3,'C#5',42)], 7: [(8,2,'E5',54),(10,2,'C#5',50),(12,4,'A4',52)]}   # only where he holds a note
 
 
@@ -163,14 +159,14 @@ def main():
     bars = THEME + CHORUS + THEME[:3] + [bar('F#m')]
     mel = at(THEME_MEL, 0) + [(4 + b, *x) for b, l in FILLS.items() for x in l] + at(THEME_MEL, 12)
     t_of, END = render('sing', bars, mel, range(4, 12), True)
-    print(f'sing: {END + 5.5:.1f} s; "יפה" at {t_of(3, 12):.2f} s, "שלי" at {t_of(4, 8):.2f} s; the singing ends {t_of(12, 0):.2f} s')
+    print(f'sing: {END + 5.5:.1f} s; singing from {t_of(4, 0):.2f} s to {t_of(12, 0):.2f} s')
     # THE one he films with: the opening, then she PLAYS the chorus melody while he sings on it, then the opening again
-    full = at(THEME_MEL, 0) + [(3, *x) for x in PICKUP] + at(CHORUS_MEL, 4) + at(THEME_MEL, 12)
+    full = at(THEME_MEL, 0) + at(CHORUS_MEL, 4) + at(THEME_MEL, 12)
     t_of, END = render('full', THEME + CHORUS + THEME[:3] + [bar('F#m')], full, range(4, 12), True)
-    print(f'full: {END + 5.5:.1f} s; sing from {t_of(3, 12):.2f} s to {t_of(12, 0):.2f} s')
+    print(f'full: {END + 5.5:.1f} s; sing from {t_of(4, 0):.2f} s to {t_of(12, 0):.2f} s')
     # she plays it herself, no words
     bars = [bar('C#7')] + CHORUS
-    mel = [(0, *x) for x in PICKUP] + at(CHORUS_MEL, 1)
+    mel = at(CHORUS_MEL, 1)
     for name, rhythm in (('play', False), ('play-rhythm', True)):
         t_of, END = render(name, bars, mel, (), rhythm)
     print(f'play: {END + 5.5:.1f} s')
