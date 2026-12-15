@@ -1,0 +1,7 @@
+A UI kit sheet for a funny phone game about a WhatsApp-style AI assistant in a tech office. Separate pieces on a fully transparent background, wide empty gaps between them, crisp clean edges, no outer glow, no drop shadow outside the pieces. All pieces are BLANK - no text, no letters, no icons unless stated.
+1. A big wide glossy crimson (#bd1753) main button, rounded pill shape, soft 3D bevel and a light top highlight, about 4:1.
+2. A wide secondary button, glossy deep navy blue (#123a63) pill with a thin white rim, about 4:1.
+3. The same navy secondary button but with a round white empty socket at its right end (for a logo), about 4:1.
+4. A record badge: a wide white rounded plaque with a small golden trophy on its left end and an empty face, about 4:1.
+5. A round glossy navy button with a white speaker icon.
+6. A tall rounded card panel: white face, crimson rim, small chat-bubble ornaments only in the four corners, the middle completely plain, about 3:4.

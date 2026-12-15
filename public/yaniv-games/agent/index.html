@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>הסוכן מבין לבד – המשחק של יניב · בשיתוף מידרג</title>
+<meta name="description" content="יניב מקליט הודעה קולית ענקית, ואתם הסוכן: שלחו כל משפט לבעל המקצוע הנכון – ואת תמיר לפח. משחק בשלומיוורס, בשיתוף מידרג.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="הסוכן מבין לבד – המשחק של יניב">
+<meta property="og:description" content="יניב מקליט הודעה קולית ענקית, ואתם הסוכן. בשיתוף מידרג">
+<meta property="og:url" content="https://shlomiverse.com/yaniv-games/agent/">
+<meta property="og:image" content="https://shlomiverse.com/yaniv-games/agent/assets/share.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#5c0a2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="/verse/game-frame.js"></script>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<!-- the paid-partnership strip: Midrag's agent, on every screen (his rule: the link is everywhere) -->
+<a id="mstrip" class="mlink" data-place="strip" href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener">
+  <img src="assets/midrag-logo.png?v=1" alt="מידרג">
+  <span><b>לסוכן ה־AI של מידרג</b><small>בוואטסאפ · מבין לבד</small></span>
+  <em>בשיתוף מידרג</em>
+</a>
+
+<!-- the game -->
+<main id="play" aria-hidden="true">
+  <div id="hud">
+    <button class="ibtn" id="pauseBtn" aria-label="עצירה"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <div id="lvl"><small>הודעה</small><span id="lvlN">1</span></div>
+    <div id="score"><small>נקודות</small><span id="scoreN">0</span></div>
+    <div id="lives" aria-label="סבלנות"><i></i><i></i><i></i></div>
+  </div>
+  <div id="yaniv">
+    <video id="vid" muted playsinline preload="auto" poster="assets/clips/idle.jpg?v=1"></video>
+    <div id="rec"><i></i><span id="recT">0:00</span><b class="wave"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></b><small>יניב מקליט…</small></div>
+    <div id="bubble"></div>
+  </div>
+  <div id="cardWrap">
+    <div id="card">
+      <div class="head"><img id="cIcon" alt=""><span id="cFrom">הודעה קולית מיניב</span></div>
+      <p id="cText"></p>
+      <div class="timer"><i id="cTime"></i></div>
+    </div>
+    <div id="peek"></div>
+  </div>
+  <div id="bins"></div>
+  <div id="chip">גררו את הקלף – או <em>הקישו</em> על בעל המקצוע</div>
+</main>
+
+<div id="fx"></div>
+
+<!-- start screen: his real face is the screen; title top, his face, the buttons -->
+<section id="start" class="screen on">
+  <video id="startVid" muted playsinline loop autoplay preload="auto" poster="assets/clips/idle.jpg?v=1"></video>
+  <div class="fade"></div>
+  <img class="title" src="assets/title.png?v=1" alt="הסוכן מבין לבד">
+  <button class="snd" id="sndBtn" aria-label="צליל"></button>
+  <div class="menu">
+    <button class="kit main breathe" id="playBtn"><span>שחקו</span></button>
+    <div class="row">
+      <button class="kit sec" id="howBtn"><span>איך משחקים</span></button>
+      <a class="kit sec back" href="/games" target="_top" data-verse-back><span>חזרה למשחקים</span><img src="/verse/logo-512.png" alt=""></a>
+    </div>
+    <div class="badge"><span id="bestTxt">השיא שלכם: 0</span></div>
+  </div>
+</section>
+
+<!-- one panel for everything inside the game: tutorial step, new message, pause -->
+<section id="panel" class="screen">
+  <div class="box">
+    <div class="step" id="pStep"></div>
+    <img class="pic" id="pPic" alt="">
+    <h2 id="pHead"></h2>
+    <p id="pText"></p>
+    <div class="btns">
+      <button class="kit main" id="pNext"><span>הבא</span></button>
+      <button class="kit sec" id="pAlt"><span>דלגו</span></button>
+      <a class="kit sec agent mlink" id="pAgent" data-place="pause" href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener" hidden><span>לסוכן של מידרג</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- the end: what the agent did for him, and the real agent -->
+<section id="over" class="screen">
+  <div class="box">
+    <h2 id="oHead">יניב עלה מהשיחה</h2>
+    <div class="big" id="oScore">0</div>
+    <div class="sub" id="oSub"></div>
+    <ul id="oQuotes"></ul>
+    <p class="real">בחיים האמיתיים? שולחים לסוכן ה־AI של מידרג הודעה קולית – הוא מבין לבד ואוסף הצעות מחיר מבעלי מקצוע מדורגים במידרג</p>
+    <a class="kit main agent mlink breathe" data-place="end" href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener"><img src="assets/midrag-logo.png?v=1" alt=""><span>לסוכן של מידרג בוואטסאפ</span></a>
+    <div class="row">
+      <button class="kit sec" id="againBtn"><span>שוב</span></button>
+      <button class="kit sec" id="menuBtn"><span>לתפריט</span></button>
+    </div>
+    <a class="who" href="/c/yaniv" target="_top">יניב בשלומיוורס ←</a>
+  </div>
+</section>
+
+<div id="tut"><div class="hole"></div></div>
+
+<div id="turn"><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v14h10V5z"/></svg><div>סובבו את הטלפון לאורך</div></div>
+
+<script src="/t.js" data-site="yaniv-games" defer></script>
+<script src="cards.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
