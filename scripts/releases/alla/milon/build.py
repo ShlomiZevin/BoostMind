@@ -72,7 +72,7 @@ CLOSE, HOLD, OPEN = 10, 4, 13      # the curtains: frames closing, closed, openi
 A = {'page': up(f'{GEN}/page.jpg', 'milon-page.jpg'),
      'frl': up(F + 'FrankRuhlLibre-Black.ttf', 'FrankRuhlLibre-Black.ttf'), 'a600': up(F + 'Assistant-600.ttf', 'Assistant-600.ttf'),
      'a700': up(F + 'Assistant-700.ttf', 'Assistant-700.ttf'), 'a800': up(F + 'Assistant-800.ttf', 'Assistant-800.ttf'),
-     'swish': up(f'{HERE}/sfx/used/curtain-03.mp3', 'curtain-close.mp3'), 'open': up(f'{HERE}/sfx/used/curtain-00.mp3', 'curtain-open.mp3'),
+     'swish': up(f'{HERE}/sfx/used/curtain-00.mp3', 'curtain-4.mp3'), 'open': up(f'{HERE}/sfx/used/curtain-00.mp3', 'curtain-open.mp3'),
      'applause': up(f'{HERE}/sfx/used/theater-01.mp3', 'applause.mp3'),
      'tick': up(f'{HERE}/sfx/metronome12.wav', 'metronome12.wav'), 'tap': up(f'{HERE}/sfx/taps12.wav', 'taps12.wav'),
      'cL': up(f'{GEN}/curtain-L.jpg', 'curtain-L.jpg'), 'cR': up(f'{GEN}/curtain-R.jpg', 'curtain-R.jpg'), 'div': up(f'{GEN}/divider.png', 'divider.png'), 'cover': up(f'{GEN}/cover.jpg', 'milon-cover.jpg'),
@@ -105,6 +105,7 @@ for i, ((k, term, el, ql, qy, qh, demo), s) in enumerate(zip(plan, starts)):
     L['pic'].append({'id': f'p{i}', 'from': s, 'dur': d_, 'asset': pics[k], 'box': {'x': PX, 'y': PHOTO_Y, 'w': PHOTO, 'h': PHOTO}})
 L['poster'].append({'id': 'po', 'from': END, 'dur': POSTER, 'asset': A['poster'], 'box': {'x': 0, 'y': 0, 'w': 1080, 'h': 1920}})
 
+# the curtain sound = his pick (4) of 6 samples, 2026-12-15: one sound per curtain move
 # ---- the music: her minuet whole, at its own pace (one clip per stretch); a demo = piano on top, the minuet quieter under it
 LOOP_A, LOOP_B = IN0 + 171 * BEAT / 30, IN0 + 267 * BEAT / 30      # bars 57..89 (s in the source)
 bed, add, n = [], [], 0
@@ -142,7 +143,7 @@ def curtain(i, at, how):            # how: 'both' (close, change, open) | 'open'
     CL.append({'id': f'cl{i}', 'from': a, 'dur': d, 'asset': A['cL'], 'box': {'x': 0, 'y': 0, 'w': 600, 'h': 1920}, 'anim': {'x': kl}})
     CR.append({'id': f'cr{i}', 'from': a, 'dur': d, 'asset': A['cR'], 'box': {'x': 0, 'y': 0, 'w': 600, 'h': 1920}, 'anim': {'x': kr}})
     if how != 'open': SW.append({'id': f'sw{i}', 'from': max(0, a - 2), 'dur': 30, 'asset': A['swish'], 'in': 0})
-    if how != 'close': SW.append({'id': f'so{i}', 'from': a + (CLOSE + HOLD if how == 'both' else HOLD + 4), 'dur': 30, 'asset': A['open'], 'in': 0, 'gain': 0.8})
+    if how == 'open': SW.append({'id': f'so{i}', 'from': a + (CLOSE + HOLD if how == 'both' else HOLD + 4), 'dur': 30, 'asset': A['open'], 'in': 0, 'gain': 0.8})
 curtain('s', 0, 'open')
 for i, s in enumerate(starts + [END]): curtain(i, s, 'both')
 DIV = {'id': 'div', 'from': 0, 'dur': END, 'asset': A['div'], 'box': {'x': 270, 'y': 1560, 'w': 540, 'h': 162}}
