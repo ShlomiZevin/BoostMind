@@ -57,7 +57,7 @@ for k, term, e, q, scene, demo in W:
     qy = EX_Y + len(el) * EXL + 26; qh = 20 + 40 + len(ql) * QTL + 22
     plan.append((k, term, el, ql, qy, qh, demo))
 PHOTO_Y = max(qy + qh for *_, qy, qh, _d in plan) + 34
-BOTTOM = 1334                       # under the photo: the lessons line (inside the safe band)
+BOTTOM = 1320                       # under the photo: the lessons line (inside the safe band)
 PHOTO = min(620, BOTTOM - PHOTO_Y); PX = (1080 - PHOTO) // 2
 print('photo', PHOTO_Y, PHOTO, 'longest text ends', PHOTO_Y - 34)
 
@@ -150,9 +150,9 @@ for i, s in enumerate(starts + [END]): curtain(i, s, 'both')
 # all along the video (his ask 2026-12-15): a heading, and under it the link - easy to read, its own look (an ivory ticket)
 CTA_HEAD, CTA_URL = 'לקביעת שיעורים עם אלה', 'shlomiverse.com/alla'
 CTA_W = int(ImageFont.truetype(F + 'Assistant-800.ttf', 48).getlength(CTA_URL)) + 90
-CTH = [{'id': 'ctah', 'from': 0, 'dur': END, 'text': CTA_HEAD, 'box': {'x': 540, 'y': 1382, 'anchor': 'c', 'w': 1000}}]
-CTA = [{'id': 'ctab', 'from': 0, 'dur': END, 'box': {'x': 540 - CTA_W // 2, 'y': 1410, 'w': CTA_W, 'h': 74}}]
-CTT = [{'id': 'ctat', 'from': 0, 'dur': END, 'text': CTA_URL, 'box': {'x': 540, 'y': 1447, 'anchor': 'c', 'w': 1000}}]
+CTH = [{'id': 'ctah', 'from': 0, 'dur': END, 'text': CTA_HEAD, 'box': {'x': 540, 'y': 1388, 'anchor': 'c', 'w': 1000}}]
+CTA = [{'id': 'ctab', 'from': 0, 'dur': END, 'box': {'x': 540 - CTA_W // 2, 'y': 1416, 'w': CTA_W, 'h': 74}}]
+CTT = [{'id': 'ctat', 'from': 0, 'dur': END, 'text': CTA_URL, 'box': {'x': 540, 'y': 1453, 'anchor': 'c', 'w': 1000}}]
 DIV = {'id': 'div', 'from': 0, 'dur': END, 'asset': A['div'], 'box': {'x': 270, 'y': 1560, 'w': 540, 'h': 162}}
 font = lambda f, size, color, weight, **k: {'style': 'plain', 'font': A[f], 'size': size, 'color': color, 'weight': weight, 'dir': 'rtl', 'align': 'center', **k}
 layers = [
