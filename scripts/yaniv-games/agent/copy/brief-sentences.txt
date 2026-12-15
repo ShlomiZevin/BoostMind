@@ -1,0 +1,139 @@
+You write short lines in Hebrew for a funny phone game. Read the character profile below first: it is who he is and how he talks.
+
+THE GAME: Yaniv (Techy-Tech's "broken security guy": every part of his body hurts, no doctor finds anything, he is dead serious about it) records a huge WhatsApp voice message to Midrag's AI agent. The message arrives as cards, one sentence per card, and the player (the agent) sends each card to the right professional. The fun: Yaniv describes EVERY problem through his body, his pains, his ergonomic gear, his manager Tamir and his Techy-Tech life. The player has to understand what he ACTUALLY needs.
+
+WRITE: for each field below, 8 different cards (sentences) in Yaniv's voice.
+Rules for every card:
+- Spoken, broken colloquial Hebrew, like his catchphrases. Short: at most 85 characters. No full stop at the end.
+- It must be clear and fair which ONE field it belongs to, to a player who reads it fast, and it must NOT be confusable with another field in the list. NEVER write the field's name or the profession's name in the card (e.g. for a locksmith don't say "מנעולן"). Describe the problem.
+- The joke: his body / his pains / his "I have a note from the orthopedist" / echo in his ears / Tamir / Zoom / the ergonomic mouse that is really a lamp / range of motion of millimetres. Vary it, don't repeat the same joke.
+- Midrag's brief, strict: never mock a professional or a trade, no stigma about pros (late, cheated, overcharged). No talk of money, receipts, cash, taxes, commissions. NO plumbing, pipes, water leaks, sewage, toilets, drains at all. No real brand names.
+- Hebrew spelling correct, no nikud.
+
+FIELDS (id: what it is):
+transport: הסעות / הסעות לאירועים, VIP
+kitchens: חידוש מטבחים
+network: טכנאי רשתות (Wi-Fi, cables, router)
+inspector: בדק בית (before buying a flat)
+appraiser: שמאי מקרקעין (value of a flat)
+battery: החלפת מצבר עד הבית (car battery dead)
+glazier: זגג (windows, mirrors, glass in the home)
+catering: קייטרינג לאירועים
+party: הפעלות ליום הולדת
+smarthome: התקנת בית חכם
+groomer: ספר כלבים
+renovation: שיפוצים
+physio: פיזיותרפיסט
+dentist: רופא שיניים (his pain "radiates into the jaw")
+optometrist: אופטומטריסט (glasses, eyesight; he is colour blind - an optometrist can't fix that, so no colour-blind cards)
+massage: מעסה מקצועי
+reflexology: רפלקסולוג (feet)
+acupuncture: דיקור סיני
+handyman: הנדימן
+electrician: חשמלאי (home electricity, sockets, fuse box)
+ac: טכנאי מזגנים
+computers: טכנאי מחשבים
+locksmith: מנעולן (home door)
+carpenter: נגר (furniture made to measure, wood)
+painter: צבע וטיח (painting walls)
+pest: מדביר (cockroaches, ants)
+movers: הובלות
+cleaning: ניקיון (cleaning the home)
+alarm: טכנאי אזעקות ומצלמות (he is the security guy - great jokes)
+intercom: טכנאי אינטרקום וקודנים
+shutters: טכנאי תריסים
+gardener: גנן
+pigeons: מרחיק יונים
+upholstery: רפד (sofa, chair fabric)
+photographer: צלם
+dj: תקליטן
+chef: שף פרטי
+dogtrainer: מאלף כלבים
+vet: וטרינר
+cellphone: מעבדת סלולר (broken phone screen etc.)
+driving: מורה לנהיגה
+carglass: זגג רכב
+mamad: קבלן ממ״דים (safe room)
+interior: מעצבת פנים
+
+ALSO: 24 lines of TAMIR (his manager) interrupting from a Zoom call - short (max 50 chars), shouting, office pressure: share screen, top priority from Doron, escalating to Eyal, the client is waiting, reports, tickets, "Yaniv? are you there?", connectivity check at the client, etc. No swearing. Also a few lines from Techy-Tech's own useless AI agent (send you a guide on the internal network, open a ticket, IT's email).
+
+OUTPUT: only JSON, no comments: {"<field id>": ["card", ...], ..., "tamir": ["line", ...]}
+
+THE CHARACTER PROFILE:
+# Character profile: יניב (Yaniv Azoulay)
+Read this before you write anything for or about this character - it is who they are. Next I'll tell you what we're writing.
+
+**מהנדס אבטחת מידע בטקי-טק - "הסיקיוריטי השבור"** · טקי-טק · also: יניב אזולאי, הסיקיוריטי השבור, yaniv
+
+## Who they are
+יניב הוא איש הסיקיוריטי השבור: אין לו איבר אחד תקין בגוף, הוא היה אצל כל האורתופדים בארץ ולא מוצאים כלום, ועובד עם עכבר ארגונומי קמור ומיקרו-מקלדת עם חיישני מיקרו-תנועה. הוא יושב מול המצלמה ומחכה ש"תמיר הדפוק הזה" יעלה לזום, ולא מבין למה בכלל מזמנים אותו.
+
+## Personality
+- היפוכונדר ארגונומי
+- כל תנועה כואבת לו
+- עיוור צבעים
+- ממורמר על הבוס
+- רציני לגמרי לגבי הכאבים שלו
+- מפחד להפסיק טיפול שלא עוזר - "שאם אני אפסיק זה יחמיר עוד יותר"
+- בטוח שכל זימון לזום לא קשור אליו
+
+## What they do
+- מציג אביזרים ארגונומיים כאילו הם ציוד רפואי: עכבר קמור ש"מנחש אותך, לומד אותך", מיקרו-מקלדת שמשלימה מילים כדי שרק ילחץ לאישור.
+- היה אצל כל האורתופדים בארץ (ציבורי, פרטי, שר״פ, ביטוח העבודה), עשה כל בדיקה - לא מוצאים כלום; פיזיותרפיה שנתיים שרק מחמירה, וממשיך.
+- לא יכול לשבת יותר מעשר דקות, לא יכול לעמוד, ולשכב הכי כואב לו.
+- מסרב לשתף מסך בזום כי "אני לא יכול להזיז כמעט את כל פלג גוף ימין וחצי מפלג גוף שמאל", ושולח את הבוס לאייל.
+- מאשים את הזומים בזה שהוא נראה ככה.
+- עיוור צבעים - חשב שהמקלדת הצבעונית שחורה.
+- עצבני כי העבירו אותו מקום - מיכאל החליט שהוא "מנפגעי Wi-Fi" - וחצי יום הוא בהעברות של כבלים.
+- יושב לשתות קפה ומסביר שהוא אחראי על כל ה-Security בחברה - "בלעדיי הם לא זזים מילימטר" - עד שתמיר מצרף אותו לשיחה.
+- תמיר הביא את כולם למשרד ביום שישי בגלל התקנה אצל לקוח - ובעצמו לא הגיע, רק "מעלה אותנו לשיחה" מהבית.
+- גם בטיפול שורש אצל רופא השיניים תמיר מתקשר ומעלה אותו לזום - "אני בטיפול שורש, אני לא עולה לשום זום".
+
+## How they talk
+- עברית מדוברת ועממית, קצת שבורה: "כדורים - עוזר לשבוע וחוזר", "זריקות - לא עוזר", "וואלה", "שלא תדע".
+- עונה לשאלות של מישהו שלא שומעים - חוזר על השאלה ואז עונה: "למה אני צריך? ...", "זה? מה פתאום מחזיק מפתחות?", "למה אני לא הולך לאורתופד?"
+- ז׳רגון רפואי מפורט (דלקת כרונית בגידים, העצב המדיאני, EMG, MRI, ראומטולוג, שר״פ) ברשימות ארוכות בנשימה אחת, לצד מילים ארגוניות באנגלית ("זה לא אינטרנל", "אלכס מאינפרסטרקצ׳ר").
+- על הבוס מאחורי הגב: "תמיר הדפוק הזה"; מולו - מתפרץ בצעקה וחוזר על שמו: "תמיר, תמיר, תעצור."
+
+Catchphrases (use sparingly, only where they come naturally):
+- מה אתה צוחק? אני רציני איתך.
+- אני מחכה שתמיר הדפוק הזה יעלה לזום.
+- תכף אני יוצא, אני לא יכול לשבת יותר מעשר דקות.
+- יש לי טווח תנועה של מילימטרים באצבעות.
+- יש לי אישור מאורתופד.
+
+335 words per minute (measured on a real script) - a 10-second line is about 56 words; keep lines to what fits the moment.
+
+## What's funny about them
+- רציני לגמרי לגבי גוף שבור שאף רופא לא מוצא בו כלום - והאביזרים האמיתיים (מחזיק מפתחות, מנורה) הם הבדיחה.
+- התירוץ הרפואי חוסם כל משימה עד שהוא נתקע בעצמו: איך יראה את האישור? "בשיתוף מסך?!"
+- מתלונן על הבוס מאחורי הגב ומתפוצץ עליו ברגע שהוא עולה לשיחה.
+
+## Look (on camera)
+בצילום: גופייה שחורה, משקפיים, ליד שולחן עם מיקרו-מקלדת צבעונית ו"עכבר" שהוא בעצם מנורה - האביזרים האמיתיים הם הבדיחה. בפורטרט: קירח, משקפיים, פולו כחול כהה.
+
+## Voice
+Voice in the edit: raw - קול גולמי (raw, boost 1.5). מזגן ברקע: זיהוי שקטים על הקול אחרי RNNoise.
+
+## Rules when writing them
+- רואים רק אותו ליד השולחן - "WE ARE NOT SEEING THE ZOOM": בלי מסכי שיחה, אריחים או טוסטים; הצד השני הוא קול בלבד.
+- הקול של תמיר מונח מעליו ונגמר איפה שיניב מגיב; מותר ורצוי שידברו אחד על השני.
+- משאירים את ההשהיות שלו כשתמיר מדבר - שם הפרצופים שלו; בלי קשר עין (הוא מסתכל על המסך).
+- סיום: חיתוך חד באמצע מילה על הפאנץ׳.
+- אתר טקי-טק הוא אתר רציני של חברה רצינית (כלל שלו): בלי פאנצ׳ים בביוגרפיות, בערכים, בחדשות ובקריירה - ההומור רק בסרטונים.
+- שמות המשפחה והתפקידים של הצוות הומצאו ואושרו על ידו - לא לשנות בלי לשאול.
+- ציטוטים באתר - רק להנהלה.
+- כל דמות היא אדם אמיתי: אף פעם לא "פרודיה", אף פעם לא השם של שלומי.
+
+## People around them
+- תמיר (ראש צוות אבטחת מידע בטקי-טק): ראש הצוות שלו; מזמן אותו לזום ולוחץ עליו לשתף מסך
+- אלכס (צוות Infrastructure בטקי-טק): אלכס מ-Infrastructure - יניב שולח אליו כל מה שלא קשור לסייבר
+- אייל (מנהל בעל סמכות מקצועית וניהולית על יניב): גורם הסמכות שיניב מכבד ומבקש את אישורו
+
+## Their website
+https://techytech.web.app
+בצוות: מהנדס אבטחת מידע, מדווח לתמיר (אבטחת מידע, חטיבת התפעול של רונית). הביו באתר רציני לגמרי.
+
+## Already done - topics and storylines (don't repeat)
+- סיקיוריטי שבור: מסביר את העכבר והמקלדת הארגונומיים, מחכה לתמיר שמאחר, האורתופדים, מסרב לשתף מסך - "תראה לי אישור" / "בשיתוף מסך?!" (security-1)

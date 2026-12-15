@@ -1,0 +1,3 @@
+cards 418 | fields 48 | too few: []
+DROPPED dentist הסתימה נפלה והשן כואבת, תמיר, אני לא עולה לשיחה ככה
+DROPPED dietitian אני רוצה לרדת כמה קילו כדי להוריד עומס מהברכיים

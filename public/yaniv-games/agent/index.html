@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="/verse/game-frame.js"></script>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -39,9 +39,11 @@
     <div id="lives" aria-label="סבלנות"><i></i><i></i><i></i></div>
   </div>
   <div id="yaniv">
-    <video id="vid" muted playsinline preload="auto" poster="assets/clips/idle.jpg?v=1"></video>
-    <div id="rec"><i></i><span id="recT">0:00</span><b class="wave"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></b><small>יניב מקליט…</small></div>
+    <img id="still" src="assets/clips/still.jpg?v=1" alt="">
+    <video id="vid" muted playsinline preload="auto"></video>
+    <div id="state"><span class="q">👂 מקשיב…</span><span class="t">🔊 יניב מדבר</span></div>
     <div id="bubble"></div>
+    <div id="rec"><i></i><span id="recT">0:00</span><b class="wave"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></b><small>ההודעה של יניב</small></div>
   </div>
   <div id="cardWrap">
     <div id="card">
@@ -110,7 +112,7 @@
 <div id="turn"><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v14h10V5z"/></svg><div>סובבו את הטלפון לאורך</div></div>
 
 <script src="/t.js" data-site="yaniv-games" defer></script>
-<script src="cards.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="cards.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

@@ -200,3 +200,19 @@ a{color:inherit}
 }
 #over .box .row .kit.sec{flex:1;width:auto;min-width:0}
 #mstrip{padding-inline:max(12px,calc(50% - 270px))}
+
+/* quiet = a still, dimmed, "listening"; talking = his real clip, bright, a speaker tag and his words under him */
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;filter:brightness(.72) saturate(.7);animation:breath 5s ease-in-out infinite;transform-origin:50% 40%}
+@keyframes breath{50%{transform:scale(1.025)}}
+#vid{opacity:0;transition:opacity .18s}
+#yaniv.talk #vid{opacity:1}
+#yaniv.talk{box-shadow:0 0 0 3px #25d366,0 6px 18px #0007}
+#state{position:absolute;top:8px;left:8px;font-size:12.5px;font-weight:800;border-radius:12px;padding:4px 10px;background:#0b141acc}
+#state .t{display:none;color:#25d366}
+#yaniv.talk #state .q{display:none}
+#yaniv.talk #state .t{display:inline}
+#yaniv.talk #state{background:#0b141aee}
+.wave u{animation-play-state:paused;height:20%}
+#yaniv.talk .wave u{animation-play-state:running}
+#yaniv:not(.talk) #rec i{animation:none;opacity:.35}
+#bubble{top:auto;bottom:46px;left:8px;right:8px;max-width:none;text-align:center;border-radius:14px}

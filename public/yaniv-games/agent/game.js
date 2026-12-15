@@ -89,13 +89,14 @@ const LINES = {
 };
 const LOUD = { laugh: 1, 'tamir-stop': 1, bye: 1, louder: 1 };
 const clipUrl = {};
-[...VOICES, 'idle', 'idle2'].forEach((n) => { const u = 'assets/clips/' + n + '.mp4?v=1'; clipUrl[n] = u;
+VOICES.forEach((n) => { const u = 'assets/clips/' + n + '.mp4?v=1'; clipUrl[n] = u;
   fetch(u).then((r) => r.blob()).then((b) => { clipUrl[n] = URL.createObjectURL(b); }).catch(() => {}); });
 const vid = $('#vid');
 let clipNow = null, clipEnd = 0, idleN = 0, lastClipAt = {};
 function showVid(name, loop) { vid.loop = !!loop; if (vid.dataset.n !== name) { vid.dataset.n = name; vid.src = clipUrl[name]; } try { vid.currentTime = 0; } catch (e) {} const p = vid.play(); if (p) p.catch(() => {}); }
-function idle() { clipNow = null; idleN = (idleN + 1) % 2; showVid(idleN ? 'idle2' : 'idle', false); hideBubble(); duck(false); }
-vid.addEventListener('ended', () => { if (!clipNow) idle(); else if (Date.now() >= clipEnd - 200) idle(); });
+function idle() { clipNow = null; $('#yaniv').classList.remove('talk'); setTimeout(() => { if (!clipNow) vid.pause(); }, 200); hideBubble(); duck(false); }
+vid.addEventListener('ended', () => idle());
+setInterval(() => { if (clipNow && Date.now() > clipEnd + 600) idle(); }, 300);   // (a clip that never fires 'ended')
 function say(name, { force = false, min = 0 } = {}) {
   const now = Date.now();
   if (clipNow && !force) return false;
@@ -103,7 +104,7 @@ function say(name, { force = false, min = 0 } = {}) {
   lastClipAt[name] = now;
   if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
   clipNow = name;
-  showVid(name, false);
+  showVid(name, false); $('#yaniv').classList.add('talk');
   voiceSrc = play('v:' + name);
   const dur = buf['v:' + name] ? buf['v:' + name].duration : 3;
   clipEnd = now + dur * 1000;
@@ -112,7 +113,7 @@ function say(name, { force = false, min = 0 } = {}) {
   return true;
 }
 let bubbleT = 0;
-function bubble(text, loud, dur) { const b = $('#bubble'); b.textContent = text; b.classList.toggle('loud', loud); b.classList.add('on'); clearTimeout(bubbleT); bubbleT = setTimeout(hideBubble, Math.max(1800, dur * 1000 + 400)); }
+function bubble(text, loud, dur) { const b = $('#bubble'); b.textContent = text; b.classList.toggle('loud', loud); b.classList.add('on'); clearTimeout(bubbleT); bubbleT = setTimeout(() => { if (!clipNow) hideBubble(); }, Math.max(1800, dur * 1000 + 300)); }
 function hideBubble() { $('#bubble').classList.remove('on'); }
 
 // ---------- the game ----------
@@ -125,11 +126,24 @@ let clock = 0; const timers = [];
 const later = (sec, fn) => timers.push({ at: clock + sec, fn });
 function runTimers() { for (let i = 0; i < timers.length; i++) if (timers[i].at <= clock) { const t = timers.splice(i--, 1)[0]; t.fn(); } }
 
+// the board of each message: the new trade (ORDER - one more each message) + trades he already met, the ones Midrag's
+// brief promotes picked more often; at most 5 trades + "לא רלוונטי"; same for everyone today
+const ORDER = window.ORDER, PROMO = new Set(window.PROMO), boards = {};
+const freshOf = (lvl) => (lvl >= 2 && lvl < ORDER.length ? [ORDER[lvl]] : []);
 function levelFields(lvl) {
-  if (lvl <= LEVELS.length) return LEVELS[lvl - 1].slice();
-  const r = rngFrom(SLUG + '|' + dayIL() + '|L' + lvl);
-  const rest = shuffle(Object.keys(FIELDS).filter((k) => k !== 'physio' && k !== 'tamir'), r);
-  return ['physio', ...rest.slice(0, 4)];
+  if (boards[lvl]) return boards[lvl].slice();
+  if (lvl === 1) return (boards[1] = ORDER.slice(0, 2)).slice();
+  const r = rngFrom(SLUG + '|' + dayIL() + '|L' + lvl), fresh = freshOf(lvl);
+  const known = ORDER.slice(0, Math.min(ORDER.length, lvl + 1)).filter((x) => !fresh.includes(x));
+  const k = Math.min(5, lvl + 1), out = fresh.slice();
+  const w = (x) => (PROMO.has(x) ? 3 : x === 'physio' ? 2 : 1) * (boards[lvl - 1] && boards[lvl - 1].includes(x) ? 0.6 : 1);
+  while (out.length < k) {
+    const pool = known.filter((x) => !out.includes(x)), tot = pool.reduce((s, x) => s + w(x), 0);
+    let t = r() * tot, pick = pool[0];
+    for (const x of pool) { t -= w(x); if (t <= 0) { pick = x; break; } }
+    out.push(pick);
+  }
+  return (boards[lvl] = shuffle(out, r)).slice();
 }
 const cardTime = (lvl, tamir) => Math.max(3.6, 7 - 0.35 * (lvl - 1)) * (tamir ? 0.85 : 1);
 function nextText(field) {
@@ -140,8 +154,7 @@ function nextText(field) {
 function buildLevel() {
   const f = S.fields = levelFields(S.lvl);
   const n = Math.min(14, 5 + S.lvl), nT = Math.max(1, Math.round(n * 0.2));
-  const prev = S.lvl > 1 ? levelFields(S.lvl - 1) : [];
-  const fresh = f.filter((x) => !prev.includes(x));
+  const fresh = freshOf(S.lvl);
   const list = [];
   fresh.forEach((x) => { list.push(x, x); });
   for (let i = 0; i < nT; i++) list.push('tamir');
@@ -178,15 +191,16 @@ function showCard(c) {
   const z = c.field === 'tamir';
   el.classList.toggle('zoom', z); el.classList.add('in');
   $('#cIcon').src = z ? 'assets/pros/tamir.webp?v=1' : 'assets/clips/idle.jpg?v=1';
-  $('#cFrom').textContent = z ? 'תמיר מתפרץ מהזום' : 'הודעה קולית מיניב';
-  $('#cText').textContent = c.text;
+  const it = z && c.text.startsWith('הסוכן של IT: ');
+  $('#cFrom').textContent = it ? 'הסוכן של טקי-טק נדחף' : z ? 'תמיר מתפרץ מהזום' : 'הודעה קולית מיניב';
+  $('#cText').textContent = it ? c.text.slice(13) : c.text;
   $('#cTime').style.width = '100%';
 }
 
 // ---------- the round ----------
 function newGame() {
   Object.assign(S, { lvl: 1, score: 0, lives: LIVES, streak: 0, sent: 0, cleared: 0, quotes: {}, texts: {}, recT: 0, busy: false, card: null });
-  S.rng = rngFrom(SLUG + '|' + dayIL());
+  S.rng = rngFrom(SLUG + '|' + dayIL()); for (const k in boards) delete boards[k];
   timers.length = 0;
   show('play'); buildLevel(); hud();
   if (window.track) track('game_start', SLUG);
@@ -252,7 +266,7 @@ function levelDone() {
   later(0.9, () => { buildLevel(); hud(); levelCard(false, bonus); });
 }
 function levelCard(first, bonus) {
-  const fresh = S.lvl > 1 ? S.fields.filter((x) => !levelFields(S.lvl - 1).includes(x)) : [];
+  const fresh = freshOf(S.lvl);
   const nf = fresh[0];
   panel({
     step: first ? '' : `הודעה ${S.lvl - 1} הגיעה ליעד · +${bonus}`,
@@ -454,12 +468,11 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // start screen: his face, looping
-const sv = $('#startVid'); sv.src = clipUrl.idle; sv.addEventListener('error', () => {});
-setTimeout(() => { if (clipUrl.idle.startsWith('blob:')) { sv.src = clipUrl.idle; sv.play().catch(() => {}); } }, 1500);
+const sv = $('#startVid'); sv.src = 'assets/clips/idle.mp4?v=1';   // (the menu's hero: his face, moving)
 idle();
 show('start');
 if (params.get('tut') === '0') ls.set('tut', '1');
 
 // test hook
-window.AGENT = { S, FIELDS, send, newGame, tick: (sec) => { for (let t = 0; t < sec; t += 0.05) step(0.05); }, best, startTut, get tutI() { return tutI; } };
+window.AGENT = { S, FIELDS, send, newGame, levelFields, freshOf, tick: (sec) => { for (let t = 0; t < sec; t += 0.05) step(0.05); }, best, startTut, get tutI() { return tutI; } };
 })();
