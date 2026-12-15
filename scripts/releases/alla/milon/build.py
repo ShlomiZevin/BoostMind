@@ -7,7 +7,7 @@ import os, sys, json, math, urllib.request
 from urllib.parse import quote
 from PIL import Image, ImageFont, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from words import W, LESSON4
+from words import W, LESSON4, NIKUD
 W = [w for w in W if w[0] not in LESSON4]
 # 2:30 (his ask 2026-12-15): 21 entries - these wait for a second volume
 LATER = {'frasa', 'tempo', 'tzfifut', 'tzlilei_maavar', 'major_rel', 'interpretatsia', 'melisma', 'teiva'}
@@ -64,7 +64,7 @@ print('photo', PHOTO_Y, PHOTO, 'longest text ends', PHOTO_Y - 34)
 # his note 2026-12-15). The minuet plays whole, at its own pace, never changed (his note): it runs to bar 89, then again from bar 57
 # (bars 57-88 are its last 32-bar section - the chords follow on).
 BEAT = 60 / 111.97 * 30            # frames
-BAR = 3 * BEAT; ENTRY = 4 * BAR; COVER = 4 * BAR
+BAR = 3 * BEAT; ENTRY = 4 * BAR; COVER = 2 * BAR   # the cover: short (his note - no long wait on it)
 IN0 = 0.011                         # the minuet's first beat (s)
 starts = [round(COVER + i * ENTRY) for i in range(len(W))]
 END = round(COVER + len(W) * ENTRY); POSTER = round(4 * BAR); DUR = END + POSTER
@@ -88,7 +88,7 @@ L['page'].append({'id': 'pg', 'from': 0, 'dur': END, 'asset': A['page'], 'box': 
 L['t.label'].append({'id': 'lb', 'from': starts[0], 'dur': END - starts[0], 'text': 'המילון המוזיקלי של אלה', 'box': {'x': 540, 'y': LAB_Y, 'anchor': 'c', 'w': 900}})
 # the cover
 c0, c1 = 0, starts[0]
-L['t.word'].append({'id': 'wc', 'from': c0, 'dur': c1, 'text': 'המילון המוזיקלי', 'size': title_size('המילון המוזיקלי', 940, 150), 'box': {'x': 540, 'y': 360, 'anchor': 'c', 'w': 1000}})
+L['t.word'].append({'id': 'wc', 'from': c0, 'dur': c1, 'text': 'הַמִּלּוֹן הַמּוּזִיקָלִי', 'size': title_size('הַמִּלּוֹן הַמּוּזִיקָלִי', 940, 150), 'box': {'x': 540, 'y': 360, 'anchor': 'c', 'w': 1000}})
 L['t.sub'].append({'id': 'sc1', 'from': c0, 'dur': c1, 'text': 'של אלה רומנובה קלימנקו', 'box': {'x': 540, 'y': 470, 'anchor': 't', 'w': 960}})
 L['t.expl'].append({'id': 'sc2', 'from': c0, 'dur': c1, 'text': 'כל המושגים מהשיעורים, בעברית פשוטה', 'box': {'x': 540, 'y': 556, 'anchor': 't', 'w': 900}})
 cy = 660; cs = 1496 - cy; cx = (1080 - cs) // 2
@@ -96,7 +96,7 @@ L['frame'].append({'id': 'fc', 'from': c0, 'dur': c1, 'box': {'x': cx - 10, 'y':
 L['pic'].append({'id': 'pc', 'from': c0, 'dur': c1, 'asset': A['cover'], 'box': {'x': cx, 'y': cy, 'w': cs, 'h': cs}})
 for i, ((k, term, el, ql, qy, qh, demo), s) in enumerate(zip(plan, starts)):
     end = starts[i + 1] if i + 1 < len(starts) else END; d_ = end - s
-    L['t.word'].append({'id': f'w{i}', 'from': s, 'dur': d_, 'text': term, 'size': title_size(term), 'box': {'x': 540, 'y': WORD_Y, 'anchor': 'c', 'w': 1000}})
+    L['t.word'].append({'id': f'w{i}', 'from': s, 'dur': d_, 'text': NIKUD.get(k, term), 'size': title_size(NIKUD.get(k, term)), 'box': {'x': 540, 'y': WORD_Y, 'anchor': 'c', 'w': 1000}})
     L['t.expl'].append({'id': f'e{i}', 'from': s, 'dur': d_, 'text': '\n'.join(el), 'box': {'x': 540, 'y': EX_Y, 'anchor': 't', 'w': 940}})
     L['qbox'].append({'id': f'q{i}', 'from': s, 'dur': d_, 'box': {'x': 110, 'y': qy, 'w': 860, 'h': qh}})
     L['t.qlabel'].append({'id': f'ql{i}', 'from': s, 'dur': d_, 'text': 'בשפה של אלה:', 'box': {'x': 940, 'y': qy + 18, 'anchor': 'tr', 'w': 800}})

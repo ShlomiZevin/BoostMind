@@ -114,3 +114,16 @@ W = [
 
 # Lesson 4 (alla-argov, "מה לך ילדה") is not published yet - its terms wait (his word 2026-12-15); build.py leaves them out.
 LESSON4 = {'harmonia', 'kadentsa', 'dominanta7', 'pitaron', 'tonika', 'mishpat', 'intonatsia'}
+
+# The terms with vowel points (his ask 2026-12-15, "ותנקד") - set by hand, loanwords as Alla says them
+NIKUD = {
+ 'inpuf': 'אִנְפּוּף', 'accelerando': "אַצֶ'לֶרַנְדּוֹ", 'akord': 'אַקּוֹרְד', 'accent': 'אַקְסֶנְט', 'dominanta': 'דּוֹמִינַנְטָה',
+ 'dinamika': 'דִּינָמִיקָה', 'chatzi_ton': 'חֲצִי טוֹן', 'metronom': 'מֶטְרוֹנוֹם', 'minor': 'מִינוֹר', 'melodia': 'מֶלוֹדְיָה',
+ 'maftechot': 'מַפְתֵּחַ סוֹל, מַפְתֵּחַ פָה', 'mezzoforte': 'מֶצוֹ־פוֹרְטֶה', 'sulam': 'סֻלָּם', 'salsul': 'סִלְסוּל', 'paama': 'פְּעָמָה',
+ 'phrasing': 'פְרֵייזִינְג', 'konservatorion': 'קוֹנְסֶרְבָטוֹרְיוֹן', 'kishutim': 'קִשּׁוּטִים', 'rubato': 'רוּבָּאטוֹ',
+ 'shansonie': 'שַׁנְסוֹנְיֶיר', 'tavim': 'תָּוִים',
+ 'frasa': 'פְרָזָה', 'tempo': 'טֶמְפּוֹ', 'tzfifut': 'צְפִיפוּת רִיתְמִית', 'tzlilei_maavar': 'צְלִילֵי מַעֲבָר', 'major_rel': "מָז'וֹר יַחֲסִי",
+ 'interpretatsia': 'אִינְטֶרְפְּרֶטַצְיָה', 'melisma': 'מֶלִיסְמָה', 'teiva': 'תֵּבָה',
+ 'harmonia': 'הַרְמוֹנְיָה', 'kadentsa': 'קָדֶנְצָה אַנְדָּלוּסִית', 'dominanta7': 'דּוֹמִינַנְטָה סֶפְּטָאַקוֹרְד', 'pitaron': 'פִּתְרוֹן',
+ 'tonika': 'טוֹנִיקָה', 'mishpat': 'מִשְׁפָּט מוּזִיקָלִי', 'intonatsia': 'אִינְטוֹנַצְיָה',
+}
