@@ -15,6 +15,8 @@ Times are the final video's times.
 | dont-shout.mp4 | 134.3-135.3 | אל תצעק, תמיר |
 | bye.mp4 | 146.0-151.0 | דבר עם אייל... ביי ביי ביי |
 | bye-long.mp4 | 148.3-151.7 | אני יורד מהשיחה! ביי ביי ביי, להתראות! ... שלחת את זה למידרג? (+0.3 s quiet; the question boosted x3.2 as in the video; one cut between them, as in the video) |
+| why-call.mp4 | 129.5-130.4 | למה העליתם אותי לשיחה? (the read the video uses; ends before the next word) |
+| why-call-b.mp4 | (take "זום 4" 21.75-23.82 s; the video's 133.1) | למה העליתם אותי לשיחה? (the later read, + ~0.35 s of his face after) |
 | more-info.mp4 | 156.5-160.0 | כמה שיותר מידע אתה נותן לסוכן שלהם |
 | idle.mp4 | (take "זום 2" 2.1-6.0 s) | silent, listening (muted) - loop |
 | idle2.mp4 | (take "זום 4" 3.95-7.3 s) | silent, listening (muted) - loop |
