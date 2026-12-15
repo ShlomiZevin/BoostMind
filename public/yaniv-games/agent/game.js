@@ -186,8 +186,8 @@ function hud() {
 }
 function showCard(c) {
   const el = $('#card');
-  el.classList.remove('gone', 'zoom', 'in', 'shake'); void el.offsetWidth;
-  el.style.transform = '';
+  el.classList.remove('gone', 'zoom', 'in', 'shake', 'flying');
+  el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; void el.offsetWidth; el.style.transition = '';
   const z = c.field === 'tamir';
   el.classList.toggle('zoom', z); el.classList.add('in');
   $('#cIcon').src = z ? 'assets/pros/tamir.webp?v=1' : 'assets/clips/idle.jpg?v=1';
@@ -302,16 +302,13 @@ function pop(text, at, bad) {
   p.className = 'pop' + (bad ? ' bad' : ''); p.textContent = text; p.style.left = Math.max(90, Math.min(innerWidth - 90, r.left + r.width / 2)) + 'px'; p.style.top = (r.top + r.height * 0.25) + 'px';
   $('#fx').appendChild(p); setTimeout(() => p.remove(), 1000);
 }
-function flyTo(bin) {
-  const card = $('#card'), r = card.getBoundingClientRect(), f = document.createElement('div');
-  f.className = 'fly'; Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  if (card.classList.contains('zoom')) f.style.background = '#1f2430';
-  $('#fx').appendChild(f); card.classList.add('gone'); card.style.transform = '';
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const b = (bin || card).getBoundingClientRect();
-    Object.assign(f.style, { left: (b.left + b.width / 2 - 20) + 'px', top: (b.top + b.height / 3 - 14) + 'px', width: '40px', height: '28px', opacity: '0.2' });
-  }));
-  setTimeout(() => f.remove(), 380);
+function flyTo(bin) {   // the card itself flies into the pro and fades - no empty boxes left behind
+  const card = $('#card'), r = $('#cardWrap').getBoundingClientRect(), b = (bin || card).getBoundingClientRect();   // (from the card's resting place, so a dragged card still lands on the pro)
+  const dx = b.left + b.width / 2 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height / 2);
+  card.classList.remove('in', 'shake', 'drag'); card.classList.add('flying');
+  card.style.transition = 'transform .3s ease-in, opacity .3s ease-in';
+  card.style.transform = `translate(${dx}px, ${dy}px) scale(.18)`; card.style.opacity = '0';
+  setTimeout(() => { if (card.classList.contains('flying')) card.classList.add('gone'); }, 300);
 }
 
 // ---------- input: tap a pro, or drag the card ----------
