@@ -672,6 +672,16 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
   "the sound isn't synced at all"; every file check said 0 ms - the fault was in the clips). Run `tools/av_sync.py <takes>` on
   every new footage BEFORE the cut: healthy = voice ~60 ms after the mouth; his Snapchat takes were -50..-60. Fix = every video
   item's `in` += the number it prints (0.12 there); voices, subtitles and sounds stay where they are.
+- **A TikTok export = many TikTok clips glued, each with its OWN sync** (ami-polymarket, 2026-12-15: "the sound isn't synced -
+  it happens to me with TikTok exports, not Snapchat"; "here you see me starting the filming"). (1) The joins are soft: scdet
+  scores 4-8.5, so take_finder's threshold 10 misses most - run `scdet=threshold=3` and treat every hit as a restart. (2) Sync
+  differs per clip and can drift inside one: cut the take at its joins and run av_sync on each piece (Ami: voice early 0.06 s in
+  the first clips, 0.11 s later; Oren: 0.11 s drifting to 0.03 s) - shift every video item's `in` by ITS piece's number.
+  (3) "Last clip of each section" = the last TikTok clip of that line. (4) A word can start 0.15 s after a join: fast_cut's
+  0.6 s restart margin cut "תקשיב" - give no `restarts`, set a / b yourself, then trim any clip / voice that crosses a join
+  (the project's `work/plan/post.py`). (5) "Don't stop Ami's flow for Oren's small reactions": a "נו" or a short question
+  goes OVER the other's continuous take (its own linked group + a 1 s cut-away on the strip, its subtitle on its own row),
+  never a split of the flowing line.
 - **One person, a short pause taken out (under ~0.33 s) = don't cut it** (same video: "you swallow many words at the start or the
   end"): the two voice handles overlapped on the SAME stretch of the take, so the end of the word played twice 0.1 s apart. Keep the pause,
   the voice split in its quietest point. Elsewhere: the next word starts >= 0.14 s after the last one's soft end, handles ~0.35 s.
