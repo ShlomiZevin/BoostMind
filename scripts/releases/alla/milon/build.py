@@ -57,7 +57,8 @@ for k, term, e, q, scene, demo in W:
     qy = EX_Y + len(el) * EXL + 26; qh = 20 + 40 + len(ql) * QTL + 22
     plan.append((k, term, el, ql, qy, qh, demo))
 PHOTO_Y = max(qy + qh for *_, qy, qh, _d in plan) + 34
-PHOTO = min(620, 1496 - PHOTO_Y); PX = (1080 - PHOTO) // 2
+BOTTOM = 1418                       # under the photo: the lessons line (inside the safe band)
+PHOTO = min(620, BOTTOM - PHOTO_Y); PX = (1080 - PHOTO) // 2
 print('photo', PHOTO_Y, PHOTO, 'longest text ends', PHOTO_Y - 34)
 
 # ---- timing: the minuet, 111.97 BPM (measured over the whole file), 3/4, in E major - an entry = 4 bars (6.4 s: time to read,
@@ -91,7 +92,7 @@ c0, c1 = 0, starts[0]
 L['t.word'].append({'id': 'wc', 'from': c0, 'dur': c1, 'text': 'הַמִּלּוֹן הַמּוּזִיקָלִי', 'size': title_size('הַמִּלּוֹן הַמּוּזִיקָלִי', 940, 150), 'box': {'x': 540, 'y': 360, 'anchor': 'c', 'w': 1000}})
 L['t.sub'].append({'id': 'sc1', 'from': c0, 'dur': c1, 'text': 'של אלה רומנובה קלימנקו', 'box': {'x': 540, 'y': 470, 'anchor': 't', 'w': 960}})
 L['t.expl'].append({'id': 'sc2', 'from': c0, 'dur': c1, 'text': 'כל המושגים מהשיעורים, בעברית פשוטה', 'box': {'x': 540, 'y': 556, 'anchor': 't', 'w': 900}})
-cy = 660; cs = 1496 - cy; cx = (1080 - cs) // 2
+cy = 660; cs = BOTTOM - cy; cx = (1080 - cs) // 2
 L['frame'].append({'id': 'fc', 'from': c0, 'dur': c1, 'box': {'x': cx - 10, 'y': cy - 10, 'w': cs + 20, 'h': cs + 20}})
 L['pic'].append({'id': 'pc', 'from': c0, 'dur': c1, 'asset': A['cover'], 'box': {'x': cx, 'y': cy, 'w': cs, 'h': cs}})
 for i, ((k, term, el, ql, qy, qh, demo), s) in enumerate(zip(plan, starts)):
@@ -146,6 +147,10 @@ def curtain(i, at, how):            # how: 'both' (close, change, open) | 'open'
     if how == 'open': SW.append({'id': f'so{i}', 'from': a + (CLOSE + HOLD if how == 'both' else HOLD + 4), 'dur': 30, 'asset': A['open'], 'in': 0, 'gain': 0.8})
 # no curtain on the cover: the video opens straight on it - the hook (his note 2026-12-15)
 for i, s in enumerate(starts + [END]): curtain(i, s, 'both')
+CTA_TEXT = 'לקביעת שיעורים עם אלה: shlomiverse.com/alla'   # all along the video (his ask 2026-12-15)
+CTA_W = int(ImageFont.truetype(F + 'Assistant-800.ttf', 38).getlength(CTA_TEXT)) + 70
+CTA = [{'id': 'ctab', 'from': 0, 'dur': END, 'box': {'x': 540 - CTA_W // 2, 'y': 1436, 'w': CTA_W, 'h': 62}}]
+CTT = [{'id': 'ctat', 'from': 0, 'dur': END, 'text': CTA_TEXT, 'box': {'x': 540, 'y': 1467, 'anchor': 'c', 'w': 1000}}]
 DIV = {'id': 'div', 'from': 0, 'dur': END, 'asset': A['div'], 'box': {'x': 270, 'y': 1560, 'w': 540, 'h': 162}}
 font = lambda f, size, color, weight, **k: {'style': 'plain', 'font': A[f], 'size': size, 'color': color, 'weight': weight, 'dir': 'rtl', 'align': 'center', **k}
 layers = [
@@ -159,6 +164,8 @@ layers = [
  {'id': 't.expl', 'kind': 'text', 'name': 'הסבר', 'props': font('a600', 50, IVORY, 600, lineHeight=1.25), 'items': L['t.expl']},
  {'id': 't.qlabel', 'kind': 'text', 'name': 'בשפה של אלה', 'props': {**font('a800', 34, '#a8823c', 800), 'align': 'right'}, 'items': L['t.qlabel']},
  {'id': 't.quote', 'kind': 'text', 'name': 'ציטוט', 'props': font('a700', 46, WINE, 700, lineHeight=1.25), 'items': L['t.quote']},
+ {'id': 'cta.box', 'kind': 'shape', 'name': 'שיעורים – רקע', 'props': {'fill': '#d9b45f', 'stroke': '#f3dca4', 'width': 2, 'radius': 31}, 'items': CTA},
+ {'id': 'cta.text', 'kind': 'text', 'name': 'לקביעת שיעורים', 'props': font('a800', 38, WINE, 800), 'items': CTT},
  {'id': 'divider', 'kind': 'image', 'name': 'קישוט זהב', 'props': {}, 'items': [DIV]},
  {'id': 'poster', 'kind': 'image', 'name': 'קונצרט התלמידים 10.01.27', 'props': {}, 'items': L['poster']},
  {'id': 'curtain.L', 'kind': 'image', 'name': 'וילון שמאל', 'props': {}, 'items': CL},
