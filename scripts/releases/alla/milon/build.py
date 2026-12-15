@@ -57,7 +57,7 @@ for k, term, e, q, scene, demo in W:
     qy = EX_Y + len(el) * EXL + 26; qh = 20 + 40 + len(ql) * QTL + 22
     plan.append((k, term, el, ql, qy, qh, demo))
 PHOTO_Y = max(qy + qh for *_, qy, qh, _d in plan) + 34
-BOTTOM = 1418                       # under the photo: the lessons line (inside the safe band)
+BOTTOM = 1334                       # under the photo: the lessons line (inside the safe band)
 PHOTO = min(620, BOTTOM - PHOTO_Y); PX = (1080 - PHOTO) // 2
 print('photo', PHOTO_Y, PHOTO, 'longest text ends', PHOTO_Y - 34)
 
@@ -147,10 +147,12 @@ def curtain(i, at, how):            # how: 'both' (close, change, open) | 'open'
     if how == 'open': SW.append({'id': f'so{i}', 'from': a + (CLOSE + HOLD if how == 'both' else HOLD + 4), 'dur': 30, 'asset': A['open'], 'in': 0, 'gain': 0.8})
 # no curtain on the cover: the video opens straight on it - the hook (his note 2026-12-15)
 for i, s in enumerate(starts + [END]): curtain(i, s, 'both')
-CTA_TEXT = 'לקביעת שיעורים עם אלה: shlomiverse.com/alla'   # all along the video (his ask 2026-12-15)
-CTA_W = int(ImageFont.truetype(F + 'Assistant-800.ttf', 38).getlength(CTA_TEXT)) + 70
-CTA = [{'id': 'ctab', 'from': 0, 'dur': END, 'box': {'x': 540 - CTA_W // 2, 'y': 1436, 'w': CTA_W, 'h': 62}}]
-CTT = [{'id': 'ctat', 'from': 0, 'dur': END, 'text': CTA_TEXT, 'box': {'x': 540, 'y': 1467, 'anchor': 'c', 'w': 1000}}]
+# all along the video (his ask 2026-12-15): a heading, and under it the link - easy to read, its own look (an ivory ticket)
+CTA_HEAD, CTA_URL = 'לקביעת שיעורים עם אלה', 'shlomiverse.com/alla'
+CTA_W = int(ImageFont.truetype(F + 'Assistant-800.ttf', 48).getlength(CTA_URL)) + 90
+CTH = [{'id': 'ctah', 'from': 0, 'dur': END, 'text': CTA_HEAD, 'box': {'x': 540, 'y': 1382, 'anchor': 'c', 'w': 1000}}]
+CTA = [{'id': 'ctab', 'from': 0, 'dur': END, 'box': {'x': 540 - CTA_W // 2, 'y': 1410, 'w': CTA_W, 'h': 74}}]
+CTT = [{'id': 'ctat', 'from': 0, 'dur': END, 'text': CTA_URL, 'box': {'x': 540, 'y': 1447, 'anchor': 'c', 'w': 1000}}]
 DIV = {'id': 'div', 'from': 0, 'dur': END, 'asset': A['div'], 'box': {'x': 270, 'y': 1560, 'w': 540, 'h': 162}}
 font = lambda f, size, color, weight, **k: {'style': 'plain', 'font': A[f], 'size': size, 'color': color, 'weight': weight, 'dir': 'rtl', 'align': 'center', **k}
 layers = [
@@ -164,8 +166,9 @@ layers = [
  {'id': 't.expl', 'kind': 'text', 'name': 'הסבר', 'props': font('a600', 50, IVORY, 600, lineHeight=1.25), 'items': L['t.expl']},
  {'id': 't.qlabel', 'kind': 'text', 'name': 'בשפה של אלה', 'props': {**font('a800', 34, '#a8823c', 800), 'align': 'right'}, 'items': L['t.qlabel']},
  {'id': 't.quote', 'kind': 'text', 'name': 'ציטוט', 'props': font('a700', 46, WINE, 700, lineHeight=1.25), 'items': L['t.quote']},
- {'id': 'cta.box', 'kind': 'shape', 'name': 'שיעורים – רקע', 'props': {'fill': '#d9b45f', 'stroke': '#f3dca4', 'width': 2, 'radius': 31}, 'items': CTA},
- {'id': 'cta.text', 'kind': 'text', 'name': 'לקביעת שיעורים', 'props': font('a800', 38, WINE, 800), 'items': CTT},
+ {'id': 'cta.head', 'kind': 'text', 'name': 'לקביעת שיעורים – כותרת', 'props': font('frl', 42, LIGHT, 900), 'items': CTH},
+ {'id': 'cta.box', 'kind': 'shape', 'name': 'הלינק – כרטיס', 'props': {'fill': '#fbf4e4', 'stroke': '#c9a04a', 'width': 4, 'radius': 37}, 'items': CTA},
+ {'id': 'cta.text', 'kind': 'text', 'name': 'הלינק', 'props': {**font('a800', 48, WINE, 800), 'dir': 'ltr'}, 'items': CTT},
  {'id': 'divider', 'kind': 'image', 'name': 'קישוט זהב', 'props': {}, 'items': [DIV]},
  {'id': 'poster', 'kind': 'image', 'name': 'קונצרט התלמידים 10.01.27', 'props': {}, 'items': L['poster']},
  {'id': 'curtain.L', 'kind': 'image', 'name': 'וילון שמאל', 'props': {}, 'items': CL},
