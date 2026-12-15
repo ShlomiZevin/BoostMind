@@ -9,6 +9,9 @@ from PIL import Image, ImageFont, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from words import W, LESSON4
 W = [w for w in W if w[0] not in LESSON4]
+# 2:30 (his ask 2026-12-15): 21 entries - these wait for a second volume
+LATER = {'frasa', 'tempo', 'tzfifut', 'tzlilei_maavar', 'major_rel', 'interpretatsia', 'melisma', 'teiva'}
+W = [w for w in W if w[0] not in LATER]
 W = sorted(W, key=lambda w: w[1].replace("'", '').replace('׳', ''))   # א-ת, like a real dictionary
 API = 'http://127.0.0.1:4747'; ID = 'alla-milon'
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
