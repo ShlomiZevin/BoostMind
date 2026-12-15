@@ -20,7 +20,7 @@ any number of people (5 = one big tile + 4 thumbnails, a 2x2 gallery after a rem
    - *too long for its text* → a wrong window (words joined across a pause) - check `work/transcripts`.
    - *check / missing* → read "heard" vs the script; a jargon line (English words) is usually fine.
    - *silence before it* → an overlap / timing problem, not a pause he wants.
-   Then stills of each layout (`remotion still … --frame=`): faces not cut, POV not over faces, the removal visible.
+   Then stills of each layout (`node tools/stills.mjs <ep> <outdir> <frames>`): faces not cut, POV not over faces, the removal visible.
 6. **Hand over** with timestamps; his notes → map with `work/state.json` (line `start`), apply, rebuild, re-audit.
 
 ## What to tell him before he records (6 lines - he won't read more)

@@ -176,6 +176,9 @@ them below stay as reference for when he asks.
    preview and stills (single frames). **No export of any kind - not even the fast test export** (his words, 2026-11-16:
    "I don't want you to export anymore as part of building the first editor - I will always review and comment and
    check"). He exports from the Send window.
+   **Stills = `node tools/stills.mjs <ep> <outdir> <frame,frame,...> [--png]`** (or `import { renderStills }` from it) -
+   never your own bundle + renderStill loop: Remotion leaves ~120 MB in %TEMP% per run on Windows and that filled his C:
+   drive (69 GB, 2026-12-15). The helper gives the run its own temp folder and deletes it (editor.md → "Temp folders").
 9. **The socials ending ("signal lost") - offer it on every video with a cliffhanger** (his concept, 2026-11-17: "make
    sure ... any editor will know to add it"). The socials version "loses reception" at the most gripping moment, and
    the ending is only on the Shlomiverse. When a video has a natural cliffhanger (the answer, the reveal, the punch

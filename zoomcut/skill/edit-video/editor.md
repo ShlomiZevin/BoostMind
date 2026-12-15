@@ -515,6 +515,14 @@ end must show at once, with the real footage there.
 - Never run a script that rewrites work/ files (mix, edit.json) while an export runs - it cut an export's audio once.
 - The mask videos are TV range (16-235): `mask_curve()` maps them to 0-255 before the cut-off (read raw, the person
   was 70-75% solid - see-through).
+- **Temp folders (2026-12-15)**: every Remotion run (a still, the export's drawing, the Zoom window picture) left ~120 MB in
+  %TEMP% (remotion-v*-assets*, remotion-webpack-bundle-*, puppeteer_dev_chrome_profile-*) - Remotion's own delete fails on
+  Windows while its browser holds the files; 3,110 of them filled his C: (69 GB, found by the naomi-midrag session). Now
+  every run gets its own folder `%TEMP%\zc-remotion\<tag>-<pid>-<n>` (TEMP / TMP point there) and deletes it at the end:
+  Node = `tools/stills.mjs` (`renderStills`, `remotionTemp`; notes.mjs and layers_stills.mjs use it), Python =
+  `pipeline/common.py` `remotion_env` (export_layers, compose, to_layers). The studio sweeps what a killed run leaves
+  (`render/temp-sweep.mjs`: at start + every 6 h, never while a job runs, folders untouched for 3 h). A new Remotion call
+  goes through one of the two - never a bare renderStill / remotion-cli run.
 
 ## The sound panel (2026-11-03 - inspect/audio.tsx)
 ONE place (his note: "Voice style and Sounds like - I don't know the difference; volume very highlighted, then the simple

@@ -9,7 +9,7 @@ import os
 import subprocess
 
 from . import audio, compose
-from .common import FFMPEG, FPS, ROOT, SR, load_json, log, run, save_json
+from .common import FFMPEG, FPS, ROOT, SR, load_json, log, remotion_env, run, save_json
 from . import project as projectlib
 from .plan import FONTS
 
@@ -41,8 +41,9 @@ def chrome(ep, accent, ui):
     props = ep.work("layers", "zoom-chrome.props.json")
     save_json(props, {"accent": accent, "ui": ui})
     remotion = os.path.join(ROOT, "render", "node_modules", "@remotion", "cli", "remotion-cli.js")
-    r = subprocess.run(["node", remotion, "still", "src/index.ts", "ZoomChrome", out, f"--props={props}", "--image-format=png", "--log=error"],
-                       cwd=os.path.join(ROOT, "render"), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    with remotion_env("chrome") as env:  # (its own temp folder, deleted after)
+        r = subprocess.run(["node", remotion, "still", "src/index.ts", "ZoomChrome", out, f"--props={props}", "--image-format=png", "--log=error"],
+                           cwd=os.path.join(ROOT, "render"), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     if r.returncode:
         raise RuntimeError("the Zoom window picture failed:\n" + r.stderr[-800:])
     open(out + ".stamp", "w", encoding="utf-8").write(stamp)

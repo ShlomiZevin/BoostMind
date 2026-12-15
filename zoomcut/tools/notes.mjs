@@ -10,7 +10,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const base = 'http://127.0.0.1:4747';
@@ -76,23 +75,14 @@ const joins = (f) => p.layers.filter((l) => l.kind === 'video' && !l.hidden).fla
 }).sort((x, y) => x.d - y.d).slice(0, 2).map((x) => x.t);
 
 let still = null;
-if (!flag('--no-stills')) {
-  const need = createRequire(path.join(ROOT, 'render', 'package.json'));  // (Remotion lives in render/node_modules)
-  const { bundle } = need('@remotion/bundler');
-  const { renderStill, selectComposition } = need('@remotion/renderer');
-  const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'render', 'src', 'index.ts'), webpackOverride: (c) => c });
-  const inputProps = { project: p, urls: view.urls, mode: 'full' };
-  const composition = await selectComposition({ serveUrl, id: 'Layers', inputProps });
+if (!flag('--no-stills')) {  // every still in one run, through tools/stills.mjs (one browser, nothing left in %TEMP%)
+  const { renderStills } = await import('./stills.mjs');
   const dir = path.join(ROOT, 'episodes', ep, 'work', 'notes');
-  fs.mkdirSync(dir, { recursive: true });
-  still = async (n) => {
-    const out = path.join(dir, `${n.id}.png`);
-    await renderStill({ composition, serveUrl, output: out, inputProps, frame: Math.max(0, Math.min(p.duration - 1, Math.round(n.at))) });
-    let endStill = null;
-    if (n.end != null) {  // (a range note: its last frame too)
-      endStill = path.join(dir, `${n.id}.end.png`);
-      await renderStill({ composition, serveUrl, output: endStill, inputProps, frame: Math.max(0, Math.min(p.duration - 1, Math.round(n.end) - 1)) });
-    }
+  const frames = list.flatMap((n) => [{ frame: n.at, out: path.join(dir, `${n.id}.png`) },
+    ...(n.end != null ? [{ frame: Math.round(n.end) - 1, out: path.join(dir, `${n.id}.end.png`) }] : [])]);  // (a range note: its last frame too)
+  await renderStills({ props: { project: p, urls: view.urls, mode: 'full' }, frames, tag: 'notes' });
+  still = (n) => {
+    const out = path.join(dir, `${n.id}.png`), endStill = n.end != null ? path.join(dir, `${n.id}.end.png`) : null;
     if (n.x != null) {  // (the spot he pointed at: a yellow box around it)
       const s = 120, x = Math.round(n.x - s / 2), y = Math.round(n.y - s / 2), tmp = out.replace(/\.png$/, '.raw.png');
       fs.renameSync(out, tmp);

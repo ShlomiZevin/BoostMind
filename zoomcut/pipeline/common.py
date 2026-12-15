@@ -109,3 +109,29 @@ class Episode:
 
     def char(self, cid):
         return next(c for c in self.characters if c["id"] == cid)
+
+
+class remotion_env:
+    """`with remotion_env("export") as env: subprocess.run([... remotion ...], env=env)` - a Remotion run with its own
+    temp folder (%TEMP%\\zc-remotion\\<tag>-<pid>-<n>), deleted when it ends. Remotion's own delete fails on Windows (the
+    browser still holds the files), so every run left ~120 MB in %TEMP% - 69 GB filled his C: (2026-12-15). Whatever a
+    killed run leaves, the studio sweeps (render/temp-sweep.mjs). Same idea as tools/stills.mjs for Node."""
+
+    def __init__(self, tag="run"):
+        self.tag = tag
+
+    def __enter__(self):
+        import tempfile
+        root = os.path.join(tempfile.gettempdir(), "zc-remotion")
+        os.makedirs(root, exist_ok=True)
+        self.dir = tempfile.mkdtemp(prefix=f"{self.tag}-{os.getpid()}-", dir=root)
+        return {**os.environ, "TEMP": self.dir, "TMP": self.dir, "TMPDIR": self.dir}
+
+    def __exit__(self, *exc):
+        import time
+        for _ in range(5):  # (the browser may hold a file a moment after the run ends)
+            shutil.rmtree(self.dir, ignore_errors=True)
+            if not os.path.exists(self.dir):
+                break
+            time.sleep(0.5)
+        return False

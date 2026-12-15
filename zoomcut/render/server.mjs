@@ -15,6 +15,7 @@ import { sendEmail, sendTelegram, sizedCopy } from './share.mjs';
 import { startDrop } from './drop.mjs';
 import { startPublish } from './publish.mjs';
 import { startGreetings } from './greeting.mjs';
+import { startTempSweep } from './temp-sweep.mjs';
 import characters from './characters.mjs';
 import ideas from './ideas.mjs';
 import setups from './setups.mjs';
@@ -400,6 +401,8 @@ if (!TEST && cloud.mode() === 'on') {
 library(app, { ROOT, PORT, cloudOn: () => !TEST && cloud.mode() === 'on' });  // the Assets page: every background, music, sound, picture his videos use (library.mjs)
 const publisher = startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob, isStale: (id) => exportStale(id), keysFresh: () => keys?.fresh(), saved: (id) => cloud.pushSoon(id) });  // to his socials (render/publish.mjs)  // iPhone uploads (render/drop.mjs)
 const greetings = startGreetings({ app, ROOT, epDir, readJson, writeJson, recordJob, isStale: (id) => exportStale(id), saved: (id) => cloud.pushSoon(id) });  // personal greetings (render/greeting.mjs)
+// leftover Remotion temp folders (%TEMP%) - at start and every 6 h, never while a job runs (render/temp-sweep.mjs)
+if (!TEST) startTempSweep({ busy: () => Object.values(jobs).some((j) => j?.running) || drop.running().length > 0 || publisher.running().length > 0 || greetings.running().length > 0, log: (s) => console.log(s) });
 const VIDEO = /\.(mp4|mov|m4v)$/i;
 app.get('/api/downloads', (_q, res) => {
   const out = [];

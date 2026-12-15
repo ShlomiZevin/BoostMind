@@ -18,7 +18,7 @@ LOW = 0x00004000 if os.name == "nt" else 0  # BELOW_NORMAL_PRIORITY_CLASS
 PIECES = 3
 X264_THREADS = 4
 
-from .common import FFMPEG, FPS, ROOT, log, run
+from .common import FFMPEG, FPS, ROOT, log, remotion_env, run
 
 TOP, POV_TOP, BAR, PAD, GAP = 150, 300, 1752, 16, 12
 SW = 1080 - 2 * PAD
@@ -237,10 +237,11 @@ def export(ep, props, props_path, silent_out, concurrency=8, quick=False):
         json.dump({**props, "uiOnly": True}, fh, ensure_ascii=False)
     log(f"  · drawing the interface ({props['durationInFrames']} frames)")
     remotion = os.path.join(ROOT, "render", "node_modules", "@remotion", "cli", "remotion-cli.js")
-    r = subprocess.run(["node", remotion, "render", "src/index.ts", "ZoomCall", ui_dir, "--sequence", "--image-format=png",
+    with remotion_env("zoom") as env:  # (its own temp folder, deleted after)
+        r = subprocess.run(["node", remotion, "render", "src/index.ts", "ZoomCall", ui_dir, "--sequence", "--image-format=png",
                         f"--props={ui_props}", f"--public-dir={ep.public}", f"--concurrency={concurrency}", "--log=error"]
                        + ([f"--scale={scale}"] if scale != 1 else []),
-                       cwd=os.path.join(ROOT, "render"), creationflags=LOW)
+                       cwd=os.path.join(ROOT, "render"), creationflags=LOW, env=env)
     if r.returncode:
         raise RuntimeError("interface render failed")
     pngs = sorted(f for f in os.listdir(ui_dir) if f.endswith(".png"))

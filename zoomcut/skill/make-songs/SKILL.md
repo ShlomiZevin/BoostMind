@@ -86,7 +86,7 @@ is ever tagged in bulk again (his words: "so we won't get another time these thi
    opacity); a women's-voices note when women sing ("קולות הנשים בשיר – קול ממוחשב (AI) · בהיתר ובהסכמת הרבנים" - his
    wording, 2026-10-29). A plain pink pill was "terrible" - design it.
 8. **Check before he hears it:** stills of the opening, a busy line and the end through the export's own composition
-   (bundle `render/src/index.ts`, `renderStill` the `Layers` composition with `{project, urls, mode: 'full'}`);
+   (`node tools/stills.mjs <ep> <outdir> <frames>` - never a hand-made renderStill loop, it fills %TEMP%);
    the stems' loudness (`work/public/layers/stems/*.wav`, ebur128: lead vocal ~4-5 dB under the music, the beat ~6).
    He listens in the editor - never export unless he says "send".
 9. **Send** = his word only: `POST /api/ep/<id>/export {send: ["telegram"]}` when `busy` is empty (and after any

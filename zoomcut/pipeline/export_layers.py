@@ -33,7 +33,7 @@ import numpy as np
 
 from . import audio_render, cutout as cutout_fx, film_fx, layers_audio, look
 from . import project as projectlib
-from .common import FFMPEG, FFPROBE, ROOT, Episode, ffprobe, log, run
+from .common import FFMPEG, FFPROBE, ROOT, Episode, ffprobe, log, remotion_env, run
 from .compose import LOW, PIECES, X264_THREADS, _look
 from .layer_geometry import backdrop_box, fit_box, image_box
 
@@ -211,9 +211,10 @@ def render_graphics(ep, project, k, layers, scale, total, step=1, opaque=False):
         json.dump({"project": project, "urls": urls, "static": True, "mode": "graphics", "only": [l["id"] for l in layers], "frameMap": keys,
                    **({"bg": project["canvas"].get("color") or "#000000"} if opaque else {})}, fh, ensure_ascii=False)
     log(f"  · drawing layers {', '.join(l['id'] for l in layers[:4])}{'…' if len(layers) > 4 else ''}: {len(keys)} of {total} frames change")
-    r = subprocess.run(["node", REMOTION, "render", "src/index.ts", "Layers", raw, "--sequence", *(["--image-format=jpeg", "--jpeg-quality=95"] if opaque else ["--image-format=png"]), f"--props={props_file}",
+    with remotion_env("export") as env:  # (its own temp folder, deleted after - nothing left in %TEMP%)
+        r = subprocess.run(["node", REMOTION, "render", "src/index.ts", "Layers", raw, "--sequence", *(["--image-format=jpeg", "--jpeg-quality=95"] if opaque else ["--image-format=png"]), f"--props={props_file}",
                         f"--public-dir={pub}", "--concurrency=4", "--log=error", "--timeout=120000"] + ([f"--scale={scale}"] if scale != 1 else []),
-                       cwd=os.path.join(ROOT, "render"), creationflags=LOW)
+                       cwd=os.path.join(ROOT, "render"), creationflags=LOW, env=env)
     if r.returncode:
         raise RuntimeError("drawing the layers failed")
     ext = ".jpg" if opaque else ".png"
