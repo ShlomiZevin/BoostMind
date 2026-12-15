@@ -1,7 +1,7 @@
 """Alla's music dictionary in Shlomiverse Studio (project alla-milon) - Hani's dictionary method (a text-free page, a picture per
-entry, every letter an editor text layer, a page turn between entries) in look C: a concert programme, burgundy velvet and gold.
-The music = her minuet bed (s.alla-cartoon-minuet-long.wav, 112.25 BPM, 3/4); an entry = 2 bars; on some entries the music
-does the term itself (accelerando speeds up, rubato stretches, a half tone drops, intonation goes sour, the metronome ticks...).
+entry, every letter an editor text layer) in look C: a concert programme, burgundy velvet and gold; theatre curtains close and open between entries.
+The music = her minuet bed, whole and never changed (his note 2026-12-15); an entry = 4 bars; demos are ADDED on top
+(demos.py: piano in E on the minuet's beat, the minuet quieter under it; a metronome / foot taps) - never pace / pitch / stops.
    python build.py          (the studio on :4747)"""
 import os, sys, json, math, urllib.request
 from urllib.parse import quote
@@ -20,11 +20,8 @@ def call(path, body=None, raw=None, ctype='application/json'):
 def up(f, name): return call(f'/api/p/{ID}/assets?name={quote(name)}', raw=open(f, 'rb').read(), ctype='application/octet-stream')['id']
 if not os.path.exists(f'{EP}/{ID}/project.json'): print(call('/api/new', {'name': ID, 'template': 'solo', 'folder': PIC}))
 
-# ---- the page (1080x1920) and the page that turns over it (1680 wide, shaded edges)
+# ---- the page (1080x1920)
 pg = Image.open(f'{PIC}/page.png').convert('RGB').resize((1080, 1920), Image.LANCZOS); pg.save(f'{GEN}/page.jpg', quality=92)
-tn = pg.resize((1680, 1920), Image.LANCZOS).convert('RGBA'); sh = Image.new('L', (1680, 1920), 0); d = ImageDraw.Draw(sh)
-for x in range(140): d.line([(x, 0), (x, 1920)], fill=int(150 * (1 - x / 140))); d.line([(1679 - x, 0), (1679 - x, 1920)], fill=int(150 * (1 - x / 140)))
-tn = Image.alpha_composite(tn, Image.merge('RGBA', (Image.new('L', (1680, 1920), 0),) * 3 + (sh,))); tn.save(f'{GEN}/turn.png')
 for k in ['cover'] + [w[0] for w in W]:
     Image.open(f'{PIC}/{k}.png').convert('RGB').save(f'{GEN}/{k}.jpg', quality=90)
 
@@ -59,22 +56,27 @@ PHOTO_Y = max(qy + qh for *_, qy, qh, _d in plan) + 34
 PHOTO = min(620, 1496 - PHOTO_Y); PX = (1080 - PHOTO) // 2
 print('photo', PHOTO_Y, PHOTO, 'longest text ends', PHOTO_Y - 34)
 
-# ---- timing: the minuet, 112.25 BPM, 3/4 - an entry = 2 bars
-BEAT = 60 / 112.25 * 30            # frames
-BAR = 3 * BEAT; ENTRY = 2 * BAR; COVER = 3 * BAR
-IN0 = 0.046                         # the bed's first beat
-TURN = 18
+# ---- timing: the minuet, 111.97 BPM (measured over the whole file), 3/4, in E major - an entry = 4 bars (6.4 s: time to read,
+# his note 2026-12-15). The minuet plays whole, at its own pace, never changed (his note): it runs to bar 89, then again from bar 57
+# (bars 57-88 are its last 32-bar section - the chords follow on).
+BEAT = 60 / 111.97 * 30            # frames
+BAR = 3 * BEAT; ENTRY = 4 * BAR; COVER = 4 * BAR
+IN0 = 0.011                         # the minuet's first beat (s)
 starts = [round(COVER + i * ENTRY) for i in range(len(W))]
-END = round(COVER + len(W) * ENTRY); POSTER = round(3 * BAR); DUR = END + POSTER
-
-A = {'page': up(f'{GEN}/page.jpg', 'milon-page.jpg'), 'turn': up(f'{GEN}/turn.png', 'milon-turn.png'),
+END = round(COVER + len(W) * ENTRY); POSTER = round(4 * BAR); DUR = END + POSTER
+CLOSE, HOLD, OPEN = 10, 4, 13      # the curtains: frames closing, closed, opening (the page changes while they are closed)
+A = {'page': up(f'{GEN}/page.jpg', 'milon-page.jpg'),
      'frl': up(F + 'FrankRuhlLibre-Black.ttf', 'FrankRuhlLibre-Black.ttf'), 'a600': up(F + 'Assistant-600.ttf', 'Assistant-600.ttf'),
      'a700': up(F + 'Assistant-700.ttf', 'Assistant-700.ttf'), 'a800': up(F + 'Assistant-800.ttf', 'Assistant-800.ttf'),
-     'flip': up(f'{HERE}/sfx/page-turn.wav', 'page-turn.wav'), 'tick': up(f'{HERE}/sfx/metronome6.wav', 'metronome6.wav'),
-     'tap': up(f'{HERE}/sfx/taps6.wav', 'taps6.wav'), 'cover': up(f'{GEN}/cover.jpg', 'milon-cover.jpg'),
+     'swish': up(f'{HERE}/sfx/free/curtain-03.mp3', 'curtain-close.mp3'), 'open': up(f'{HERE}/sfx/free/curtain-00.mp3', 'curtain-open.mp3'),
+     'applause': up(f'{HERE}/sfx/free/theater-01.mp3', 'applause.mp3'),
+     'tick': up(f'{HERE}/sfx/metronome12.wav', 'metronome12.wav'), 'tap': up(f'{HERE}/sfx/taps12.wav', 'taps12.wav'),
+     'cL': up(f'{GEN}/curtain-L.jpg', 'curtain-L.jpg'), 'cR': up(f'{GEN}/curtain-R.jpg', 'curtain-R.jpg'), 'div': up(f'{GEN}/divider.png', 'divider.png'), 'cover': up(f'{GEN}/cover.jpg', 'milon-cover.jpg'),
      'poster': up(os.path.join(HERE, '..', 'buildup', 'poster-A.jpg'), 'alla-concert-buildup-A.jpg'),
      'bed': up(os.path.join(EP, 'alla-brel', 'media', 'alla-cartoon-minuet-long.wav'), 'alla-cartoon-minuet-long.wav')}
 pics = {k: up(f'{GEN}/{k}.jpg', f'milon-{k}.jpg') for k, *_ in W}
+DEMO = os.path.join(HERE, 'sfx', 'demo')
+demos = {k: up(f'{DEMO}/{k}.wav', f'demo-{k}.wav') for k, *_ in W if os.path.exists(f'{DEMO}/{k}.wav')}
 
 GOLD, LIGHT, IVORY, WINE = '#d9b45f', '#f3dca4', '#f6ead4', '#5b1222'
 L = {n: [] for n in ('page', 'frame', 'pic', 'qbox', 't.label', 't.word', 't.sub', 't.expl', 't.qlabel', 't.quote', 'poster')}
@@ -99,35 +101,47 @@ for i, ((k, term, el, ql, qy, qh, demo), s) in enumerate(zip(plan, starts)):
     L['pic'].append({'id': f'p{i}', 'from': s, 'dur': d_, 'asset': pics[k], 'box': {'x': PX, 'y': PHOTO_Y, 'w': PHOTO, 'h': PHOTO}})
 L['poster'].append({'id': 'po', 'from': END, 'dur': POSTER, 'asset': A['poster'], 'box': {'x': 0, 'y': 0, 'w': 1080, 'h': 1920}})
 
-# ---- the music: one clip per entry (her minuet, on its own clock), split where the term is demonstrated
-bed, fx, n = [], [], 0
-def clip(a, b, src, **k):
-    global n; n += 1
-    bed.append({'id': f'b{n}', 'from': a, 'dur': b - a, 'asset': A['bed'], 'in': round(src, 4), **k})
-def rate_clips(a, rates, src):   # equal parts at these tape speeds, the pitch put back (fx.pitch) - only the pace moves
-    cut = [a + round(j * ENTRY / len(rates)) for j in range(len(rates) + 1)]
-    for r, x, y in zip(rates, cut, cut[1:]):
-        clip(x, y, src, rate=r, fx={'pitch': round(-12 * math.log2(r), 2)}); src += (y - x) / 30 * r
-c_ = 0
-clip(0, starts[0], IN0)
+# ---- the music: her minuet whole, at its own pace (one clip per stretch); a demo = piano on top, the minuet quieter under it
+LOOP_A, LOOP_B = IN0 + 171 * BEAT / 30, IN0 + 267 * BEAT / 30      # bars 57..89 (s in the source)
+bed, add, n = [], [], 0
+def src_at(f):                      # timeline frame -> second of the minuet
+    t = IN0 + f / 30
+    return t if t < LOOP_B else LOOP_A + (t - LOOP_B) % (LOOP_B - LOOP_A)
+cuts = {0, DUR}
+dips = []
 for i, s in enumerate(starts):
-    end = starts[i + 1] if i + 1 < len(starts) else END
-    src = IN0 + s / 30; demo = plan[i][6]; half = s + round(BAR)
-    if demo == 'accelerando': rate_clips(s, [0.8, 0.9, 1.0, 1.1, 1.2], src)
-    elif demo == 'rubato': rate_clips(s, [0.8, 1.2], src)
-    elif demo == 'halftone': clip(s, half, src); clip(half, end, src + (half - s) / 30, fx={'pitch': -1})
-    elif demo == 'intonation': clip(s, half, src); clip(half, end, src + (half - s) / 30, fx={'pitch': 0.55})
-    elif demo == 'dynamics': clip(s, half, src, gain=0.3); clip(half, end, src + (half - s) / 30, gain=1.7)
-    elif demo == 'mezzoforte': clip(s, end, src, gain=0.55)
-    elif demo == 'accent':
-        b = s + round(BAR); b2 = s + round(BAR + BEAT)
-        clip(s, b, src, gain=0.75); clip(b, b2, src + (b - s) / 30, gain=2.0); clip(b2, end, src + (b2 - s) / 30, gain=0.75)
-    elif demo == 'dominant': clip(s, s + round(4.6 * BEAT), src)          # stops on the way - the ear waits for the page to turn
-    else: clip(s, end, src)
-    if demo in ('tempo', 'metronome'): fx.append({'id': f'm{i}', 'from': s, 'dur': end - s, 'asset': A['tick'], 'in': 0})
-    if demo in ('beat', 'density'): fx.append({'id': f't{i}', 'from': s, 'dur': end - s, 'asset': A['tap'], 'in': 0, **({'rate': 2} if demo == 'density' else {})})
-clip(END, DUR, IN0 + END / 30)
+    k = plan[i][0]
+    if k in demos:
+        beats = {'akord': 12, 'harmonia': 12, 'kadentsa': 12, 'salsul': 6}.get(k, 9); a = s + (0 if beats == 12 else round(3 * BEAT))
+        z = min(a + round(beats * BEAT), DUR)
+        add.append({'id': f'd{i}', 'from': a, 'dur': round((beats + 1.6) * BEAT), 'asset': demos[k], 'in': 0})
+        dips.append((a, z, 0.45 if k in ('dinamika', 'accent', 'tzfifut') else 0.3))
+    if k in ('tempo', 'metronom', 'teiva'): add.append({'id': f'm{i}', 'from': s, 'dur': starts[i + 1] - s if i + 1 < len(starts) else END - s, 'asset': A['tick'], 'in': 0, 'gain': 0.7})
+    if k == 'paama': add.append({'id': f't{i}', 'from': s, 'dur': starts[i + 1] - s, 'asset': A['tap'], 'in': 0})
+for a, z, g in dips: cuts |= {a, z}
+loop_at = round((LOOP_B - IN0) * 30)
+while loop_at < DUR: cuts.add(loop_at); loop_at += round((LOOP_B - LOOP_A) * 30)
+cuts = sorted(c for c in cuts if 0 <= c <= DUR)
+for a, z in zip(cuts, cuts[1:]):
+    g = next((g for x, y, g in dips if x <= a < y), None); n += 1
+    bed.append({'id': f'b{n}', 'from': a, 'dur': z - a, 'asset': A['bed'], 'in': round(src_at(a), 4), **({'gain': g} if g else {})})
 
+CL, CR, SW = [], [], []
+def curtain(i, at, how):            # how: 'both' (close, change, open) | 'open' (the start) | 'close' (the end)
+    sec = lambda f: round(f / 30, 3)
+    if how == 'open':  kl, kr, a, d = [[0, 0], [sec(HOLD + 6), 0], [sec(HOLD + 6 + OPEN), -600]], [[0, 480], [sec(HOLD + 6), 480], [sec(HOLD + 6 + OPEN), 1080]], 0, HOLD + 6 + OPEN
+    elif how == 'close': kl, kr, a, d = [[0, -600], [sec(CLOSE), 0]], [[0, 1080], [sec(CLOSE), 480]], at - CLOSE, CLOSE + 1
+    else:
+        kl = [[0, -600], [sec(CLOSE), 0], [sec(CLOSE + HOLD), 0], [sec(CLOSE + HOLD + OPEN), -600]]
+        kr = [[0, 1080], [sec(CLOSE), 480], [sec(CLOSE + HOLD), 480], [sec(CLOSE + HOLD + OPEN), 1080]]
+        a, d = at - CLOSE - HOLD // 2, CLOSE + HOLD + OPEN
+    CL.append({'id': f'cl{i}', 'from': a, 'dur': d, 'asset': A['cL'], 'box': {'x': 0, 'y': 0, 'w': 600, 'h': 1920}, 'anim': {'x': kl}})
+    CR.append({'id': f'cr{i}', 'from': a, 'dur': d, 'asset': A['cR'], 'box': {'x': 0, 'y': 0, 'w': 600, 'h': 1920}, 'anim': {'x': kr}})
+    if how != 'open': SW.append({'id': f'sw{i}', 'from': max(0, a - 2), 'dur': 30, 'asset': A['swish'], 'in': 0})
+    if how != 'close': SW.append({'id': f'so{i}', 'from': a + (CLOSE + HOLD if how == 'both' else HOLD + 4), 'dur': 30, 'asset': A['open'], 'in': 0, 'gain': 0.8})
+curtain('s', 0, 'open')
+for i, s in enumerate(starts + [END]): curtain(i, s, 'both')
+DIV = {'id': 'div', 'from': 0, 'dur': END, 'asset': A['div'], 'box': {'x': 270, 'y': 1560, 'w': 540, 'h': 162}}
 font = lambda f, size, color, weight, **k: {'style': 'plain', 'font': A[f], 'size': size, 'color': color, 'weight': weight, 'dir': 'rtl', 'align': 'center', **k}
 layers = [
  {'id': 'page', 'kind': 'image', 'name': 'דף התוכנייה', 'props': {}, 'items': L['page']},
@@ -140,14 +154,15 @@ layers = [
  {'id': 't.expl', 'kind': 'text', 'name': 'הסבר', 'props': font('a600', 50, IVORY, 600, lineHeight=1.25), 'items': L['t.expl']},
  {'id': 't.qlabel', 'kind': 'text', 'name': 'בשפה של אלה', 'props': {**font('a800', 34, '#a8823c', 800), 'align': 'right'}, 'items': L['t.qlabel']},
  {'id': 't.quote', 'kind': 'text', 'name': 'ציטוט', 'props': font('a700', 46, WINE, 700, lineHeight=1.25), 'items': L['t.quote']},
+ {'id': 'divider', 'kind': 'image', 'name': 'קישוט זהב', 'props': {}, 'items': [DIV]},
  {'id': 'poster', 'kind': 'image', 'name': 'קונצרט התלמידים 10.01.27', 'props': {}, 'items': L['poster']},
- {'id': 'turn', 'kind': 'image', 'name': 'דף מתהפך (מעבר)', 'props': {}, 'items': [
-   {'id': f'tn{i}', 'from': s - TURN // 2, 'dur': TURN, 'asset': A['turn'], 'box': {'x': -1680, 'y': 0, 'w': 1680, 'h': 1920},
-    'anim': {'x': [[0, 0], [(TURN - 1) / 30, 2760]]}} for i, s in enumerate(starts + [END])]},
+ {'id': 'curtain.L', 'kind': 'image', 'name': 'וילון שמאל', 'props': {}, 'items': CL},
+ {'id': 'curtain.R', 'kind': 'image', 'name': 'וילון ימין', 'props': {}, 'items': CR},
  {'id': 'music', 'kind': 'audio', 'name': 'המינואט של אלה', 'props': {'volume': 0.8}, 'items': bed},
- {'id': 'ticks', 'kind': 'audio', 'name': 'מטרונום / פעמה', 'props': {'volume': 0.5}, 'items': fx},
- {'id': 'pageturn', 'kind': 'audio', 'name': 'דפדוף', 'props': {'volume': 0.3}, 'items': [
-   {'id': f'x{i}', 'from': s - 14, 'dur': 24, 'asset': A['flip'], 'in': 0} for i, s in enumerate(starts + [END])]},
+ {'id': 'demo', 'kind': 'audio', 'name': 'אלה מדגימה בפסנתר', 'props': {'volume': 0.75}, 'items': [x for x in add if x['id'][0] == 'd']},
+ {'id': 'ticks', 'kind': 'audio', 'name': 'מטרונום / פעמה', 'props': {'volume': 0.45}, 'items': [x for x in add if x['id'][0] != 'd']},
+ {'id': 'swish', 'kind': 'audio', 'name': 'וילון', 'props': {'volume': 0.35}, 'items': SW},
+ {'id': 'applause', 'kind': 'audio', 'name': 'מחיאות כפיים', 'props': {'volume': 0.3}, 'items': [{'id': 'ap', 'from': END - 6, 'dur': 180, 'asset': A['applause'], 'in': 0}]},
 ]
 p = call(f'/api/p/{ID}')['project']
 ops = [{'op': 'layer.remove', 'id': l['id']} for l in p['layers']] + [{'op': 'layer.add', 'layer': l} for l in layers]
