@@ -7,7 +7,8 @@ import os, sys, json, math, urllib.request
 from urllib.parse import quote
 from PIL import Image, ImageFont, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from words import W
+from words import W, LESSON4
+W = [w for w in W if w[0] not in LESSON4]
 W = sorted(W, key=lambda w: w[1].replace("'", '').replace('׳', ''))   # א-ת, like a real dictionary
 API = 'http://127.0.0.1:4747'; ID = 'alla-milon'
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
@@ -72,7 +73,7 @@ A = {'page': up(f'{GEN}/page.jpg', 'milon-page.jpg'),
      'applause': up(f'{HERE}/sfx/used/theater-01.mp3', 'applause.mp3'),
      'tick': up(f'{HERE}/sfx/metronome12.wav', 'metronome12.wav'), 'tap': up(f'{HERE}/sfx/taps12.wav', 'taps12.wav'),
      'cL': up(f'{GEN}/curtain-L.jpg', 'curtain-L.jpg'), 'cR': up(f'{GEN}/curtain-R.jpg', 'curtain-R.jpg'), 'div': up(f'{GEN}/divider.png', 'divider.png'), 'cover': up(f'{GEN}/cover.jpg', 'milon-cover.jpg'),
-     'poster': up(os.path.join(HERE, '..', 'buildup', 'poster-A.jpg'), 'alla-concert-buildup-A.jpg'),
+     'poster': up(os.path.join(HERE, '..', 'buildup', 'poster-C.jpg'), 'alla-concert-buildup-C.jpg'),
      'bed': up(os.path.join(EP, 'alla-brel', 'media', 'alla-cartoon-minuet-long.wav'), 'alla-cartoon-minuet-long.wav')}
 pics = {k: up(f'{GEN}/{k}.jpg', f'milon-{k}.jpg') for k, *_ in W}
 DEMO = os.path.join(HERE, 'sfx', 'demo')

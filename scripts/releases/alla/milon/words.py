@@ -45,10 +45,10 @@ W = [
   'הנה! חזרנו לטוניקה!',
   'at home on her sofa, raising a glass of tonic water with ice and a lemon slice in a toast, a satisfied knowing smile', 'resolve'),
  ('kishutim', 'קישוטים', 'צלילים קטנים שמוסיפים סביב תו, כדי לייפות אותו: נגיעות, טרילים, סלסולים.',
-  'אתה יודע איזה שליטה צריך בשביל לעשות קישוטים כאלה ולא לאבד אינטונציה?',
+  'איך הוא נכנס לצליל, איך הוא יוצא מצליל!',
   'in her kitchen, decorating a cake with very precise little cream swirls from a piping bag, total concentration, glasses on the tip of her nose', None),
  ('melodia', 'מלודיה', 'המנגינה: רצף הצלילים שזוכרים ומזמזמים. מה שנשאר בראש אחרי השיר.',
-  'פתאום אני שומעת ברדיו מלודיה כזאת...',
+  'עכשיו תראה איך בנויה מלודיה הזאת.',
   'in the back seat of a taxi, eyes closed, enraptured, one hand floating in the air as if conducting the melody from the car radio', None),
  ('melisma', 'מליסמה', 'הרבה צלילים על הברה אחת של מילה. הזמר מסלסל את המילה במקום להגיד אותה פעם אחת.',
   'איפה שז\'אק ברל מחזיק צליל אחד, הוא מפתח לי מליסמה שלמה!',
@@ -111,3 +111,6 @@ W = [
   'חצי טון, חצי טון למטה! אבל ברכות.',
   'a close view at the piano: she presses one white key and the black key right next to it with two fingers, looking at the camera, explaining with raised eyebrows', 'halftone'),
 ]
+
+# Lesson 4 (alla-argov, "מה לך ילדה") is not published yet - its terms wait (his word 2026-12-15); build.py leaves them out.
+LESSON4 = {'harmonia', 'kadentsa', 'dominanta7', 'pitaron', 'tonika', 'mishpat', 'intonatsia'}
