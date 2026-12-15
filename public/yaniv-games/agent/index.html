@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="/verse/game-frame.js"></script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -92,16 +92,20 @@
 
 <!-- the end: what the agent did for him, and the real agent -->
 <section id="over" class="screen">
-  <div class="box">
+  <video id="oVid" muted playsinline loop preload="none"></video>
+  <div class="ocard">
     <h2 id="oHead">יניב עלה מהשיחה</h2>
     <div class="big" id="oScore">0</div>
-    <div class="sub" id="oSub"></div>
+    <div class="orec" id="oRec"></div>
+    <div class="ostat" id="oSub"></div>
     <ul id="oQuotes"></ul>
-    <p class="real">בחיים האמיתיים? שולחים לסוכן ה־AI של מידרג הודעה קולית – הוא מבין לבד ואוסף הצעות מחיר מבעלי מקצוע מדורגים במידרג</p>
-    <a class="kit main agent mlink breathe" data-place="end" href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener"><img src="assets/midrag-logo.png?v=1" alt=""><span>לסוכן של מידרג בוואטסאפ</span></a>
+    <div class="omid">
+      <div class="otop"><img src="assets/midrag-logo.png?v=1" alt="מידרג"><span>בחיים האמיתיים שולחים לו הודעה קולית, והוא מבין לבד</span></div>
+      <a class="oagent mlink" data-place="end" href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg><span>לסוכן של מידרג בוואטסאפ</span></a>
+    </div>
     <div class="row">
-      <button class="kit sec" id="againBtn"><span>שוב</span></button>
-      <button class="kit sec" id="menuBtn"><span>לתפריט</span></button>
+      <button class="obtn" id="againBtn">שוב</button>
+      <button class="obtn" id="menuBtn">לתפריט</button>
     </div>
     <a class="who" href="/c/yaniv" target="_top">יניב בשלומיוורס ←</a>
   </div>
@@ -113,6 +117,6 @@
 
 <script src="/t.js" data-site="yaniv-games" defer></script>
 <script src="cards.js?v=2"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

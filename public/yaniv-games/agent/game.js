@@ -36,7 +36,7 @@ function fetchBytes(url) { return fetched[url] || (fetched[url] = fetch(url).the
 function audioFiles() {
   const list = [];
   for (const [k, n] of Object.entries(SFX)) { if (n) for (let i = 1; i <= n; i++) list.push([k + i, 'assets/sfx/' + k + i + '.mp3']); else list.push([k, 'assets/sfx/' + k + '.mp3']); }
-  for (const v of VOICES) list.push(['v:' + v, 'assets/voice/' + v + '.mp3?v=1']);
+  for (const v of VOICES) list.push(['v:' + v, 'assets/voice/' + v + '.mp3?v=2']);
   list.push(['music', 'assets/sfx/music.mp3']);
   return list;
 }
@@ -76,26 +76,26 @@ function setSound(on) { soundOn = on; ls.set('snd', on ? '1' : '0'); $('#sndBtn'
 
 // ---------- Yaniv: real clips (silent video) + his voice (WebAudio) ----------
 const LINES = {
-  understands: 'אתה אפילו לא צריך לדעת איזה בעל מקצוע אתה צריך – הוא כבר מבין לבד',
+  understands: 'אתה מתאר לו מה הבעיה, והוא כבר מבין לבד',
   louder: 'דבר קצת יותר חזק, אני לא שומע אותך',
   echo: 'אמרת משהו? אה, לא, זה האקו',
-  thousand: 'פי אלף יותר טוב מכל הסוכנים הדפוקים שאנחנו מפתחים פה',
+  thousand: 'פי אלף יותר טוב ויותר שימושי מכל הסוכנים הדפוקים',
   laugh: 'מה אתה צוחק, יא טמבל? אתה יודע איזה כאבי תופת זה?',
-  relevant: 'סוף סוף מישהו ששואל אותי שאלות רלוונטיות',
+  relevant: 'או, מצוין. סוף סוף מישהו ששואל אותי שאלות רלוונטיות',
   'tamir-stop': 'תמיר, תמיר, תמיר, תעצור!',
-  'dont-shout': 'אל תצעק, תמיר',
-  bye: 'דבר עם אייל… אני עולה מהשיחה. ביי, ביי, ביי',
+  'dont-shout': 'אל תדבר ככה',
+  bye: 'אני עולה מהשיחה. ביי, ביי, ביי',
   'more-info': 'כמה שיותר מידע אתה נותן לסוכן שלהם, יותר טוב',
 };
 const LOUD = { laugh: 1, 'tamir-stop': 1, bye: 1, louder: 1 };
 const clipUrl = {};
-VOICES.forEach((n) => { const u = 'assets/clips/' + n + '.mp4?v=1'; clipUrl[n] = u;
+VOICES.concat(['idle', 'idle2']).forEach((n) => { const u = 'assets/clips/' + n + '.mp4?v=2'; clipUrl[n] = u;
   fetch(u).then((r) => r.blob()).then((b) => { clipUrl[n] = URL.createObjectURL(b); }).catch(() => {}); });
 const vid = $('#vid');
 let clipNow = null, clipEnd = 0, idleN = 0, lastClipAt = {};
 function showVid(name, loop) { vid.loop = !!loop; if (vid.dataset.n !== name) { vid.dataset.n = name; vid.src = clipUrl[name]; } try { vid.currentTime = 0; } catch (e) {} const p = vid.play(); if (p) p.catch(() => {}); }
-function idle() { clipNow = null; $('#yaniv').classList.remove('talk'); setTimeout(() => { if (!clipNow) vid.pause(); }, 200); hideBubble(); duck(false); }
-vid.addEventListener('ended', () => idle());
+function idle() { clipNow = null; $('#yaniv').classList.remove('talk'); idleN++; showVid(idleN % 2 ? 'idle' : 'idle2', true); hideBubble(); duck(false); }   // (a quiet loop of him listening - never a frozen frame)
+vid.addEventListener('ended', () => { if (clipNow) idle(); });
 setInterval(() => { if (clipNow && Date.now() > clipEnd + 600) idle(); }, 300);   // (a clip that never fires 'ended')
 function say(name, { force = false, min = 0 } = {}) {
   const now = Date.now();
@@ -287,10 +287,11 @@ function gameOver() {
     stopMusic(); play('win', 0.8);
     $('#oScore').textContent = S.score;
     const rec = S.score > 0 && S.score >= best();
-    $('#oSub').textContent = `משפטים שהגיעו ליעד: ${S.sent}\nהודעות שלמות: ${S.cleared}` + (rec ? '\nשיא חדש!' : `\nהשיא שלכם: ${best()}`) +
-      (Object.keys(S.quotes).length ? '\nהסוכן אסף ליניב הצעות מחיר:' : '');
-    $('#oQuotes').innerHTML = Object.entries(S.quotes).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
-      `<li><img src="assets/pros/${FIELDS[k].pic}.webp?v=1" alt="">${FIELDS[k].name} · ${n}</li>`).join('');
+    $('#oRec').textContent = rec ? 'שיא חדש!' : 'השיא שלכם: ' + best();
+    $('#oSub').innerHTML = `משפטים שהגיעו ליעד: <b>${S.sent}</b>`;
+    $('#oQuotes').innerHTML = Object.entries(S.quotes).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) =>
+      `<li title="${FIELDS[k].name}"><img src="assets/pros/${FIELDS[k].pic}.webp?v=1" alt="${FIELDS[k].name}">${n}</li>`).join('');
+    const ov = $('#oVid'); if (ov.dataset.n !== 'idle') { ov.dataset.n = 'idle'; ov.src = clipUrl.idle; } ov.play().catch(() => {});
     show('over');
   }, 2600);
 }
@@ -468,7 +469,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // start screen: his face, looping
-const sv = $('#startVid'); sv.src = 'assets/clips/idle.mp4?v=1';   // (the menu's hero: his face, moving)
+const sv = $('#startVid'); sv.src = 'assets/clips/idle.mp4?v=2';   // (the menu's hero: his face, moving)
 idle();
 show('start');
 if (params.get('tut') === '0') ls.set('tut', '1');

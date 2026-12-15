@@ -1,0 +1,11 @@
+Design sheet: three DIFFERENT clean redesigns of the GAME OVER screen of a funny Hebrew phone game, side by side as three upright phone screens (9:19.5) with wide gaps, each a complete, calm, well-organized mobile game screen with lots of breathing room and a clear visual hierarchy. The reference picture is the current screen: it is too crowded, too many lines of small text. Keep its content but organize it:
+- heading: the man left the call (Hebrew)
+- the score, big
+- a small line: your record
+- a short row of 2-3 small round professional avatars with a count each ("quotes collected")
+- a sponsor card for "Midrag" (brand colour crimson #bd1753, a white logo square) with ONE short line and ONE big crimson button "to Midrag's agent on WhatsApp" with a WhatsApp-style icon - this button is the most important thing after the score
+- two smaller buttons side by side: "again" and "menu"
+- a small text link at the bottom
+Background: the dark crimson / plum game world, the face of the man from the game dimly visible behind at the top.
+Option 1: a white rounded card, everything centred, generous spacing. Option 2: a full-screen dark layout, no card, the score huge at the top, the sponsor as a separate crimson card at the bottom. Option 3: a "WhatsApp chat" style - the results as chat bubbles from the agent, the sponsor button as a big pill at the bottom.
+Hebrew text may be placeholder. Modern, premium, pixel perfect mobile UI, no clutter.
