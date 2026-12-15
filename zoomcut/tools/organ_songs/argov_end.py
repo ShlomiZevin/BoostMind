@@ -23,15 +23,15 @@ R = {
  # אני גם חולם - a real mess, learn from the original"): read off Argov's voice drawn over the grid (scratchpad roll.png) -
  # a scoop into "על מה", "את" half an eighth late, "חו" just before the bar line, "ל" after it, the G melisma, and
  # "אני גם חו-" F F G A with "חו" over the bar line, then D# -> E
- # round 3 (his note: "too many ornaments and off notes" in these two lines): the plain notes, the recording's timing kept -
- # the syllable after the bar line comes half an eighth late, as Argov sings it
- 'al':    [(2.5, .5, 'A4'), (3, 1.5, 'A4'), (4.5, 1.25, 'B4'), (5.75, .75, 'C5')],     # על מה את חו-
- 'mel':   [(.5, 1.5, 'B4'), (2, 4, 'G4')],                                              # -ל-מת
- 'ani':   [(2, 1, 'F4'), (3, 1.5, 'F4'), (4.5, 1.25, 'G4'), (5.75, .75, 'A4')],          # ול-יבי גם חו-
- 'lam':   [(.5, 5.5, 'E4')],                                                            # -לם
+ # THE SCORE'S notes and rhythm, plain, with the score's F under "וליבי" - his pick 2026-12-15 (A/B/C samples: "A and C are
+ # perfect"; B = the recording's late syllables + ornaments was not). An earlier try added the score's ornaments here - "too many"
+ 'al':    [(2, 1, 'A4'), (3, 1, 'A4'), (4, 1, 'B4'), (5, 1, 'C5')],                    # על מה את חו-
+ 'mel':   [(0, 1, 'B4'), (1, 5, 'G4')],                                                # -ל-מת
+ 'ani':   [(2, 1, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'A4')],                    # ול-יבי גם חו-
+ 'lam':   [(0, 6, 'E4')],                                                              # -לם
 }
-ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('G', R['ani']), ('E', R['lam'])]
-ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('G|F', R['ani']), ('E', R['lam'])]
+ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
+ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
 TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),        # וליבי גם חו-
        ('Am', [(0, 4, 'E5'), (4, 1, 'D5'), (5, 1, 'C5')]),                           # -לם
        ('Am', [(0, 1, 'D5'), (1, 1, 'E5'), (2, 1, 'D5'), (3, 1, 'C5'), (4, 1, 'A4'), (5, 1, 'G4')]),
