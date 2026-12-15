@@ -144,7 +144,7 @@ def curtain(i, at, how):            # how: 'both' (close, change, open) | 'open'
     CR.append({'id': f'cr{i}', 'from': a, 'dur': d, 'asset': A['cR'], 'box': {'x': 0, 'y': 0, 'w': 600, 'h': 1920}, 'anim': {'x': kr}})
     if how != 'open': SW.append({'id': f'sw{i}', 'from': max(0, a - 2), 'dur': 30, 'asset': A['swish'], 'in': 0})
     if how == 'open': SW.append({'id': f'so{i}', 'from': a + (CLOSE + HOLD if how == 'both' else HOLD + 4), 'dur': 30, 'asset': A['open'], 'in': 0, 'gain': 0.8})
-curtain('s', 0, 'open')
+# no curtain on the cover: the video opens straight on it - the hook (his note 2026-12-15)
 for i, s in enumerate(starts + [END]): curtain(i, s, 'both')
 DIV = {'id': 'div', 'from': 0, 'dur': END, 'asset': A['div'], 'box': {'x': 270, 'y': 1560, 'w': 540, 'h': 162}}
 font = lambda f, size, color, weight, **k: {'style': 'plain', 'font': A[f], 'size': size, 'color': color, 'weight': weight, 'dir': 'rtl', 'align': 'center', **k}
