@@ -1,0 +1,98 @@
+"""Alla's fourth lesson - THE END: she plays "מה לך ילדה" and he sings. Rebuilt from the published score (avivmusic.com,
+arr. Tom Cohen: A minor, 6/8 slow rock, one chord a bar) after his note on the first try (2026-12-15: "it comes in late, it
+doesn't flow, 'על מה את חולמת אני גם חולם' is a mess"): the pickup "מה לך יל-" is the last three eighths of an E bar, every
+note and rhythm from the score's voice line (the G melisma on "חולמת", "אני גם חולם" = F F G A | E), the closing tag
+"אני גם חולם" with the score's ornaments and molto rit. Tempo = the recording's (64.76 dotted-quarter bpm).
+She plays it as a trained pianist: a broken-chord left hand, a sixth under held notes, short runs in his rests, octaves the
+second time, a rolled last chord.     python tools/organ_songs/argov_end.py <out folder>"""
+import os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+import argov_play as A          # the sounds, the MIDI writer, the chords (C), m()
+m, C = A.m, A.C
+BAR6 = A.BAR / 2; E = BAR6 / 6; LEAD = 0.25
+def warp(x, rit_from):           # x in eighths -> seconds; a molto rit. from rit_from on
+    extra = 0 if x <= rit_from else 0.55 * (x - rit_from) ** 2 / 6
+    return LEAD + (x + extra) * E
+# ---- the voice line (bar-relative eighth, length, note) - from the score; she plays it an octave as written (A4 = the score's A4)
+PICK = [(3, 1, 'A4'), (4, 1, 'B4'), (5, 1, 'C5')]                                      # מה לך יל- / מה לך קט-
+R = {
+ 'dah':   [(0, 6, 'A4')],                                                               # -דה / -נה
+ 'nah2':  [(0, 1.5, 'A4'), (1.5, .5, 'B4'), (2, .5, 'A4'), (2.5, .5, 'G#4'), (3, 3, 'A4')],   # -נה (2nd time, ornamented)
+ 'al':    [(2, 1, 'A4'), (3, 1, 'A4'), (4, 1, 'B4'), (5, 1, 'C5')],                      # על מה את חו-
+ 'mel':   [(0, 1, 'B4'), (1, .5, 'G4'), (1.5, .5, 'A4'), (2, 2, 'G4'), (4, .5, 'G4'), (4.5, .5, 'A4'), (5, 1, 'G4')],   # -ל-מת
+ 'ani':   [(2, 1, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'A4')],                      # א-ני גם חו-
+ 'lam':   [(0, 6, 'E4')],                                                               # -לם
+}
+ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
+ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
+TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),                                   # א-ני גם חו-
+       ('Am', [(0, 2.8, 'E5'), (2.8, .2, 'D5'), (3, .8, 'E5'), (3.8, .2, 'D5'), (4, 1, 'E5'), (5, 1, 'C5')]),   # -לם ~
+       ('Am', [(0, .5, 'D5'), (.5, .5, 'E5'), (1, .5, 'D5'), (1.5, .4, 'E5'), (1.9, .1, 'D5'), (2, 1, 'D5'), (3, 1, 'C5'), (4, 1, 'A4'), (5, 1, 'G4')]),
+       ('Am', [(0, .4, 'G4'), (.4, 5.6, 'A4')])]
+# her own bars in: the intro's last figure (F, then E rising), then the E bar that holds his pickup
+LEADIN = [('F', [(0, 3, 'F5'), (3, 1, 'F5'), (4, 1, 'G5'), (5, 1, 'F5')]),
+          ('E', [(0, .75, 'E5'), (.75, .25, 'E5'), (1, 2, 'E5'), (3, .75, 'G#5'), (3.75, .25, 'G#5'), (4, 2, 'G#5')]),
+          ('E', [(0, 1.5, 'B5'), (1.5, .5, 'G#5'), (2, .5, 'E5'), (2.5, .5, 'D5')] + PICK)]
+FILL = {   # her runs in his rests (the first three eighths of a pickup bar), over the chord there
+ 'Am': [(0, .5, 'E5'), (.5, .5, 'D5'), (1, .5, 'C5'), (1.5, .5, 'B4'), (2, 1, 'G#4')],
+ 'E':  [(0, .5, 'G#4'), (.5, .5, 'B4'), (1, .5, 'D5'), (1.5, .5, 'C5'), (2, 1, 'B4')],
+ 'F':  [(0, .5, 'C5'), (.5, .5, 'F5'), (1, 1, 'E5')],
+}
+def six_below(note, chord):
+    """a chord tone 7-9 semitones under the melody note (a sixth), else a third"""
+    tones = [m(x) % 12 for x in C[chord][2].split()]; k = m(note)
+    for d in (9, 8, 7, 4, 3):
+        if (k - d) % 12 in tones: return k - d
+def song(bars, octave_from=10 ** 9, rit_from=None):
+    """bars: [(chord, [(eighth, len, note)], fill?)] -> notes per part"""
+    rng = np.random.default_rng(11); n = {'lh': [], 'mel': [], 'pad': [], 'gbass': []}; drums = []; ped = []
+    rf = rit_from * 6 if rit_from is not None else 10 ** 9
+    T = lambda b, e: warp(b * 6 + e, rf)
+    for b, (ch, mel, fill) in enumerate(bars):
+        bs, arp, rh = C[ch]; a = [m(x) for x in arp.split()]; t0 = T(b, 0); ped.append(t0)
+        n['lh'] += [(t0, T(b, 6) - t0, m(bs) + 12, 74), (t0, T(b, 6) - t0, m(bs), 50)]
+        for k, p in ((1, a[0]), (2, a[1]), (3, a[2]), (4, a[1]), (5, a[0])):
+            n['lh'].append((T(b, k), (T(b, k + 1.6) - T(b, k)), p, 46 + (6 if k == 3 else 0) + int(rng.integers(-3, 4))))
+        n['pad'] += [(t0, T(b, 6) - t0, m(x), 58) for x in rh.split()]
+        n['gbass'] += [(t0, (T(b, 3) - t0) * .9, m(bs) + 12, 88), (T(b, 3), (T(b, 6) - T(b, 3)) * .8, m(bs) + 12, 70)]
+        drums += [(T(b, k), .1, 42, 30 + (10 if k in (0, 3) else 0)) for k in range(6)] + [(t0, .2, 36, 76), (T(b, 3), .2, 38, 62)]
+        notes = list(mel) + (FILL.get(ch, []) if fill else [])
+        for e, ln, nt in notes:
+            t, d = T(b, e), (T(b, e + ln) - T(b, e)) * .96; v = 84 if ln >= 1 else 72
+            v = int(v + rng.integers(-3, 4)); k = m(nt)
+            n['mel'].append((t, d, k, v))
+            if b >= octave_from: n['mel'].append((t, d, k + 12, v - 16))
+            if ln >= 3: n['mel'].append((t + .03, d, six_below(nt, ch), v - 22))
+    end = T(len(bars), 0)
+    # the last chord, rolled from A3 to A5, held
+    for i, x in enumerate('A2 E3 A3 C4 E4 A4 C5 E5 A5'.split()): n['mel'].append((end + .07 * i, 5.0, m(x), 50 + 3 * i))
+    n['lh'].append((end, 5.0, m('A1'), 64)); ped.append(end); drums.append((end, .3, 49, 46))
+    return n, drums, ped, end
+def render(name, bars, octave_from=10 ** 9, rit_from=None):
+    n, drums, ped, end = song(bars, octave_from, rit_from); total = end + 5.5
+    # the piano with a pedal change on every bar
+    p = os.path.join(A.OUT, 'stems', name + '-piano'); A.midi(p + '.mid', [(0, 0, n['lh'] + n['mel'], {91: 48})], ped, end)
+    import subprocess
+    subprocess.run([A.FS, '-ni', '-q', '-g', '0.5', '-r', str(A.SR), '-o', 'synth.reverb.room-size=0.55', '-o', 'synth.reverb.level=0.38',
+                    '-o', 'synth.reverb.width=0.9', '-O', 'float', '-F', p + '.wav', A.GRAND, p + '.mid'], check=True, capture_output=True)
+    yy = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p + '.wav', '-ac', '2', '-ar', str(A.SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)
+    y = np.zeros((int(total * A.SR), 2)); k = min(len(yy), len(y)); y[:k] = yy[:k]; y /= np.sqrt(np.mean(y ** 2)) + 1e-9
+    y = y + A.db(-13) * A.play(name + '-str', A.GU, [(0, 48, n['pad'], {91: 70, 11: 90})], total, room=(.7, .5))
+    y = y + A.db(-10) * A.play(name + '-bass', A.GU, [(0, 33, n['gbass'], {91: 10})], total) + A.db(-12) * A.play(name + '-dr', A.GU, [(9, 0, drums, {91: 40})], total)
+    f = int(1.5 * A.SR); y[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5; y = y / np.abs(y).max() * .7
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(A.SR), '-ac', '2', '-i', '-', '-af',
+                    f'acompressor=threshold=-20dB:ratio=1.8:attack=25:release=250,loudnorm=I=-16:TP=-1.5:LRA=11:linear=true,aresample={A.SR}',
+                    os.path.join(A.OUT, name + '.wav')], input=y.astype(np.float32).tobytes(), check=True)
+    return end, total
+if __name__ == '__main__':
+    lead = [(c, mel, False) for c, mel in LEADIN]
+    r1 = [(c, mel, c == 'Am' and mel is PICK) for c, mel in ROUND]
+    r2 = [(c, mel, c == 'Am' and mel is PICK) for c, mel in ROUND2]
+    tag = [(c, mel, False) for c, mel in TAG]
+    once = lead + r1 + tag
+    twice = lead + r1 + [('E', PICK, True)] + r2 + tag
+    sing_at = LEAD + (2 * 6 + 3) * E
+    for name, bars, octv in (('end-once', once, 10 ** 9), ('end-twice', twice, len(lead) + len(r1) + 1)):
+        end, total = render(name, bars, octv, rit_from=len(bars) - 2)
+        print(f'{name}: {total:.1f} s, he sings "מה לך יל-" from {sing_at:.2f} s, "דה" on {LEAD + 18 * E:.2f} s, last chord {end:.2f}')
