@@ -19,21 +19,26 @@ PICK = [(3, 1, 'A4'), (4, 1, 'B4'), (5, 1, 'C5')]                               
 R = {
  'dah':   [(0, 6, 'A4')],                                                               # -דה / -נה
  'nah2':  [(0, 1.5, 'A4'), (1.5, .5, 'B4'), (2, .5, 'A4'), (2.5, .5, 'G#4'), (3, 3, 'A4')],   # -נה (2nd time, ornamented)
- 'al':    [(2, 1, 'A4'), (3, 1, 'A4'), (4, 1, 'B4'), (5, 1, 'C5')],                      # על מה את חו-
- 'mel':   [(0, 1, 'B4'), (1, .5, 'G4'), (1.5, .5, 'A4'), (2, 2, 'G4'), (4, .5, 'G4'), (4.5, .5, 'A4'), (5, 1, 'G4')],   # -ל-מת
- 'ani':   [(2, 1, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'A4')],                      # א-ני גם חו-
- 'lam':   [(0, 6, 'E4')],                                                               # -לם
+ # these two lines are sung AS THE RECORDING HAS THEM, not as the score (his note 2026-12-15, second round: "על מה את חולמת
+ # אני גם חולם - a real mess, learn from the original"): read off Argov's voice drawn over the grid (scratchpad roll.png) -
+ # a scoop into "על מה", "את" half an eighth late, "חו" just before the bar line, "ל" after it, the G melisma, and
+ # "אני גם חו-" F F G A with "חו" over the bar line, then D# -> E
+ 'al':    [(2.75, .25, 'F4'), (3, 1.5, 'A4'), (4.5, 1.25, 'B4'), (5.75, .75, 'C5')],
+ 'mel':   [(.5, 1.25, 'B4'), (2, 1, 'G4'), (3, .25, 'A4'), (3.25, 1.75, 'G4'), (5, .25, 'A4'), (5.25, .75, 'G4')],
+ 'ani':   [(.5, .5, 'G#4'), (1, .75, 'A4'), (2, .5, 'F4'), (3, 1.5, 'F4'), (4.67, 1.16, 'G4'), (5.83, .67, 'A4')],
+ 'lam':   [(.5, .5, 'D#4'), (1, 5, 'E4')],                                                               # -לם
 }
-ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
-ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
+ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('G', R['ani']), ('E', R['lam'])]
+ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('G|F', R['ani']), ('E', R['lam'])]
 TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),                                   # א-ני גם חו-
        ('Am', [(0, 2.8, 'E5'), (2.8, .2, 'D5'), (3, .8, 'E5'), (3.8, .2, 'D5'), (4, 1, 'E5'), (5, 1, 'C5')]),   # -לם ~
        ('Am', [(0, .5, 'D5'), (.5, .5, 'E5'), (1, .5, 'D5'), (1.5, .4, 'E5'), (1.9, .1, 'D5'), (2, 1, 'D5'), (3, 1, 'C5'), (4, 1, 'A4'), (5, 1, 'G4')]),
        ('Am', [(0, .4, 'G4'), (.4, 5.6, 'A4')])]
 # her own bars in: the intro's last figure (F, then E rising), then the E bar that holds his pickup
-LEADIN = [('F', [(0, 3, 'F5'), (3, 1, 'F5'), (4, 1, 'G5'), (5, 1, 'F5')]),
-          ('E', [(0, .75, 'E5'), (.75, .25, 'E5'), (1, 2, 'E5'), (3, .75, 'G#5'), (3.75, .25, 'G#5'), (4, 2, 'G#5')]),
-          ('E', [(0, 1.5, 'B5'), (1.5, .5, 'G#5'), (2, .5, 'E5'), (2.5, .5, 'D5')] + PICK)]
+LEADIN = [('F', [(0, 6, 'F4')]),
+          ('F', [(0, 3, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'F4')]),
+          ('E', [(0, .75, 'E4'), (.75, .25, 'E4'), (1, 2, 'E4'), (3, .75, 'G#4'), (3.75, .25, 'G#4'), (4, 2, 'G#4')]),
+          ('E', [(0, 3, 'B4')] + PICK + [(3, 1, 'C5'), (4, 1, 'D5'), (5, 1, 'E5')])]
 FILL = {   # her runs in his rests (the first three eighths of a pickup bar), over the chord there
  'Am': [(0, .5, 'E5'), (.5, .5, 'D5'), (1, .5, 'C5'), (1.5, .5, 'B4'), (2, 1, 'G#4')],
  'E':  [(0, .5, 'G#4'), (.5, .5, 'B4'), (1, .5, 'D5'), (1.5, .5, 'C5'), (2, 1, 'B4')],
@@ -50,20 +55,25 @@ def song(bars, octave_from=10 ** 9, rit_from=None):
     rf = rit_from * 6 if rit_from is not None else 10 ** 9
     T = lambda b, e: warp(b * 6 + e, rf)
     for b, (ch, mel, fill) in enumerate(bars):
-        bs, arp, rh = C[ch]; a = [m(x) for x in arp.split()]; t0 = T(b, 0); ped.append(t0)
-        n['lh'] += [(t0, T(b, 6) - t0, m(bs) + 12, 74), (t0, T(b, 6) - t0, m(bs), 50)]
-        for k, p in ((1, a[0]), (2, a[1]), (3, a[2]), (4, a[1]), (5, a[0])):
-            n['lh'].append((T(b, k), (T(b, k + 1.6) - T(b, k)), p, 46 + (6 if k == 3 else 0) + int(rng.integers(-3, 4))))
-        n['pad'] += [(t0, T(b, 6) - t0, m(x), 58) for x in rh.split()]
-        n['gbass'] += [(t0, (T(b, 3) - t0) * .9, m(bs) + 12, 88), (T(b, 3), (T(b, 6) - T(b, 3)) * .8, m(bs) + 12, 70)]
+        halves = [(0, 6, ch)] if '|' not in ch else [(0, 3, ch.split('|')[0]), (3, 3, ch.split('|')[1])]
+        t0 = T(b, 0); ped.append(t0)
+        for h0, hl, hc in halves:
+            bs, arp, rh = C[hc]; a = [m(x) for x in arp.split()]; th = T(b, h0); te = T(b, h0 + hl)
+            if h0: ped.append(th)
+            n['lh'] += [(th, te - th, m(bs) + 12, 74), (th, te - th, m(bs), 50)]
+            for k, p in ((1, a[0]), (2, a[1]), (3, a[2]), (4, a[1]), (5, a[0])):
+                if h0 <= k < h0 + hl and not (hl == 3 and k == h0): n['lh'].append((T(b, k), (T(b, k + 1.6) - T(b, k)), p, 46 + (6 if k == 3 else 0) + int(rng.integers(-3, 4))))
+            n['pad'] += [(th, te - th, m(x), 58) for x in rh.split()]
+        bs = C[halves[0][2]][0]; bs2 = C[halves[-1][2]][0]
+        n['gbass'] += [(t0, (T(b, 3) - t0) * .9, m(bs) + 12, 88), (T(b, 3), (T(b, 6) - T(b, 3)) * .8, m(bs2) + 12, 70)]
         drums += [(T(b, k), .1, 42, 30 + (10 if k in (0, 3) else 0)) for k in range(6)] + [(t0, .2, 36, 76), (T(b, 3), .2, 38, 62)]
-        notes = list(mel) + (FILL.get(ch, []) if fill else [])
+        notes = list(mel) + (FILL.get(ch.split('|')[0], []) if fill else [])
         for e, ln, nt in notes:
             t, d = T(b, e), (T(b, e + ln) - T(b, e)) * .96; v = 84 if ln >= 1 else 72
             v = int(v + rng.integers(-3, 4)); k = m(nt)
             n['mel'].append((t, d, k, v))
             if b >= octave_from: n['mel'].append((t, d, k + 12, v - 16))
-            if ln >= 3: n['mel'].append((t + .03, d, six_below(nt, ch), v - 22))
+            if ln >= 3: n['mel'].append((t + .03, d, six_below(nt, ch.split('|')[0 if e < 3 else -1]), v - 22))
     end = T(len(bars), 0)
     # the last chord, rolled from A3 to A5, held
     for i, x in enumerate('A2 E3 A3 C4 E4 A4 C5 E5 A5'.split()): n['mel'].append((end + .07 * i, 5.0, m(x), 50 + 3 * i))
@@ -92,7 +102,7 @@ if __name__ == '__main__':
     tag = [(c, mel, False) for c, mel in TAG]
     once = lead + r1 + tag
     twice = lead + r1 + [('E', PICK, True)] + r2 + tag
-    sing_at = LEAD + (2 * 6 + 3) * E
+    sing_at = LEAD + (3 * 6 + 3) * E
     for name, bars, octv in (('end-once', once, 10 ** 9), ('end-twice', twice, len(lead) + len(r1) + 1)):
         end, total = render(name, bars, octv, rit_from=len(bars) - 2)
-        print(f'{name}: {total:.1f} s, he sings "מה לך יל-" from {sing_at:.2f} s, "דה" on {LEAD + 18 * E:.2f} s, last chord {end:.2f}')
+        print(f'{name}: {total:.1f} s, he sings "מה לך יל-" from {sing_at:.2f} s, "דה" on {LEAD + 24 * E:.2f} s, last chord {end:.2f}')
