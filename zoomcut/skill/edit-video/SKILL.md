@@ -688,6 +688,9 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
   each picture clip plays from `in + drift(its middle) + 0.05` (the project's post.py `drift`), Oren's healthy file needed none.
   Measure word edges on the straight-through decode (what the studio plays) - a `-ss` measure is off by the drift there.
   Verify clip by clip: the take's plain.mp4 at the picture's `in` + the straight wav at the voice's source, av_sync -> +40..+90.
+  **Ami (עמי, the TikTok nose filter) - check his sync in EVERY video of his** (his ask, 2026-12-15: "put a note on Ami that his
+  sync sometimes needs fixing"): his takes come as TikTok exports with this broken clock; measure the drift first thing,
+  before the first cut, and fix it as above - he noticed it three rounds in a row. Oren's file was fine; check him too.
   (3) "Last clip of each section" = the last TikTok clip of that line. (4) A word can start 0.15 s after a join: fast_cut's
   0.6 s restart margin cut "תקשיב" - give no `restarts`, set a / b yourself, then trim any clip / voice that crosses a join
   (the project's `work/plan/post.py`). (5) "Don't stop Ami's flow for Oren's small reactions": a "נו" or a short question
