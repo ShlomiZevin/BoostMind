@@ -688,6 +688,11 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
   each picture clip plays from `in + drift(its middle) + 0.05` (the project's post.py `drift`), Oren's healthy file needed none.
   Measure word edges on the straight-through decode (what the studio plays) - a `-ss` measure is off by the drift there.
   Verify clip by clip: the take's plain.mp4 at the picture's `in` + the straight wav at the voice's source, av_sync -> +40..+90.
+  **The drift is a STEP per TikTok clip, not a slope** (naomi-midrag, 2026-12-15 - his idea: "each time you stop and continue it adds
+  some drift"): measured at the start / middle / end of each of 16 clips it was constant inside a clip (to 1 ms) and jumped at
+  every join (.084 -> .13 -> .205 ... -> 1.047 s over 5 min). So: find the joins (scdet threshold 3), measure ONE number per clip
+  (a 2.5 s `-ss` window cross-correlated against the straight decode, 1 s into the clip), picture `in` = sound + that clip's number.
+  Interpolating a smooth table is off by up to ~0.08 s near the joins. One command: `python tools/tiktok_drift.py <video>` (the joins + each clip's number).
   **Ami (עמי, the TikTok nose filter) - check his sync in EVERY video of his** (his ask, 2026-12-15: "put a note on Ami that his
   sync sometimes needs fixing"): his takes come as TikTok exports with this broken clock; measure the drift first thing,
   before the first cut, and fix it as above - he noticed it three rounds in a row. Oren's file was fine; check him too.
