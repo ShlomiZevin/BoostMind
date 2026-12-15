@@ -36,7 +36,7 @@ function fetchBytes(url) { return fetched[url] || (fetched[url] = fetch(url).the
 function audioFiles() {
   const list = [];
   for (const [k, n] of Object.entries(SFX)) { if (n) for (let i = 1; i <= n; i++) list.push([k + i, 'assets/sfx/' + k + i + '.mp3']); else list.push([k, 'assets/sfx/' + k + '.mp3']); }
-  for (const v of VOICES) list.push(['v:' + v, 'assets/voice/' + v + '.mp3?v=2']);
+  for (const v of VOICES) list.push(['v:' + v, 'assets/voice/' + v + '.mp3?v=3']);
   list.push(['music', 'assets/sfx/music.mp3']);
   return list;
 }
@@ -84,12 +84,12 @@ const LINES = {
   relevant: 'או, מצוין. סוף סוף מישהו ששואל אותי שאלות רלוונטיות',
   'tamir-stop': 'תמיר, תמיר, תמיר, תעצור!',
   'dont-shout': 'אל תדבר ככה',
-  bye: 'אני עולה מהשיחה. ביי, ביי, ביי',
+  bye: 'אני יורד מהשיחה! ביי, ביי, ביי, להתראות! …שלחת את זה למידרג?',
   'more-info': 'כמה שיותר מידע אתה נותן לסוכן שלהם, יותר טוב',
 };
 const LOUD = { laugh: 1, 'tamir-stop': 1, bye: 1, louder: 1 };
 const clipUrl = {};
-VOICES.concat(['idle', 'idle2']).forEach((n) => { const u = 'assets/clips/' + n + '.mp4?v=2'; clipUrl[n] = u;
+VOICES.concat(['idle', 'idle2']).forEach((n) => { const u = 'assets/clips/' + n + '.mp4?v=3'; clipUrl[n] = u;
   fetch(u).then((r) => r.blob()).then((b) => { clipUrl[n] = URL.createObjectURL(b); }).catch(() => {}); });
 const vid = $('#vid');
 let clipNow = null, clipEnd = 0, idleN = 0, lastClipAt = {};
@@ -293,7 +293,7 @@ function gameOver() {
       `<li title="${FIELDS[k].name}"><img src="assets/pros/${FIELDS[k].pic}.webp?v=1" alt="${FIELDS[k].name}">${n}</li>`).join('');
     const ov = $('#oVid'); if (ov.dataset.n !== 'idle') { ov.dataset.n = 'idle'; ov.src = clipUrl.idle; } ov.play().catch(() => {});
     show('over');
-  }, 2600);
+  }, 3700);   // (after his whole goodbye + 'שלחת את זה למידרג?')
 }
 
 // ---------- effects ----------

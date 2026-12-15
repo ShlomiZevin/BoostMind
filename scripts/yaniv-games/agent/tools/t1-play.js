@@ -51,7 +51,7 @@ const sizes = process.env.ALL ? [['se', 320, 568], ['small', 360, 640], ['iphone
     const t0 = Date.now();
     for (let k = 0; k < 80 && await p.evaluate(() => AGENT.S.mode === 'play'); k++) await p.waitForTimeout(500);
     const handsOff = (Date.now() - t0) / 1000;
-    await p.waitForTimeout(3200); await p.screenshot({ path: OUT + name + '-7-over.png' });
+    await p.waitForTimeout(4300); await p.screenshot({ path: OUT + name + '-7-over.png' });
     const over = await p.evaluate(() => ({ on: document.querySelector('#over').classList.contains('on'), best: AGENT.best(), fits: [...document.querySelectorAll('#over .oagent,#over .obtn,#over .who')].every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) }));
     report.push({ name, menu: menu.filter((m) => !m.ok), afterL1, handsOffSec: Math.round(handsOff), over, errs });
     await ctx.close();
