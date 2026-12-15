@@ -1,4 +1,5 @@
 # lays the launch video's layers into the studio project yaniv-agent-launch (ops through the studio, never the file)
+# v4 (15 Dec): the hook stops on 'לשיחה?', the real teaser music
 # v3 (15 Dec, his notes: "not even a draft - raise the marketing level"): the real hook "למה העליתם אותי לשיחה?", the
 # Shlomiverse trailer music (take-A5, 161.5 bpm) with every cut on its beat, whoosh + hit on "משחק חדש!", the commercial
 # voice-over (omer), gameplay in 3 beat shots with Yaniv's laugh line heard, the CTA on the music's final hit, then his
@@ -10,17 +11,18 @@ p = json.load(urllib.request.urlopen(API))
 p = p.get('project', p)
 
 FPS = 30
-MUSIC_IN = 5.3                     # the track's last hit (23.3 s in the track) lands on the CTA's end
-BEAT, PH = 0.3715, (0.165 - MUSIC_IN) % 0.3715
+MUSIC_IN = 2.034                   # v4: THE Shlomiverse teaser music (verse-3d-teaser, his pick 'A'); its hit (20.04 s) lands on the CTA's end
+BEAT = 0.3831
+PH = (0.120 - MUSIC_IN) % BEAT
 def beat(k): return PH + k * BEAT
 def F(s): return round(s * FPS)
 
-T_TITLE = beat(4)                  # 1.55 - the hook ends, "משחק חדש!" slams
-T_NAME = beat(6)                   # the title art slams
-T_GAME = beat(16)                  # 6.01
+T_TITLE = beat(3)                  # 1.55 - the hook ends, "משחק חדש!" slams
+T_NAME = beat(5)                   # the title art slams
+T_GAME = beat(15)                  # 6.01
 SHOTS = [(0.0, 9), (4.28, 7), (6.95, 7)]   # (game second, beats)
-T_CTA = beat(16 + sum(b for _, b in SHOTS))
-T_BYE = beat(48)                   # 17.9 - the music's last hit
+T_CTA = beat(15 + sum(b for _, b in SHOTS))
+T_BYE = beat(47)                   # 17.9 - the music's last hit
 BYE_LEN = 3.428
 T_OUT = T_BYE + BYE_LEN
 VO_TEMPO = 1.15
@@ -36,7 +38,7 @@ def vo(id, at, asset, secs): return {'id': id, 'from': F(at), 'dur': round(secs 
 
 shots, sfx, caps, t = [], [], [], T_GAME
 for i, (g, n) in enumerate(SHOTS):
-    e = beat(16 + sum(b for _, b in SHOTS[:i + 1]))
+    e = beat(15 + sum(b for _, b in SHOTS[:i + 1]))
     shots.append({'id': f'g{i}', **span(t, e), 'asset': 'v.gameplay.mp4', 'in': g, 'box': {'x': 280, 'y': 400, 'w': 520, 'h': 1126}})
     sfx.append({'id': f's{i}', **span(t, min(e, t + (3.2 if i == 0 else 9))), 'asset': 's.gameplay-sfx.wav', 'in': g})
     caps.append({'id': f'c{i}', **span(t, e), 'asset': f'm.cap-{i + 1}.png', 'box': CAP, 'anim': POP})
@@ -59,7 +61,7 @@ layers = [
     L('title', 'image', 'כותרת', [
         {'id': 't0', **span(T_TITLE, T_GAME), 'asset': 'm.newgame.png', 'box': {'x': 40, 'y': 260, 'w': 1000}, 'anim': SLAM},
         {'id': 't1', **span(T_NAME, T_GAME), 'asset': 'm.title.png', 'box': {'x': 540, 'y': 860, 'w': 900, 'anchor': 'c'}, 'anim': SLAM},
-        {'id': 't2', **span(beat(9), T_GAME), 'asset': 'm.partner.png', 'box': {'x': 40, 'y': 1240, 'w': 1000}, 'anim': POP}]),
+        {'id': 't2', **span(beat(8), T_GAME), 'asset': 'm.partner.png', 'box': {'x': 40, 'y': 1240, 'w': 1000}, 'anim': POP}]),
     L('hook', 'image', 'הוק', [{'id': 'h0', **span(0.08, T_TITLE), 'asset': 'm.hookline.png', 'box': {'x': 40, 'y': 250, 'w': 1000}, 'anim': POP}]),
     L('voice', 'audio', 'קול - יניב', [
         {'id': 'v0', **span(0, T_TITLE), 'asset': 'v.why-call-b.mp4', 'in': 0},
@@ -68,7 +70,7 @@ layers = [
     L('vo', 'audio', 'קריין', [
         vo('n0', T_TITLE + 0.12, 's.vo-intro.wav', 4.719),
         vo('n1', T_GAME + 0.1, 's.vo-g1.wav', 3.281),
-        vo('n2', beat(25) + 0.15, 's.vo-g2.wav', 2.605),
+        vo('n2', beat(24) + 0.15, 's.vo-g2.wav', 2.605),
         vo('n3', T_CTA + 0.1, 's.vo-end.wav', 3.520)], {'volume': 1.1, 'tempo': VO_TEMPO}),
     L('sfx', 'audio', 'סאונד המשחק', sfx, {'volume': 0.7}),
     L('hits', 'audio', 'ווש ומכות', [
@@ -77,9 +79,9 @@ layers = [
         {'id': 'k1', 'from': F(T_NAME), 'dur': F(3.0), 'asset': 's.hit-title.mp3', 'in': 0, 'gain': 0.9},
         {'id': 'w1', 'from': F(T_GAME - 0.82), 'dur': F(0.88), 'asset': 's.whoosh.wav', 'in': 0, 'gain': 0.7},
         {'id': 'k2', 'from': F(T_CTA), 'dur': F(1.75), 'asset': 's.kick-hit.mp3', 'in': 0, 'gain': 0.9}], {'volume': 1}),
-    L('music', 'audio', 'מוזיקה - טריילר שלומיוורס', [
-        {'id': 'm0', **span(0, T_TITLE), 'asset': 's.trailer-music.mp3', 'in': MUSIC_IN, 'gain': 0.3},
-        {'id': 'm1', **span(T_TITLE, T_BYE + 1.2), 'asset': 's.trailer-music.mp3', 'in': MUSIC_IN + T_TITLE, 'gain': 0.6, 'fade_out': 0.9}],
+    L('music', 'audio', 'מוזיקה - טיזר שלומיוורס', [
+        {'id': 'm0', **span(0, T_TITLE), 'asset': 's.teaser-music.wav', 'in': MUSIC_IN, 'gain': 0.5},
+        {'id': 'm1', **span(T_TITLE, T_BYE + 1.2), 'asset': 's.teaser-music.wav', 'in': MUSIC_IN + T_TITLE, 'gain': 0.75, 'fade_out': 0.9}],
       {'volume': 1}),
 ]
 keep = {'verse.picture', 'verse.sound'}
