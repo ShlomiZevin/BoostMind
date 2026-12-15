@@ -23,17 +23,19 @@ R = {
  # אני גם חולם - a real mess, learn from the original"): read off Argov's voice drawn over the grid (scratchpad roll.png) -
  # a scoop into "על מה", "את" half an eighth late, "חו" just before the bar line, "ל" after it, the G melisma, and
  # "אני גם חו-" F F G A with "חו" over the bar line, then D# -> E
- 'al':    [(2.75, .25, 'F4'), (3, 1.5, 'A4'), (4.5, 1.25, 'B4'), (5.75, .75, 'C5')],
- 'mel':   [(.5, 1.25, 'B4'), (2, 1, 'G4'), (3, .25, 'A4'), (3.25, 1.75, 'G4'), (5, .25, 'A4'), (5.25, .75, 'G4')],
- 'ani':   [(.5, .5, 'G#4'), (1, .75, 'A4'), (2, .5, 'F4'), (3, 1.5, 'F4'), (4.67, 1.16, 'G4'), (5.83, .67, 'A4')],
- 'lam':   [(.5, .5, 'D#4'), (1, 5, 'E4')],                                                               # -לם
+ # round 3 (his note: "too many ornaments and off notes" in these two lines): the plain notes, the recording's timing kept -
+ # the syllable after the bar line comes half an eighth late, as Argov sings it
+ 'al':    [(2.5, .5, 'A4'), (3, 1.5, 'A4'), (4.5, 1.25, 'B4'), (5.75, .75, 'C5')],     # על מה את חו-
+ 'mel':   [(.5, 1.5, 'B4'), (2, 4, 'G4')],                                              # -ל-מת
+ 'ani':   [(2, 1, 'F4'), (3, 1.5, 'F4'), (4.5, 1.25, 'G4'), (5.75, .75, 'A4')],          # ול-יבי גם חו-
+ 'lam':   [(.5, 5.5, 'E4')],                                                            # -לם
 }
 ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('G', R['ani']), ('E', R['lam'])]
 ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('G|F', R['ani']), ('E', R['lam'])]
-TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),                                   # א-ני גם חו-
-       ('Am', [(0, 2.8, 'E5'), (2.8, .2, 'D5'), (3, .8, 'E5'), (3.8, .2, 'D5'), (4, 1, 'E5'), (5, 1, 'C5')]),   # -לם ~
-       ('Am', [(0, .5, 'D5'), (.5, .5, 'E5'), (1, .5, 'D5'), (1.5, .4, 'E5'), (1.9, .1, 'D5'), (2, 1, 'D5'), (3, 1, 'C5'), (4, 1, 'A4'), (5, 1, 'G4')]),
-       ('Am', [(0, .4, 'G4'), (.4, 5.6, 'A4')])]
+TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),        # וליבי גם חו-
+       ('Am', [(0, 4, 'E5'), (4, 1, 'D5'), (5, 1, 'C5')]),                           # -לם
+       ('Am', [(0, 1, 'D5'), (1, 1, 'E5'), (2, 1, 'D5'), (3, 1, 'C5'), (4, 1, 'A4'), (5, 1, 'G4')]),
+       ('Am', [(0, 6, 'A4')])]
 # her own bars in: the intro's last figure (F, then E rising), then the E bar that holds his pickup
 LEADIN = [('F', [(0, 6, 'F4')]),
           ('F', [(0, 3, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'F4')]),
