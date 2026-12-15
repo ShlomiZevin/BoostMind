@@ -265,7 +265,7 @@ function levelDone() {
   saveBest(S.score);
   later(0.9, () => { buildLevel(); hud(); levelCard(false, bonus); });
 }
-function levelCard(first, bonus) {
+function levelCard(first, bonus) { $('#card').classList.add('gone'); $('#peek').dataset.n = '0';   // (no empty card behind the message panel)
   const fresh = freshOf(S.lvl);
   const nf = fresh[0];
   panel({
