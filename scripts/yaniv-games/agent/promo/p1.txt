@@ -1,0 +1,9 @@
+This picture is the middle part of a tall Instagram story announcing a new free phone game in the Shlomiverse, called "הסוכן מבין לבד". It is made in paid partnership with Midrag (מידרג) - an Israeli site of rated service pros; Midrag's colours are crimson #bd1753 and navy #123a63, used on a deep dark-plum background #2a0a1c.
+The first reference is the canvas. The rounded window on it is a REAL photo / a real game screen: keep it exactly where it is, at exactly its size, untouched. Paint only around it - background, a frame, soft shadows, a few small decorations, and the words - as one clean, calm, modern poster. Few elements, lots of air, nothing busy.
+All words are Hebrew, right to left, spelled EXACTLY as given, with bold modern Hebrew typography. No other words or letters anywhere, nothing written on the window.
+All four edges of the picture are plain flat dark plum #2a0a1c (it continues seamlessly above and below): keep a 40 px empty margin of that flat colour on every side, no shapes, glows or decorations touching the edges.
+
+This part: the LAUNCH. The window is Yaniv, the star - a broken security guy, staring into his Zoom camera. Frame the window like a video-call tile (a thin rounded crimson frame, a tiny red "live" dot in its corner).
+Words:
+- above the window (y 40-280): the game's title "הסוכן מבין לבד" big, in the style of the painted lettering of the second reference; under it a small line "משחק חדש עם יניב".
+- under the window (y 850-1030): a white speech bubble pointing up at Yaniv (it does not cover the photo), with his line on two lines: "דבר קצת יותר חזק, אני לא שומע אותך"

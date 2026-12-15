@@ -64,6 +64,7 @@ function play(k, vol = 1) {
   if (!ac || !soundOn) return;
   let name = k;
   if (SFX[k]) { let i; do { i = 1 + Math.floor(Math.random() * SFX[k]); } while (SFX[k] > 1 && i === lastVariant[k]); lastVariant[k] = i; name = k + i; }
+  if (window.__sndLog) window.__sndLog.push([performance.now(), name, vol]);   // (the promo recorder mixes the sounds back from this)
   const b = buf[name]; if (!b) return;
   const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = vol; s.buffer = b; s.connect(g); g.connect(master); s.start();
   return s;

@@ -1,0 +1,15 @@
+You write short Hebrew copy for 3 Instagram stories (Hebrew only in the answer's copy, explanation can be short).
+
+The product: a new free phone game in the Shlomiverse (shlomiverse.com - a world of Shlomi's comedy characters). The game is called "הסוכן מבין לבד". It is a paid partnership with Midrag (מידרג), Israel's site of rated service pros; every story says "בשיתוף מידרג".
+
+The character: Yaniv, a broken security guy from a comedy video. In the video he is in a Zoom call with Tamir from work, in pain, looking for a physiotherapist and not finding one; then he sends a voice message to Midrag's AI agent on WhatsApp and the agent "understands by itself" which pro he needs. His real lines from the video: "דבר קצת יותר חזק, אני לא שומע אותך", "מה אתה צוחק, יא טמבל?", "סוף סוף מישהו ששואל אותי שאלות רלוונטיות", "תמיר, תמיר, תמיר, תעצור!", "אני יורד מהשיחה! ביי ביי ביי", "שלחת את זה למידרג?".
+
+The game: Yaniv's long voice message comes in as cards, sentence by sentence. YOU are Midrag's agent: send every sentence to the right pro (physiotherapist, network technician, glazier, car battery at home, kitchen renovation, caterer...). When Tamir barges in from the Zoom, his sentence goes to "לא רלוונטי". Wrong pro = Yaniv yells. As you go, more pros and more sentences come.
+
+Rules: never say the pros are "of Midrag" - say "מדורגים במידרג". Never mention plumbers, money, invoices. Don't mock pros. Audience: Israeli hi-tech people. No full stop at the end of a line. Short - a story is read in 2 seconds.
+
+Write for each story 3 options of: a headline (max 6 words) and one short line (max 10 words):
+1. Launch story: a new game is up, starring Yaniv. Link goes to the game.
+2. How you play: you are the agent, send each sentence to the right pro, Tamir to "לא רלוונטי". Link to the game.
+3. The real agent: in real life you send Midrag's AI agent a voice message on WhatsApp and it understands by itself and finds pros rated on Midrag. Link goes to the agent.
+Then say which option you'd pick for each.

@@ -1,0 +1,35 @@
+// the launch video's designed texts (transparent PNGs, the game's look): numbered captions + the title card's lines -> video/cap-*.png
+const { chromium } = require(process.env.HOME + '/plaxzy-creator/node_modules/playwright-core');
+const fs = require('fs');
+const D = __dirname.replace(/\\/g, '/');
+const CAPS = [
+  ['cap-1', '<span class="n">1</span><span>כל משפט לבעל המקצוע הנכון</span>'],
+  ['cap-2', '<span class="n">2</span><span>תמיר מהזום? לא רלוונטי</span>'],
+  ['cap-3', '<span class="n">3</span><span>טעית? יניב צוחק עליך</span>'],
+  ['new', '<span class="pill">משחק חדש עם יניב</span>'],
+  ['partner', '<span class="part"><span>בשיתוף מידרג</span><img src="ref-midrag.png"></span>'],
+];
+const page = (inner) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{background:transparent}
+body{width:1000px;height:200px;display:flex;align-items:center;justify-content:center;font-family:Rubik,sans-serif}
+.c{display:flex;align-items:center;gap:22px;background:#fff;color:#123a63;font-weight:900;font-size:52px;padding:18px 34px 22px 26px;border-radius:30px;
+   border:6px solid #bd1753;box-shadow:0 0 0 4px #fff,0 0 34px #ff2d7a99,0 10px 24px #0009;white-space:nowrap}
+.n{display:inline-flex;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:#bd1753;color:#fff;font-size:48px;flex:none}
+.pill{background:#fff;color:#bd1753;font-weight:900;font-size:54px;padding:10px 40px 14px;border-radius:44px;box-shadow:0 0 30px #ff2d7a88,0 8px 20px #0009;white-space:nowrap}
+.part{display:flex;align-items:center;gap:16px;color:#fff;font-weight:700;font-size:44px;text-shadow:0 2px 10px #000}
+.part img{width:72px;height:72px;border-radius:14px;box-shadow:0 4px 14px #0008}
+</style></head><body>${inner}</body></html>`;
+(async () => {
+  const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+  const p = await b.newPage({ viewport: { width: 1000, height: 200 } });
+  for (const [n, inner] of CAPS) {
+    const wrapped = n.startsWith('cap') ? `<div class="c">${inner}</div>` : inner;
+    fs.writeFileSync(D + '/caps.html', page(wrapped));
+    await p.goto('file:///' + D + '/caps.html'); await p.waitForTimeout(900);
+    await p.screenshot({ path: `${D}/video/${n}.png`, omitBackground: true });
+  }
+  await b.close();
+})();
