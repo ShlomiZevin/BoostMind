@@ -677,6 +677,14 @@ Round 2 of his notes (rosenblum-2, 2026-11-26), each one a rule for the next lon
   scores 4-8.5, so take_finder's threshold 10 misses most - run `scdet=threshold=3` and treat every hit as a restart. (2) Sync
   differs per clip and can drift inside one: cut the take at its joins and run av_sync on each piece (Ami: voice early 0.06 s in
   the first clips, 0.11 s later; Oren: 0.11 s drifting to 0.03 s) - shift every video item's `in` by ITS piece's number.
+  **(2b) THE REAL CAUSE - a broken audio clock** (same video, his third "still not synced"): Ami's TikTok file's AAC packets
+  say 23.33 ms each, the decoder gives 23.22 ms (`ffprobe` packet durations: sum / count). The studio decodes a take's sound
+  straight through (layers_audio) and places the picture by timestamps, so the sound runs AHEAD of the picture more and more:
+  0.03 s at the start, 0.29 s at 1:18, 0.63 s at 2:00 - a flat per-clip shift can't fix it. Check every TikTok take: decode
+  it whole and from a seek (`-ss t -i`) and cross-correlate a few seconds at several t - any growing difference = this. Fix:
+  each picture clip plays from `in + drift(its middle) + 0.05` (the project's post.py `drift`), Oren's healthy file needed none.
+  Measure word edges on the straight-through decode (what the studio plays) - a `-ss` measure is off by the drift there.
+  Verify clip by clip: the take's plain.mp4 at the picture's `in` + the straight wav at the voice's source, av_sync -> +40..+90.
   (3) "Last clip of each section" = the last TikTok clip of that line. (4) A word can start 0.15 s after a join: fast_cut's
   0.6 s restart margin cut "תקשיב" - give no `restarts`, set a / b yourself, then trim any clip / voice that crosses a join
   (the project's `work/plan/post.py`). (5) "Don't stop Ami's flow for Oren's small reactions": a "נו" or a short question
