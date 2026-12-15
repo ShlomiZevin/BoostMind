@@ -82,6 +82,9 @@ them below stay as reference for when he asks.
    **The caption text on the video** (the POV band / hook line) follows how he captions THAT resident - their record's
    `caption` field (`node scripts/verse/content.mjs get character <id> --out c.json`; Backstage → דמויות, since 2026-12-04).
    Empty = ask him, never invent a pattern.
+   **No full stop at the end of any text written on the video** - the hook / POV band, labels, cards (his rule, ami-polymarket
+   2026-12-15: "don't put a period at the end - text on the video is without a period"; he deleted it himself). A question
+   mark or an exclamation mark stays.
 2. **Everything is a layer he can change himself.** Each take's picture, **each character's background / set**, **the
    subtitles**, every text, every picture (end card, poster, sticker), **every voice with its own filters and volume**,
    the music, every filter - each one visible on the timeline with its own controls. Nothing is baked into another
