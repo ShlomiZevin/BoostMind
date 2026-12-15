@@ -227,3 +227,5 @@ a{color:inherit}
 .obtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a2443}
 .ocard .who{font-size:14px;color:var(--mid);font-weight:800;text-decoration:none;padding:2px}
 @media (max-height:620px){ #oVid{height:30%} #oQuotes img{width:24px;height:24px} #oQuotes li{font-size:14px} .ocard .big{font-size:40px} }
+
+#peek{display:none!important}   /* one card only - no stack behind it */
