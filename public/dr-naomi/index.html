@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ד״ר נעמי־ציפורה בן־נון־פרידמן־שטרנבך | המחוג שבלב – לכל רגש יש תאריך לידה</title>
-<meta name="description" content="אני מזמינה אותך להכיר את המחוג הפנימי - בקליניקה, בארגון ובכל מקום שבו רגש מבקש להיוולד.">
+<title>ד״ר נעמי־ציפורה בן־נון־פרידמן־שטרנבך | לכל רגש יש תאריך לידה · הספר החדש: לגדול על מצב טיסה</title>
+<meta name="description" content="הספר החדש ״לגדול על מצב טיסה – נפשו של דור ה־Z״, הפודקאסט ״בפתיחה מלאה״, והמחוג הפנימי - בקליניקה, בארגון ובכל מקום שבו רגש מבקש להיוולד.">
 <meta name="theme-color" content="#FBEDE7">
 <link rel="canonical" href="https://shlomiverse.com/dr-naomi/">
 <meta property="og:type" content="website">
@@ -12,14 +12,14 @@
 <meta property="og:site_name" content="המחוג שבלב">
 <meta property="og:url" content="https://shlomiverse.com/dr-naomi/">
 <meta property="og:title" content="ד״ר נעמי־ציפורה | לכל רגש יש תאריך לידה">
-<meta property="og:description" content="אני מזמינה אותך להכיר את המחוג הפנימי - בקליניקה, בארגון ובכל מקום שבו רגש מבקש להיוולד.">
+<meta property="og:description" content="הספר החדש שלי, ״לגדול על מצב טיסה – נפשו של דור ה־Z״. ובפודקאסט ״בפתיחה מלאה״: הדור הפוסט־ורבלי.">
 <meta property="og:image" content="https://shlomiverse.com/dr-naomi/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ד״ר נעמי־ציפורה בן־נון־פרידמן־שטרנבך - המחוג שבלב">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ד״ר נעמי־ציפורה | לכל רגש יש תאריך לידה">
-<meta name="twitter:description" content="אני מזמינה אותך להכיר את המחוג הפנימי - בקליניקה, בארגון ובכל מקום שבו רגש מבקש להיוולד.">
+<meta name="twitter:description" content="הספר החדש שלי, ״לגדול על מצב טיסה – נפשו של דור ה־Z״. ובפודקאסט ״בפתיחה מלאה״: הדור הפוסט־ורבלי.">
 <meta name="twitter:image" content="https://shlomiverse.com/dr-naomi/img/og.jpg">
 <link rel="icon" href="brand/icon.png">
 <link rel="apple-touch-icon" href="brand/icon.png">
@@ -305,7 +305,7 @@ h3{font-family:var(--head);font-weight:700;color:var(--wine);font-size:22px;line
 /* book */
 .book{background:radial-gradient(70% 45% at 50% 18%,rgba(247,205,184,.55),rgba(247,205,184,0) 70%),var(--cream)}
 .book-grid{display:grid;gap:22px;align-items:center}
-.book-img{max-width:320px;margin:0 auto;width:100%;filter:drop-shadow(0 22px 34px rgba(90,20,48,.18))}
+.book-img{max-width:280px;margin:0 auto;width:100%;filter:drop-shadow(0 22px 34px rgba(90,20,48,.18))}
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:#fff;background:var(--grad);border-radius:99px;padding:5px 13px}
 .book-title{font-family:var(--head);font-weight:900;color:var(--wine);font-size:clamp(36px,10vw,52px);line-height:1.05;margin-top:12px}
 .book-title small{display:block;font-weight:500;font-size:.48em;color:var(--burg);margin-top:8px}
@@ -442,8 +442,177 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
 .sticky.hide{transform:translateY(130%);visibility:hidden;transition:transform .3s,visibility 0s .3s}
 .sticky .btn{width:100%}
 
+/* hero: the new book + the podcast, as two small links */
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-width:520px}
+.hero-chips a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 12px;border-radius:99px;background:rgba(255,255,255,.72);border:1px solid var(--line);text-decoration:none;font-size:14.5px;line-height:1.3;color:var(--wine);box-shadow:var(--shadow-s)}
+.hero-chips a .ico{width:19px;height:19px;color:var(--rose)}
+.hero-chips a b{font-weight:700}
+
+/* new: the book + the episode (two cards under the trust strip) */
+.newteaser{padding:22px 0 0}
+.nt{display:grid;gap:12px}
+.ntc{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:14px 14px 14px 12px;text-decoration:none;color:inherit;box-shadow:var(--shadow-s);transition:box-shadow .15s}
+.ntc:hover{box-shadow:var(--shadow)}
+.ntc .im{flex:none;width:74px;display:grid;place-items:center}
+.ntc .im img{width:100%;border-radius:5px;box-shadow:0 8px 18px rgba(90,20,48,.24)}
+.ntc.pd .im{width:82px}
+.ntc.pd .im img{border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 12px rgba(90,20,48,.22))}
+.ntc .tx{flex:1;min-width:0}
+.ntc .tx i{font-style:normal;display:inline-block;font-size:12.5px;font-weight:800;color:#fff;background:var(--grad);border-radius:99px;padding:2px 10px}
+.ntc .tx b{display:block;font-family:var(--head);font-weight:700;font-size:21px;color:var(--wine);line-height:1.2;margin-top:6px}
+.ntc .tx > span{display:block;font-size:14.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+.ntc .chev{flex:none;color:var(--rose);width:22px;height:22px}
+
+/* the new book */
+.book-cta{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.book-cta .btn{width:100%}
+.book .badge .ico{width:16px;height:16px}
+.me-row{display:flex;gap:14px;align-items:flex-start}
+.me-row img{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid #fff;box-shadow:var(--shadow-s)}
+.me-row p{font-size:16px;line-height:1.65}
+.gift{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#8E2A4A 0%,var(--wine) 55%,#2C0812 100%);color:#fff;border-radius:var(--r);padding:24px 20px;box-shadow:var(--shadow)}
+.gift::before{content:"";position:absolute;inset:auto auto -90px -70px;width:240px;height:240px;border-radius:50%;border:1px solid rgba(247,205,184,.22);box-shadow:0 0 0 28px rgba(247,205,184,.05),0 0 0 56px rgba(247,205,184,.035)}
+.gift .gtop{position:relative;display:flex;gap:16px;align-items:flex-start}
+.gift .gtop img{flex:none;width:92px;border-radius:5px;transform:rotate(-4deg);box-shadow:0 12px 24px rgba(0,0,0,.35);margin-top:4px}
+.gift .soon{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--wine);background:var(--apricot);border-radius:99px;padding:3px 12px}
+.gift .soon .ico{width:16px;height:16px}
+.gift h3{color:#fff;margin-top:10px;font-size:23px}
+.gift p{position:relative;color:#F2DFE3;font-size:16px;line-height:1.6;margin-top:8px}
+.gift .line{font-family:var(--head);font-weight:700;font-size:clamp(23px,6.4vw,28px);line-height:1.3;color:#fff;margin-top:18px}
+.gift .line span{display:block;color:var(--apricot)}
+.gift .btn{position:relative;width:100%;margin-top:18px}
+.prevbook{margin-top:14px}
+.prevbook .pb{display:flex;gap:16px;align-items:flex-start}
+.prevbook .pb img{flex:none;width:86px;filter:drop-shadow(0 10px 16px rgba(90,20,48,.18))}
+.prevbook .pbt{display:block;font-family:var(--head);font-weight:900;color:var(--wine);font-size:26px;line-height:1.1}
+.prevbook .pbt small{display:block;font-weight:500;font-size:16px;color:var(--burg);margin-top:4px}
+.prevbook .pb p{font-size:15.5px;color:var(--muted);line-height:1.55;margin-top:8px}
+.prevbook .pbf{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.prevbook .pbf span{font-size:13px;font-weight:700;color:var(--burg);background:var(--blush);border-radius:99px;padding:2px 10px}
+.prevbook .pquote{font-family:var(--head);font-weight:500;font-size:18px;line-height:1.5;color:var(--wine);border-right:3px solid var(--apricot);padding-right:14px;margin-top:16px}
+.prevbook details{margin-top:14px;border-top:1px solid var(--line)}
+.prevbook summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:6px 0;font-weight:700;cursor:pointer;color:var(--burg)}
+.prevbook summary::-webkit-details-marker{display:none}
+.prevbook summary .ico{color:var(--rose);transition:transform .2s}
+.prevbook details[open] summary .ico{transform:rotate(45deg)}
+.prevbook .inner{display:grid;gap:16px;padding-bottom:4px}
+.prevbook .inner h4{font-size:15px;color:var(--rose);margin-bottom:2px}
+.prevbook > .btn{width:100%;margin-top:14px}
+.book .after{display:grid;gap:14px;margin-top:14px}
+.book .after .author{margin-top:0}
+
+/* the podcast + the latest episode */
+.pod{position:relative;overflow:hidden;background:radial-gradient(110% 70% at 0% 0%,rgba(224,127,110,.30),rgba(224,127,110,0) 60%),linear-gradient(170deg,#6A1A38,var(--wine) 45%,#3A0D1B);color:#fff;border-radius:var(--r-l);padding:24px 20px 26px;box-shadow:var(--shadow);scroll-margin-top:76px}
+.pod::after{content:"";position:absolute;top:-80px;left:-80px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(247,205,184,.18);box-shadow:0 0 0 30px rgba(247,205,184,.04),0 0 0 60px rgba(247,205,184,.03);pointer-events:none}
+.pod-head{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+.pod-head img{flex:none;width:104px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.pod-head .k{display:block;font-size:13px;font-weight:800;letter-spacing:.3px;color:var(--apricot)}
+.pod-head b{display:block;font-family:var(--head);font-weight:900;font-size:29px;line-height:1.1;margin-top:2px}
+.pod-head small{display:block;font-size:14.5px;color:#F2D3C6;line-height:1.45;margin-top:4px}
+.ep{position:relative;z-index:1;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+.ep-tags{display:flex;flex-wrap:wrap;gap:6px}
+.ep-tags span{font-size:13px;font-weight:700;border-radius:99px;padding:3px 11px;border:1px solid rgba(255,255,255,.3);color:#F7E3E8}
+.ep-tags .nw2{background:var(--apricot);border-color:var(--apricot);color:var(--wine);font-weight:800}
+.ep-tags .sp{display:inline-flex;align-items:center;gap:6px;border-color:rgba(255,255,255,.45)}
+.ep-tags .sp i{width:8px;height:8px;border-radius:50%;background:#E0337A;box-shadow:0 0 0 3px rgba(224,51,122,.25)}
+.ep-title{font-family:var(--head);font-weight:900;font-size:clamp(34px,9.6vw,50px);line-height:1.05;color:#fff;margin-top:14px}
+.ep-sub{color:var(--apricot);font-weight:700;margin-top:8px;font-size:17px;line-height:1.45}
+.ep-desc{color:#F2DFE3;margin-top:12px;font-size:16.5px;line-height:1.65}
+.ep-quote{position:relative;font-family:var(--head);font-weight:700;font-size:clamp(23px,6.4vw,30px);line-height:1.3;color:#fff;margin-top:20px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.ep-quote::before{content:"״";position:absolute;top:-26px;right:12px;font-size:76px;color:var(--peach);opacity:.55;line-height:1}
+.ep-cta{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.ep-cta .btn{width:100%}
+.btn-o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.ep-h{display:flex;align-items:center;gap:10px;margin:30px 0 14px;font-size:25px}
+.ep-h .ico{color:var(--rose)}
+.ideas{display:grid;gap:12px;scroll-margin-top:76px}
+.idea{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;gap:14px;box-shadow:var(--shadow-s)}
+.idea .ci{position:relative;flex:none;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,var(--blush),var(--apricot));color:var(--burg);display:grid;place-items:center}
+.idea .ci em{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--burg);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.idea b{display:block;font-family:var(--head);font-weight:700;font-size:20px;color:var(--wine);line-height:1.3}
+.idea p{font-size:15.5px;color:var(--muted);line-height:1.55;margin-top:4px}
+.ep-two{display:grid;gap:14px;margin-top:14px}
+.dlg{background:linear-gradient(160deg,var(--blush),var(--shell));border-radius:var(--r-l);padding:22px 18px}
+.dlg h3{font-size:23px}
+.dlg .in{font-size:16px;color:var(--muted);margin-top:8px;line-height:1.6}
+.dlg .who{display:flex;gap:14px;margin-top:12px;font-size:13px;font-weight:700;color:var(--muted)}
+.dlg .who span{display:inline-flex;align-items:center;gap:6px}
+.dlg .who span::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--burg)}
+.dlg .who span.m::before{background:#fff;border:1px solid var(--line)}
+.bubs{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.bub{width:fit-content;max-width:84%;padding:9px 14px;border-radius:18px;font-size:16px;line-height:1.45}
+.bub.n{background:var(--burg);color:#fff;border-start-start-radius:6px}
+.bub.m{background:#fff;color:var(--ink);margin-inline-start:auto;border-start-end-radius:6px;box-shadow:var(--shadow-s)}
+.dlg .out{font-family:var(--head);font-weight:500;font-size:19px;line-height:1.5;color:var(--wine);margin-top:16px;padding-top:14px;border-top:1px dashed rgba(122,31,61,.25)}
+.spons{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;box-shadow:var(--shadow-s);scroll-margin-top:76px}
+.spons .sh{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#A3124A,#BD1753 60%,#C9245F);color:#fff;padding:12px 18px;font-weight:700;font-size:15px}
+.spons .sh img{height:34px;width:auto}
+.spons .sb{padding:20px 18px 18px}
+.spons h3{font-size:23px}
+.spons .sb > p{font-size:16px;line-height:1.65;margin-top:8px}
+.msteps{list-style:none;counter-reset:m;display:grid;gap:8px;margin-top:14px}
+.msteps li{counter-increment:m;display:flex;gap:12px;align-items:center;background:#FCEFF4;border-radius:14px;padding:10px 14px;font-size:15.5px;line-height:1.45}
+.msteps li::before{content:counter(m);flex:none;width:30px;height:30px;border-radius:50%;background:#BD1753;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.btn-m{background:linear-gradient(135deg,#C81D5C,#A3134A);color:#fff;box-shadow:0 10px 24px rgba(189,23,83,.28);width:100%;margin-top:16px}
+.btn-m:hover{box-shadow:0 12px 28px rgba(189,23,83,.36)}
+.wa{width:22px;height:22px;flex:none}
+.btn.mlink{padding-inline:16px;font-size:16px;gap:8px}
+.spons .disc{font-size:13.5px;color:var(--muted);margin-top:10px;text-align:center}
+.arch{display:flex;align-items:center;gap:10px;margin:34px 0 14px;font-size:22px}
+.arch .ico{color:var(--rose)}
+
+/* the Midrag strip: the podcast's sponsor, fixed at the bottom of every screen */
+:root{--ms-h:62px}
+.mstrip{position:fixed;right:0;left:0;bottom:0;z-index:45;display:block;text-decoration:none;color:#fff;background:linear-gradient(100deg,#9E1047,#BD1753 55%,#C9245F);box-shadow:0 -8px 22px rgba(90,10,40,.16);padding-bottom:var(--safe-b)}
+.mstrip .in{display:flex;align-items:center;gap:10px;height:var(--ms-h);max-width:1120px;margin:0 auto;padding:0 12px}
+.mstrip .lg{flex:none;height:34px;width:auto}
+.mstrip .tx{flex:1;min-width:0;line-height:1.25}
+.mstrip .tx small{display:block;font-size:11.5px;font-weight:500;color:#FFE1EC;letter-spacing:.2px}
+.mstrip .tx b{display:block;font-size:13.5px;font-weight:700}
+.mstrip .go{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#A3124A;border-radius:99px;padding:6px 12px 6px 10px;min-height:40px;font-weight:800;font-size:13.5px;white-space:nowrap;box-shadow:0 4px 12px rgba(60,0,20,.18)}
+.mstrip .go .wa{width:19px;height:19px;color:#25A244}
+.mstrip .go .long{display:none}
+.sticky{bottom:calc(var(--ms-h) + var(--safe-b));padding-bottom:10px}
+html{scroll-padding-bottom:calc(var(--ms-h) + var(--safe-b) + 12px)}
+body.typing .mstrip{transform:translateY(110%);visibility:hidden}
+.mstrip{transition:transform .25s}
+footer{padding-bottom:calc(116px + var(--ms-h) + var(--safe-b))}
+
 /* wide screens (secondary) */
 @media (min-width:760px){
+  .nt{grid-template-columns:1fr 1fr}
+  .book-cta{flex-direction:row;flex-wrap:wrap}
+  .book-cta .btn{width:auto}
+  .gift .btn{width:auto}
+  .prevbook{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 36px;align-items:start;padding:26px 28px}
+  .prevbook > .kicker{grid-column:1/-1}
+  .prevbook .pb{grid-column:1;grid-row:2}
+  .prevbook .pb img{width:120px}
+  .prevbook .pbf{grid-column:1;grid-row:3}
+  .prevbook .pquote{grid-column:2;grid-row:2/4;align-self:center;margin-top:0}
+  .prevbook details{grid-column:1/-1;grid-row:4;margin-top:18px}
+  .prevbook .inner{grid-template-columns:1fr 1fr;gap:30px}
+  .prevbook .toc{columns:1}
+  .prevbook > .btn{grid-row:5;width:auto;justify-self:start}
+  .book .after{grid-template-columns:1fr 1fr;align-items:stretch}
+  .pod{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0 36px;padding:36px}
+  .pod-head{flex-direction:column;align-items:flex-start;gap:16px;align-self:start;position:sticky;top:96px}
+  .pod-head img{width:220px}
+  .pod-head b{font-size:34px}
+  .ep{margin-top:0;padding-top:0;border-top:0;padding-right:36px;border-right:1px solid rgba(255,255,255,.16)}
+  .ep-cta{flex-direction:row;flex-wrap:wrap}
+  .ep-cta .btn{width:auto}
+  .ideas{grid-template-columns:1fr 1fr}
+  .ep-two{grid-template-columns:1fr 1fr;align-items:start}
+  .btn-m{width:auto}
+  .mstrip .in{gap:16px;padding:0 32px}
+  .mstrip .tx small{display:inline;font-size:13px}
+  .mstrip .tx small::after{content:" · ";color:#FFE1EC}
+  .mstrip .tx b{display:inline;font-size:15px}
+  .mstrip .go{font-size:14.5px;padding:8px 18px 8px 14px}
+  .mstrip .go .long{display:inline}
+  .mstrip .go .short{display:none}
+  footer{padding-bottom:calc(42px + var(--ms-h))}
   .wrap{padding:0 32px}
   .sec{padding:88px 0}
   .top .wrap{grid-template-columns:auto 1fr auto;height:72px;padding:0 32px;gap:20px}
@@ -477,9 +646,10 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
   .mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .rev{flex-basis:340px}
   .toc{columns:2;column-gap:30px}
+  .toc.one{columns:1}
+  .mstrip .lg{height:38px}
   footer .fcols{grid-template-columns:repeat(3,1fr)}
   .sticky{display:none}
-  footer{padding-bottom:42px}
   .center .btn{width:auto}
   .ds .btn{width:auto}
 }
@@ -538,6 +708,11 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6 9.5V20h12V9.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.6 4.1-2 1.3a10.6 10.6 0 0 0 6.3 6.3l1.3-2 4.1 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 4.2a1.5 1.5 0 0 1 3 0v5.3l7 4.3v2l-7-2.2v4.6l2 1.6v1.6L12 20.4l-3.5 1v-1.6l2-1.6v-4.6l-7 2.2v-2l7-4.3z"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5"/><path d="M12 8C10.6 5.2 8.8 4 7.6 4.6 6.2 5.3 7.4 8 12 8zM12 8c1.4-2.8 3.2-4 4.4-3.4C17.8 5.3 16.6 8 12 8z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l-6 6 6 6"/><path d="M3 11h10a7 7 0 0 1 7 7v1"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></symbol>
   <symbol id="i-laurel" viewBox="0 0 22 46"><g fill="currentColor" stroke="none"><path d="M17 44C8 38 4 28 6 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="4.6" cy="14" rx="2.2" ry="4.6" transform="rotate(-18 4.6 14)"/><ellipse cx="9.4" cy="12.6" rx="1.8" ry="4" transform="rotate(32 9.4 12.6)"/><ellipse cx="3.6" cy="22" rx="2.2" ry="4.6" transform="rotate(-38 3.6 22)"/><ellipse cx="9.6" cy="20.8" rx="1.8" ry="4" transform="rotate(18 9.6 20.8)"/><ellipse cx="4.8" cy="30" rx="2.2" ry="4.6" transform="rotate(-58 4.8 30)"/><ellipse cx="11" cy="29.4" rx="1.8" ry="4" transform="rotate(4 11 29.4)"/><ellipse cx="8.6" cy="37.6" rx="2.1" ry="4.4" transform="rotate(-72 8.6 37.6)"/><ellipse cx="14" cy="36.8" rx="1.7" ry="3.8" transform="rotate(-12 14 36.8)"/></g></symbol>
 </svg>
 
@@ -561,14 +736,16 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
       <button class="iconbtn" id="x" aria-label="סגירה"><svg class="ico"><use href="#i-x"/></svg></button>
     </div>
     <ul class="links">
+      <li class="wide"><a href="#book"><svg class="ico"><use href="#i-plane"/></svg>הספר החדש - לגדול על מצב טיסה<span class="tag">חדש</span></a></li>
+      <li class="wide"><a href="#episode"><svg class="ico"><use href="#i-mic"/></svg>בפתיחה מלאה - פרק חדש בפודקאסט<span class="tag">חדש</span></a></li>
       <li><a href="#about"><svg class="ico"><use href="#i-heart"/></svg>אודות</a></li>
       <li><a href="#method"><svg class="ico"><use href="#i-gauge"/></svg>השיטה - המחוג הפנימי</a></li>
       <li><a href="#clinic"><svg class="ico"><use href="#i-pin"/></svg>הקליניקה</a></li>
-      <li><a href="#book"><svg class="ico"><use href="#i-book"/></svg>הספר</a></li>
-      <li class="wide"><a href="#orgs"><svg class="ico"><use href="#i-users"/></svg>ארגונים - מאונבורדינג לבונדינג<span class="tag">חדש</span></a></li>
-      <li><a href="#media"><svg class="ico"><use href="#i-mic"/></svg>הפודקאסט והשעה הרגשית</a></li>
+      <li><a href="#media"><svg class="ico"><use href="#i-radio"/></svg>פודקאסט ורדיו</a></li>
+      <li class="wide"><a href="#orgs"><svg class="ico"><use href="#i-users"/></svg>ארגונים - מאונבורדינג לבונדינג</a></li>
       <li><a href="#doulasense"><svg class="ico"><use href="#i-pulse"/></svg>DoulaSense AI</a></li>
       <li><a href="#faq"><svg class="ico"><use href="#i-chat"/></svg>שאלות נפוצות</a></li>
+      <li><a href="#reviews"><svg class="ico"><use href="#i-star"/></svg>המלצות</a></li>
       <li><a href="#contact"><svg class="ico"><use href="#i-pen"/></svg>צור קשר</a></li>
     </ul>
     <a class="btn btn-p" href="#contact" data-choice="מפגש רגשי ראשון"><svg class="ico"><use href="#i-cal"/></svg>לקביעת מפגש רגשי ראשון</a>
@@ -577,9 +754,9 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
 
 <div class="newbar">
   <div class="wrap">
-    <a href="#orgs">
+    <a href="#book">
       <span class="tag">חדש</span>
-      <span class="tx"><b>מאונבורדינג לבונדינג</b>אני מלווה עובדים צעירים בבונדינג ומנהלים בהשהיית תגובה.</span>
+      <span class="tx"><b>לגדול על מצב טיסה</b>הספר החדש שלי, על דור ה־Z. ובפודקאסט: פרק חדש.</span>
       <span class="go" aria-hidden="true"><svg class="ico"><use href="#i-left"/></svg></span>
     </a>
   </div>
@@ -597,6 +774,10 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
     <div class="hero-text">
       <h1><span class="dr">ד״ר</span><span class="nm">נעמי־ציפורה</span><span class="sn">בן־נון־פרידמן־שטרנבך</span></h1>
       <p class="titles">פסיכיאטרית, פסיכותרפיסטית אינטגרטיבית, מאמנת NLP, CBT, TMI ו־EMDR, ודולה מוסמכת של רגשות.</p>
+      <div class="hero-chips">
+        <a href="#book"><svg class="ico"><use href="#i-plane"/></svg><span>הספר החדש: <b>לגדול על מצב טיסה</b></span></a>
+        <a href="#episode"><svg class="ico"><use href="#i-mic"/></svg><span>הפודקאסט: <b>בפתיחה מלאה</b></span></a>
+      </div>
       <div class="hr"></div>
       <p class="tagline"><span>לכל רגש יש</span><span class="ul">תאריך לידה<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="brush" x1="0" x2="1"><stop offset="0" stop-color="#F2A98C"/><stop offset=".6" stop-color="#E07F6E"/><stop offset="1" stop-color="#C0566B"/></linearGradient></defs><path d="M4 12 C 60 4, 150 2, 296 7 C 230 9, 150 12, 60 16 C 40 17, 14 16, 4 12 Z" fill="url(#brush)" opacity=".85"/></svg></span></p>
       <p class="opening">לפעמים המחוג לא זז כי הרגש עדיין מחכה שיילדו אותו.</p>
@@ -627,7 +808,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
         <small>אפשר לפגוש אותי כאן</small>
         <div class="marks">
           <a href="#media" class="mk1"><svg class="ico"><use href="#i-radio"/></svg>השעה הרגשית</a>
-          <a href="#media" class="mk2">המחוג שבלב<i>הפודקאסט</i></a>
+          <a href="#episode" class="mk2">בפתיחה מלאה<i>הפודקאסט</i></a>
           <a href="#media" class="mk3">Unfiltered</a>
           <a href="#media" class="mk4">מרחב בריא</a>
           <a href="#media"><span class="mk5">בין השורות</span></a>
@@ -640,6 +821,24 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
       <div class="stat"><b dir="ltr">3,400+</b><span>לידות רגשיות שליוויתי</span></div>
       <div class="stat"><b>12</b><span>שבועות בממוצע לתהליך בשיטת המחוג הפנימי</span></div>
       <div class="stat"><b>78%</b><span>מהמטופלים דיווחו על הצלחת ביניים רגשית כבר בשלב השני</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- new: the book and the latest episode -->
+<div class="newteaser">
+  <div class="wrap">
+    <div class="nt">
+      <a class="ntc" href="#book">
+        <span class="im"><img src="brand/gz-cover.webp" alt="" width="480" height="720" loading="lazy"></span>
+        <span class="tx"><i>הספר החדש</i><b>לגדול על מצב טיסה</b><span>נפשו של דור ה־Z. וגם קצת עליי.</span></span>
+        <svg class="ico chev"><use href="#i-left"/></svg>
+      </a>
+      <a class="ntc pd" href="#episode">
+        <span class="im"><img src="brand/podcast-logo.webp" alt="" width="440" height="459" loading="lazy"></span>
+        <span class="tx"><i>פרק חדש בפודקאסט</i><b>הדור הפוסט־ורבלי</b><span>על חרדת טלפון בדור ה־Z · בחסות מידרג</span></span>
+        <svg class="ico chev"><use href="#i-left"/></svg>
+      </a>
     </div>
   </div>
 </div>
@@ -779,6 +978,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
           <li><span class="yr" dir="ltr">2018–2023</span><span class="what">פיתוח שיטת ״המחוג הפנימי״</span><span class="org">קליניקה פרטית, רמת השרון</span></li>
           <li><span class="yr" dir="ltr">2025</span><span class="what">פרסום רב־המכר ״המחוג שבלב – איך לכוון את המחוג הפנימי״</span><span class="org">הוצאת קו פנימי</span></li>
           <li><span class="yr" dir="ltr">2026</span><span class="what">פיתוח כלי לליווי רגשי</span><span class="org">DoulaSense AI</span></li>
+          <li><span class="yr" dir="ltr">2026</span><span class="what">פרסום ״לגדול על מצב טיסה – נפשו של דור ה־Z״ והשקת ״בפתיחה מלאה – הפודקאסט הרגשי״</span><span class="org">הוצאת קו פנימי</span></li>
         </ol>
       </div>
       <div style="display:grid;gap:14px;align-content:start">
@@ -789,7 +989,9 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
             <li>פסיכותרפיסטית אינטגרטיבית</li>
             <li>מאמנת NLP, CBT, TMI ו־EMDR</li>
             <li>דולה מוסמכת של רגשות</li>
+            <li>מחברת ״לגדול על מצב טיסה – נפשו של דור ה־Z״</li>
             <li>מחברת רב־המכר ״המחוג שבלב – איך לכוון את המחוג הפנימי״</li>
+            <li>מנחת ״בפתיחה מלאה – הפודקאסט הרגשי״</li>
             <li>מנחת ״המחוג שבלב – הפודקאסט הרגשי״</li>
             <li>מפתחת DoulaSense AI</li>
           </ul>
@@ -966,80 +1168,141 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
   </div>
 </section>
 
-<!-- 6 book -->
+<!-- 6 book: the new book first, the earlier bestseller after it -->
 <section class="sec book" id="book">
   <div class="wrap">
     <div class="book-grid">
-      <img class="book-img" src="brand/book-3d.webp" alt="הספר המחוג שבלב – איך לכוון את המחוג הפנימי" width="900" height="1091" loading="lazy">
+      <img class="book-img" src="brand/gz-book-3d.webp" alt="הספר לגדול על מצב טיסה – נפשו של דור ה־Z" width="720" height="1002" loading="lazy">
       <div>
-        <span class="badge"><svg class="ico" style="width:16px;height:16px"><use href="#i-star"/></svg>רב־המכר הרגשי של השנה</span>
-        <h2 class="book-title">המחוג שבלב<small>איך לכוון את המחוג הפנימי</small></h2>
+        <span class="badge"><svg class="ico"><use href="#i-plane"/></svg>הספר החדש · 2026</span>
+        <h2 class="book-title">לגדול על מצב טיסה<small>נפשו של דור ה־Z</small></h2>
         <div class="prose" style="margin-top:14px">
-          <p>מה קורה כשהחיים ממשיכים כרגיל, אבל המחוג בפנים לא זז? בספר הזה אני מזמינה אותך למסע אל הרגשות שמבקשים להיוולד, אל החרדה שמחזיקה את הדלת ואל האפשרות לכוון את המחוג מחדש.</p>
-          <p>זהו ספר למי שמרגישה שהגיעה על פתיחה 2 ולא יודעת איך להמשיך. תראי, גם עצם ההקשבה היא התחלה.</p>
+          <p>הבן שלכם עצמאי, חכם ומסתדר בחיים. אבל כשהוא צריך להתקשר למאלף הכלבים, הוא פונה אליכם.</p>
+          <p>אני פוגשת הורים שממהרים לשאול איפה טעו, וצעירים שחוששים מהרגע שבו מישהו יענה להם. בין האשמה של ההורה לבושה של הילד, המשימה הקטנה נעשית גדולה מכולם.</p>
+          <p>בספר הזה אני מתבוננת בדור שגדל מול מסכים ולמד לעבור הלאה כשלא נעים. אני מזמינה אתכם להישאר רגע עם אי־הנוחות, לתת לה מקום, ולא למהר לפתור אותה בשביל מישהו אחר. לפעמים, כדי שתיוולד תחושת מסוגלות, צריך קודם לאפשר לבושה להוציא ראש.</p>
         </div>
-        <div class="quote">רגש, כמו תינוק - לא מחזירים על המדרגות כי קשה. קודם מחזיקים אותו, ורק אחר כך שואלים מה הוא צריך.</div>
+        <div class="quote">אל תעכבו את הלידה שלו כדי לווסת את האשמה שלכם.</div>
+        <div class="book-cta">
+          <a class="btn btn-p" href="#contact" data-choice="עותק חתום – לגדול על מצב טיסה"><svg class="ico"><use href="#i-pen"/></svg>להזמנת עותק חתום</a>
+          <a class="btn btn-s" href="#episode"><svg class="ico"><use href="#i-mic"/></svg>לפרק החדש בפודקאסט</a>
+        </div>
         <div class="facts">
           <div><b>הוצאה</b>הוצאת קו פנימי</div>
-          <div><b>שנת הוצאה</b>2025</div>
-          <div><b>עמודים</b>248</div>
-          <div><b>מהדורה</b>שלישית (2026)</div>
+          <div><b>שנת הוצאה</b>2026</div>
+          <div><b>עמודים</b>232</div>
+          <div><b>מהדורה</b>ראשונה</div>
           <div><b>פורמט</b>כריכה רכה / דיגיטלי</div>
-          <div><b>ISBN</b><span dir="ltr">978-965-93012-0-6</span></div>
-          <div class="w"><b>מהדורה ראשונה</b>המהדורה הראשונה של רב־המכר אזלה.</div>
+          <div><b>ISBN</b><span dir="ltr">978-965-93012-1-8</span></div>
+          <div class="w"><b>מאת</b>ד״ר נעמי־ציפורה בן־נון־פרידמן־שטרנבך, מחברת רב־המכר ״המחוג שבלב״</div>
         </div>
+      </div>
+    </div>
+
+    <div class="cards2">
+      <div class="card soft">
+        <h3><svg class="ico"><use href="#i-heart"/></svg>וגם עליי</h3>
+        <div class="me-row">
+          <img src="img/naomi-author.jpg" alt="ד״ר נעמי־ציפורה" width="720" height="720" loading="lazy">
+          <p>זה ספר על דור ה־Z. אבל כמו כל לידה, הוא גם עליי. במשך שנתיים התקשרתי לצעירים שבחיי, ונעניתי בהודעה. בהתחלה גם אני שאלתי איפה טעיתי. אחר כך הבנתי שגם אצלי משהו מבקש להיוולד: היכולת לחכות לתשובה כתובה, בלי לפרש את השקט. את הספר הזה כתבתי בזמן ההמתנה.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3><svg class="ico"><use href="#i-users"/></svg>למי הספר</h3>
+        <ul class="ticks">
+          <li>להורים שעדיין מבררים בשביל הילד, ושואלים את עצמם איפה טעו.</li>
+          <li>לצעירים שמתרגלים פתיחה לשיחה, ומאבדים אוריינטציה כשעונים להם ״כן, אחי?״.</li>
+          <li>למנהלים שקיבלו בוואטסאפ ״אני עסוק״, ולא ידעו מה עולה אצלם.</li>
+          <li>למטפלות ולמטפלים שפוגשים את הדור הפוסט־ורבלי בקליניקה.</li>
+        </ul>
       </div>
     </div>
 
     <div class="cards2">
       <div class="card">
         <h3><svg class="ico"><use href="#i-book"/></svg>תוכן העניינים</h3>
-        <ol class="toc">
-          <li>לכל רגש יש תאריך לידה</li>
-          <li>פתיחה 2: כשהחיים ממשיכים והמחוג לא</li>
-          <li>לזהות את הצירים הרגשיים</li>
-          <li>שלושת המחוגים של הלב</li>
-          <li>מה עולה אצלך עכשיו?</li>
-          <li>כשצריך עזרה בלידה רגשית</li>
-          <li>התקשרות ראשונית לרגש חדש</li>
-          <li>הצלחות ביניים: התנועה שכבר קרתה</li>
-          <li>המחוג הפנימי בזוגיות ובמשפחה</li>
-          <li>המחוג הפנימי במקום העבודה</li>
-          <li>כיוונון מחדש: הדרך ממשיכה</li>
+        <ol class="toc one">
+          <li>הדור הפוסט־ורבלי</li>
+          <li>כשהמסך אינו מחכה לתשובה</li>
+          <li>הקול שלא שינה את הסיפור</li>
+          <li>גלילה כמנגנון ויסות</li>
+          <li>שיחת הטלפון כאיום</li>
+          <li>הילחם, ברח או העבר</li>
+          <li>הבושה של הילד, האשמה של ההורה</li>
+          <li>מרחב תקשורתי מאפשר</li>
+          <li>לידתה של תחושת המסוגלות</li>
         </ol>
       </div>
-      <div style="display:grid;gap:14px;align-content:start">
-        <div>
-          <h3 style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><svg class="ico" style="color:var(--rose)"><use href="#i-chat"/></svg>אמרו על הספר</h3>
-          <div class="praise">
-            <blockquote>״ספר שמציע שפה קשובה ומעשית למפגש עם רגשות, גם כשהפתרון עדיין רחוק.״<cite>פרופ׳ אבנר לוין, חוקר פסיכולוגיה קלינית</cite></blockquote>
-            <blockquote>״נעמי משלבת ניסיון טיפולי עם כתיבה נגישה, שמאפשרת לעצור ולהקשיב.״<cite>מיכל רז, עורכת ספרי עיון · מגב הספר</cite></blockquote>
-            <blockquote>״המחוג הפנימי הפך עבורי לכלי שמסייע למטופלים לזהות תנועה גם בתקופות של קושי.״<cite>דנה שוהם, מטפלת רגשית</cite></blockquote>
-            <blockquote>״הבנתי שגם המשפט ׳אני לא יודעת מה אני מרגישה׳ יכול להיות התחלה.״<cite>רותם גבע, קוראת</cite></blockquote>
+      <div class="gift">
+        <div class="gtop">
+          <div>
+            <span class="soon"><svg class="ico"><use href="#i-gift"/></svg>מתנה להורים</span>
+            <h3>תנו לו לגדול בקצב שלו</h3>
+            <p>הספר נכתב להורים, אבל הוא נקרא הכי טוב כשהוא מונח ליד הטלפון של הילד. עותק חתום, עם הקדשה אישית שלי בשמכם, נשלח בדואר או ממתין לאיסוף מהקליניקה.</p>
           </div>
+          <img src="brand/gz-cover.webp" alt="כריכת הספר לגדול על מצב טיסה" width="480" height="720" loading="lazy">
         </div>
+        <p class="line">הוא לא יתקשר להגיד תודה.<span>תקנו לו בכל זאת.</span></p>
+        <a class="btn btn-g" href="#contact" data-choice="עותק חתום – לגדול על מצב טיסה"><svg class="ico"><use href="#i-gift"/></svg>להזמנת עותק חתום במתנה</a>
       </div>
     </div>
 
-    <div class="cards2">
+    <div class="card prevbook">
+      <span class="kicker r">רב־המכר הקודם שלי</span>
+      <div class="pb">
+        <img src="brand/book-3d.webp" alt="הספר המחוג שבלב – איך לכוון את המחוג הפנימי" width="900" height="1091" loading="lazy">
+        <div>
+          <b class="pbt">המחוג שבלב<small>איך לכוון את המחוג הפנימי</small></b>
+          <p>מה קורה כשהחיים ממשיכים כרגיל, אבל המחוג בפנים לא זז? מסע אל הרגשות שמבקשים להיוולד, ואל האפשרות לכוון את המחוג מחדש.</p>
+        </div>
+      </div>
+      <div class="pbf"><span>הוצאת קו פנימי · 2025</span><span>248 עמודים</span><span>מהדורה שלישית (2026)</span><span>המהדורה הראשונה אזלה</span></div>
+      <div class="pquote">רגש, כמו תינוק - לא מחזירים על המדרגות כי קשה. קודם מחזיקים אותו, ורק אחר כך שואלים מה הוא צריך.</div>
+      <details>
+        <summary>תוכן העניינים ומה אמרו על הספר<svg class="ico"><use href="#i-plus"/></svg></summary>
+        <div class="inner">
+          <div>
+            <h4>תוכן העניינים</h4>
+            <ol class="toc">
+              <li>לכל רגש יש תאריך לידה</li>
+              <li>פתיחה 2: כשהחיים ממשיכים והמחוג לא</li>
+              <li>לזהות את הצירים הרגשיים</li>
+              <li>שלושת המחוגים של הלב</li>
+              <li>מה עולה אצלך עכשיו?</li>
+              <li>כשצריך עזרה בלידה רגשית</li>
+              <li>התקשרות ראשונית לרגש חדש</li>
+              <li>הצלחות ביניים: התנועה שכבר קרתה</li>
+              <li>המחוג הפנימי בזוגיות ובמשפחה</li>
+              <li>המחוג הפנימי במקום העבודה</li>
+              <li>כיוונון מחדש: הדרך ממשיכה</li>
+            </ol>
+          </div>
+          <div>
+            <h4>אמרו על הספר</h4>
+            <div class="praise">
+              <blockquote>״ספר שמציע שפה קשובה ומעשית למפגש עם רגשות, גם כשהפתרון עדיין רחוק.״<cite>פרופ׳ אבנר לוין, חוקר פסיכולוגיה קלינית</cite></blockquote>
+              <blockquote>״נעמי משלבת ניסיון טיפולי עם כתיבה נגישה, שמאפשרת לעצור ולהקשיב.״<cite>מיכל רז, עורכת ספרי עיון · מגב הספר</cite></blockquote>
+              <blockquote>״המחוג הפנימי הפך עבורי לכלי שמסייע למטופלים לזהות תנועה גם בתקופות של קושי.״<cite>דנה שוהם, מטפלת רגשית</cite></blockquote>
+              <blockquote>״הבנתי שגם המשפט ׳אני לא יודעת מה אני מרגישה׳ יכול להיות התחלה.״<cite>רותם גבע, קוראת</cite></blockquote>
+            </div>
+          </div>
+        </div>
+      </details>
+      <a class="btn btn-s" href="#contact" data-choice="עותק חתום של הספר"><svg class="ico"><use href="#i-pen"/></svg>להזמנת עותק חתום</a>
+    </div>
+
+    <div class="after">
       <div class="card">
-        <h3><svg class="ico"><use href="#i-store"/></svg>איפה הספר נמכר</h3>
+        <h3><svg class="ico"><use href="#i-store"/></svg>איפה הספרים נמכרים</h3>
         <ul class="sold">
           <li><svg class="ico"><use href="#i-store"/></svg>רשת חנויות הספרים ״דף ומקום״</li>
           <li><svg class="ico"><use href="#i-screen"/></svg>אתר הוצאת קו פנימי</li>
           <li><svg class="ico"><use href="#i-mic"/></svg>וגם בהרצאות ובקליניקה</li>
         </ul>
       </div>
-      <div class="card soft">
-        <h3><svg class="ico"><use href="#i-pen"/></svg>עותק חתום</h3>
-        <p>עותק חתום אישית נשלח בדואר או ממתין לאיסוף מהקליניקה. מוזמנים להזמין דרך הטופס באתר.</p>
-        <a class="btn btn-p" style="margin-top:14px;width:100%" href="#contact" data-choice="עותק חתום של הספר"><svg class="ico"><use href="#i-pen"/></svg>להזמנת עותק חתום</a>
+      <div class="author">
+        <img src="img/naomi-author.jpg" alt="ד״ר נעמי־ציפורה" width="720" height="720" loading="lazy">
+        <div><b>ד״ר נעמי־ציפורה<br>בן־נון־פרידמן־שטרנבך</b><span>מפתחת שיטת המחוג הפנימי, מחברת ״לגדול על מצב טיסה״ ו״המחוג שבלב״</span></div>
       </div>
-    </div>
-
-    <div class="author">
-      <img src="img/naomi-author.jpg" alt="ד״ר נעמי־ציפורה" width="720" height="720" loading="lazy">
-      <div><b>ד״ר נעמי־ציפורה<br>בן־נון־פרידמן־שטרנבך</b><span>מפתחת שיטת המחוג הפנימי</span></div>
     </div>
   </div>
 </section>
@@ -1052,6 +1315,71 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
       <h2>נותנים לרגש קול</h2>
       <p class="lead">לפעמים לשמוע רגש של מישהו אחר מאפשר למחוג הפנימי שלך לזוז. אני מזמינה אותך להקשיב ולשאול: מה עולה אצלך?</p>
     </div>
+    <!-- the new podcast and its latest episode -->
+    <div class="pod" id="episode">
+      <div class="pod-head">
+        <img src="brand/podcast-logo.webp" alt="בפתיחה מלאה – הפודקאסט הרגשי" width="440" height="459" loading="lazy">
+        <div><span class="k">הפודקאסט החדש שלי</span><b>בפתיחה מלאה</b><small>הפודקאסט הרגשי. אני נותנת לכל רגש את זמן הלידה שלו.</small></div>
+      </div>
+      <div class="ep">
+        <div class="ep-tags"><span class="nw2">פרק חדש</span><span>דצמבר 2026</span><span class="sp"><i></i>בחסות מידרג</span></div>
+        <h3 class="ep-title">הדור הפוסט־ורבלי</h3>
+        <p class="ep-sub">על חרדת טלפון בדור ה־Z, ועל הרגע שבו מישהו עונה</p>
+        <p class="ep-desc">בפרק החדש אני מתבוננת <span class="nw">בדור הפוסט־ורבלי</span>, מדורה וחטפני ועד לשיחת הטלפון עם מאלף הכלבים. אני בוחנת מה קורה כשתהליך החשיבה נחשף בזמן אמת, ולמה לפעמים הדרך לעצמאות מתחילה בהודעת וואטסאפ שנשלחת בקצב שמתאים לנו.</p>
+        <blockquote class="ep-quote">בוואטסאפ אף אחד לא שומע אותך חושב.</blockquote>
+        <div class="ep-cta">
+          <!-- the episode's play button goes first in this row once the video is up, e.g.
+               <a class="btn btn-g" href="/v/VIDEO_ID"><svg class="ico"><use href="#i-play"/></svg>לצפייה בפרק</a> -->
+          <!-- EPISODE_VIDEO_LINK -->
+          <a class="btn btn-g mlink" data-place="episode" data-t-skip href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener"><svg class="wa" style="color:#25A244"><use href="#i-wa"/></svg>לסוכן ה־AI של מידרג בוואטסאפ</a>
+          <a class="btn btn-o" href="#book"><svg class="ico"><use href="#i-plane"/></svg>הספר: לגדול על מצב טיסה</a>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="ep-h"><svg class="ico"><use href="#i-dial"/></svg>רעיונות מהפרק</h3>
+    <div class="ideas" id="ideas">
+      <div class="idea"><span class="ci"><em>1</em><svg class="ico"><use href="#i-screen"/></svg></span><div><b>הדור הפוסט־ורבלי</b><p>תינוק לומד שלקול שלו יש משמעות. דור ה־Z למד מדורה שבין אם אמר ״מפה״ ובין אם לא, היא מוצאת אותה. כשהוא צועק ״חטפני, אסור לך לחטוף״ - חטפני בכל זאת חוטף.</p></div></div>
+      <div class="idea"><span class="ci"><em>2</em><svg class="ico"><use href="#i-chat"/></svg></span><div><b>טקס הוואטסאפ</b><p>יום הסתגלות לחדירה למרחב האישי הדיגיטלי, יום ניסוח עם צ׳אט ג׳יפיטי, שליחה, ספק, מחיקה ושליחה מחדש. גם להודעה קצרה יש זמן לידה משלה.</p></div></div>
+      <div class="idea"><span class="ci"><em>3</em><svg class="ico"><use href="#i-pulse"/></svg></span><div><b>אריה בסוואנה</b><p>עכשיו את כל זה צריך לעשות בלייב, בשניות. דופק מואץ, הזעה, כיווץ שרירים. למוח הקדום אין הבדל בין אריה בסוואנה לבין שיחת טלפון.</p></div></div>
+      <div class="idea"><span class="ci"><em>4</em><svg class="ico"><use href="#i-fwd"/></svg></span><div><b>הילחם, ברח או העבר</b><p>לצד המנגנונים המוכרים התפתח מנגנון שלישי: ״העבר״. לא של סרטון, אלא של המשימה. הם יעדיפו טלוויזיה שעומדת על הרצפה, ובלבד שלא להתקשר להנדימן.</p></div></div>
+      <div class="idea"><span class="ci"><em>5</em><svg class="ico"><use href="#i-phone"/></svg></span><div><b>אף אחד לא שומע אותך חושב</b><p>בשיחת טלפון גם תהליך החשיבה חשוף. ולכן השאלה היא: המשימה שלו היא למצוא מאלף כלבים, או להתקשר למאלף כלבים?</p></div></div>
+      <div class="idea"><span class="ci"><em>6</em><svg class="ico"><use href="#i-heart"/></svg></span><div><b>חוויה תקשורתית מתקנת</b><p>הילד שלמד מדורה שלמילים שלו אין השפעה, שולח היום הודעה ומניע תהליך אמיתי. כך נולדת תחושת מסוגלות.</p></div></div>
+    </div>
+
+    <div class="ep-two">
+      <div class="dlg">
+        <span class="kicker r">מתוך הפרק</span>
+        <h3>אמא, בן 26 ומאלף כלבים</h3>
+        <p class="in">הגיעה אליי אמא להייטקיסט בן עשרים ושש, עצמאי לחלוטין, שעדיין מבקש ממנה לברר לו על מאלף כלבים.</p>
+        <div class="who"><span>אני</span><span class="m">האמא</span></div>
+        <div class="bubs">
+          <p class="bub n">ומה הוא אומר?</p>
+          <p class="bub m">שלא נעים לו.</p>
+          <p class="bub n">ומה את עונה?</p>
+          <p class="bub m">מה יש לך להתבייש? אתה בן עשרים ושש!</p>
+          <p class="bub n">ומה עולה אצלך?</p>
+          <p class="bub m">איפה טעיתי כאמא.</p>
+        </div>
+        <p class="out">״את רואה? הבושה שלו רק מוציאה ראש, ואת כבר דוחפת אותה חזרה לרחם הרגשי. תני לו ליילד אותה.״</p>
+      </div>
+      <div class="spons" id="midrag">
+        <div class="sh"><img src="brand/midrag-white.webp" alt="מידרג" width="132" height="120" loading="lazy"><span>הפרק בחסות מידרג</span></div>
+        <div class="sb">
+          <h3>מרחב לתחושת מסוגלות</h3>
+          <p>אני תמיד שואלת: מה אני יכולה ליילד באמצעות שיתוף פעולה? כאן התשובה היא תחושת מסוגלות. במידרג לא הפחיתו את הדרישה התפקודית. הם התאימו את המרחב התקשורתי לאי־המסוגלות הרגשית. זו חוויה תקשורתית מתקנת.</p>
+          <ol class="msteps">
+            <li>כותבים לסוכן ה־AI של מידרג בוואטסאפ מה צריך, בקצב שלכם.</li>
+            <li>הסוכן מאתר בעלי מקצוע מתאימים שמדורגים במידרג, ובודק זמינות.</li>
+            <li>מקבלים הצעות מחיר. בלי שיחת טלפון אחת.</li>
+          </ol>
+          <a class="btn btn-m mlink" data-place="sponsor" data-t-skip href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener"><svg class="wa"><use href="#i-wa"/></svg>לסוכן ה־AI של מידרג בוואטסאפ</a>
+          <p class="disc">הפרק בחסות מידרג · שיתוף פעולה מסחרי</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="arch"><svg class="ico"><use href="#i-radio"/></svg>עוד ממני: פודקאסט, רדיו ובמה</h3>
     <div class="mgrid">
       <div class="mcard show">
         <div class="hd"><span class="ci"><svg class="ico"><use href="#i-mic"/></svg></span><div><b>״המחוג שבלב – הפודקאסט הרגשי״</b><small>5 פרקים · בפודקאסט הזה אני לא מדברת על רגשות. אני מיילדת אותם.</small></div></div>
@@ -1168,7 +1496,8 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
               <option>מפגש רגשי ראשון</option>
               <option>ליווי ארגון – מאונבורדינג לבונדינג</option>
               <option>הרצאה</option>
-              <option>עותק חתום של הספר</option>
+              <option>עותק חתום – לגדול על מצב טיסה</option>
+              <option value="עותק חתום של הספר">עותק חתום – המחוג שבלב</option>
               <option>רשימת המתנה DoulaSense AI</option>
             </select>
           </label>
@@ -1195,12 +1524,21 @@ footer .legal{border-top:1px solid rgba(255,255,255,.14);margin-top:24px;padding
     <p class="fl">ד״ר נעמי־ציפורה בן־נון־פרידמן־שטרנבך - אני מלווה לידות רגשיות בקליניקה ובארגונים, בשפת המחוג הפנימי.</p>
     <div class="fcols">
       <div><h4>הקליניקה</h4>רחוב סוקולוב 84, קומה 2, רמת השרון<br>ימים א׳–ד׳ <span dir="ltr">9:00–17:00</span> · יום ה׳ <span dir="ltr">12:00–20:00</span></div>
-      <div><h4>ניווט</h4><div class="fnav"><a href="#method">השיטה</a><a href="#clinic">הקליניקה</a><a href="#orgs">ארגונים</a><a href="#book">הספר</a><a href="#media">פודקאסט ורדיו</a><a href="#faq">שאלות נפוצות</a></div></div>
+      <div><h4>ניווט</h4><div class="fnav"><a href="#method">השיטה</a><a href="#clinic">הקליניקה</a><a href="#orgs">ארגונים</a><a href="#book">הספר החדש</a><a href="#episode">בפתיחה מלאה</a><a href="#media">פודקאסט ורדיו</a><a href="#faq">שאלות נפוצות</a></div></div>
       <div><h4>צור קשר</h4><div class="fnav"><a href="#contact" data-choice="מפגש רגשי ראשון">לקביעת מפגש רגשי ראשון</a></div></div>
     </div>
     <div class="legal">© כל הזכויות שמורות לד״ר נעמי־ציפורה בן־נון־פרידמן־שטרנבך.<br>המידע באתר אינו מחליף אבחון, טיפול או ייעוץ רפואי ונפשי אישי. לכל רגש יש מקום, ולכל אדם מגיע ליווי שמתאים לצרכיו.</div>
   </div>
 </footer>
+
+<!-- the Midrag strip: the podcast's sponsor, fixed at the bottom of every screen -->
+<a class="mstrip mlink" data-place="strip" data-t-skip href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener" aria-label="הפודקאסט בחסות מידרג. מחפשים בעל מקצוע בלי להתקשר? לסוכן ה־AI של מידרג בוואטסאפ">
+  <span class="in">
+    <img class="lg" src="brand/midrag-white.webp" alt="" width="132" height="120">
+    <span class="tx"><small>הפודקאסט בחסות מידרג</small><b>מחפשים בעל מקצוע בלי להתקשר?</b></span>
+    <span class="go"><svg class="wa"><use href="#i-wa"/></svg><span class="long">לסוכן ה־AI של מידרג בוואטסאפ</span><span class="short">לסוכן בוואטסאפ</span></span>
+  </span>
+</a>
 
 <div class="sticky hide" id="sticky"><a class="btn btn-p" href="#contact" data-choice="מפגש רגשי ראשון"><svg class="ico"><use href="#i-cal"/></svg>לקביעת מפגש רגשי ראשון</a></div>
 
@@ -1220,6 +1558,12 @@ document.querySelectorAll('[data-choice]').forEach((a) => a.addEventListener('cl
 const sticky = $('#sticky'), heroCta = $('.hero-cta'), contact = $('#contact');
 const placeSticky = () => { const h = heroCta.getBoundingClientRect(), c = contact.getBoundingClientRect(); sticky.classList.toggle('hide', h.bottom > 0 || (c.top < innerHeight && c.bottom > 0)); };
 addEventListener('scroll', placeSticky, { passive: true }); addEventListener('resize', placeSticky); placeSticky();
+// while someone types in the form (phone keyboard open) the Midrag strip steps aside, so it never sits on a field or the send button
+const formEl = $('#form');
+formEl.addEventListener('focusin', () => document.body.classList.add('typing'));
+formEl.addEventListener('focusout', () => setTimeout(() => { if (!formEl.contains(document.activeElement)) document.body.classList.remove('typing'); }, 60));
+// Midrag's agent (the podcast's sponsor): its own count per place, not the site's WhatsApp contact (data-t-skip keeps t.js out)
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('.mlink'); if (a && window.track) window.track('click', 'midrag-agent:' + (a.dataset.place || 'other')); });
 const revs = $('#revs'), dots = [...document.querySelectorAll('#dots i')];
 revs.addEventListener('scroll', () => {
   const cards = [...revs.children]; const mid = revs.getBoundingClientRect().left + revs.clientWidth / 2;
