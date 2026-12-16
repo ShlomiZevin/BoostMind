@@ -81,7 +81,11 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
           const base = { media_type: 'REELS', video_url: link.url, caption: withTag(post.caption, post.tags?.instagram, post.tags?.brand), share_to_feed: post.options?.instagram?.reelsOnly ? 'false' : 'true' };
           const tag = brand ? { user_tags: JSON.stringify([{ username: brand }]) } : {}, label = { is_paid_partnership: 'true' };
           // what it's asked with, the fullest first: a refused one is dropped (nothing is up yet - this only prepares the Reel)
-          const tries = fb ? [...(sponsor ? [{ ...label, branded_content_sponsor_ids: `[${sponsor}]`, ...tag }] : []), { ...label, ...tag }, ...(brand ? [label] : [])] : [{ ...tag }, ...(brand ? [{}] : [])];
+          const base0 = fb ? [...(sponsor ? [{ ...label, branded_content_sponsor_ids: `[${sponsor}]`, ...tag }] : []), { ...label, ...tag }, ...(brand ? [label] : [])] : [{ ...tag }, ...(brand ? [{}] : [])];
+          // a paid video also INVITES the brand as a collaborator (Instagram's Collab - the Reel shows on their profile once they accept;
+          // his ask, Midrag video 2, 2026-12-16: "Instagram, X and YouTube is you"). Refused = the same tries without it
+          const collab = post.paid && brand ? { collaborators: JSON.stringify([brand]) } : null;
+          const tries = collab ? [...base0.filter((x) => x.user_tags).map((x) => ({ ...x, ...collab })), ...base0] : base0;
           let c = {}, got = {};
           for (const extra of tries) {
             c = await json(await fetch(`${G}/${U}/media`, { method: 'POST', body: new URLSearchParams({ ...base, ...extra, access_token: T }) }));
@@ -104,7 +108,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
           const pub = await json(await fetch(`${G}/${U}/media_publish`, { method: 'POST', body: new URLSearchParams({ creation_id: c.id, access_token: T }) }));
           if (!pub.id) throw new Error(pub.error?.message || 'not published');
           const m = await json(await fetch(`${G}/${pub.id}?fields=permalink&access_token=${T}`));
-          return { url: m.permalink, note: `posted PUBLIC - ${post.options?.instagram?.reelsOnly ? 'Reels tab only' : 'grid + Reels tab'}${post.paid ? (got.is_paid_partnership ? `, marked as a paid partnership${got.branded_content_sponsor_ids ? ` with @${brand}` : ''}` : ' - NOT marked as a paid partnership, mark it in the app (edit the Reel)') : ''}${brand ? (got.user_tags ? `, @${brand} tagged` : `, @${brand} in the caption`) : ''}` };
+          return { url: m.permalink, note: `posted PUBLIC - ${post.options?.instagram?.reelsOnly ? 'Reels tab only' : 'grid + Reels tab'}${post.paid ? (got.is_paid_partnership ? `, marked as a paid partnership${got.branded_content_sponsor_ids ? ` with @${brand}` : ''}` : ' - NOT marked as a paid partnership, mark it in the app (edit the Reel)') : ''}${brand ? (got.user_tags ? `, @${brand} tagged` : `, @${brand} in the caption`) : ''}${collab ? (got.collaborators ? `, @${brand} invited as a collaborator (Collab - shows on their profile when they accept)` : ` - @${brand} NOT invited as a collaborator (Instagram refused it): invite from the app (edit the Reel → Tag people → Invite collaborator)`) : ''}` };
         } finally { await link.drop(); }
       },
     },
