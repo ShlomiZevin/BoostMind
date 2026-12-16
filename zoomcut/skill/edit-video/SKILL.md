@@ -113,6 +113,12 @@ them below stay as reference for when he asks.
    recording time first (random iPhone names: the creation time / the script order), then compare each clip's last
    sentence with the next clip's first. Inside one clip the same rule holds for a restart without stopping (the
    vova-tokens note below). fast_cut finds retakes by itself - check its report against this rule.
+   **A recording with "no words" is never silent until you transcribed it ALONE** (ami-boxot, 2026-12-16): Whisper over the
+   whole take skipped two recordings at its end, I took them for silent "walk to the door" tries and put one at the start -
+   they were the last line said again while walking out, the scene's real ending ("it's at the end, you idiot"; then "parts
+   repeat themselves" - his lips said the line twice). Cut every TikTok recording out (the scdet joins) and transcribe each one.
+3c. **One character = one background in every shot of his** (ami-boxot, 2026-12-16: "Ami's backgrounds must stay identical").
+   A set per camera angle (sofa / corridor / door) read as a jumble; pick the one set that fits his camera and keep it.
 4. **A real conversation.** Normal turns: lines land on each other, no dead air (he called this "perfect"). **Cut-offs:
    the one cutting in starts while the other is still clearly talking** (0.5-1 s of both voices), the cut-off voice
    keeps going underneath, then stops. **The cutting-in voice enters on a WORD BOUNDARY - the cut-off person finishes
