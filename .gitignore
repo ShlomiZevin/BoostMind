@@ -138,3 +138,6 @@ zoomcut/scripts/customers/
 
 # the chat brain - built on the server from the records (gs://shlomiverse-private/wiki-brain.json); build.py writes a local copy, never in git (2026-12-09)
 techietech-api/wiki-brain.json
+
+# Remotion keeps its headless browser here (stills / renders) - kept, never committed
+.remotion/
