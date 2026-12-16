@@ -399,6 +399,9 @@ move with what plays under them when a take is made longer / shorter. When he sa
    times, words, refs) and a still of that exact frame with his spot boxed (`episodes/<ep>/work/notes/<id>.png` -
    LOOK at it). Which project: the one he is on (ask if unsure).
 2. Fix each one the right way (this skill's rules: ops API with the rev / the builder - never hand-edit project.json).
+   **"כאן" / "here" on a note = THAT frame** (ami-boxot, 2026-12-16 - three rounds and "כאן כאן יא מפגר"): a note "switch to Ami
+   here" put on the middle of Oren's word means the cut goes on the note's frame, the word finishing under the next shot - not
+   "after his word ends" by my own rule. Read his frame first, then the words.
    Ready-made notes carry a `kind` (one click in his note window; the tool prints what each needs):
    - `tighten` = **Tighten the cut**: the join nearest the note (the tool prints it, with source seconds) - close the
      gap / pause between the two clips: one camera = that take's `cut.edges` (`/api/ep/<id>/trim` - the same as his
