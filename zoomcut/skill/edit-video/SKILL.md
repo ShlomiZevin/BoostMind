@@ -900,6 +900,16 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
    the live ones first (md5 of local vs `curl`), and say what else would go out.
 
 ## More of his rules
+- **Illustrations on a talking video = ONE fixed window from the character's world, never a sticker "out of nowhere"**
+  (naomi-midrag-blend, 2026-12-16 - he called the previous card-over-her-face "disgusting", then "really really excellent" for
+  this): Naomi (a doula) got a small NICU incubator top-left, above her head, never on a face or the sponsor strip; 4 rows -
+  `win.back` (the incubator, no wheels), the content between, `win.front` (the acrylic + arm-port rings + the base, which
+  hides the content's legs), and a text row on its **name card** carrying a pun / punch ("דורה Z", "העבר משימה", "מצב
+  טיסה") - his favourite part. Motion: the window fades up, THEN the illustration grows from its floor on the word; a
+  swap = the old shrinks down, the new grows; one window open through a run of related lines (no blinking). Content = GPT
+  sunburst LOW 3D die-cut stickers (~$0.025 each), one idea each, readable at ~300 px - a complex scene was "too hard to
+  understand"; a recurring Gen Z = messy curly hair, beige hoodie, earbuds. Labels one line on the card (size by length).
+  Every illustration gets a yellow timeline note (`notes` with `end`) so he walks through them one by one.
 - **A song clip from people's sung takes** (zot-hani-karaoke, 2026-10-29): every take its own audio layer (the WHOLE
   original take, one item per line placed on the beat with `in`), the processing live in the layer's `voice` chain
   (low cut, warmth, presence, de-ess, comp, a little room) - NEVER a resynthesized / pitch-corrected file: my WORLD
