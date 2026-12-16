@@ -387,7 +387,7 @@ end must show at once, with the real footage there.
   to set when he posts from the app (`byHand`). Default = posted publicly. **Instagram's "Paid partnership" label is set by itself** (2026-12-13) for a paid
   video: it goes to the same @shlomizevin through graph.facebook.com (`IGFB_TOKEN` / `IGFB_USER_ID` in zoomcut/.env - his one Facebook
   approval; his empty "שלומי זוין" page is only the key, nothing is posted there; `IGFB_ACCESS_EXPIRES` = when Meta may ask him to approve again),
-  with `is_paid_partnership`, the brand's id when it can be looked up, `user_tags`, and since 2026-12-16 `collaborators` [the brand] (Instagram's Collab invite - refused = the same tries without it, the result line says so). A refused label is said in the result line. Not paid = the old door
+  with `is_paid_partnership`, the brand's id when it can be looked up, `user_tags`, and since 2026-12-16 `collaborators` [the brand] (Instagram's Collab invite - refused = the same tries without it, the result line says so; first real post naomi-midrag-blend 2026-12-16: the label, the tag AND the Collab invite all taken). A refused label is said in the result line. Not paid = the old door
   (Instagram Login). His disclosure = his own words in the caption ("ממומן על ידי <brand>", first line) - he writes it, and Send
   shows a yellow reminder while the caption of a customer's video doesn't say it's paid (`saysPaid`; it never blocks);
   a caption is never changed by the code. **YouTube and X are told it's paid by themselves** (his ask, 2026-12-13; `paidOf` in publish.mjs):
