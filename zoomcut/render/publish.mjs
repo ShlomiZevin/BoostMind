@@ -313,7 +313,8 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   function withTag(text, tag, brand) {
     text = text || '';
     if (!tag || text.toLowerCase().includes(tag.toLowerCase())) return text;
-    const at = brand ? text.search(new RegExp(`ממומן (על[ -]ידי|ע["״']י) ${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)) : -1;
+    // (also "בשיתוף <brand>" - his agreed caption for Midrag video 2 says it that way, 2026-12-16: "just tag them in the right place")
+    const at = brand ? text.search(new RegExp(`(ממומן (על[ -]ידי|ע["״']י)|בשיתוף) ${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)) : -1;
     if (at < 0) return `בשיתוף ${tag}\n\n${text}`.trim();
     const end = text.indexOf(brand, at) + brand.length;
     return `${text.slice(0, end)} ${tag}${text.slice(end)}`;
