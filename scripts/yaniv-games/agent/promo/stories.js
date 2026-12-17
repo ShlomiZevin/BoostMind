@@ -4,6 +4,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const D = __dirname.replace(/\\/g, '/');
 execFileSync('python', [D + '/fit.py'], { stdio: 'inherit' });
+execFileSync('python', [D + '/s3-shift.py'], { stdio: 'inherit' });
 const page = (n) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +25,7 @@ body{width:1080px;height:1920px;font-family:Rubik,sans-serif;background:#1a0712;
 .tab{position:absolute;top:566px;left:50%;transform:translateX(-50%);background:#fff;color:#bd1753;font-weight:900;font-size:36px;padding:6px 26px 8px;border-radius:30px;box-shadow:0 6px 18px #0008;white-space:nowrap}
 </style></head><body>
 <img class="art" src="${n}-art.png">
-${n === 's3' ? '<img class="mlogo" src="ref-midrag.png">' : ''}
+${''}
 ${n === 's1' ? '<div class="tab">משחק חדש עם יניב</div>' : ''}
 <div class="link"></div>
 <div class="brand"><div class="vx"><img src="logo.png"><span class="wm">שלומי<b>וורס</b></span></div><div class="sep"></div><div class="md"><span>בשיתוף מידרג</span><img src="ref-midrag.png"></div></div>
