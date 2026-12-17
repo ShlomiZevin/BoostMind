@@ -785,3 +785,21 @@ ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; f
   .cv-opt { padding: 10px 12px; border-radius: 16px; }
 }
 @media print { .cv-choice { border-style: solid; background: none; } .cv-choice.has-pick .cv-opt:not(.on) { opacity: 1; } .cv-opt-pick { display: none; } }
+/* inside an option: the comment button keeps its place - the icon with "הערה" under it, always (his note 2026-12-17: the word
+   appearing on hover pushed the text and the pick button around) */
+.cv-opt-b .cv-cm { flex-direction: column; gap: 1px; width: 44px; min-width: 44px; height: auto; min-height: 44px; padding: 4px 0; border-radius: 14px; }
+.cv-opt-b .cv-cm .cv-cm-t, .cv-opt-b .cv-line:hover .cv-cm .cv-cm-t { display: block; font-size: .68rem; line-height: 1.1; font-weight: 700; }
+.cv-opt-b .cv-cm.on { border-radius: 14px; }
+/* a picked choice, back in the conversation: a slim mark above the chosen version's lines */
+.cv-chosen { margin: 6px 0; }
+.cv-chosen-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 2px; padding: 6px 12px; border-radius: 999px; background: #fff4ec; border: 1px solid #ffd9c2; }
+.cv-chosen-ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--cv-accent); color: #fff; flex: none; }
+.cv-chosen-t { flex: 1 1 auto; min-width: 0; color: var(--cv-ink-2); font-size: .9rem; font-weight: 600; }
+.cv-chosen-t b { color: var(--cv-ink); font-weight: 800; }
+.cv-chosen-t small { font-size: .85rem; color: var(--cv-ink-3); }
+.cv-chosen-x { border: 0; background: none; padding: 4px 2px; color: var(--cv-accent-ink); font-weight: 800; font-size: .88rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cv-choice-back { margin-inline-start: auto; }
+@media print { .cv-chosen-x { display: none; } .cv-chosen-h { background: none; } }
+.cv-chosen-acts { display: inline-flex; gap: 14px; }
+.cv-chosen-off { color: var(--cv-ink-3); }
+.cv-opt-off { align-self: center; }

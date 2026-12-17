@@ -379,23 +379,47 @@ function CvChoice({ g, opts, sceneId, speakers, closed }: { g: string; opts: Opt
   const look = owner;  // his page / his customer view: who picked what, nothing to press
   const [asking, setAsking] = useState<string | null>(null);  // the option waiting for a name
   const [nameInput, setNameInput] = useState('');
+  const [all, setAll] = useState(false);  // a picked choice opened again ("בחירת גרסה אחרת")
   const approvals = data.approvals || {};
   const mine = (o: string) => !!reviewerName && pickedBy(approvals, g, o).includes(reviewerName);
   const any = opts.some((x) => pickedBy(approvals, g, x.o).length);
   const go = (o: string, name: string) => {
     if (reviewerName !== name) setReviewerName(name);
-    pick(g, mine(o) && name === reviewerName ? '' : o, name);  // (a second tap on their own pick takes it back)
+    const off = mine(o) && name === reviewerName;  // (a second tap on their own pick takes it back)
+    pick(g, off ? '' : o, name);
     setAsking(null);
+    if (!off) setAll(false);  // picked: the version goes back into the conversation
     setTimeout(() => save(), 50);
   };
   const tap = (o: string) => (reviewerName ? go(o, reviewerName) : setAsking(o));
+  const unpick = () => { if (!reviewerName) return; pick(g, '', reviewerName); setTimeout(() => save(), 50); };  // their pick taken back
   const can = !look && !closed;
+  // picked (his ask 2026-12-17): the chosen version reads as part of the conversation - a slim mark above its lines, and a
+  // way to see / choose the other version(s) again
+  const chosen = opts.find((x) => mine(x.o)) || opts.find((x) => pickedBy(approvals, g, x.o).length);
+  if (chosen && !all) {
+    const by = pickedBy(approvals, g, chosen.o), me = mine(chosen.o);
+    return (
+      <div className="cv-chosen" data-choice={g}>
+        <div className="cv-chosen-h">
+          <span className="cv-chosen-ic" aria-hidden="true"><Icon n="check" size={13} /></span>
+          <span className="cv-chosen-t">{me ? 'הגרסה שבחרתם' : 'הגרסה שנבחרה'}: <b>{chosen.t}</b>{!me && by.length > 0 && <small> · {by.join(', ')}</small>}</span>
+          <span className="cv-chosen-acts">
+            <button className="cv-chosen-x" onClick={() => setAll(true)}>{can ? 'בחירת גרסה אחרת' : `כל ${opts.length === 2 ? 'שתי' : opts.length} הגרסאות`}</button>
+            {can && me && <button className="cv-chosen-x cv-chosen-off" onClick={() => { unpick(); setAll(true); }}>ביטול הבחירה</button>}
+          </span>
+        </div>
+        {chosen.lines.map((line, i) => <CvLine key={line.id} line={line} sceneId={sceneId} first={i === 0} speakers={speakers} closed={closed} />)}
+      </div>
+    );
+  }
   return (
     <div className={`cv-choice${any ? ' has-pick' : ''}`} data-choice={g}>
       <div className="cv-choice-h">
         <span className="cv-choice-ic" aria-hidden="true"><Icon n="layers" size={16} /></span>
         <b>לבחירתכם</b>
         <span>{opts.length === 2 ? 'שתי גרסאות' : `${opts.length} גרסאות`} לקטע הזה{can ? ' · בוחרים אחת' : ''}</span>
+        {any && <button className="cv-chosen-x cv-choice-back" onClick={() => setAll(false)}>סגירה</button>}
       </div>
       <div className={`cv-opts n${Math.min(opts.length, 3)}`}>
         {opts.map((op, k) => {
@@ -415,6 +439,7 @@ function CvChoice({ g, opts, sceneId, speakers, closed }: { g: string; opts: Opt
                     {me ? <><Icon n="check" size={16} />בחרתם בגרסה הזו</> : 'בוחרים בגרסה הזו'}
                   </button>
                 ) : look && !on ? <span className="cv-opt-none">{preview ? 'כאן הלקוח בוחר' : 'לא נבחרה'}</span> : null}
+                {can && me && <button className="cv-chosen-x cv-opt-off" onClick={unpick}>ביטול הבחירה</button>}
                 {on && !(me && by.length === 1) && <span className="cv-opt-by"><Icon n="check" size={13} />{me ? `נבחרה גם ע״י ${by.filter((n) => n !== reviewerName).join(', ')}` : `נבחרה ע״י ${by.join(', ')}`}</span>}
               </div>
               {asking === op.o && (
