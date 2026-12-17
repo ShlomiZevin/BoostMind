@@ -164,6 +164,10 @@ export const VideoTrack: React.FC<{ p: LayersProps; layer: any; backdrop: any; l
   // keep each copy where it should be, and light the ones on screen (direct DOM: no extra React render per frame).
   // Items may overlap (a dissolve: the next one fades in over the one ending) - every item at this frame plays,
   // each in its copy, the later one on top.
+  // a browser plays a video at 1/16x .. 16x only - any other rate throws NotSupportedError and the whole preview went
+  // black (2026-12-17, hani-kitchen-midrag: rate 0.02, a 5-frame near-freeze). Slower than that = shown frame by frame
+  // (paused + sought, like a held frame); every rate set goes through here.
+  const setRate = (el: HTMLVideoElement, r: number) => { const c = Math.min(16, Math.max(1 / 16, r || 1)); if (el.playbackRate !== c) { try { el.playbackRate = c; } catch {} } };
   const sync = () => {
     const { parts, f, playing, rate } = live.current;
     const act = activeParts(parts, f);
@@ -181,28 +185,28 @@ export const VideoTrack: React.FC<{ p: LayersProps; layer: any; backdrop: any; l
       if (A) {
         const want = clear(file, Math.min(srcAt(A, f, fps), (el.duration || Infinity) - 0.04));
         const r = rate * (A.rate ?? 1);
-        const still = A.rate === 0;  // a held frame (rate 0): the copy waits on it
+        const still = A.rate === 0 || Math.abs(r) < 1 / 16;  // a held frame (rate 0) or slower than a browser plays: frame by frame
         const off = el.currentTime - want;
         if (playing && !still) {
           const left = (A.from + A.dur - f) / fps / Math.max(0.1, rate);  // (seconds of this piece still to play)
-          if (!el.seeking && Math.abs(off) > Math.min(JUMP, Math.max(DEAD / fps, left * CATCH))) { seekTo(el, want); el.playbackRate = r; }
+          if (!el.seeking && Math.abs(off) > Math.min(JUMP, Math.max(DEAD / fps, left * CATCH))) { seekTo(el, want); setRate(el, r); }
           else {  // (a little behind / ahead: catch up by speed, never a jump)
             const k = Math.abs(off) * fps <= DEAD ? 1 : Math.min(1 + CATCH, Math.max(1 - CATCH, 1 - off * 1.5));
-            if (Math.abs(el.playbackRate - r * k) > 0.005) el.playbackRate = r * k;
+            if (Math.abs(el.playbackRate - r * k) > 0.005) setRate(el, r * k);
           }
           if (el.paused) el.play().catch(() => {});
         } else {
-          if (!still && el.playbackRate !== r) el.playbackRate = r;
+          if (!still) setRate(el, r);
           if (!el.seeking && Math.abs(off) > 0.5 / fps) seekTo(el, want);
           if (!el.paused) el.pause();
         }
       } else {
         const n = waits[copy];
         const lead = n ? (n.from - f) / fps : Infinity, from = n ? clear(file, (n.in ?? 0) - lead * (n.rate ?? 1)) : 0;
-        if (n && playing && n.rate !== 0 && lead <= PRE / fps && from >= 0 && !keep(copy)) {
+        if (n && playing && n.rate !== 0 && Math.abs(rate * (n.rate ?? 1)) >= 1 / 16 && lead <= PRE / fps && from >= 0 && !keep(copy)) {
           // (its cut is a moment away: it plays already - hidden - and arrives at its first frame on time)
           const r = rate * (n.rate ?? 1);
-          if (el.playbackRate !== r) el.playbackRate = r;
+          setRate(el, r);
           if (!el.seeking && Math.abs(el.currentTime - from) > 0.12) seekTo(el, from);
           if (el.paused) el.play().catch(() => {});
           continue;
