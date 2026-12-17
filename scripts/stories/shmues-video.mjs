@@ -8,6 +8,10 @@
 //         "hook": { "img": "zoomcut/episodes/_assets/haredit/shmues/hani-phone/hani-phone-B.png", "sec": 2.8, "kicker": "מהנעשה בשמועס" },
 //         "turns": [ { "v": "the guest's line", "replies": [ { "who": "chaimi", "t": "..." }, { "who": "brachi", "t": "..." } ] } ] }
 // who = a member id of public/shmues/app/data.js (hani, avraham-moshe, shterni, brachi, chaimi, ..., yitzchak, perel).
+// A family-only chat (his ask, hani-kitchen-midrag 2026-12-17: "a family conversation" - no guest): "familyOnly": true - each turn's
+//   guest line is sent unseen (no typing, no sound, its bubble hidden), only the family writes. In a reply: "[[pic:/__pic/<file>]]" = a
+//   picture message (spec.pics {"<file>": "<path>"}; it shows when its turn ends - put it last in a turn); who "sys" = the app's grey
+//   centred line (the filter holding a message), no typing dots.
 // The app is served from public/ on a free local port by this script (python http.server) and its server (wikiChat) is played by this script,
 // the way scripts/shmues/shots/launch.mjs shot the ad's screens.
 import puppeteer from '../../zoomcut/render/node_modules/puppeteer-core/lib/esm/puppeteer/puppeteer-core.js';
@@ -128,13 +132,27 @@ try {
   const shot = async (n = 1, wait = 30) => { await sleep(wait); const f = path.join(tmp, `s${String(frames.length).padStart(5, '0')}.jpg`); await p.screenshot({ path: f, type: 'jpeg', quality: 90 }); frames.push({ f, n }); };
   const hold = (s) => { frames[frames.length - 1].n += Math.round(s * FPS); };
   const push = (t) => p.evaluate((x) => window.__push(x), t);
+  if (spec.pics) {   // picture messages: /__pic/<file> served from the spec's files, nothing written into public/
+    await p.setRequestInterception(true);
+    p.on('request', (rq) => { const m = rq.url().match(/\/__pic\/([^?#]+)$/); if (m && spec.pics[m[1]]) rq.respond({ status: 200, contentType: /\.png$/i.test(m[1]) ? 'image/png' : 'image/jpeg', body: fs.readFileSync(path.resolve(ROOT, spec.pics[m[1]])) }); else rq.continue(); });
+  }
   await p.goto(`http://127.0.0.1:${PORT}/shmues/app/#${spec.chat || 'g:friedman'}`, { waitUntil: 'networkidle0' });
+  if (spec.familyOnly) {   // no guest at all: its bubbles and the 'X added you to the group' line are hidden
+    await p.addStyleTag({ content: '.m.me{display:none!important}' });
+    await p.evaluate(() => { const hide = () => document.querySelectorAll('.sys').forEach((e) => { if (/אותך/.test(e.textContent)) e.style.display = 'none'; });
+      new MutationObserver(hide).observe(document.body, { childList: true, subtree: true }); hide(); });
+  }
   await p.evaluate(() => { window.SiteSignIn = { ensure: async () => ({ token: 'test' }) }; });
   await sleep(900);
   if (await p.$('#join')) { await p.click('#join'); await sleep(700); }
   await shot(1, 200); hold(0.6);
   for (const turn of spec.turns) {
     // the guest types it in the box (keys), sends it (pop)
+    if (spec.familyOnly) {   // the guest line goes unseen: no typing, no sound
+      await p.evaluate(() => { const t = document.querySelector('#ta'); t.value = '.'; t.dispatchEvent(new Event('input', { bubbles: true })); });
+      await p.click('#send'); await sleep(150);
+      await push(`[[shmues:${JSON.stringify({ status: 'ok', text: '.', note: '', who: turn.replies[0].who })}]]\n`);
+    } else {
     await p.click('#ta');
     const v = Array.from(turn.v), nF = Math.max(3, Math.round((v.length / CPS) * FPS)), at = now(); let typed = 0;   // code points: an emoji is never cut in half
     for (let f = 1; f <= nF; f++) { const n = Math.round((v.length * f) / nF); if (n > typed) { await p.keyboard.type(v.slice(typed, n).join('')); typed = n; } await shot(1, 10); }
@@ -144,16 +162,20 @@ try {
     await shot(1, 120); hold(0.35);   // the line, being checked
     // the family: the filter's verdict, then each member types (the app's dots + "X מקליד/ה...") and writes
     await push(`[[shmues:${JSON.stringify({ status: 'ok', text: turn.v, note: '', who: turn.replies[0].who })}]]\n`);
+    }
     for (let i = 0; i < turn.replies.length; i++) {
       const r = turn.replies[i];
       if (i > 0) await push(`\n[[shmues-next:${JSON.stringify({ who: r.who })}]]\n`);
-      for (let d = 0; d < 6; d++) await shot(4, 120);   // ~0.8 s of the typing dots
-      ev.push({ at: now(), k: 'in' });
+      const pic = /^\s*\[\[pic:[^\]]+\]\]\s*$/.test(r.t);
+      if (r.who !== 'sys') for (let d = 0; d < (pic ? 8 : 6); d++) await shot(4, 120);   // ~0.8 s of the typing dots (a picture: a little longer)
+      if (r.who !== 'sys' && !pic) ev.push({ at: now(), k: 'in' });
+      if (pic) { await push(r.t); continue; }   // shows when the turn ends
       const rt = Array.from(r.t), len = rt.length, nR = Math.max(3, Math.round((len / CPS) * FPS)); let sent = 0;
       for (let f = 1; f <= nR; f++) { const n = Math.round((len * f) / nR); if (n > sent) { await push(rt.slice(sent, n).join('')); sent = n; } await shot(1, 25); }
       hold(0.7);
     }
-    await p.evaluate(() => window.__end()); await sleep(250); await shot(1, 100); hold(0.3);
+    await p.evaluate(() => window.__end()); await sleep(250);
+    if (turn.replies.some((r) => /\[\[pic:/.test(r.t))) { await sleep(700); ev.push({ at: now(), k: 'in' }); await shot(1, 100); hold(1.6); } else { await shot(1, 100); hold(0.3); }
   }
   hold(1.6);
   await br.close();
