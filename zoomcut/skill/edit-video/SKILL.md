@@ -117,6 +117,12 @@ them below stay as reference for when he asks.
    whole take skipped two recordings at its end, I took them for silent "walk to the door" tries and put one at the start -
    they were the last line said again while walking out, the scene's real ending ("it's at the end, you idiot"; then "parts
    repeat themselves" - his lips said the line twice). Cut every TikTok recording out (the scdet joins) and transcribe each one.
+3b2. **A word edge he notes twice = find it by transcribing SLICES, not by the loudness map** (hani-kitchen-midrag, 2026-12-17 - three
+   rounds on "זה מספיק" / "אבל" and "עיקר עיסוקו" / "לא אחד": whisper's word times ran ~0.3 s early in some takes and the soft
+   "ספיק" / "קו" looked like silence on the meter, so each guess either clipped the word or let the dropped retake's first word in).
+   Cut the take's audio at a few candidate ends (a..5.77, a..5.87, a..5.93), transcribe each slice alone with the Hebrew model, and the
+   edge is where the next word first appears - then the picture AND the voice end there (no tail into the retake). Worked code:
+   `episodes/hani-kitchen-midrag/work/slices.py`.
 3c. **One character = one background in every shot of his** (ami-boxot, 2026-12-16: "Ami's backgrounds must stay identical").
    A set per camera angle (sofa / corridor / door) read as a jumble; pick the one set that fits his camera and keep it.
 4. **A real conversation.** Normal turns: lines land on each other, no dead air (he called this "perfect"). **Cut-offs:
