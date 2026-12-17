@@ -232,6 +232,14 @@ them below stay as reference for when he asks.
    "continued"). No LIVE / "שידור חי" tag in the app for now (his call, 2026-11-18). The words: the
    `shlomiverse-content` skill's `words.md`.
 
+## A FULL-SCREEN WORDS VIDEO IS MADE SAFE BEFORE IT GOES OUT (his rule, hani-kitchen-chat 2026-12-17)
+A video whose words fill the whole frame (a WhatsApp chat, a screenshot, a document) loses its sides and bottom under the
+socials' buttons, name and caption - "we must learn this for the skill". Before it goes anywhere: `python tools/safe_frame.py
+<in.mp4> <out.mp4> [--bg-at <s>]` - the video shrunk proportionally to 80% (864x1536 at y 190; 70% was "too careful"), rounded
+corners + a soft shadow, over a STILL blurred frame of itself (a moving blurred copy behind was "annoying - make it fixed"),
+the sound copied as is. Show him a still HERE first (not on Telegram - "show it to me here"). That version is the video
+everywhere - the verse too (same record, no duplicate). Instagram has no drafts from outside - TikTok drafts or his Telegram.
+
 ## PUBLISHING EVERYWHERE - THE PROTOCOL (his ask, the-consultant 2026-11-18: "deploy it to the verse, to all the social, the signed-out and signed-in version, the site of the new guy, the story - all of that" / "you need first to make sure the verse is updated")
 **In a release** (he opened the Video Release Manager - roles/shlomiverse-video-release) the VRM session runs this list and
 adds the resident's world and the marketing around it; the editor makes the video and follows the VRM's brief.
