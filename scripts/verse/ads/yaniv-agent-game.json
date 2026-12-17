@@ -1,0 +1,11 @@
+{
+  "id": "yaniv-agent-game",
+  "sponsor": "מידרג",
+  "href": "/play/yaniv-games-agent",
+  "alt": "משחק חדש עם יניב, במימון מידרג: הסוכן מבין לבד - לשחק",
+  "look": "strip",
+  "places": ["home"],
+  "order": -2,
+  "wide": "../../yaniv-games/agent/promo/strip/wide.jpg",
+  "card": "../../yaniv-games/agent/promo/strip/card.jpg"
+}
