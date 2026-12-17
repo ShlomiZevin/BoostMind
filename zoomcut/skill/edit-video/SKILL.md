@@ -264,6 +264,19 @@ When he approves the video and says to put it out, do ALL of it, in this order, 
    a customer's video: only if he picked "Only to my Telegram" for Instagram - editor.md).
    A customer's cut for THEIR review (before posting): `scripts/collab/video.mjs push` -> its review page (editor.md).
 
+### A CUSTOMER'S VIDEO (a collab - Midrag...) - the release protocol (his rules, hani-kitchen-midrag 2026-12-17)
+I posted video 3 with the wrong text and no hashtags; he deleted it from Instagram, X and YouTube. The order from now on:
+1. **The text = what the brand wrote** on the script page: the record's `fromBrand.caption` (their box "מכם לפוסט") - when they
+   commented that the caption was unclear, THEIR sentence replaces his, it is not added to it. Then "בשיתוף <brand>." and the
+   series' hashtags (a resident of a series keeps them - Hani = #הייטק #הייטקס #צרותבהייטק #שלומיוורס). Read every comment on the
+   page about the caption first (`verseScript` op get: `caption`, `fromBrand`, `comments`).
+2. **Show him the text of every platform and post nothing before his OK** - even when he said "approved for all channels".
+3. **The link to the brand (their agent):** never a phone number or a link as plain text in a description. Where a link is tapped:
+   the Shlomiverse = the end button (`endLink`); Facebook = the link in the text (he posts it - send him the text); **X = the post
+   WITHOUT the link (a link in the post cuts its reach), then right away a first reply from his account with the link**.
+   Instagram / YouTube Shorts / TikTok don't tap links in the text or comments - the link goes in the stories (link sticker), nothing in the text.
+4. The review page (`scripts/collab/video.mjs push ... --no-mail`); the brand is mailed only on his word.
+
 ## USING THE TOOL RIGHT - what went wrong on gilad-joins (2026-10-22) and the rules from it
 The video came out great; the way I used the tool did not ("something in the tool you didn't use as supposed to").
 What I did wrong:
