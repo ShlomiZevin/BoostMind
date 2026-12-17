@@ -377,7 +377,11 @@ after every build (no strip frame without a clip, no overlap on a row, ≥1 s sh
   subtitles for her - they talk over each other, roughly in the right place, a dialogue of the deaf; slow her a little": so no
   pause at all (lines back to back, voice handles 0.3 s - `fast_cut --handle 0.3`), each of her WHOLE lines starts over his
   last ~0.4 s and runs on under his next line; `rate` 1.35, speakerphone at `level` -1 (a -6 made her "so quiet"); her
-  subtitles row hidden. "You don't have to understand what she says; real sentences so a phrase gets through".
+  subtitles row hidden. Third round: the REAL sentences (ElevenLabs, even sped up on the phone filter) still "don't blend - it
+  should feel like he talks and some woman shouts from the phone, hysterical, talking a lot, a bit weak, like in cartoons, as on
+  Rabbi Demokratovich" = the cartoon squawk (`_assets/gym/sigal-mumble.mp3`, the wife-call mumble; rate 1.3, speakerphone
+  pitch 1.5) under him about half the time: a ~2.5 s burst over every line change (level -2) and a ~1.5 s one at his
+  sentence ends (level -6), no subtitles. Real words on a phone voice = not for this series.
   The end card may come in while he still talks (his "end here and hear him over the slide"): cut the picture, the voice runs on.
 - **≥ 1 s per shot; few cuts inside one person** ("cut cut cut drives the brain crazy"): cut only real silences (≥ 0.4
   s), and put the strip on the other character over each such cut so it isn't seen.
