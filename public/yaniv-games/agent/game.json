@@ -5,10 +5,10 @@
   "character": "yaniv",
   "chars": ["yaniv", "tamir"],
   "world": "טקי-טק",
-  "status": "draft",
+  "status": "live",
   "cover": "cover.jpg",
   "best": { "key": "shlomiverse:agent:best", "label": "נקודות" },
   "record": { "unit": "נקודות", "better": "high" },
   "sponsor": { "name": "מידרג", "paid": true, "color": "#bd1753", "url": "https://wa.me/message/IX7JYZX4A4YOM1", "text": "לסוכן ה־AI של מידרג" },
-  "date": "2026-12-15"
+  "date": "2026-12-17"
 }
