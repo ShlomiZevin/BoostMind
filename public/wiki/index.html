@@ -817,7 +817,6 @@ const pages = {
         </div></div></section>
       <div class="wrap" style="--c:${color(c)}">
         ${HOOK.adSlot ? HOOK.adSlot('c/' + id) : ''}
-        ${c.quotes.length ? `<section class="sec"><div class="sec-h"><h2>משפטים מוכרים</h2></div><div class="bubbles">${c.quotes.map((x) => `<div class="bubble">${esc(x.replace(/^[״"]|[״"]$/g, ''))}</div>`).join('')}</div></section>` : ''}
         ${charAppsSec(c)}
         ${charGamesSec(c)}
         <section class="sec"><div class="sec-h"><h2>סרטונים</h2></div>
