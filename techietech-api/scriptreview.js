@@ -19,7 +19,7 @@ const { Timestamp } = require('firebase-admin/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
 const guard = require('./guard');
 const { merge3 } = require('./merge3');
-const { seenLine } = require('./scriptboard');   // a line's "seen" cell as text (boardToText)
+const { seenLine, choicesOf } = require('./scriptboard');   // (+ the options a customer chooses from - choicesOf)   // a line's "seen" cell as text (boardToText)
 const customers = require('./customers');      // a new script of a customer takes its logo + approvers from the customer's agreement
 
 if (!admin.apps.length) admin.initializeApp();
@@ -100,7 +100,8 @@ function cleanBoard(b) {
     id: guard.text(s.id, 40), title: guard.text(s.title, 200), ...(s.highlight ? { highlight: true } : {}),
     lines: (Array.isArray(s.lines) ? s.lines : []).slice(0, 300).map((l) => ({
       id: guard.text(l.id, 40), type: l.type === 'direction' ? 'direction' : 'dialogue', ...(l.speaker ? { speaker: guard.text(l.speaker, 40) } : {}),
-      text: t(l.text, 4000), ...(l.together ? { together: true } : {}), ...Object.fromEntries(['durationOverride', 'actualDuration'].filter((k) => Number.isFinite(l[k])).map((k) => [k, Math.max(0, Math.min(3600, Number(l[k])))])), ...(l.fields ? { fields: Object.fromEntries(Object.entries(l.fields).slice(0, 6).map(([k, v]) => [guard.text(k, 30), t(v, 4000)])) } : {}) })),
+      text: t(l.text, 4000), ...(l.together ? { together: true } : {}), ...Object.fromEntries(['durationOverride', 'actualDuration'].filter((k) => Number.isFinite(l[k])).map((k) => [k, Math.max(0, Math.min(3600, Number(l[k])))])), ...(l.fields ? { fields: Object.fromEntries(Object.entries(l.fields).slice(0, 6).map(([k, v]) => [guard.text(k, 30), t(v, 4000)])) } : {}),
+      ...(l.ch && l.ch.g && l.ch.o ? { ch: { g: guard.text(l.ch.g, 20), o: guard.text(l.ch.o, 20), t: guard.text(l.ch.t, 80), ...(l.ch.n ? { n: guard.text(l.ch.n, 400) } : {}) } } : {}) })),  // (an option to choose from - scriptboard.js)
   })).filter((s) => s.lines.length);
   if (!scenes.length) throw new Stop('empty');
   const columns = (Array.isArray(b.columns) && b.columns.length ? b.columns : [{ id: 'text', name: 'טקסט', width: '1fr' }]).slice(0, 4)
@@ -117,13 +118,18 @@ function boardToText(board, title) {
   board.scenes.forEach((sc, i) => {
     const t = String(sc.title || '').trim();
     if (many || (t && t !== 'התסריט')) out.push('', `(${i + 1} – ${t || `סצנה ${i + 1}`})`);
+    let ch = null;  // the option we are in: "(לבחירה – title: word)" before it, "(סוף בחירה)" after its choice (scriptboard.js)
+    const endCh = () => { if (ch) out.push('(סוף בחירה)'); ch = null; };
     for (const l of sc.lines) {
       const text = String(l.text || '').replace(/\s*\n\s*/g, ' ').trim();
       if (!text) continue;
+      if (!l.ch || !ch || l.ch.g !== ch.g) endCh();
+      if (l.ch && (!ch || l.ch.o !== ch.o)) { out.push(`(לבחירה – ${String(l.ch.t || '').replace(/[():：]/g, ' ').trim()}${l.ch.n ? `: ${String(l.ch.n).replace(/[()]/g, ' ').trim()}` : ''})`); ch = l.ch; }
       const p = who.get(l.speaker);
       if (l.type === 'direction' || (p && p.isDirection)) out.push(`(${text.replace(/^\(|\)$/g, '')})`);
       else { out.push(p ? `${p.name}: ${text}` : text); const s = seenLine(l); if (s) out.push(s); }  // (its "seen" cell under it - scriptboard.js)
     }
+    endCh();
   });
   return out.join('\n') + '\n';
 }
@@ -279,12 +285,14 @@ function targetsOf(r) {
   const quote = new Map(r.board.scenes.flatMap((s) => s.lines.map((l) => [l.id, String(l.text || '').slice(0, 300)])));
   if (String(r.pov || '').trim()) quote.set('pov', String(r.pov).slice(0, 300));
   endsOf(r.end).forEach((t, i) => quote.set(`end-${i + 1}`, (t.text || t.see).slice(0, 300)));
-  return { ids: new Set([...r.board.scenes.map((s) => s.id), ...quote.keys()]), quote };
+  // the options to choose from: a pick is an approval under "pick:<choice>:<option>" (not a comment target)
+  const picks = choicesOf(r.board).flatMap((c) => c.options.map((o) => `pick:${c.g}:${o.o}`));
+  return { ids: new Set([...r.board.scenes.map((s) => s.id), ...quote.keys()]), quote, picks };
 }
 function merge(r, b) {
   const name = guard.text(b.name, 60);
   if (name.length < 2) throw new Stop('name');
-  const { ids: lineIds, quote: quoteOf } = targetsOf(r);
+  const { ids: lineIds, quote: quoteOf, picks } = targetsOf(r);
   const comments = r.comments || [];
   const have = new Set(comments.map((c) => c.id));
   const keys = b.keys && typeof b.keys === 'object' ? b.keys : {};
@@ -303,8 +311,12 @@ function merge(r, b) {
   }
   const approvals = { ...(r.approvals || {}) };
   const want = b.approvals && typeof b.approvals === 'object' ? b.approvals : {};
-  for (const k of lineIds) {
-    const on = Array.isArray(want[k]) && want[k].includes(name), list = (approvals[k] || []).filter((n) => n !== name);
+  const chosen = new Set();  // one option per choice per person (the first one their page sends)
+  for (const k of [...lineIds, ...picks]) {
+    const g = k.startsWith('pick:') ? k.split(':')[1] : '';
+    let on = Array.isArray(want[k]) && want[k].includes(name);
+    if (on && g) { if (chosen.has(g)) on = false; else chosen.add(g); }
+    const list = (approvals[k] || []).filter((n) => n !== name);
     if (on) list.push(name);
     if (list.length) approvals[k] = list; else delete approvals[k];
   }
@@ -356,11 +368,14 @@ async function review(b, req) {
       people: [...new Set([...(r.people || []), m.name])].slice(0, 30) };
     if (done) Object.assign(up, { status: 'approved', approvedAt: Timestamp.now(), approvedBy: m.globalApprovals, approvedPrint: r.print });
     t.update(ref, up);
+    // a new pick: which option they chose, in his Telegram (always - a pick is a decision, not chatter)
+    const picked = choicesOf(r.board, m.approvals).flatMap((c) => c.options.filter((o) => o.by.includes(m.name) && !((r.approvals || {})[`pick:${c.g}:${o.o}`] || []).includes(m.name)).map((o) => `"${o.t}"`));
     if (done) note = `התסריט "${r.title}" אושר (${m.globalApprovals.join(', ')}) - סבב ${r.round}`;
     else if (m.fresh.length && (!r.noticeAt || Date.now() - r.noticeAt.toMillis() > 10 * 60e3)) {
       note = `${m.name} הגיב/ה על "${r.title}":\n${m.fresh.map((c) => `- ${c.text}`).join('\n').slice(0, 800)}`;
       t.update(ref, { noticeAt: Timestamp.now() });
     }
+    if (picked.length) note = `${m.name} בחר/ה ${picked.join(', ')} ב"${r.title}"${note ? `\n\n${note}` : ''}`;
     return { ...r, ...up };
   });
   if (note && !was.test) await telegram(`${note}\n${SITE}/script/${b.id}`);
@@ -483,7 +498,8 @@ async function owner(b) {
   if (b.op === 'get') {  // everything: every round's comments (with the line they were on), for the Reader / the session
     return { id: b.id, link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, ...wordsOut(r), brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
       approvedBy: r.approvedBy || [], approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, people: r.people || [], sentAt: r.sentAt ? r.sentAt.toMillis() : null,
-      comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board, fromBrand: brandOut(r), past: pastOf(r) };
+      comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board, fromBrand: brandOut(r), past: pastOf(r),
+      choices: choicesOf(r.board, r.approvals) };  // the options the customer chooses from, each with who picked it
   }
   if (b.op === 'set') {  // approvers / title / open again / off (hide the link)
     const up = {};

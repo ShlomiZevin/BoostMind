@@ -36,6 +36,7 @@ interface StoryboardContextValue {
   unapprove: (key: string, approverName: string) => void;
   approveAll: (approverName: string) => void;
   unapproveAll: (approverName: string) => void;
+  pick: (g: string, o: string, name: string) => void;  // a customer's pick among a choice's options
   addComment: (lineId: string, sceneId: string, author: string, text: string) => Comment;
   resolveComment: (commentId: string) => void;
   deleteComment: (commentId: string) => void;

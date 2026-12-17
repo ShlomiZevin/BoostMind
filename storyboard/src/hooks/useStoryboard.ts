@@ -447,9 +447,24 @@ export function useStoryboard(storyboardId: string, opts: { remote?: boolean } =
       const globalApprovals = (prev.globalApprovals || []).filter(n => n !== approverName);
       const approvals = { ...prev.approvals };
       for (const key of Object.keys(approvals)) {
+        if (key.startsWith('pick:')) continue;  // (the option they chose stays chosen)
         approvals[key] = (approvals[key] || []).filter(n => n !== approverName);
       }
       return { ...prev, approvals, globalApprovals };
+    });
+    setDirty(true);
+  }, []);
+
+  // a customer's pick among the options of one choice (o = '' takes it back): one option per person per choice
+  const pick = useCallback((g: string, o: string, name: string) => {
+    setData(prev => {
+      const approvals = { ...prev.approvals };
+      for (const key of Object.keys(approvals)) if (key.startsWith(`pick:${g}:`)) {
+        const list = (approvals[key] || []).filter(n => n !== name);
+        if (list.length) approvals[key] = list; else delete approvals[key];
+      }
+      if (o) approvals[`pick:${g}:${o}`] = [...(approvals[`pick:${g}:${o}`] || []), name];
+      return { ...prev, approvals };
     });
     setDirty(true);
   }, []);
@@ -527,6 +542,7 @@ export function useStoryboard(storyboardId: string, opts: { remote?: boolean } =
     unapprove,
     approveAll,
     unapproveAll,
+    pick,
     addComment,
     resolveComment,
     deleteComment,

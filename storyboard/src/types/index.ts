@@ -23,6 +23,9 @@ export interface Line {
   fields?: Record<string, string>; // additional columns keyed by column id
   durationOverride?: number | null; // manual override in seconds
   actualDuration?: number | null;   // stopwatch recorded seconds
+  // a customer script: this line is part of an option the customer chooses from (techietech-api/scriptboard.js) -
+  // g = the choice, o = the option, t = its title, n = a few words on what it is; the pick = approvals["pick:<g>:<o>"]
+  ch?: { g: string; o: string; t: string; n?: string };
 }
 
 export interface Scene {

@@ -6,7 +6,7 @@
 // save = its next version, get, list), so everything a script gets there (rounds, revs, line merge, comments, the customer's
 // details) a ChatGPT draft gets too. The text is read with the Reader's own parser (scriptboard.js). A Studio project is made
 // later, from the record, when Shlomi tells a session to.
-const { boardOf } = require('./scriptboard');
+const { boardOf, oneWay } = require('./scriptboard');
 const customers = require('./customers');
 
 const admin = require('firebase-admin');
@@ -40,7 +40,8 @@ async function lengthOf(board) {
   }
   const known = Object.values(wpm), avg = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 150;
   let sec = 0;
-  for (const l of board.scenes.flatMap((x) => x.lines)) if (l.type !== 'direction') sec += 0.3 + String(l.text).trim().split(/\s+/).filter(Boolean).length / ((wpm[l.speaker] || avg) / 60);
+  // (a choice counts once - its first option)
+  for (const l of oneWay(board).scenes.flatMap((x) => x.lines)) if (l.type !== 'direction') sec += 0.3 + String(l.text).trim().split(/\s+/).filter(Boolean).length / ((wpm[l.speaker] || avg) / 60);
   const missing = board.speakers.filter((x) => !x.isDirection && !wpm[x.id]).map((x) => x.name);
   return `~${Math.round(sec)} seconds spoken${missing.length ? ` (no measured pace for ${missing.join(', ')} - counted at ${Math.round(avg)} words/min)` : ''}`;
 }
@@ -130,6 +131,9 @@ async function read(a) {
     `QR on the last end caption: ${r.qr || '-'}`,
     `From the customer (their box on the page): ${r.fromBrand ? `link for the comment under the post: ${r.fromBrand.link || '-'} | their text for the post: ${String(r.fromBrand.caption || '-').replace(/\s+/g, ' ')} (by ${r.fromBrand.by})` : '-'}`,
     `Round ${r.round}${(r.past || []).length ? ` - earlier rounds kept for the customer: ${r.past.map((p) => p.n).join(', ')}` : ''}`, '', '## The script (exactly as the Studio has it)', '', String(r.text || '').trim(), ''];
+  if ((r.choices || []).length) {  // the options the customer chooses from, and what they picked
+    out.push('## Options for the customer to choose from', ...r.choices.map((c, i) => `Choice ${i + 1}: ${c.options.map((o) => `"${o.t}"${o.n ? ` (${o.n})` : ''} - ${o.by.length ? `PICKED by ${o.by.join(', ')}` : 'not picked'}`).join(' | ')}`), '');
+  }
   out.push(commentsText(r));
   return out.join('\n');
 }
@@ -142,7 +146,7 @@ function elements(r) {
   const els = [];
   for (const s of (r.board && r.board.scenes) || []) {
     els.push({ id: s.id, scene: s.id, label: `Scene "${s.title || ''}"` });
-    for (const l of s.lines || []) els.push({ id: l.id, scene: s.id, label: `${l.type === 'direction' ? 'Direction' : who.get(l.speaker) || 'Line'}: "${one(l.text)}"` });
+    for (const l of s.lines || []) els.push({ id: l.id, scene: s.id, label: `${l.ch ? `[option "${l.ch.t}"] ` : ''}${l.type === 'direction' ? 'Direction' : who.get(l.speaker) || 'Line'}: "${one(l.text)}"` });
   }
   if (String(r.pov || '').trim()) els.push({ id: 'pov', scene: 'around', label: `The text on the video: "${one(r.pov)}"` });
   (r.end || []).forEach((x, i) => els.push({ id: `end-${i + 1}`, scene: 'around', label: `End caption ${i + 1}: "${one(x.text || x.see)}"` }));

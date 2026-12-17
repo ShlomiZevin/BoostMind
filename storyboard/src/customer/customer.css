@@ -744,3 +744,44 @@ ol.cv-next { list-style: none; margin: 14px 0 20px; padding: 0; display: flex; f
 .cv-rp-i .ico { color: var(--cv-mute); }
 .cv-rp-i.on { background: rgba(255, 106, 31, .14); }
 .cv-rp-i.on .ico { color: var(--cv-accent); }
+
+/* ---------- options to choose from (his ask 2026-12-17): a choice = its versions side by side, the customer marks one ---------- */
+.cv-choice { margin: 12px -10px 14px; padding: 12px 12px 14px; border-radius: 22px; background: var(--cv-warm); border: 1.5px dashed #ffbf96; }
+.cv-choice.flash { animation: cvChoiceFlash 1.4s ease; }
+@keyframes cvChoiceFlash { 0%, 45% { box-shadow: 0 0 0 6px rgba(255, 106, 31, .28); } 100% { box-shadow: 0 0 0 0 rgba(255, 106, 31, 0); } }
+.cv-choice-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 0 4px 10px; }
+.cv-choice-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cv-accent); color: #fff; flex: none; }
+.cv-choice-h b { font-weight: 900; font-size: 1.05rem; color: var(--cv-accent-ink); }
+.cv-choice-h > span:last-child { color: var(--cv-ink-2); font-size: .92rem; font-weight: 600; }
+.cv-opts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); align-items: stretch; }
+.cv-opt { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1.5px solid #f0e0d2; border-radius: 18px; padding: 12px 14px; transition: border-color .15s, box-shadow .15s, opacity .15s; }
+.cv-opt.on { border-color: var(--cv-accent); box-shadow: var(--cv-glow); }
+.cv-choice.has-pick .cv-opt:not(.on) { opacity: .7; }
+.cv-choice.has-pick .cv-opt:not(.on):hover { opacity: 1; }
+.cv-opt-h { display: flex; align-items: flex-start; gap: 10px; }
+.cv-opt-l { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff1e7; color: var(--cv-accent-ink); font-weight: 900; font-size: .95rem; }
+.cv-opt.on .cv-opt-l { background: var(--cv-accent); color: #fff; }
+.cv-opt-tt { min-width: 0; padding-top: 2px; }
+.cv-opt-tt b { display: block; font-weight: 900; font-size: 1.05rem; line-height: 1.3; color: var(--cv-ink); }
+.cv-opt-tt p { margin: 2px 0 0; color: var(--cv-ink-2); font-size: .92rem; line-height: 1.45; }
+.cv-opt-b { flex: 1; margin-top: 10px; padding-top: 2px; border-top: 1px solid var(--cv-rule); }
+.cv-opt-b .cv-line { margin: 2px -8px; padding: 0 8px; }
+.cv-opt-b .cv-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; }
+.cv-opt-b .cv-row .cv-av, .cv-opt-b .cv-dir-ic { width: 36px; height: 36px; }
+.cv-opt-b .cv-say { font-size: 1.02rem; }
+.cv-opt-b .cv-thread { margin-inline-start: 0; }
+.cv-opt-f { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 8px; }
+.cv-opt-pick { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--cv-accent); background: #fff; color: var(--cv-accent-ink); font-weight: 800; font-size: .98rem; transition: background .15s, color .15s; }
+.cv-opt-pick:hover { background: #fff1e7; }
+.cv-opt-pick.me { background: var(--cv-accent); color: #fff; box-shadow: 0 6px 16px -8px rgba(255, 106, 31, .8); }
+.cv-opt-by { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: #1f8a4c; font-weight: 700; font-size: .88rem; }
+.cv-opt-none { text-align: center; color: var(--cv-ink-3); font-size: .88rem; font-weight: 600; }
+.cv-opt-name { margin-top: 10px; }
+.cv-opt-name .cv-send { height: 38px; }
+.cv-pickfirst { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 0; color: #ffc09a; font-size: .9rem; font-weight: 700; }
+@media (max-width: 600px) {
+  .cv-choice { margin: 10px -6px 12px; padding: 10px 8px 12px; border-radius: 18px; }
+  .cv-opt { padding: 10px 12px; border-radius: 16px; }
+}
+@media print { .cv-choice { border-style: solid; background: none; } .cv-choice.has-pick .cv-opt:not(.on) { opacity: 1; } .cv-opt-pick { display: none; } }

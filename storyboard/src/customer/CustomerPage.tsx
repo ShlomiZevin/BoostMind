@@ -21,6 +21,45 @@ import { LOGO } from '../art';
 import type { Comment, EndCap, Line, Scene, SpeakerConfig } from '../types';
 import './customer.css';
 
+// OPTIONS TO CHOOSE FROM (his ask 2026-12-17): lines carrying `ch` are one option of a choice; the customer's pick is an
+// approval under "pick:<g>:<o>" (techietech-api/scriptboard.js + scriptreview.js)
+const pickKey = (g: string, o: string) => `pick:${g}:${o}`;
+type Opt = { o: string; t: string; n: string; lines: Line[] };
+type Seg = { line: Line; i: number } | { g: string; opts: Opt[]; i: number };
+function segsOf(lines: Line[]): Seg[] {
+  const out: Seg[] = [];
+  lines.forEach((l, i) => {
+    if (!l.ch) { out.push({ line: l, i }); return; }
+    const last = out[out.length - 1];
+    const grp = last && 'g' in last && last.g === l.ch.g ? last : null;
+    const g = grp || (out.push({ g: l.ch.g, opts: [], i }), out[out.length - 1] as Extract<Seg, { g: string }>);
+    let o = g.opts.find((x) => x.o === l.ch!.o);
+    if (!o) { o = { o: l.ch.o, t: l.ch.t, n: l.ch.n || '', lines: [] }; g.opts.push(o); }
+    o.lines.push(l);
+  });
+  return out;
+}
+// who picked which option of choice g
+const pickedBy = (approvals: Record<string, string[]>, g: string, o: string) => approvals[pickKey(g, o)] || [];
+// the choices nobody picked yet (their ids, in order)
+const unpickedOf = (scenes: Scene[], approvals: Record<string, string[]>) => {
+  const gs = [...new Set(scenes.flatMap((s) => s.lines.filter((l) => l.ch).map((l) => l.ch!.g)))];
+  return gs.filter((g) => !Object.keys(approvals || {}).some((k) => k.startsWith(`pick:${g}:`) && (approvals[k] || []).length));
+};
+// one way through the script (each choice as picked, else its first option) - the length counts a choice once
+function oneWay(scenes: Scene[], approvals: Record<string, string[]>): Scene[] {
+  const picked: Record<string, string> = {}, first: Record<string, string> = {};
+  for (const [k, v] of Object.entries(approvals || {})) { const m = /^pick:([^:]+):(.+)$/.exec(k); if (m && (v || []).length) picked[m[1]] = m[2]; }
+  return scenes.map((s) => ({ ...s, lines: s.lines.filter((l) => { if (!l.ch) return true; if (!first[l.ch.g]) first[l.ch.g] = l.ch.o; return (picked[l.ch.g] || first[l.ch.g]) === l.ch.o; }) }));
+}
+// to the first choice nobody picked (the approve button asks for a pick first)
+function toChoice(g: string) {
+  const el = document.querySelector(`[data-choice="${g}"]`) as HTMLElement | null;
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
 const hasWords = (l: Line) => !!String(l.text || '').trim() || Object.values(l.fields || {}).some((v) => String(v || '').trim());
 const fine = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
@@ -196,7 +235,7 @@ export function CustomerPage() {
 
   const closed = !own && script.status !== 'open';
   // the length = the spoken words only (the first column - a "נראה" cell isn't said)
-  const total = data.scenes.reduce((n, sc) => n + getSceneDuration(sc, data.timing, [{ id: 'text', name: '' }], data.speakers), 0);
+  const total = oneWay(data.scenes, data.approvals).reduce((n, sc) => n + getSceneDuration(sc, data.timing, [{ id: 'text', name: '' }], data.speakers), 0);
   const scenes = data.scenes.map((s) => ({ ...s, lines: s.lines.filter(hasWords) })).filter((s) => s.lines.length);
   const order = [...scenes.flatMap((s) => s.lines.map((l) => l.id)), ...fieldIds(data)];  // (+ the text on the video / end captions - they take comments too)
   const open = comments.filter((c) => !c.resolved && !c.owner && order.includes(c.lineId));  // (the customers' own - his replies aren't "comments on the script")
@@ -307,7 +346,7 @@ export function CustomerPage() {
 
       <MobileBar onOpen={() => setSheet(true)} />
       {sheet && <Sheet onClose={() => setSheet(false)} title={own ? 'הגדרות התסריט' : ap.approved ? 'התסריט אושר' : 'אישור התסריט'}>
-        {own ? <><StatusBox /><SetupBox bare /></> : <><StatusBox bare /><ApproveAction /></>}
+        {own ? <><StatusBox /><SetupBox bare /></> : <><StatusBox bare /><ApproveAction onPickFirst={() => setSheet(false)} /></>}
       </Sheet>}
       {nameOpen && <NameModal onClose={() => setNameOpen(false)} />}
       {help && <HelpModal onClose={closeHelp} />}
@@ -325,8 +364,75 @@ function CvScene({ scene, index, total, speakers, closed }: { scene: Scene; inde
         <span className="cv-scene-n">סצנה {index + 1}{total > 1 ? ` מתוך ${total}` : ''}</span>
         <h2>{scene.title}</h2>
       </header>
-      {scene.lines.map((line, i) => <CvLine key={line.id} line={line} sceneId={scene.id} first={i === 0} speakers={speakers} closed={closed} />)}
+      {segsOf(scene.lines).map((sg) => ('g' in sg
+        ? <CvChoice key={sg.g} g={sg.g} opts={sg.opts} sceneId={scene.id} speakers={speakers} closed={closed} />
+        : <CvLine key={sg.line.id} line={sg.line} sceneId={scene.id} first={sg.i === 0} speakers={speakers} closed={closed} />))}
     </section>
+  );
+}
+
+// a choice: its options side by side (stacked on a phone), each with its title, its word, its lines (comments as usual) and
+// one button - the customer marks one; his page shows who picked what
+const LETTERS = 'אבגדהוזחטי';
+function CvChoice({ g, opts, sceneId, speakers, closed }: { g: string; opts: Opt[]; sceneId: string; speakers: SpeakerConfig[]; closed: boolean }) {
+  const { data, owner, preview, reviewerName, setReviewerName, pick, save } = useCtx();
+  const look = owner;  // his page / his customer view: who picked what, nothing to press
+  const [asking, setAsking] = useState<string | null>(null);  // the option waiting for a name
+  const [nameInput, setNameInput] = useState('');
+  const approvals = data.approvals || {};
+  const mine = (o: string) => !!reviewerName && pickedBy(approvals, g, o).includes(reviewerName);
+  const any = opts.some((x) => pickedBy(approvals, g, x.o).length);
+  const go = (o: string, name: string) => {
+    if (reviewerName !== name) setReviewerName(name);
+    pick(g, mine(o) && name === reviewerName ? '' : o, name);  // (a second tap on their own pick takes it back)
+    setAsking(null);
+    setTimeout(() => save(), 50);
+  };
+  const tap = (o: string) => (reviewerName ? go(o, reviewerName) : setAsking(o));
+  const can = !look && !closed;
+  return (
+    <div className={`cv-choice${any ? ' has-pick' : ''}`} data-choice={g}>
+      <div className="cv-choice-h">
+        <span className="cv-choice-ic" aria-hidden="true"><Icon n="layers" size={16} /></span>
+        <b>לבחירתכם</b>
+        <span>{opts.length === 2 ? 'שתי גרסאות' : `${opts.length} גרסאות`} לקטע הזה{can ? ' · בוחרים אחת' : ''}</span>
+      </div>
+      <div className={`cv-opts n${Math.min(opts.length, 3)}`}>
+        {opts.map((op, k) => {
+          const by = pickedBy(approvals, g, op.o), on = by.length > 0, me = mine(op.o);
+          return (
+            <div key={op.o} className={`cv-opt${on ? ' on' : ''}${me ? ' me' : ''}`}>
+              <div className="cv-opt-h">
+                <span className="cv-opt-l" aria-hidden="true">{on ? <Icon n="check" size={15} /> : LETTERS[k] || k + 1}</span>
+                <div className="cv-opt-tt"><b>{op.t}</b>{op.n && <p>{op.n}</p>}</div>
+              </div>
+              <div className="cv-opt-b">
+                {op.lines.map((line, i) => <CvLine key={line.id} line={line} sceneId={sceneId} first={i === 0} speakers={speakers} closed={closed} />)}
+              </div>
+              <div className="cv-opt-f">
+                {can ? (
+                  <button className={`cv-opt-pick${me ? ' me' : ''}`} onClick={() => tap(op.o)} aria-pressed={me}>
+                    {me ? <><Icon n="check" size={16} />בחרתם בגרסה הזו</> : 'בוחרים בגרסה הזו'}
+                  </button>
+                ) : look && !on ? <span className="cv-opt-none">{preview ? 'כאן הלקוח בוחר' : 'לא נבחרה'}</span> : null}
+                {on && !(me && by.length === 1) && <span className="cv-opt-by"><Icon n="check" size={13} />{me ? `נבחרה גם ע״י ${by.filter((n) => n !== reviewerName).join(', ')}` : `נבחרה ע״י ${by.join(', ')}`}</span>}
+              </div>
+              {asking === op.o && (
+                <div className="cv-name cv-opt-name">
+                  <span>בשם מי בוחרים?</span>
+                  <div className="cv-name-row">
+                    {(data.approvers || []).map((a) => <button key={a} type="button" className="cv-name-pick" onClick={() => go(op.o, a)}>{a}</button>)}
+                    <input value={nameInput} onChange={(e) => setNameInput(e.target.value)} maxLength={60} placeholder={(data.approvers || []).length ? 'או שם אחר' : 'השם שלך'}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && nameInput.trim().length > 1) go(op.o, nameInput.trim()); }} />
+                    <button type="button" className="cv-send" disabled={nameInput.trim().length < 2} onClick={() => go(op.o, nameInput.trim())}>בחירה</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -550,9 +656,11 @@ function HelpModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function ApproveAction() {
+function ApproveAction({ onPickFirst }: { onPickFirst?: () => void }) {
   const ap = useApproval();
+  const { data } = useCtx();
   const [asking, setAsking] = useState<string | null>(null);
+  const [needPick, setNeedPick] = useState(false);
   const [picking, setPicking] = useState(false);
   const [nameInput, setNameInput] = useState('');
   if (!ap.script || ap.approved) return null;
@@ -609,13 +717,18 @@ function ApproveAction() {
       </div>
     );
   }
+  const unpicked = unpickedOf(data.scenes, data.approvals);
   return (
     <div className="cv-act">
       <button className="cv-approve" disabled={ap.saving || !pending.length}
-        onClick={() => (mePending ? go(me) : pending.length === 1 ? setAsking(pending[0]) : setPicking(true))}>
+        onClick={() => {
+          if (unpicked.length) { setNeedPick(true); onPickFirst?.(); setTimeout(() => toChoice(unpicked[0]), onPickFirst ? 260 : 0); return; }  // a version first
+          if (mePending) go(me); else if (pending.length === 1) setAsking(pending[0]); else setPicking(true);
+        }}>
         <Icon n="check" size={20} />אישור התסריט
       </button>
-      {mePending && <p className="cv-muted">מאשרים בשם {me}</p>}
+      {unpicked.length > 0 && needPick ? <p className="cv-pickfirst"><Icon n="layers" size={14} />קודם בוחרים גרסה בקטע &quot;לבחירתכם&quot;</p>
+        : mePending && <p className="cv-muted">מאשרים בשם {me}</p>}
     </div>
   );
 }
