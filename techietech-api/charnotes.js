@@ -14,7 +14,7 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
 const pub = (u) => String(u || '').replace('https://boostmind-b052c.web.app', 'https://shlomiverse.com');
 // the parts of a record shown and noted on (the rest - colour, order, questions, sources - isn't about who they are)
-const FIELDS = ['filter', 'caption', 'name', 'name_en', 'aka', 'world', 'role', 'tagline', 'brief', 'bio', 'personality', 'speech', 'behavior', 'themes', 'look',
+const FIELDS = ['filter', 'caption', 'editing', 'name', 'name_en', 'aka', 'world', 'role', 'tagline', 'brief', 'bio', 'personality', 'speech', 'behavior', 'themes', 'look',
   'comedy', 'catchphrases', 'writing_rules', 'dont', 'relations', 'site', 'hidden', 'sheet', 'love', 'viral', 'life'];
 
 const note = (d) => ({ id: d.id, ...d.data(), t: ms(d.data().t) });
@@ -126,6 +126,14 @@ async function owner(op, b) {
     const text = clip(b.text, 4000).trim();
     const r = await require('./content').put(text ? { kind: 'character', id: b.id, caption: text } : { kind: 'character', id: b.id, clear: ['caption'] }, 'backstage');
     return r.error ? r : { ok: true, caption: text };
+  }
+  // "הנחיות עריכה" (his ask 2026-12-17): how this resident's videos are edited (a fixed voice pitch, a speed...) - his own text,
+  // on the record (content.js 'editing'); the editor sessions read it before editing. Empty = cleared on purpose
+  if (op === 'charEditing') {
+    if (!idOk(b.id)) return { error: 'id' };
+    const text = clip(b.text, 4000).trim();
+    const r = await require('./content').put(text ? { kind: 'character', id: b.id, editing: text } : { kind: 'character', id: b.id, clear: ['editing'] }, 'backstage');
+    return r.error ? r : { ok: true, editing: text };
   }
   // the face-swap picture (his ask 2026-12-08): for a resident he films with a face-swap filter, the face he swaps in. Kept in the
   // Drop's bucket (his account only) so the Drop's "Faces" album lists them all on his phone, a tap saves one as the latest photo for

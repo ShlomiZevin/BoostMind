@@ -82,6 +82,10 @@ them below stay as reference for when he asks.
    **The caption text on the video** (the POV band / hook line) follows how he captions THAT resident - their record's
    `caption` field (`node scripts/verse/content.mjs get character <id> --out c.json`; Backstage → דמויות, since 2026-12-04).
    Empty = ask him, never invent a pattern.
+   **The resident's editing guidelines = their record's `editing` field** (Backstage → דמויות → "הנחיות עריכה", since 2026-12-17 -
+   his ask on gym-3: "remember his pitch must be -0.5, write it on his page under editing guidelines"). Read it before every video of
+   that resident and apply it (Avi: his voice rows fx `pitch` -0.5). A fixed setting he makes by hand on a resident = write it there
+   (`content.mjs put character <id> --file` with `{"editing": "..."}`, Hebrew through a file; keep what is already written).
    **No full stop at the end of any text written on the video** - the hook / POV band, labels, cards (his rule, ami-polymarket
    2026-12-15: "don't put a period at the end - text on the video is without a period"; he deleted it himself). A question
    mark or an exclamation mark stays.
