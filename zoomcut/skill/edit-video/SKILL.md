@@ -369,6 +369,15 @@ after every build (no strip frame without a clip, no overlap on a row, ≥1 s sh
 - **Never show him starting / stopping the recording** (his words: "every clip has a start and an end of filming - I
   film myself, selfie, so you always see me starting and stopping"): a clip starts ≤ 0.3 s before its first word and ends
   ≤ 0.2 s after its last - measure the word edges; a gap that needs more picture = cover it with the other character.
+  **An off-screen voice (a phone, a voice from another room) never buys picture from his takes' heads** (gym-3, 2026-12-17 -
+  "this is a recurring problem in all your editing, it's terrible: think there is no Sigal, edit as if she doesn't exist,
+  then add a little pause before he speaks"; I had filled each of her lines with the silent start of his next take = him
+  raising the phone to record). The way: cut HIM as a monologue (fast_cut, speech only, from his first word), `hold` ~0.5 s
+  after each of his lines, then lay her in: she starts as his last word ends, is alone for that pause and runs on UNDER his
+  next line (~1-1.3 s, ended on one of her words) - they talk over each other. A phone voice is background: faster (`rate`
+  1.5), weaker (fx `level` -6, speakerphone) - "you don't have to understand what she says; real sentences so a phrase here
+  and there gets through". Her subtitles = her own row above his (another colour), the words she is heard saying + "—".
+  The end card may come in while he still talks (his "end here and hear him over the slide"): cut the picture, the voice runs on.
 - **≥ 1 s per shot; few cuts inside one person** ("cut cut cut drives the brain crazy"): cut only real silences (≥ 0.4
   s), and put the strip on the other character over each such cut so it isn't seen.
 - **The sound follows who is seen** (savta-1, 2026-11-11): someone heard in the background = quiet (gain ~0.3); the
