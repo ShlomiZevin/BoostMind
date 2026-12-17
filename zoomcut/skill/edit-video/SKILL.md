@@ -383,11 +383,12 @@ after every build (no strip frame without a clip, no overlap on a row, ≥1 s sh
   subtitles for her - they talk over each other, roughly in the right place, a dialogue of the deaf; slow her a little": so no
   pause at all (lines back to back, voice handles 0.3 s - `fast_cut --handle 0.3`), each of her WHOLE lines starts over his
   last ~0.4 s and runs on under his next line; `rate` 1.35, speakerphone at `level` -1 (a -6 made her "so quiet"); her
-  subtitles row hidden. Third round: the REAL sentences (ElevenLabs, even sped up on the phone filter) still "don't blend - it
-  should feel like he talks and some woman shouts from the phone, hysterical, talking a lot, a bit weak, like in cartoons, as on
-  Rabbi Demokratovich" = the cartoon squawk (`_assets/gym/sigal-mumble.mp3`, the wife-call mumble; rate 1.3, speakerphone
-  pitch 1.5) under him about half the time: a ~2.5 s burst over every line change (level -2) and a ~1.5 s one at his
-  sentence ends (level -6), no subtitles. Real words on a phone voice = not for this series.
+  subtitles row hidden. Third round I swapped her for the cartoon squawk (`_assets/gym/sigal-mumble.mp3`) - "now it's really
+  terrible". What he wants (fourth round): her REAL voice, NEVER STOPPING - "an endless talk of Sigal with more text, denser;
+  when he says 'stop' at the start we hear them on top of each other": write her more lines that belong to the scene (13 more
+  for gym-3, `_assets/gym/sigal3/gen-more.mjs`, ~1K chars), chain them back to back (0.12 s apart) from frame 0, her scripted
+  line over each of his line changes (level -1), the rant lines between (level -3), each cut on a word end before the next;
+  she may run on over the end card (`endless.mjs`). The phone voice is half the joke - fill the whole video with her.
   The end card may come in while he still talks (his "end here and hear him over the slide"): cut the picture, the voice runs on.
 - **≥ 1 s per shot; few cuts inside one person** ("cut cut cut drives the brain crazy"): cut only real silences (≥ 0.4
   s), and put the strip on the other character over each such cut so it isn't seen.
