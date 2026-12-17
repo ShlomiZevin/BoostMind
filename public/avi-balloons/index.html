@@ -9,7 +9,7 @@
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="אבי בלונים ואירועים">
 <meta property="og:title" content="אבי בלונים ואירועים - בלי הליום, עם שכל">
-<meta property="og:description" content="רוצים בלונים מלמעלה? תולים מלמעלה. למה לשלם עוד 400 ₪ על גז שעושה קול מצחיק?">
+<meta property="og:description" content="בלוני הליום זה לא בלונים עם הליום. חדש: חבילת Full Helium - בלונים עם הליום, לא בלוני הליום.">
 <meta property="og:url" content="https://shlomiverse.com/avi-balloons/">
 <meta property="og:image" content="https://shlomiverse.com/avi-balloons/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -147,12 +147,78 @@
   #send:disabled { opacity: .6; }
   #err { grid-column: 1 / -1; color: #c3123f; font-weight: 700; min-height: 1em; font-size: 15px; }
 
-  footer { background: var(--ink); color: #c9c9d6; padding: 30px 0 90px; font-size: 14px; }
+  /* helium balloons vs balloons with helium */
+  .hx { background: #fff; padding: 52px 0; border-bottom: 1px solid var(--line); }
+  .hx .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 34px; align-items: center; }
+  .hx .tag { display: inline-block; background: var(--pink); color: #fff; font-weight: 800; font-size: 14px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+  .hx figure img { border-radius: 22px; width: 100%; background: #bffacc; }
+  .hx figcaption { font-size: 14px; color: var(--muted); text-align: center; margin-top: 8px; }
+  .eqs { display: grid; gap: 10px; margin: 20px 0; }
+  .eqs div { background: var(--bg); border-radius: 14px; padding: 12px 16px; font-size: 18px; display: flex; gap: 12px; align-items: baseline; }
+  .eqs b { flex: none; min-width: 92px; color: var(--pink); font-size: 24px; font-weight: 900; }
+  .hx .q { background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 18px; font-size: 19px; font-weight: 700; }
+  .hx .q em { font-style: normal; color: var(--yellow); }
+
+  /* Avi's page on Midrag - their look (pink #BD1854, the blue score box, the score circles) */
+  .md { padding: 56px 0; background: #f5f5f9; }
+  .md .lead { color: var(--muted); font-size: 18px; margin: 8px 0 22px; max-width: 720px; }
+  .mdc { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(40,20,40,.1); max-width: 760px; }
+  .mdh { background: #bd1854; display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
+  .mdh img { height: 46px; width: auto; }
+  .mdh span { flex: 1; background: #fff; border-radius: 99px; color: #999; font-size: 15px; padding: 7px 16px; }
+  .mdp { display: flex; gap: 16px; align-items: center; padding: 18px; border-bottom: 1px solid #eee; }
+  .mdp > img { width: 96px; height: 96px; object-fit: cover; }
+  .mdp .nm { flex: 1; min-width: 0; }
+  .mdp .nm b { display: block; color: #bd1854; font-size: 22px; font-weight: 800; line-height: 1.15; }
+  .mdp .nm small { color: #555; font-size: 15px; }
+  .sco { flex: none; width: 96px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .sco .a { background: #186dbd; color: #fff; font-size: 32px; font-weight: 800; padding: 6px 0; }
+  .sco .n { color: #bd1854; font-size: 24px; font-weight: 800; line-height: 1; padding-top: 6px; }
+  .sco .n small { display: block; color: #333; font-size: 13px; font-weight: 400; padding: 2px 0 6px; }
+  .mdr { padding: 16px 18px; border-bottom: 1px solid #eee; }
+  .mdr .who { color: #777; font-size: 15px; }
+  .mdr .who b { color: #bd1854; } .mdr .who i { font-style: normal; color: #186dbd; font-weight: 700; }
+  .mdr .lb { color: #bd1854; font-size: 14px; margin-top: 8px; }
+  .mdr p { font-size: 16px; color: #333; }
+  .mdr .sc { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font-size: 15px; }
+  .mdr .sc span { display: inline-flex; align-items: center; gap: 5px; }
+  .mdr .sc i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; }
+  .mdr .re { margin-top: 10px; background: #fff8fb; border-right: 4px solid var(--pink); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .mdr .re b { color: var(--pink-d); }
+  .mdnote { margin-top: 18px; max-width: 760px; background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
+  .mdnote img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid var(--pink); flex: none; }
+  .mdnote p { font-size: 16px; } .mdnote b { color: var(--yellow); }
+
+  /* the Midrag strip: an ad, not Avi's - fixed at the bottom of every screen, to Midrag's AI agent on WhatsApp */
+  :root { --ms-h: 62px; }
+  .mstrip { position: fixed; right: 0; left: 0; bottom: 0; z-index: 7; display: block; text-decoration: none; color: #fff; background: linear-gradient(100deg, #9E1047, #BD1753 55%, #C9245F); box-shadow: 0 -8px 22px rgba(90,10,40,.16); padding-bottom: env(safe-area-inset-bottom); transition: transform .25s; }
+  .mstrip .in { display: flex; align-items: center; gap: 10px; height: var(--ms-h); max-width: 1100px; margin: 0 auto; padding: 0 12px; }
+  .mstrip .lg { flex: none; height: 34px; width: auto; }
+  .mstrip .tx { flex: 1; min-width: 0; line-height: 1.25; }
+  .mstrip .tx small { display: block; font-size: 11.5px; font-weight: 500; color: #FFE1EC; }
+  .mstrip .tx b { display: block; font-size: 13.5px; font-weight: 700; }
+  .mstrip .go { flex: none; display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #A3124A; border-radius: 99px; padding: 6px 12px 6px 10px; min-height: 40px; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .mstrip .go svg { width: 19px; height: 19px; color: #25A244; }
+  .mstrip .go .long { display: none; }
+  body.typing .mstrip { transform: translateY(110%); visibility: hidden; }
+  .mad { margin-top: 26px; max-width: 760px; border: 2px dashed #d9b3c4; border-radius: 18px; padding: 18px; background: #fff; display: flex; gap: 16px; align-items: center; text-decoration: none; }
+  .mad img { width: 74px; height: 74px; border-radius: 14px; background: #bd1854; padding: 8px; flex: none; }
+  .mad small { display: block; color: #999; font-size: 12.5px; }
+  .mad b { display: block; color: #bd1854; font-size: 20px; font-weight: 800; line-height: 1.2; }
+  .mad span { color: #333; font-size: 15px; }
+  @media (min-width: 760px) {
+    .mstrip .in { gap: 16px; padding: 0 32px; }
+    .mstrip .tx small { display: inline; font-size: 13px; } .mstrip .tx small::after { content: " · "; }
+    .mstrip .tx b { display: inline; font-size: 15px; }
+    .mstrip .go { font-size: 14.5px; padding: 8px 18px 8px 14px; } .mstrip .go .long { display: inline; } .mstrip .go .short { display: none; }
+  }
+
+  footer { background: var(--ink); color: #c9c9d6; padding: 30px 0 calc(110px + var(--ms-h)); font-size: 14px; }
   footer .line { color: #fff; font-weight: 800; font-size: 17px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
   footer .line img { width: 34px; }
   footer p { margin-top: 4px; }
 
-  .float { position: fixed; bottom: 16px; left: 16px; background: var(--wa); color: #fff; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,.25); z-index: 6; }
+  .float { position: fixed; bottom: calc(16px + var(--ms-h) + env(safe-area-inset-bottom)); left: 16px; background: var(--wa); color: #fff; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,.25); z-index: 6; }
   .float svg { width: 32px; height: 32px; }
 
   .pop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; place-items: center; z-index: 9; padding: 20px; }
@@ -177,6 +243,11 @@
     .gu .box { grid-template-columns: 1fr; text-align: center; padding: 26px 20px; }
     .gu .box img { margin: 0 auto; }
     .hr .wrap { grid-template-columns: 1fr; }
+    .hx .wrap { grid-template-columns: 1fr; }
+    .mdp > img { width: 72px; height: 72px; }
+    .mdp { gap: 12px; padding: 14px; }
+    .mdp .nm b { font-size: 18px; }
+    .sco { width: 84px; } .sco .a { font-size: 27px; }
     form { grid-template-columns: 1fr; }
   }
 </style>
@@ -184,8 +255,8 @@
 <body>
 
 <div class="bar" aria-label="מבצעים"><div class="run">
-  <span>מבצע סוגרים פינה: חבילת בלי הליום החל מ־149 ₪</span><span>מורידים במחיר? מורידים גם מהחבילה. זה עובד ביחד.</span><span>קשת ליום חמישי? לא מתקשרים בחמישי שאין בלונים.</span>
-  <span>מבצע סוגרים פינה: חבילת בלי הליום החל מ־149 ₪</span><span>מורידים במחיר? מורידים גם מהחבילה. זה עובד ביחד.</span><span>קשת ליום חמישי? לא מתקשרים בחמישי שאין בלונים.</span>
+  <span>חדש: חבילת Full Helium - בלונים עם הליום, לא בלוני הליום</span><span>מבצע סוגרים פינה: חבילת בלי הליום החל מ־149 ₪</span><span>מורידים במחיר? מורידים גם מהחבילה. זה עובד ביחד.</span><span>קשת ליום חמישי? לא מתקשרים בחמישי שאין בלונים.</span>
+  <span>חדש: חבילת Full Helium - בלונים עם הליום, לא בלוני הליום</span><span>מבצע סוגרים פינה: חבילת בלי הליום החל מ־149 ₪</span><span>מורידים במחיר? מורידים גם מהחבילה. זה עובד ביחד.</span><span>קשת ליום חמישי? לא מתקשרים בחמישי שאין בלונים.</span>
 </div></div>
 
 <header><div class="wrap">
@@ -210,6 +281,21 @@
   </div>
 </div></section>
 
+<section class="hx" id="helium"><div class="wrap">
+  <figure><img src="img/thirty.jpg" alt="שלושים בלונים באוויר: עשרה עם הליום, וכל אחד מרים עוד שניים בלי הליום" loading="lazy"><figcaption>חבילת 30 בלוני הליום. כולם באוויר.</figcaption></figure>
+  <div>
+    <span class="tag">חשוב לקרוא לפני שמתקשרים לאבי</span>
+    <h2>בלוני הליום זה לא בלונים עם הליום.</h2>
+    <p class="lead" style="font-size:18px;color:#48485c;margin-top:10px">בלון הליום זה סוג הבלון. כתוב שלושים בלוני הליום? מקבלים שלושים בלוני הליום. לא כתוב שלושים בלונים מלאים בהליום.</p>
+    <div class="eqs">
+      <div><b>10</b><span>בלונים עם הליום.</span></div>
+      <div><b>× 2</b><span>כל בלון עם הליום מרים עוד שני בלונים בלי הליום.</span></div>
+      <div><b>= 30</b><span>שלושים בלונים באוויר. מה אכפת לכם באיזה מהם יש הליום?</span></div>
+    </div>
+    <div class="q">רוצים להפריד אותם? <em>אם מפרידים הם ייפלו.</em> אין בהם הליום. אבל למה שתפרידו אותם?</div>
+  </div>
+</div></section>
+
 <section class="nh" id="nohelium"><div class="wrap">
   <span class="tag">החבילה שאבי לוקח אישית</span>
   <h2>בלי הליום. בלי ויכוחים. אותו דבר בדיוק.</h2>
@@ -229,7 +315,7 @@
 
 <section class="pk" id="packages"><div class="wrap">
   <h2>חבילות בלונים. תקשיבו רגע, תקשיבו טוב.</h2>
-  <p class="sub">כל מחיר מביא איתו חבילה. מורידים במחיר = מורידים מהחבילה. אי אפשר פרימיום במחיר בסיס, זה לא עובד ככה.</p>
+  <p class="sub">כל מחיר מביא איתו חבילה. מורידים במחיר = מורידים מהחבילה. אי אפשר Full Helium במחיר של 30 בלוני הליום. זה לא עובד ככה, צריך משקולות.</p>
   <div class="cards" id="cards"></div>
 </div></section>
 
@@ -259,6 +345,20 @@
 <section class="rv"><div class="wrap">
   <h2>מה אומרים הלקוחות</h2>
   <div class="revs" id="revs"></div>
+</div></section>
+
+<section class="md" id="midrag"><div class="wrap">
+  <h2>הדירוג שלי במידרג</h2>
+  <p class="lead">אבי לא מסתיר כלום. גם לא את מידרג. רק תקראו עד הסוף, יש הסבר לכל ציון.</p>
+  <div class="mdc">
+    <div class="mdh"><img src="img/midrag-white.webp" alt="מידרג" width="132" height="120"><span>חיפוש חופשי</span></div>
+    <div class="mdp"><img src="img/midrag-face.jpg" alt="אבי">
+      <div class="nm"><b>אבי בלונים ואירועים</b><small>בלונים ועיצוב אירועים · חולון והסביבה</small></div>
+      <div class="sco"><div class="a">3.92</div><div class="n">41<small>חוות דעת</small></div></div></div>
+    <div id="mdrevs"></div>
+  </div>
+  <div class="mdnote"><img src="img/avi.jpg" alt=""><p><b>בינינו?</b> הציון יורד כי אנשים לא מבינים בהליום. מי שמבין בהליום נותן 10. תשאלו את ליאור מהמכון.</p></div>
+  <a class="mad mlink" data-place="ad" data-t-skip href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener"><img src="img/midrag-white.webp" alt="מידרג"><div><small>שטח פרסומי · בלי קשר לאבי</small><b>רוצים בלוני הליום עם הליום? חפשו במידרג.</b><span>סוכן ה־AI של מידרג בוואטסאפ מוצא בעל מקצוע עם ציון. בלי שיחת טלפון אחת.</span></div></a>
 </div></section>
 
 <section class="hr"><div class="wrap">
@@ -293,6 +393,15 @@
   <p>מחיר סופי נקבע לפי תאריך, מיקום, היקף התקנה ותוספות שסוכמו מראש.</p>
 </div></footer>
 
+<!-- the Midrag strip: an ad (not Avi's), fixed at the bottom of every screen -->
+<a class="mstrip mlink" data-place="strip" data-t-skip href="https://wa.me/message/IX7JYZX4A4YOM1" target="_blank" rel="noopener" aria-label="בלי קשר לאבי: רוצים בלוני הליום עם הליום? חפשו במידרג. לסוכן ה־AI של מידרג בוואטסאפ">
+  <span class="in">
+    <img class="lg" src="img/midrag-white.webp" alt="" width="132" height="120">
+    <span class="tx"><small>בלי קשר לאבי · מידרג</small><b>רוצים בלוני הליום עם הליום?</b></span>
+    <span class="go"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg><span class="long">לסוכן ה־AI של מידרג בוואטסאפ</span><span class="short">חפשו במידרג</span></span>
+  </span>
+</a>
+
 <a class="float" href="#order" aria-label="להצעת מחיר"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg></a>
 
 <div class="pop" id="pop"><div><h3 id="popH"></h3><p id="popP"></p><button class="btn p" onclick="this.closest('.pop').classList.remove('on')">סגירה</button></div></div>
@@ -303,21 +412,21 @@ const PK = [
   ['no-helium', 'בלי הליום', 149, 'מומלץ - אותו דבר בדיוק', 'הפתרון החכם והמשתלם לתקרה, קיר או פינת צילום.', 'hang',
     ['עד 50 בלונים בצבעי האירוע', 'תלייה מהתקרה על חוטים', 'סידור פינת צילום קטנה', 'בחירת עד 2 צבעים', 'איסוף עצמי או התקנה בתיאום'],
     ['אין הליום', 'אין קשת רצפה מלאה', 'אין פירוק בסוף האירוע'], true],
-  ['basic-200', 'בסיס 200', 200, 'בסיס, כמו שאומרים: בסיס', 'למי שרוצים בלונים מסודרים, בלי להתחיל לבנות ארמון.', 'wall',
-    ['עד 70 בלונים', 'עיצוב קיר או כניסה', 'עד 2 צבעים', 'סידור בסיסי במקום', 'תיאום טלפוני לפני האירוע'],
-    ['אין הליום', 'אין קשת בלונים מלאה', 'אין פירוק', 'אין תוספות של הרגע האחרון']],
+  ['thirty', '30 בלוני הליום', 200, 'בלון הליום זה סוג הבלון', 'שלושים בלוני הליום, כולם באוויר. כמו שכתוב בהצעה.', 'thirty',
+    ['30 בלוני הליום', '10 מהם עם הליום', 'כל בלון עם הליום מרים עוד שניים', 'שלושים בלונים באוויר', 'עד 3 צבעים'],
+    ['לא שלושים בלונים מלאים בהליום', 'לא מפרידים (הם ייפלו)']],
   ['400', 'חבילת 400', 400, 'החבילה שעושה עבודה', 'קשת יפה, נוכחות בכניסה, ואבי מגיע לסדר את זה כמו שצריך.', 'arch',
     ['קשת בלונים עד 2.5 מטר', 'עד 120 בלונים', 'עד 3 צבעים', 'התקנה במקום האירוע', 'פינת צילום משלימה', 'תיאום והגעה בשעה שסגרנו'],
     ['אין הליום', 'אין עיצוב תקרה מלא', 'אין פירוק לאחר האירוע']],
-  ['premium', 'פרימיום', 800, 'כולל הליום - 400 ₪ יותר בשביל הגז', 'למי שמתעקשים על הליום, קשת גדולה וכל מה שמסביב.', 'floor',
-    ['קשת בלונים גדולה עד 4 מטר', 'בלוני הליום עם משקולות', 'עד 180 בלונים', 'עיצוב כניסה ופינת צילום', 'עד 4 צבעים', 'התקנה במקום', 'פירוק בסיסי בתיאום'],
-    ['אין שינוי קונספט ביום האירוע', 'אין קסמים, יש בלונים']],
+  ['full-helium', 'Full Helium', 800, 'חבילה של בלונים עם הליום. לא חבילה של בלוני הליום.', 'בכל השלושים יש הליום. פי שלושה הליום, פי ארבעה מחיר - כי צריך גם יותר משקולות.', 'full',
+    ['30 בלונים, בכולם הליום', 'משקולת לכל בלון', 'עומדים יפה באוויר, לא בתקרה', 'אפשר להפריד ולשים חלק בכניסה', 'עד 4 צבעים', 'התקנה במקום'],
+    ['יקר לכם? אז בלי פול הליום', 'אין שאיפת הליום לילדים']],
 ];
 const sel = document.getElementById('pkg');
 document.getElementById('cards').innerHTML = PK.map(([id, n, p, badge, note, pic, yes, no, best]) => `
   <div class="card${best ? ' best' : ''}">${best ? '<div class="ribbon">הכי משתלם</div>' : ''}<img src="img/${pic}.jpg" alt="${n}" loading="lazy">
     <div class="b"><div class="badge">${badge}</div><h3>${n}</h3><div class="price">${p} ₪ <small>לפני מע״מ</small></div>
-      ${best ? '<div class="vs">חוסכים 51 ₪ מול הבסיס. ו־651 ₪ מול הגז.</div>' : ''}
+      ${best ? '<div class="vs">חוסכים 51 ₪ מול 30 בלוני הליום. ו־651 ₪ מול ה־Full Helium.</div>' : ''}
       <div class="note">${note}</div>
       <ul>${yes.map((x) => `<li class="y">${x}</li>`).join('')}${no.map((x) => `<li class="n">${x}</li>`).join('')}</ul>
       <button class="pick" data-pkg="${n}">רוצה את זה</button></div></div>`).join('');
@@ -332,6 +441,29 @@ const REVS = [
   ['מורן', 'עשינו יום הולדת במשרד. חבילת 400, קשת בכניסה ופינת צילום. כל המשרד צילם, אף אחד לא שאל אם יש הליום.'],
 ];
 document.getElementById('revs').innerHTML = REVS.map(([n, t]) => `<div class="rev"><div class="stars">${STAR.repeat(5)}</div><p>${t}</p><b>${n}</b></div>`).join('');
+
+// Avi's reviews on Midrag: [name, city, date, service, text, [general, quality, price, time, manner], Avi's answer]
+const MD = [
+  ['סיגל', 'חולון', '16/12/2026', '30 בלוני הליום ליום הולדת', 'הזמנתי שלושים בלוני הליום. קיבלתי עשרה עם הליום. התברר שבלון הליום זה רק סוג הבלון.', [2, 3, 1, 9, 1], 'סיגל נשמה, כתוב בלוני הליום. לא כתוב מלאים בהליום.'],
+  ['מירב', 'בת ים', '02/12/2026', 'קשת לבת מצווה', 'שאלתי למה עם הליום זה פי ארבעה אם ההליום זה רק פי שלושה. קיבלתי הרצאה על משקולות.', [3, 5, 1, 8, 2], ''],
+  ['דודי', 'פתח תקווה', '24/11/2026', 'בלונים לברית', 'ביקשתי שהבלונים יעמדו באוויר. הם היו בתקרה. אבי אמר שזה אותו דבר בדיוק.', [4, 6, 6, 10, 3], 'זה אותו דבר בדיוק.'],
+  ['רונית', 'חולון', '11/11/2026', 'יום הולדת 40', 'הוא ענה לי מהחדר כושר על רמקול. כל המכון שמע כמה עולה לי יום ההולדת.', [5, 7, 4, 8, 2], ''],
+  ['ליאור', 'חולון', '03/11/2026', 'בלונים למשרד', 'אני מהמכון. בן אדם זהב.', [10, 10, 10, 10, 10], ''],
+];
+const SC = ['כללי', 'איכות', 'מחיר', 'זמנים', 'יחס'];
+const scol = (v) => v >= 8 ? '#0bc799' : v >= 5 ? '#f5a623' : '#e5484d';
+document.getElementById('mdrevs').innerHTML = MD.map(([n, c, d, s, t, v, re]) => `<div class="mdr">
+  <div class="who"><b>${n},</b> <i>${c}.</i> | ${d}</div>
+  <div class="lb">תיאור השירות</div><p>${s}</p>
+  <div class="lb">חוות דעת</div><p>${t}</p>
+  <div class="lb">דירוגים</div><div class="sc">${v.map((x, i) => `<span>${SC[i]}<i style="background:${scol(x)}">${x}</i></span>`).join('')}</div>
+  ${re ? `<div class="re"><b>תגובת אבי:</b> ${re}</div>` : ''}</div>`).join('');
+
+// the Midrag ad: its own count per place (data-t-skip keeps t.js out); steps aside while someone types in the form
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('.mlink'); if (a && window.track) window.track('click', 'midrag-agent:' + (a.dataset.place || 'other')); });
+const form0 = document.getElementById('f');
+form0.addEventListener('focusin', () => document.body.classList.add('typing'));
+form0.addEventListener('focusout', () => setTimeout(() => { if (!form0.contains(document.activeElement)) document.body.classList.remove('typing'); }, 60));
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-pkg]');
