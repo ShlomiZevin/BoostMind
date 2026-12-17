@@ -441,6 +441,16 @@ A script before the footage (or any video that needs them) = the editor prepares
 effects and - only when he asks - the music. Never marketing, never speech. What each costs: a set or a sound effect =
 cents (just do it, say the total); music = dollars (find a ready one; ASK before generating or buying).
 
+**A set behind a cut-out character = ask the picture model FROM HIS OWN FRAME** (hani-kitchen-midrag, 2026-12-17 - a kitchen made
+apart, straight-on and wide, behind Perel's close low phone selfie was "terrible, not natural at all"; his words: "you must ask a picture
+model how to make the frame with the mother's picture"). 1) a frame of his raw take -> `leonardo.mjs portrait <frame> <prompt> mock.jpg
+flare LOW` - "keep the person exactly, same size / place / angle; replace only what is behind him with <place>, seen from THIS camera
+(low, close, looking up: ceiling, upper cabinets, 1-2 m behind), the light already on his face" - the model gets angle, scale and light
+right; 2) the same place empty: `leonardo.mjs set mock.jpg <"exactly this place, same camera, remove the person"> plate.jpg flare LOW`;
+3) the plate as the set at cover (768x1152 -> box -100,0,1280x1920), the cut-out full frame at y 0, a light blur (~1.6). ~$0.05 for
+both. A story beat in the place ("all the upper cabinets collapsed") = one more `set` from the plate - and match the line exactly
+(she said everything FELL: nothing left hanging on the wall).
+
 **Sets (backgrounds).** Library first (`library/index.json` / `GET /api/lib` - skip anything marked REJECTED; the
 character's ONE studio, e.g. Rosenblum = `bg-class3`). New = **`tools/leonardo.mjs set <ref.jpg|-> <prompt.txt> <out.jpg>`**
 (his call, 2026-12-02: "cheap yet good enough - I want good quality videos"): 768x1152 LOW, the reference (the
