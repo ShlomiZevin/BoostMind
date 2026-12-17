@@ -388,7 +388,8 @@ after every build (no strip frame without a clip, no overlap on a row, ≥1 s sh
   when he says 'stop' at the start we hear them on top of each other": write her more lines that belong to the scene (13 more
   for gym-3, `_assets/gym/sigal3/gen-more.mjs`, ~1K chars), chain them back to back (0.12 s apart) from frame 0, her scripted
   line over each of his line changes (level -1), the rant lines between (level -3), each cut on a word end before the next;
-  she may run on over the end card (`endless.mjs`). The phone voice is half the joke - fill the whole video with her.
+  she may run on over the end card. Her own pauses too: his "cut the silence" notes landed on HER quiet moments (0.2-0.5 s
+  between her sentences, while he was talking) - split each line into its voiced runs and chain them 0.04 s apart (`endless2.mjs`). The phone voice is half the joke - fill the whole video with her.
   The end card may come in while he still talks (his "end here and hear him over the slide"): cut the picture, the voice runs on.
 - **≥ 1 s per shot; few cuts inside one person** ("cut cut cut drives the brain crazy"): cut only real silences (≥ 0.4
   s), and put the strip on the other character over each such cut so it isn't seen.
