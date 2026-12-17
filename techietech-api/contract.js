@@ -74,9 +74,12 @@ const VAT = 0.18;
 const bankDoc = () => db().collection('contractPay').doc(process.env.CONTRACT_DRY ? 'bank-test' : 'bank');   // a local test never touches the real one
 const bankOf = async () => { const d = await bankDoc().get(); return d.exists ? d.data() : null; };
 // each payment: its amount before VAT, the VAT, the total; paid = it arrived (contract.cjs paid)
+// A payment he moved after signing (contract.cjs move <id> <n> <video>): `payMoved` = {<n>: {after, when}} - the demand and his card
+// show the new moment; the signed text itself never changes.
+function movedOf(c, n) { return (c.payMoved || {})[n] || {}; }
 function paysOf(c) {
   const rows = (JSON.parse(c.docJson).pay || {}).rows || [];
-  return rows.map((r, i) => { const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT); return { n: i + 1, when: r[0], net, vat, sum: net + vat, paid: !!(c.paid || [])[i] }; });
+  return rows.map((r, i) => { const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT); return { n: i + 1, when: movedOf(c, i + 1).when || r[0], net, vat, sum: net + vat, paid: !!(c.paid || [])[i] }; });
 }
 async function view(id, c, pay) {
   const one = async (who, s) => (s ? { name: s.name, role: s.role || '', company: s.company || '', companyId: s.companyId || '', address: s.address || '', email: s.email || '', at: ms(s.at), img: await img(id, who, s) } : null);

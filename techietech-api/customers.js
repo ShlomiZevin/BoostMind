@@ -116,7 +116,8 @@ async function agreement(id) {
   const pays = c.status === 'draft' ? [] : ((doc.pay || {}).rows || []).map((r, i) => {
     const net = +String(r[2]).replace(/[^\d]/g, ''), vat = Math.round(net * VAT);
     const paid = !!(c.paid || [])[i];
-    return { n: i + 1, when: r[0], share: r[1], net, vat, sum: net + vat, paid, after: after[i] || 0, paidAt: paid ? (c.paidAt || [])[i] || null : null, link: `${SITE}/offer/${id}/pay/${i + 1}` };
+    const mv = (c.payMoved || {})[i + 1] || {};   // moved after signing (contract.cjs move)
+    return { n: i + 1, when: mv.when || r[0], share: r[1], net, vat, sum: net + vat, paid, after: mv.after || after[i] || 0, paidAt: paid ? (c.paidAt || [])[i] || null : null, link: `${SITE}/offer/${id}/pay/${i + 1}` };
   });
   return { id, link: `${SITE}/offer/${id}`, status: c.status, statusText: STATUS[c.status] || c.status, version: c.version, brand: c.brand, title: doc.title, lead: doc.lead,
     facts: doc.facts || [], videos: videosOf(doc), client: who(c.client), owner: who(c.owner), invoiceEmail: (c.client && c.client.invoiceEmail) || '', test: !!c.test,
