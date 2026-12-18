@@ -488,6 +488,20 @@ right; 2) the same place empty: `leonardo.mjs set mock.jpg <"exactly this place,
 both. A story beat in the place ("all the upper cabinets collapsed") = one more `set` from the plate - and match the line exactly
 (she said everything FELL: nothing left hanging on the wall).
 
+**EVERY SHOT IS CHECKED BY THE PICTURE MODEL - after the build, before the hand-over** (vova-family-day-midrag, 2026-12-18 - his
+repeated command: "go through every segment and make sure the frames make sense for where the person is in the space ... this is a
+recurring motif in every video - sometimes you hit it, sometimes not"). ONE plate is made from ONE frame, but every take has its own
+distance: Yotam's close takes floated, too big for the table; Vova's very close kitchen take was a huge face over a far, tiny kitchen.
+1) one still per shot TYPE (who x take x framing - `tools/stills.mjs` at the middle of a strip shot of each); 2) each still ->
+`leonardo.mjs portrait <still> recipes/fix-frame.txt <out> flare LOW 0.8 1024x1536 --no-library` (~$0.03): "this frame was edited - a cut-out laid
+over a room, his size and place don't make sense; redraw it as ONE real selfie: keep the man EXACTLY (face, clothes, pose, camera angle,
+about the same size), keep the SAME room, fix only the room around him so it is physically right (camera, distances, the table's height
+on his body)" - the prompt: `skill/edit-video/recipes/fix-frame.txt`; 3) look at still | model side by side and move
+the SET, not the person: the model kept every person's size and brought the room closer - the closer the take, the bigger the set
+(Yotam close: x1.23, the table moved down to his chest; Vova a face filling the frame: x1.8 on the plate's table side; Vova close
+in the office: x1.3 around his head). Shrinking the person instead shows the straight edges of his shoulders. 4) the boxes per take
+in a script run after every rebuild (`work/cut/place.py`), stills again, compare once more. Rooms = a few cents a shot.
+
 **Sets (backgrounds).** Library first (`library/index.json` / `GET /api/lib` - skip anything marked REJECTED; the
 character's ONE studio, e.g. Rosenblum = `bg-class3`). New = **`tools/leonardo.mjs set <ref.jpg|-> <prompt.txt> <out.jpg>`**
 (his call, 2026-12-02: "cheap yet good enough - I want good quality videos"): 768x1152 LOW, the reference (the

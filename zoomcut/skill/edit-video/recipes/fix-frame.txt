@@ -1,0 +1,6 @@
+This is one frame of a vertical phone-selfie video. It was edited: the man was cut out of his own selfie and laid over a picture of an office kitchen, so his size and place in the room do not make sense (he looks pasted in, too big for the room, floating).
+Redraw it as ONE real, believable selfie photo taken with a phone held at arm's length:
+- keep the man EXACTLY as he is: the same face, expression, glasses, hair, cap, clothes and shirt print, the same pose and the same camera angle on him; keep him about the same size in the frame
+- keep the SAME room: the long office kitchen of Techy-Tech with its navy logo wall, shelves, the long wooden table and chairs, the same light
+- fix only the room around him so the frame is physically right: where the camera is, how far the wall and table are, the table's height against his body (he sits at the kitchen table), the room's scale and perspective seen from a phone held close and a little low
+No text, no subtitles, no phone screens.
