@@ -61,6 +61,17 @@ const nagVal = (v, text) => (v === true || v === 'on' ? 'כבר עשית? ' + on
 // "ask again tomorrow / the day after"). A dated item starts on its day; his "ask me on <day>" moves it.
 const hhmmVal = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '');
 const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+// a repeating item (his ask 2026-12-18: "every other Friday I take my son to school - forever"): item.every = N days,
+// item.due = the first time. A meeting shows on every one of its days; nextOn() answers "is it this week?".
+const everyVal = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 366 ? n : 0; };
+const dayNum = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+const numDay = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+function nextOn(i, from = ilDay()) {   // the item's next day on / after `from` (its due when it doesn't repeat)
+  if (!isDay(i.due) || !i.every) return i.due || '';
+  const d = dayNum(i.due), f = dayNum(from);
+  return f <= d ? i.due : numDay(d + Math.ceil((f - d) / i.every) * i.every);
+}
+const repeatNote = (i) => (i.every && isDay(i.due) ? `, repeats every ${i.every} days from ${i.due} (next ${nextOn(i)})` : '');
 const nagStart = (due) => (isDay(due) && due > ilDay() ? due : '');
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -123,7 +134,7 @@ async function addItem(f, by) {
     project: oneLine(f.project, 60), pin: !!f.pin, due: /^\d{4}-\d{2}-\d{2}$/.test(f.due || '') ? f.due : '', today: todayVal(f.today),
     nag: nagVal(f.nag || ((f.type === 'reminder' && isDay(f.due)) || isDay(f.nagFrom) ? 'on' : ''), f.text), nagAt: 0,
     nagFrom: isDay(f.nagFrom) ? f.nagFrom : nagStart(f.due),
-    at: hhmmVal(f.at), until: hhmmVal(f.until), where: oneLine(f.where, 200),
+    at: hhmmVal(f.at), until: hhmmVal(f.until), where: oneLine(f.where, 200), every: everyVal(f.every),
     tags: Array.isArray(f.tags) ? f.tags.map((t) => oneLine(t, 30)).filter(Boolean).slice(0, 10) : [],
     sessions: f.session ? [oneLine(f.session, 80)] : [], by: oneLine(by, 80) || 'שלומי', c: now, u: now,
     log: [logEntry(by, f.note || 'נוצר', { st: STATUSES.includes(f.status) ? f.status : 'open', ...(f.session ? { s: oneLine(f.session, 80) } : {}) })],
@@ -154,6 +165,7 @@ async function updateItem(id, f, by, quiet) {
     if (f.nag != null && nagVal(f.nag, ch.text || it.text) !== (it.nag || '')) { ch.nag = nagVal(f.nag, ch.text || it.text); ch.nagAt = Date.now(); }
     for (const k of ['at', 'until']) if (f[k] != null) ch[k] = hhmmVal(f[k]);
     if (f.where != null) ch.where = oneLine(f.where, 200);
+    if (f.every != null) ch.every = everyVal(f.every);
     if (f.nagFrom != null) { ch.nagFrom = isDay(f.nagFrom) ? f.nagFrom : ''; ch.nagAt = ch.nagFrom ? 0 : Date.now(); }   // "ask me again on <day>"
     else if (ch.due != null || ch.nag) ch.nagFrom = nagStart(ch.due ?? it.due);
     if (Array.isArray(f.tags)) ch.tags = f.tags.map((t) => oneLine(t, 30)).filter(Boolean).slice(0, 10);
@@ -258,12 +270,19 @@ function meeting(e, acc) {
 // = HH:MM, where) show in פגישות, the digests and the heads-ups exactly like his calendar's meetings.
 async function paMeetings(from, to) {
   const d0 = ilDayOf(from), d1 = ilDayOf(new Date(to.getTime() - 1));
+  const days = (i) => {   // the item's days inside [d0, d1] - one, or every repeat of it
+    if (!i.every) return i.due >= d0 && i.due <= d1 ? [i.due] : [];
+    const out = [];
+    for (let n = dayNum(nextOn(i, d0)); n <= dayNum(d1) && out.length < 60; n += i.every) out.push(numDay(n));
+    return out;
+  };
   return (await ITEMS.where('type', '==', 'meeting').get()).docs.map(shapeItem)
-    .filter((i) => ['open', 'active', 'waiting'].includes(i.status) && isDay(i.due) && i.due >= d0 && i.due <= d1)
+    .filter((i) => ['open', 'active', 'waiting'].includes(i.status) && isDay(i.due))
+    .flatMap((i) => days(i).map((day) => ({ ...i, due: day, rep: !!i.every })))
     .map((i) => {
       const allDay = !i.at, s = allDay ? null : new Date(ilStart(i.due).getTime() + minutes(i.at) * 60e3);
       const e = allDay ? null : i.until && i.until > i.at ? new Date(ilStart(i.due).getTime() + minutes(i.until) * 60e3) : new Date(s.getTime() + 3600e3);
-      return { id: i.id, pa: i.id, uid: 'pa-' + i.id, acc: 'PA', accs: ['PA'], title: i.text, allDay, start: allDay ? i.due : s.toISOString(), end: allDay ? i.due : e.toISOString(),
+      return { id: i.id, pa: i.id, uid: 'pa-' + i.id + (i.rep ? '-' + i.due : ''), acc: 'PA', accs: ['PA'], title: i.text, allDay, start: allDay ? i.due : s.toISOString(), end: allDay ? i.due : e.toISOString(),
         where: i.where || '', link: (String(i.body || '').match(/https?:\/\/\S+/) || [''])[0], notes: i.body || '', people: [], organizer: '', html: '', rsvp: 'accepted' };
     });
 }
@@ -558,7 +577,7 @@ async function attachImage(id, f, by) {
 const ASKED = ' Only when Shlomi explicitly asks you to put something in Mind - never on your own initiative, never to report your work.'
   + " The one other use: when he told this session to tell him in Mind what it needs from him, write each need as type 'session' (status 'waiting') - a decision, an answer, an approval, something only he can do - a clear title, and in body what you need, why, and which session / project / path; mark it done once he answered.";
 const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
-const itemLine = (i, types) => `#${i.id} [${types[i.type] || i.type}] [${i.status}]${i.pin ? ' [pinned]' : ''}${i.today === ilDay() ? ' [for today]' : ''}${i.project ? ' {' + i.project + '}' : ''} ${i.text}${i.due ? ' (due ' + i.due + ')' : ''}  - by ${i.by || '?'}, updated ${ago(i.u)}`;
+const itemLine = (i, types) => `#${i.id} [${types[i.type] || i.type}] [${i.status}]${i.pin ? ' [pinned]' : ''}${i.today === ilDay() ? ' [for today]' : ''}${i.project ? ' {' + i.project + '}' : ''} ${i.text}${i.due ? ' (due ' + i.due + ')' : ''}${repeatNote(i)}  - by ${i.by || '?'}, updated ${ago(i.u)}`;
 
 const TOOLS = [
   { name: 'mind_overview', description: "Shlomi's notebook in one read: what waits for him, reminders, open ideas / tasks / notes by project. Read it when he asks what's open / what's in Mind / what's on his plate.",
@@ -569,11 +588,11 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { days: { type: 'number', description: 'how many days from today (default 1 = today only)' } } } },
   { name: 'mind_get_item', description: 'One item with its body and full timeline (his notes on it included).', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'mind_add_item', description: "Put something in Shlomi's notebook: an idea, a to-do, a note, a reminder, or something from this session he wants to keep." + ASKED + ' Title short, in his words (Hebrew if he wrote Hebrew); details, paths and links in body.',
-    inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'short title' }, body: { type: 'string', description: 'details: what, where (paths/urls), why' }, type: { type: 'string', description: 'type id: idea | task | reminder | thought | wait | session (a session needs something from him), or one of his own (see mind_overview)' }, status: { type: 'string', enum: STATUSES }, project: { type: 'string' }, pin: { type: 'boolean' }, due: { type: 'string', description: 'YYYY-MM-DD' }, today: { type: 'boolean', description: 'mark it for today (highlighted on his page today)' }, tags: { type: 'array', items: { type: 'string' } }, note: { type: 'string', description: 'first timeline line' } }, required: ['text'] } },
+    inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'short title' }, body: { type: 'string', description: 'details: what, where (paths/urls), why' }, type: { type: 'string', description: 'type id: idea | task | reminder | thought | wait | session (a session needs something from him), or one of his own (see mind_overview)' }, status: { type: 'string', enum: STATUSES }, project: { type: 'string' }, pin: { type: 'boolean' }, due: { type: 'string', description: 'YYYY-MM-DD' }, every: { type: 'number', description: 'repeats every N days from due (14 = every two weeks); 0 = no repeat' }, today: { type: 'boolean', description: 'mark it for today (highlighted on his page today)' }, tags: { type: 'array', items: { type: 'string' } }, note: { type: 'string', description: 'first timeline line' } }, required: ['text'] } },
   { name: 'mind_attach_image', description: 'Attach a picture to one of his items (a mockup / design / screenshot for him to approve or look at). Use it on an item you were told to write - typically a session request: add the item first, then attach. He answers on the item\'s timeline (read it with mind_get_item). From a file on disk the CLI is easier: node ~/.mind/mind.mjs attach id=<id> file=<path> caption=<text>.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, image_base64: { type: 'string', description: 'the picture, base64 (jpg / png / webp / gif, up to 7 MB)' }, name: { type: 'string', description: 'file name' }, caption: { type: 'string', description: 'what it is / what to approve (Hebrew if he writes Hebrew)' } }, required: ['id', 'image_base64'] } },
   { name: 'mind_update_item', description: 'Change one of his items or add a note to its timeline (mark it done, add what you found).' + ASKED,
-    inputSchema: { type: 'object', properties: { id: { type: 'string' }, status: { type: 'string', enum: STATUSES }, note: { type: 'string' }, text: { type: 'string' }, body: { type: 'string' }, type: { type: 'string' }, project: { type: 'string' }, pin: { type: 'boolean' }, due: { type: 'string' }, today: { type: 'boolean', description: 'true = for today, false = not' }, tags: { type: 'array', items: { type: 'string' } } }, required: ['id'] } },
+    inputSchema: { type: 'object', properties: { id: { type: 'string' }, status: { type: 'string', enum: STATUSES }, note: { type: 'string' }, text: { type: 'string' }, body: { type: 'string' }, type: { type: 'string' }, project: { type: 'string' }, pin: { type: 'boolean' }, due: { type: 'string' }, every: { type: 'number', description: 'repeats every N days from due; 0 = stop repeating' }, today: { type: 'boolean', description: 'true = for today, false = not' }, tags: { type: 'array', items: { type: 'string' } } }, required: ['id'] } },
 ];
 
 async function callTool(name, a = {}) {
@@ -730,11 +749,11 @@ async function pageOp(b) {
       const live = all.filter((i) => i.status !== 'done' && i.status !== 'parked').slice(0, 150);
       const gone = all.filter((i) => i.status === 'done' || i.status === 'parked').slice(0, 30);
       const focus = b.focus ? all.find((i) => i.id === oneLine(b.focus, 20)) : null;
-      const line = (i) => `#${i.id} [${i.type}, ${i.status}${i.pin ? ', starred' : ''}${i.due ? ', due ' + i.due : ''}${i.at ? ' ' + i.at + (i.until ? '-' + i.until : '') : ''}${i.where ? ', at ' + i.where : ''}${i.project ? ', project ' + i.project : ''}] ${oneLine(i.text, 100)}${i.body ? ' - ' + oneLine(i.body, 120) : ''}`;
+      const line = (i) => `#${i.id} [${i.type}, ${i.status}${i.pin ? ', starred' : ''}${i.due ? ', due ' + i.due : ''}${i.at ? ' ' + i.at + (i.until ? '-' + i.until : '') : ''}${i.where ? ', at ' + i.where : ''}${repeatNote(i)}${i.project ? ', project ' + i.project : ''}] ${oneLine(i.text, 100)}${i.body ? ' - ' + oneLine(i.body, 120) : ''}`;
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const schema = { type: 'object', additionalProperties: false, required: ['reply', 'actions'], properties: { reply: { type: 'string' }, actions: { type: 'array', items: { type: 'object', additionalProperties: false,
-        required: ['do', 'id', 'text', 'body', 'note', 'type', 'project', 'status', 'pin', 'due', 'today', 'nag', 'askFrom', 'at', 'until', 'where'], properties: {
-          at: { type: 'string' }, until: { type: 'string' }, where: { type: 'string' },
+        required: ['do', 'id', 'text', 'body', 'note', 'type', 'project', 'status', 'pin', 'due', 'today', 'nag', 'askFrom', 'at', 'until', 'where', 'every'], properties: {
+          at: { type: 'string' }, until: { type: 'string' }, where: { type: 'string' }, every: { type: 'integer' },
           today: { type: 'string', enum: ['', 'yes', 'no'] }, nag: { type: 'string' }, askFrom: { type: 'string' },
           do: { type: 'string', enum: ['add', 'update'] }, id: { type: 'string' },
           text: { type: 'string' }, body: { type: 'string' }, note: { type: 'string' },
@@ -759,6 +778,7 @@ When what he says is about something already on his table (more details, a thoug
 - nag (add and update): you are also his PA - when he wants to be chased about something until it's done ("תזכיר לי", "תשאל אותי", "תציק לי", "תוודא שאני...") or it is a concrete errand he must get done today (buy something, call someone, send something), write the short friendly question his phone will ask him from time to time until he marks it done - in his language, about the thing itself: "קנית כבר אקמול?", "התקשרת לדני?", "שלחת את ההצעה ליוסי?". "off" when he says to stop asking about it. Else "".
   A reminder with a day ALWAYS gets a nag question - his phone starts asking on that day ("תזכורת למחר להשיק את הטיזר" = type reminder, due tomorrow, nag "השקת כבר את הטיזר?").
 - A meeting he tells you about (with someone, on a day, maybe a time / place: "פגישה עם איציק ביום שני ב-3 באייס בראשון") = type meeting: due = its day, at = start HH:MM 24h (an afternoon "ב-3" = 15:00), until = end HH:MM only if he says, where = the place / address / "Zoom"; text = with whom / what, short. Never a nag for a meeting. at / until / where on update = only when he changes them (moves the meeting), else "".
+- every (add and update): something that REPEATS ("כל שבוע", "פעם בשבועיים", "כל יום שישי השני") = the number of days between two times (7 a week, 14 every two weeks) with due = the first / next time it happens; -1 on update = it stops repeating; else 0. A repeating thing with a day and maybe an hour (a lesson, taking the kids, a standing meeting) = type meeting. Questions like "האם השבוע אני צריך...?" are answered from its "next" date.
 - askFrom (add and update): YYYY-MM-DD when he says WHEN to start / go back to asking ("תשאל אותי על זה מחר", "תזכיר לי שוב ביום ראשון", "תחזור אליי עם זה בעוד שבוע") - the asking pauses until that day; else "". A dated item already starts on its due day, so don't repeat it here.
 - note on add: "".
 - reply: one short line in his language. If he asked a question about his table ("מה פתוח לי?", "מה עם X?") answer it here from the list, briefly (a list = one thing per line, no numbers), and return no actions. Otherwise "" - the screen already shows what changed.${focus ? `\nHe is looking at item #${focus.id} right now - "this" / "זה" / "את זה" means it.` : ''}
@@ -777,7 +797,7 @@ ${gone.map(line).join('\n') || '(none)'}`,
         if (a.do === 'add') {
           if (!oneLine(a.text, 300)) continue;
           items.push(await addItem({ text: a.text, body: a.body, type: a.type || 'idea', project: a.project === '-' ? '' : a.project, status: a.status || 'open',
-            pin: a.pin === 'yes', due: a.due, today: a.today === 'yes', nag: a.nag === 'off' ? '' : a.nag, nagFrom: a.askFrom, at: a.at, until: a.until, where: a.where, note: (adds.length > 1 ? 'מתוך: ' : 'נאמר: ') + said }, 'שלומי'));
+            pin: a.pin === 'yes', due: a.due, today: a.today === 'yes', nag: a.nag === 'off' ? '' : a.nag, nagFrom: a.askFrom, at: a.at, until: a.until, where: a.where, every: a.every > 0 ? a.every : 0, note: (adds.length > 1 ? 'מתוך: ' : 'נאמר: ') + said }, 'שלומי'));
           continue;
         }
         const cur = all.find((i) => i.id === oneLine(a.id, 20).replace(/^#/, ''));
@@ -793,6 +813,7 @@ ${gone.map(line).join('\n') || '(none)'}`,
         if (a.today) { f.today = a.today === 'yes' ? ilDay() : ''; before.today = cur.today || ''; }
         if (a.nag) { f.nag = a.nag === 'off' ? '' : a.nag; before.nag = cur.nag || ''; }
         for (const k of ['at', 'until', 'where']) if (a[k]) { f[k] = a[k]; before[k] = cur[k] || ''; }
+        if (a.every) { f.every = a.every > 0 ? a.every : 0; before.every = cur.every || 0; }
         if (isDay(a.askFrom)) { f.nagFrom = a.askFrom; if (!f.nag && !cur.nag) f.nag = 'on'; before.nagFrom = cur.nagFrom || ''; }
         f.note = oneLine(a.note, 300) || 'עודכן';
         changed.push({ item: await updateItem(cur.id, f, 'שלומי'), before, note: f.note });
