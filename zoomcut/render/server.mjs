@@ -955,6 +955,43 @@ function custWrite(rid, text, base) {
     return { text: out, merged };
   });
 }
+// a script's media (his ask, 2026-12-18): pictures / sounds / clips made for the video (mostly in his ChatGPT, through the verse MCP's
+// add_script_media) are kept with the script on the server. Each new one comes down once (scripts/customers/.media/<rid>/, out of
+// git), goes into the asset library labelled with the script, and into the Media of every project here made from that script -
+// also a project linked later. A file removed from the script stays wherever it already landed.
+const MEDIA_ST = path.join(CUST, '.media.json'), mediaSt = readJson(MEDIA_ST, {});  // {rid: {lib: [mid], eps: {ep: [mid]}}}
+async function custMedia(all) {
+  const withMedia = all.filter((r) => !r.off && !r.test && (r.media || []).length);
+  if (!withMedia.length) return;
+  const eps = {};  // rid -> this computer's projects made from it
+  for (const ep of fs.readdirSync(EPS)) { try { const rid = custOf(ep); if (rid) (eps[rid] = eps[rid] || []).push(ep); } catch {} }
+  const m = await clientReview(), { addToLibrary } = await import(pathToFileURL(path.join(ROOT, 'tools', 'library_lib.mjs')).href);
+  let changed = false;
+  for (const r of withMedia) {
+    const st = mediaSt[r.id] = mediaSt[r.id] || { lib: [], eps: {} }, dir = path.join(CUST, '.media', r.id);
+    for (const x of r.media) {
+      const local = path.join(dir, `${x.id}.${x.ext}`);
+      const targets = (eps[r.id] || []).filter((ep) => !(st.eps[ep] || []).includes(x.id));
+      if (st.lib.includes(x.id) && !targets.length) continue;
+      if (!fs.existsSync(local)) { const f = await m.mediaFile(r.id, x.id); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(local, Buffer.from(f.data, 'base64')); }
+      const name = `${String(x.name || x.id).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || x.id}.${x.ext}`;
+      if (!st.lib.includes(x.id)) {
+        const named = path.join(dir, name); fs.copyFileSync(local, named);
+        await addToLibrary(named, { kind: x.type, about: x.about || `${x.name} - for the script "${r.title}"`, tags: ['script', r.title, r.brand].filter(Boolean), project: (eps[r.id] || [])[0], made: x.by || 'script' });
+        fs.rmSync(named, { force: true });
+        st.lib.push(x.id); changed = true;
+      }
+      for (const ep of targets) {
+        const md = path.join(EPS, ep, 'media'); fs.mkdirSync(md, { recursive: true });
+        const to = fs.existsSync(path.join(md, name)) ? path.join(md, name.replace(/(\.[^.]+)$/, `-${x.id}$1`)) : path.join(md, name);
+        fs.copyFileSync(local, to);
+        (st.eps[ep] = st.eps[ep] || []).push(x.id); changed = true;
+        console.log(`script media: ${x.name} -> ${ep}/media`);
+      }
+    }
+  }
+  if (changed) { fs.mkdirSync(CUST, { recursive: true }); writeJson(MEDIA_ST + '.tmp', mediaSt); fs.renameSync(MEDIA_ST + '.tmp', MEDIA_ST); }
+}
 let custBusy = false;
 async function custTick() {
   if (custBusy) return;
@@ -970,6 +1007,7 @@ async function custTick() {
       else if (r && r.off && localText(rid) == null) { delete custSt[rid]; custSave(); }  // (a switched-off script with no copy here: forgotten)
     }
     // (each speaker's pace and face: the script server reads them from the characters themselves since 2026-12-04 - nothing to send)
+    await custMedia(all).catch((e) => console.error('script media', e.message));
   } catch (e) { if (!/fetch failed/.test(e.message)) console.error('customer scripts', e.message); }
   custBusy = false;
 }

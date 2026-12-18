@@ -569,3 +569,11 @@ a funny card ("OAF" - never the word OnlyFans). In the editor:
   copy `_signal-lost-demo` of not-the-question (delete it once he has seen it).
 - A direct link to any project (a hidden `_` copy too): `http://localhost:4747/?ep=<project>` (render/ui/common.tsx tabProject).
 
+
+## A script's media (2026-12-18 - render/server.mjs custMedia)
+Pictures / sounds / clips made for a script's video (mostly in his ChatGPT through the verse MCP: `add_script_media`,
+`get_script_media`, `remove_script_media`; files in gs://shlomiverse-private/scripts/<id>/media/, the list on the script record)
+come into the Studio by themselves with the customer-script sync (every 15 s): once into the asset library (tags: script, its
+title, the brand) and into the Media of every project made from that script (`episode.json` "script": "customers/<id>"), also a
+project linked later. Cache: zoomcut/scripts/customers/.media/<id>/ (out of git); state: .media.json beside it. A file taken off
+the script stays wherever it already landed.

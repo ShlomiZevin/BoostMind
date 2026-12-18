@@ -45,6 +45,7 @@ async function call(body) {
 export const list = async () => (await call({ op: 'list' })).reviews;
 export const get = (id) => call({ op: 'get', id });
 export const set = (id, fields) => call({ op: 'set', id, ...fields });
+export const mediaFile = (id, mid) => call({ op: 'mediaFile', id, mid });   // one file of the script's media: {name, ext, type, data (base64)}
 
 // the review that belongs to a Studio script (the newest one), or null
 export async function reviewOf(key) {

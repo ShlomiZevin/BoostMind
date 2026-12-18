@@ -382,15 +382,66 @@ async function review(b, req) {
   return view(b.id, out, await castOf(out.board));
 }
 
+// ---- the script's media (his ask, 2026-12-18): pictures (and sounds / clips) made for the video - mostly in his ChatGPT, which
+// makes pictures anyway - kept with the script, so they are ready when he edits it. Files: gs://shlomiverse-private/scripts/<id>/media/
+// <mid>.<ext>; the list on the record (`media`: {id, name, about, ext, type, size, by, at}). The Studio brings each new one into the
+// script's project (its Media) and the asset library by itself (zoomcut render/server.mjs custTick).
+const MEDIA_BUCKET = 'shlomiverse-private', MEDIA_MAX = 25 * 1024 * 1024;
+const mediaPath = (id, m) => `scripts/${id}/media/${m.id}.${m.ext}`;
+function sniff(buf) {   // what the bytes are (never the name it came with)
+  const h = buf.subarray(0, 12), a = (s, o = 0) => h.subarray(o, o + s.length).toString('latin1') === s;
+  if (h[0] === 0x89 && a('PNG', 1)) return ['png', 'picture', 'image/png'];
+  if (h[0] === 0xff && h[1] === 0xd8) return ['jpg', 'picture', 'image/jpeg'];
+  if (a('RIFF') && a('WEBP', 8)) return ['webp', 'picture', 'image/webp'];
+  if (a('GIF8')) return ['gif', 'picture', 'image/gif'];
+  if (a('RIFF') && a('WAVE', 8)) return ['wav', 'sound', 'audio/wav'];
+  if (a('ID3') || (h[0] === 0xff && (h[1] & 0xe0) === 0xe0)) return ['mp3', 'sound', 'audio/mpeg'];
+  if (a('ftyp', 4)) return ['mp4', 'video', 'video/mp4'];
+  return null;
+}
+const mediaOut = (m) => ({ id: m.id, name: m.name, about: m.about || '', ext: m.ext, type: m.type, size: m.size, by: m.by || '', at: m.at || null });
+async function mediaAdd(id, { buf, name, about, by }) {
+  if (!buf || !buf.length) throw new Stop('empty');
+  if (buf.length > MEDIA_MAX) throw new Stop('too big (25 MB at most)');
+  const k = sniff(buf); if (!k) throw new Stop('not a picture, sound or video (png, jpg, webp, gif, mp3, wav, mp4)');
+  const ref = col().doc(String(id || '')), d = await ref.get();
+  if (!d.exists) throw new Stop('missing', 404);
+  const list = d.data().media || [];
+  if (list.length >= 60) throw new Stop('60 files at most per script');
+  const m = { id: rid(8).toLowerCase(), name: guard.text(name, 80) || `${k[1]}-${list.length + 1}`, about: guard.text(about, 300), ext: k[0], type: k[1], size: buf.length, by: guard.text(by, 40), at: Date.now() };
+  await admin.storage().bucket(MEDIA_BUCKET).file(mediaPath(id, m)).save(buf, { contentType: k[2], resumable: false });
+  await ref.update({ media: admin.firestore.FieldValue.arrayUnion(m) });
+  return mediaOut(m);
+}
+async function mediaDel(id, mid) {
+  const ref = col().doc(String(id || '')), d = await ref.get();
+  if (!d.exists) throw new Stop('missing', 404);
+  const list = d.data().media || [], m = list.find((x) => x.id === mid);
+  if (!m) throw new Stop('no such media');
+  await ref.update({ media: list.filter((x) => x.id !== mid) });
+  await admin.storage().bucket(MEDIA_BUCKET).file(mediaPath(id, m)).delete().catch(() => {});
+  return mediaOut(m);
+}
+async function mediaFile(id, mid) {
+  const d = await col().doc(String(id || '')).get();
+  const m = d.exists && (d.data().media || []).find((x) => x.id === mid);
+  if (!m) throw new Stop('no such media', 404);
+  const [buf] = await admin.storage().bucket(MEDIA_BUCKET).file(mediaPath(id, m)).download();
+  return { ...mediaOut(m), buf };
+}
+
 // ---- his side (the Studio / the session tools, his owner key) ----
 async function owner(b) {
+  if (b.op === 'mediaFile') { const f = await mediaFile(b.id, b.mid); return { ...f, buf: undefined, data: f.buf.toString('base64') }; }
+  if (b.op === 'mediaDel') return { removed: await mediaDel(b.id, b.mid) };
   if (b.op === 'list') {
     const s = await col().orderBy('sentAt', 'desc').limit(200).get();
     const at = (t) => (t ? t.toMillis() : null);
     return { reviews: s.docs.map((d) => { const r = d.data(); return { id: d.id, title: r.title, brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, status: r.status, off: !!r.off,
       rev: r.rev || 1, by: r.by || '', customer: r.customer || '', sentAt: at(r.sentAt), updatedAt: at(r.updatedAt), test: !!r.test, people: r.people || [],
       speakers: ((r.board && r.board.speakers) || []).filter((p) => !p.isDirection && !p.isSilent).map((p) => p.name),
-      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', link: linkOf(d.id, r) }; })
+      comments: (r.comments || []).filter((c) => !c.gone && c.round === r.round && !c.resolved && !c.owner).length, num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', link: linkOf(d.id, r),
+      media: (r.media || []).map(mediaOut) }; })
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) };
   }
   if (b.op === 'send') {  // a new review (no id, or an id that doesn't exist yet) or the next round of one
@@ -496,7 +547,7 @@ async function owner(b) {
     return out;
   }
   if (b.op === 'get') {  // everything: every round's comments (with the line they were on), for the Reader / the session
-    return { id: b.id, link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, ...wordsOut(r), brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
+    return { id: b.id, media: (r.media || []).map(mediaOut), link: linkOf(b.id, r), num: r.num || 0, of: r.of || 0, cslug: r.cslug || '', logo: r.logo || '', title: r.title, ...wordsOut(r), brand: r.brand || '', scriptKey: r.scriptKey || '', round: r.round, rev: r.rev || 1, updatedAt: r.updatedAt ? r.updatedAt.toMillis() : null, status: r.status, approvers: r.approvers || [],
       approvedBy: r.approvedBy || [], approvedAt: r.approvedAt ? r.approvedAt.toMillis() : null, people: r.people || [], sentAt: r.sentAt ? r.sentAt.toMillis() : null,
       comments: (r.comments || []).filter((c) => !c.gone).map(({ key, gone, ...c }) => c), text: r.text, board: r.board, fromBrand: brandOut(r), past: pastOf(r),
       choices: choicesOf(r.board, r.approvals) };  // the options the customer chooses from, each with who picked it
@@ -570,6 +621,7 @@ async function handler(req, res) {
 }
 
 exports.handler = handler;
+exports.media = { add: mediaAdd, del: mediaDel, file: mediaFile, out: mediaOut };  // the verse MCP: add_script_media / remove / see
 exports.owner = owner;  // the verse MCP (mcp.js save_script / get_script / list_scripts) - same ops, same rules, already past its own key check
 exports._test = { boardToText, reconcile, cleanBoard, changedWords };
 exports.castOf = castOf; exports.telegram = telegram;   // the concepts page (concepts.js): the cast's faces, his Telegram

@@ -195,6 +195,9 @@ const TOOLS = [
     inputSchema: S({ series: str('Optional: a series id or name, e.g. "techytech" or "טקי-טק"') }) },
   { name: 'get_character', title: 'Character profile', description: 'A character\'s sheet - who they are, how they talk, what is funny about them, the parody, the dissonance, nuances, catchphrases, how loveable / how viral now, and their life one event per video - plus relations and look. Read it before writing a script for them.',
     inputSchema: S({ character: str('The character id, name or nickname (Hebrew or English), e.g. "hani", "חני", "Avram"') }, ['character']) },
+  { name: 'get_character_picture', title: 'See characters\' profile pictures', annotations: RO,
+    description: 'The profile picture (portrait) of one or more characters, as images you can look at - their face, look and style - plus each picture\'s link. Use it to see how a character looks (for a script, a scene, a concept picture or a new character in the same house style).',
+    inputSchema: S({ characters: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Up to 6 character ids, names or nicknames (Hebrew or English), e.g. ["hani", "רוזנבלום"]' } }, ['characters']) },
   { name: 'list_series', title: 'List series', description: 'Every series / world with its blurb and number of characters.', inputSchema: S({}) },
   { name: 'get_series', title: 'Series in full', description: 'A series: its brief, its characters and its videos.', inputSchema: S({ series: str('Series id or name') }, ['series']) },
   { name: 'list_videos', title: 'List videos', description: 'Videos (id, date, title, cast, what happens), newest first - all of them, or only one character\'s or one series\'.',
@@ -269,6 +272,17 @@ TOOLS.push(
     description: 'Post a comment on a concept set in Shlomi\'s name - an answer under the brand\'s comment (reply_to = its comment id from get_concepts), or a new comment on one concept (concept = its id or letter) or on the whole set (neither). It shows on the brand\'s page at once, as Shlomi (nothing is sent to them). ONLY text Shlomi wrote or approved word for word in this conversation: show him the exact Hebrew first. mark_handled also marks the comment you answer as handled.',
     inputSchema: S({ concepts_id: str('The set id'), text: str('The comment, exactly as Shlomi approved it (Hebrew)'), reply_to: str('The comment id to answer'),
       concept: str('Or a new comment on one concept: its id or letter'), mark_handled: { type: 'boolean', description: 'With reply_to: also mark that comment handled' } }, ['concepts_id', 'text']) },
+  { name: 'add_script_media', title: 'Add a picture to a script\'s media', annotations: W, _meta: { 'openai/fileParams': ['image'] },
+    description: 'Put a picture (or a sound / short clip) made for a script\'s video into that script\'s media folder - a background, a prop, a sign, a screen, a poster, a still for a scene. It is kept with the script and reaches Shlomi\'s editor by itself (the project\'s Media and the asset library), ready when he edits the video. Pass the image from this conversation in `image` (generated or attached), or a public https link in `file_url`. Give it a short name and say what it is and where it goes in the video (`about`). Only what Shlomi asked for or approved. get_script lists the media; get_script_media shows the pictures.',
+    inputSchema: S({ script_id: str('The script id'), image: { type: 'object', additionalProperties: true, description: 'The picture from this conversation (generated or attached)' },
+      file_url: str('Instead of image: a public https link (png, jpg, webp, gif, mp3, wav, mp4; up to 25 MB)'), name: str('A short name, e.g. "grades sheet close-up"'),
+      about: str('What it is and where it goes in the video, e.g. "scene 4 - the sheet he hides the other grades with"') }, ['script_id']) },
+  { name: 'get_script_media', title: 'See a script\'s media', annotations: RO,
+    description: 'The pictures in a script\'s media folder, as images you can look at (up to 6 at a time), with their ids, names and what they are for. Sounds and clips are listed by name only.',
+    inputSchema: S({ script_id: str('The script id'), media_ids: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Optional: which ones (ids from get_script); default the newest 6 pictures' } }, ['script_id']) },
+  { name: 'remove_script_media', title: 'Remove a file from a script\'s media', annotations: W,
+    description: 'Take one file out of a script\'s media folder (its id from get_script). A copy already in Shlomi\'s editor stays there. Only when Shlomi asks.',
+    inputSchema: S({ script_id: str('The script id'), media_id: str('The media id') }, ['script_id', 'media_id']) },
   { name: 'set_concept_picture', title: 'Put a picture on a concept', annotations: W, _meta: { 'openai/fileParams': ['image'] },
     description: 'Put a picture on one concept card (a still of the scene - wide, 16:9; cropped to it). Pass the image from this conversation in `image` (generated or attached), or a public https link in `image_url`. ONLY a picture Shlomi approved.',
     inputSchema: S({ concepts_id: str('The set id'), concept: str('The concept id or letter (א, ב...)'), image: { type: 'object', additionalProperties: true, description: 'The picture from this conversation (generated or attached)' }, image_url: str('Instead of image: a public https link') }, ['concepts_id', 'concept']) },
@@ -384,6 +398,49 @@ async function createSeries(b, a) {
 }
 
 // ---- pictures ----
+// A script's media folder (his ask, 2026-12-18: "make part of what I need for the video in GPT, which makes pictures anyway, and it is
+// ready for the script") - scriptreview.js keeps the files; the Studio brings them into the script's project by itself.
+async function scriptMedia(what, a) {
+  const M = require('./scriptreview').media, id = String(a.script_id || '').trim() || fail('script_id is empty');
+  const user = (e) => { if (e && e.status) fail(`Could not ${what === 'del' ? 'remove' : what === 'add' ? 'save' : 'read'} it: ${e.message === 'missing' ? `no script "${id}" - see list_scripts` : e.message}.`); throw e; };
+  if (what === 'del') { const m = await M.del(id, String(a.media_id || '')).catch(user); return `Removed "${m.name}" from the script's media (a copy already in the editor stays).`; }
+  if (what === 'add') {
+    const img = a.image, url = (img && typeof img === 'object' ? img.download_url || img.url : typeof img === 'string' && /^https?:/.test(img) ? img : '') || a.file_url || a.image_url || '';
+    if (!/^https:\/\//.test(url)) fail(`I did not receive the file itself${img ? ' (only a reference, without a link to download)' : ''} - pass the generated image in "image", or a public https link in "file_url".`);
+    let buf;
+    try { const x = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(45000) }); if (!x.ok) throw new Error(`HTTP ${x.status}`); buf = Buffer.from(await x.arrayBuffer()); } catch (e) { fail(`Could not download the file (${e.message}).`); }
+    const m = await M.add(id, { buf, name: a.name, about: a.about, by: 'chatgpt' }).catch(user);
+    return `Saved to the script's media: ${m.id} - "${m.name}" (${m.type}, ${m.ext}, ${Math.round(m.size / 1024)} KB). It reaches Shlomi's editor by itself (the script's project Media + the asset library).`;
+  }
+  const r = await require('./scriptreview').owner({ op: 'get', id }).catch(user), all = r.media || [];
+  if (!all.length) return `The script "${r.title}" has no media yet (add_script_media).`;
+  const want = Array.isArray(a.media_ids) && a.media_ids.length ? all.filter((m) => a.media_ids.includes(m.id)) : all.filter((m) => m.type === 'picture').slice(-6);
+  const content = [{ type: 'text', text: `Media of "${r.title}" (${all.length}): ${all.map((m) => `${m.id} ${m.name} (${m.type})`).join(' | ')}` }];
+  for (const m of want.slice(0, 6)) {
+    content.push({ type: 'text', text: `${m.id} - ${m.name}${m.about ? `: ${m.about}` : ''}` });
+    if (m.type === 'picture') { const f = await M.file(id, m.id); content.push({ type: 'image', data: f.buf.toString('base64'), mimeType: { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }[m.ext] }); }
+  }
+  return { content };
+}
+
+// His ChatGPT sees the residents' faces (his ask, 2026-12-18): each portrait (480x600 JPEG, the live one) as an image block + its link.
+async function pictures(b, a) {
+  const want = (Array.isArray(a.characters) ? a.characters : [a.characters || a.character]).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 6);
+  if (!want.length) fail('characters is empty');
+  const content = [];
+  for (const w of want) {
+    const c = findCharacter(b, w);
+    if (!c) { content.push({ type: 'text', text: `No character "${w}" - try search or list_characters.` }); continue; }
+    const f = admin.storage().bucket(MEDIA).file(`wiki/img/c/${c.id}.jpg`);
+    const [has] = await f.exists();
+    if (!has) { content.push({ type: 'text', text: `${c.name} (${c.id}) has no profile picture yet.` }); continue; }
+    const [buf] = await f.download();
+    content.push({ type: 'text', text: `${c.name} (${c.id}) - https://storage.googleapis.com/${MEDIA}/wiki/img/c/${c.id}.jpg` });
+    content.push({ type: 'image', data: buf.toString('base64'), mimeType: 'image/jpeg' });
+  }
+  return { content };
+}
+
 // the same crop as content.mjs portrait / build.py: 4:5 from the top (faces sit high), 480x600 JPEG - gs://shlomiverse-media/wiki/img/c/<id>.jpg.
 // The picture it replaces and the original that came in are kept in the private bucket (portraits/<id>/...)
 const MEDIA = 'shlomiverse-media', PRIV = 'shlomiverse-private';
@@ -644,6 +701,10 @@ async function run(b, name, a = {}, key = '') {
       const cs = w ? castOf(b, w) : b.characters;
       return `${cs.length} characters${w ? ` in ${w.title}` : ''} (id | name | world | role | tagline):\n` + cs.map((c) => [c.id, c.name, c.world || '', c.role || '', c.tagline || ''].join(' | ')).join('\n');
     }
+    case 'get_character_picture': return pictures(b, a);
+    case 'add_script_media': return scriptMedia('add', a);
+    case 'get_script_media': return scriptMedia('see', a);
+    case 'remove_script_media': return scriptMedia('del', a);
     case 'get_character': { const c = findCharacter(b, a.character || '') || fail(`No character "${a.character}" - try search or list_characters`); return characterText(b, c, await openNotes(c.id)) + scripts.paceLine(await scripts.paceOf(c.id).catch(() => 0)) + captionLine(c, (await content.get('character', c.id)).caption); }
     case 'list_series': return aboutText(b).split('## Series\n')[1];
     case 'get_series': return worldText(b, findWorld(b, a.series || '') || fail(`No series "${a.series}" - see list_series`));
@@ -722,6 +783,7 @@ async function answer(msg, key = '') {
   if (method === 'tools/call') {
     try {
       const out = await run(await load(), params.name, params.arguments || {}, key);
+      if (out && out.content) return ok({ content: out.content });   // pictures (get_character_picture)
       if (out && out.json) return ok({ content: [{ type: 'text', text: JSON.stringify(out.json) }], structuredContent: out.json });
       return ok({ content: [{ type: 'text', text: out }] });
     } catch (e) {

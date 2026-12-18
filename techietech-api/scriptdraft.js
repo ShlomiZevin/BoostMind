@@ -134,6 +134,8 @@ async function read(a) {
   if ((r.choices || []).length) {  // the options the customer chooses from, and what they picked
     out.push('## Options for the customer to choose from', ...r.choices.map((c, i) => `Choice ${i + 1}: ${c.options.map((o) => `"${o.t}"${o.n ? ` (${o.n})` : ''} - ${o.by.length ? `PICKED by ${o.by.join(', ')}` : 'not picked'}`).join(' | ')}`), '');
   }
+  // the script's media (2026-12-18): what was made for the video - the Studio brings each one into the script's project by itself
+  out.push(`## Media for the video (${(r.media || []).length})`, ...((r.media || []).length ? r.media.map((m) => `- ${m.id}: ${m.name} (${m.type}, ${m.ext})${m.about ? ` - ${m.about}` : ''}`) : ['- none yet (add_script_media)']), '');
   out.push(commentsText(r));
   return out.join('\n');
 }
