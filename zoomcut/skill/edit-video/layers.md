@@ -128,7 +128,7 @@ Every item: `id`, `from`, `dur`, optional `hidden`, `opacity` (0-1), `fade_in` /
 ### subtitles
 - item: `text`, `who` (shown first: "אמיר: ..."), `box` (anchor `b` = y is the bottom edge), `side: true` (said on
   the side: amber, sits above the main one), `compact` + `size` (a narrow tile).
-- props: `style` - `zoom` (dark box, name first) | `outline` (big outlined words), `size`, `color`, `label` (false =
+- props: `style` - `zoom` (dark box, name first) | `outline` (big outlined words) | `solo` (outlined, one camera; `bg`: a see-through plate behind the words, e.g. `rgba(0,0,0,0.45)` - item or layer), `size`, `color`, `label` (false =
   no name). Items on screen at once with the same box stack in one column.
 
 ### shape - rectangles (borders, highlights, flashes)
