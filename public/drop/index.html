@@ -684,7 +684,7 @@ refresh();
 <div class="fx" id="rl">
   <div class="fx-top"><b>Released</b><button class="pl-x" id="rlX" title="Close">✕</button></div>
   <div class="fx-body">
-    <p class="hint fx-hint" style="margin:0 2px 8px">Every video published from the studio, clean (no logo). Tap Get, then Save to Photos - ready for Facebook.</p>
+    <p class="hint fx-hint" style="margin:0 2px 8px">Every video published from the studio, clean (no logo). Get, then Save to Photos → Save Video. Or open its link → Share → Save Video.</p>
     <div id="rlList"></div>
   </div>
 </div>
@@ -700,7 +700,7 @@ refresh();
   const label = (id) => (files[id] === 'busy' ? 'Getting…' : files[id] ? 'Save to Photos' : 'Get');
   function draw() {
     $('rlList').innerHTML = list.length ? list.map((v) => `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
-      <div class="rl-meta">${day(v.at)} · ${gb(v.size || 0)} · ${esc(v.id)}</div></div>
+      <div class="rl-meta">${day(v.at)} · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
       <button class="btn${files[v.id] && files[v.id] !== 'busy' ? ' ready' : ''}" data-rl="${esc(v.id)}">${label(v.id)}</button></div>`).join('')
       : '<div class="fx-empty">Nothing yet - a video lands here when it is published from the studio.</div>';
   }

@@ -399,7 +399,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
       writeJson(pubFile(id), { ...pj, afterExport: false, published: { ...publishedOf(id), ...up }, last: { at: r.ended, items: Object.fromEntries(Object.entries(r.items).map(([k, v]) => [k, { state: v.state, url: v.url, note: v.note, error: v.error }])) } });
       if (Object.values(r.items).some((it) => it.state === 'done') && !id.startsWith('_')) {  // out on a social -> on his sites too (a hidden _test project never)
         site(id);
-        released(id, post.name, file).catch((e) => recordJob({ id, kind: 'send', channel: 'drop', started: r.ended, ended: Date.now(), ok: false, line: `Not in the Drop's Released: ${String(e.message || e).slice(0, 200)}` }));
+        released(id, post.name, file).then((url) => sendTelegramText(`📲 ${post.name} - clean, to save to Photos (open → Share → Save Video):\n${url}`).catch(() => {})).catch((e) => recordJob({ id, kind: 'send', channel: 'drop', started: r.ended, ended: Date.now(), ok: false, line: `Not in the Drop's Released: ${String(e.message || e).slice(0, 200)}` }));
       }
       const failed = post.platforms.filter((p) => r.items[p].state === 'failed');
       if (failed.length) handBack(id, post, failed.map((p) => [P[p].name, r.items[p].error]), file);
@@ -412,14 +412,19 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   // The Drop's "Released" window lists them with a Save to Photos button (he posts it to Facebook by hand). "_" folders never
   // come down to the studio, so nothing reaches his projects.
   async function released(id, title, file) {
-    await gcloud(['storage', 'cp', file, `gs://boostmind-drop/_released/${id}.mp4`]);
+    // its own link (a Firebase download token; served inline as video/mp4, no attachment): on the iPhone it opens the player ->
+    // Share -> Save Video = Photos, never Files (his rule, 2026-12-18: "the most important thing in the world")
+    const token = crypto.randomUUID(), obj = `_released/${id}.mp4`;
+    await gcloud(['storage', 'cp', file, `gs://boostmind-drop/${obj}`, '--content-type=video/mp4', `--custom-metadata=firebaseStorageDownloadTokens=${token}`]);
+    const url = `https://firebasestorage.googleapis.com/v0/b/boostmind-drop/o/${encodeURIComponent(obj)}?alt=media&token=${token}`;
     const tmp = path.join(ROOT, 'episodes', '_cloud', `released-${process.pid}.json`);
     fs.mkdirSync(path.dirname(tmp), { recursive: true });
     let list = [];
     try { await gcloud(['storage', 'cp', 'gs://boostmind-drop/_released/index.json', tmp]); list = JSON.parse(fs.readFileSync(tmp, 'utf8')); } catch {}
-    list = [{ id, title, at: Date.now(), size: fs.statSync(file).size }, ...(Array.isArray(list) ? list : []).filter((x) => x.id !== id)];
+    list = [{ id, title, at: Date.now(), size: fs.statSync(file).size, url }, ...(Array.isArray(list) ? list : []).filter((x) => x.id !== id)];
     fs.writeFileSync(tmp, JSON.stringify(list));
     try { await gcloud(['storage', 'cp', tmp, 'gs://boostmind-drop/_released/index.json']); } finally { fs.rmSync(tmp, { force: true }); }
+    return url;
   }
 
   // a platform refused it (TikTok's "too many pending shares", a lost key...) -> the video comes to his Telegram so he

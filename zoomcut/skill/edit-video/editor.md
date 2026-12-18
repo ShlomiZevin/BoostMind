@@ -453,7 +453,10 @@ end must show at once, with the real footage there.
   download-to-Photos button, no need to see the video"): every publish that reached a social puts the file it sent (the socials'
   version, clean) in `gs://boostmind-drop/_released/<id>.mp4` + a line in `_released/index.json` (publish.mjs `released`; a failure =
   a "send" job line). The window lists them newest first: **Get** (fetches it) → **Save to Photos** (the share sheet → Save Video) →
-  he posts it to Facebook. The bucket's 60-day auto-delete applies (an old one may be gone). A video published before 2026-12-18
+  he posts it to Facebook. Each also has its own LINK (a Firebase download token, served inline as video/mp4 - never as an
+  attachment): on the iPhone it opens the player → Share → **Save Video = Photos, never Files** ("the most important thing in the
+  world", 2026-12-18); the studio sends it to his Telegram after every publish, and a session puts it in the hand-over.
+  The bucket's 60-day auto-delete applies (an old one may be gone). A video published before 2026-12-18
   (or while the studio ran older code): `gcloud storage cp <file> gs://boostmind-drop/_released/<id>.mp4` + its line in index.json.
   The studio (render/drop.mjs) pulls each new file to `Downloads\drop\<project>` every minute and then **removes it
   from the Drop** once the copy here is checked (size + md5) - his rule (2026-10-23): the Drop only holds what is on its
