@@ -7,6 +7,9 @@
 //   node scripts/script-review/review.mjs get <review id | script:id | project> [--out c.md]   (every comment + the line it's on)
 //   node scripts/script-review/review.mjs list
 //   node scripts/script-review/review.mjs set <review id> [--approvers "a,b"] [--off] [--on] [--reopen]
+//   node scripts/script-review/review.mjs media add <review id> <file> [--note-file n.txt] [--name x] [--hide]   the script's media: the
+//        customer sees each file + its note (what it is for in the video) on the script page, unless --hide; the Studio brings it
+//        into the script's project Media by itself. Also: media list <id> | media set <id> <media id> [--note-file f] [--hide|--show] | media del <id> <media id>
 // ONE script, two views (2026-12-03): once a script has a customer (the Reader's "Customer" button), the record on the server IS
 // the script - the Studio keeps a copy in zoomcut/scripts/customers/<id>.txt (git-ignored) that render/server.mjs syncs both ways
 // by itself (saveText up, the record's text down). shlomiverse.com/script/ = his customers and their scripts; Hebrew through files.
@@ -106,6 +109,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else if (cmd === 'set') {
       await set(target, { ...(opt('approvers') != null ? { approvers: names(opt('approvers')) } : {}), ...(has('off') ? { off: true } : has('on') ? { off: false } : {}), ...(has('reopen') ? { reopen: true } : {}) });
       console.log('ok');
-    } else console.log('send | get | list | set - see the top of this file');
+    } else if (cmd === 'media') {
+      const [id, x] = rest.filter((a, i) => !a.startsWith('--') && !(i > 0 && rest[i - 1].startsWith('--') && !['--hide', '--show'].includes(rest[i - 1])));
+      const show = (m) => m.forEach((y) => console.log(`${y.id}  ${y.type}  ${y.hidden ? 'HIDDEN ' : ''}${y.name}`));
+      if (target === 'add') {
+        const r = await call({ op: 'mediaAdd', id, data: fs.readFileSync(x).toString('base64'), name: opt('name') || path.basename(x).replace(/\.[^.]+$/, ''), note: file('note-file'), by: 'session' });
+        const m = r.media[r.media.length - 1];
+        if (has('hide')) await call({ op: 'mediaSet', id, mid: m.id, hidden: true });
+        console.log(`added ${m.id}${has('hide') ? ' (hidden from the customer)' : ' (the customer sees it)'}`);
+      } else if (target === 'list') show((await call({ op: 'mediaList', id })).media);
+      else if (target === 'set') show((await call({ op: 'mediaSet', id, mid: x, ...(file('note-file') != null ? { note: file('note-file') } : {}), ...(has('hide') ? { hidden: true } : has('show') ? { hidden: false } : {}) })).media);
+      else if (target === 'del') show((await call({ op: 'mediaDel', id, mid: x })).media);
+      else console.log('media add | list | set | del - see the top of this file');
+    } else console.log('send | get | list | set | media - see the top of this file');
   } catch (e) { console.error(e.message); process.exit(1); }
 }

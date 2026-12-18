@@ -135,7 +135,7 @@ async function read(a) {
     out.push('## Options for the customer to choose from', ...r.choices.map((c, i) => `Choice ${i + 1}: ${c.options.map((o) => `"${o.t}"${o.n ? ` (${o.n})` : ''} - ${o.by.length ? `PICKED by ${o.by.join(', ')}` : 'not picked'}`).join(' | ')}`), '');
   }
   // the script's media (2026-12-18): what was made for the video - the Studio brings each one into the script's project by itself
-  out.push(`## Media for the video (${(r.media || []).length})`, ...((r.media || []).length ? r.media.map((m) => `- ${m.id}: ${m.name} (${m.type}, ${m.ext})${m.about ? ` - ${m.about}` : ''}`) : ['- none yet (add_script_media)']), '');
+  out.push(`## Media for the video (${(r.media || []).length})`, ...((r.media || []).length ? r.media.map((m) => `- ${m.id}: ${m.name} (${m.type}, ${m.ext})${m.hidden ? ' [hidden from the customer]' : ' [the customer sees it]'}${m.note ? ` - caption: ${m.note}` : ''}${m.about ? ` - ${m.about}` : ''}`) : ['- none yet (add_script_media)']), '');
   out.push(commentsText(r));
   return out.join('\n');
 }

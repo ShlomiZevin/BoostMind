@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { EditText, SaveState, SetupBox, AddApprover, useApprovers, colsOf, OwnerActs } from './OwnerTools';
+import { MediaBox } from './MediaBox';
 import { numHe } from '../components/ScriptHome';
 import { useCtx } from '../context/StoryboardContext';
 import { useApproval, dayHe } from '../components/ScriptApproval';
@@ -323,6 +324,7 @@ export function CustomerPage() {
             {scenes.map((scene, i) => <CvScene key={scene.id} scene={scene} index={i} total={scenes.length} speakers={data.speakers} closed={closed} />)}
             <div className="cv-end">סוף התסריט</div>
           </article>
+          <MediaBox />
           <AroundBox where="m" />
           <BrandBox where="m" />
           <PrintStatus />

@@ -271,6 +271,7 @@ function view(id, r, who = {}) {
     faces: who.faces || {},  // each speaker's face on the site (by name)
     pages: who.pages || {},  // each speaker's page on the site (by name)
     past: pastOf(r),  // earlier rounds the page can show (GET ?round=n)
+    media: mediaPublic(id, r.media),  // the media in the video, for the customer (hidden ones left out)
     fromBrand: brandOut(r),
     lengthSec: r.lengthSec || 0,  // his set length - else the page estimates it from the words
     comments: (r.comments || []).filter((c) => c.round === r.round && !c.gone).map(({ key, gone, ...c }) => c),
@@ -399,8 +400,14 @@ function sniff(buf) {   // what the bytes are (never the name it came with)
   if (a('ftyp', 4)) return ['mp4', 'video', 'video/mp4'];
   return null;
 }
-const mediaOut = (m) => ({ id: m.id, name: m.name, about: m.about || '', ext: m.ext, type: m.type, size: m.size, by: m.by || '', at: m.at || null });
-async function mediaAdd(id, { buf, name, about, by }) {
+// what the customer sees (his ask, 2026-12-18 - "so they see which media I use and don't worry about copyright"): each file's
+// note and where it comes from. source: ai (made with AI for this video) | own (our own photo / recording) | licensed | free
+const SOURCES = ['ai', 'own', 'licensed', 'free'];
+const mediaOut = (m) => ({ id: m.id, name: m.name, about: m.about || '', note: m.note || '', source: m.source || 'ai', credit: m.credit || '', hidden: !!m.hidden,
+  ext: m.ext, type: m.type, size: m.size, by: m.by || '', at: m.at || null });
+const mediaPublic = (id, list) => (list || []).filter((m) => !m.hidden).map((m) => ({ id: m.id, name: m.name, note: m.note || '', source: m.source || 'ai', credit: m.credit || '',
+  type: m.type, ext: m.ext, url: `/script-api?id=${encodeURIComponent(id)}&media=${m.id}` }));
+async function mediaAdd(id, { buf, name, about, note, source, credit, by }) {
   if (!buf || !buf.length) throw new Stop('empty');
   if (buf.length > MEDIA_MAX) throw new Stop('too big (25 MB at most)');
   const k = sniff(buf); if (!k) throw new Stop('not a picture, sound or video (png, jpg, webp, gif, mp3, wav, mp4)');
@@ -408,7 +415,7 @@ async function mediaAdd(id, { buf, name, about, by }) {
   if (!d.exists) throw new Stop('missing', 404);
   const list = d.data().media || [];
   if (list.length >= 60) throw new Stop('60 files at most per script');
-  const m = { id: rid(8).toLowerCase(), name: guard.text(name, 80) || `${k[1]}-${list.length + 1}`, about: guard.text(about, 300), ext: k[0], type: k[1], size: buf.length, by: guard.text(by, 40), at: Date.now() };
+  const m = { id: rid(8).toLowerCase(), name: guard.text(name, 80) || `${k[1]}-${list.length + 1}`, about: guard.text(about, 300), note: guard.text(note, 300), source: SOURCES.includes(source) ? source : 'ai', credit: guard.text(credit, 120), ext: k[0], type: k[1], size: buf.length, by: guard.text(by, 40), at: Date.now() };
   await admin.storage().bucket(MEDIA_BUCKET).file(mediaPath(id, m)).save(buf, { contentType: k[2], resumable: false });
   await ref.update({ media: admin.firestore.FieldValue.arrayUnion(m) });
   return mediaOut(m);
@@ -422,6 +429,23 @@ async function mediaDel(id, mid) {
   await admin.storage().bucket(MEDIA_BUCKET).file(mediaPath(id, m)).delete().catch(() => {});
   return mediaOut(m);
 }
+async function mediaSet(id, mid, b) {   // his changes to one file: name, note, source, credit, hidden, or its place in the list (to)
+  const ref = col().doc(String(id || ''));
+  return db().runTransaction(async (tx) => {
+    const d = await tx.get(ref); if (!d.exists) throw new Stop('missing', 404);
+    const list = [...(d.data().media || [])], i = list.findIndex((x) => x.id === mid); if (i < 0) throw new Stop('no such media');
+    const m = { ...list[i] };
+    if (typeof b.name === 'string') m.name = guard.text(b.name, 80) || m.name;
+    if (typeof b.note === 'string') m.note = guard.text(b.note, 300);
+    if (typeof b.credit === 'string') m.credit = guard.text(b.credit, 120);
+    if (SOURCES.includes(b.source)) m.source = b.source;
+    if (typeof b.hidden === 'boolean') m.hidden = b.hidden;
+    list[i] = m;
+    if (Number.isInteger(b.to)) { const [x] = list.splice(i, 1); list.splice(Math.max(0, Math.min(list.length, b.to)), 0, x); }
+    tx.update(ref, { media: list });
+    return list.map(mediaOut);
+  });
+}
 async function mediaFile(id, mid) {
   const d = await col().doc(String(id || '')).get();
   const m = d.exists && (d.data().media || []).find((x) => x.id === mid);
@@ -433,7 +457,13 @@ async function mediaFile(id, mid) {
 // ---- his side (the Studio / the session tools, his owner key) ----
 async function owner(b) {
   if (b.op === 'mediaFile') { const f = await mediaFile(b.id, b.mid); return { ...f, buf: undefined, data: f.buf.toString('base64') }; }
-  if (b.op === 'mediaDel') return { removed: await mediaDel(b.id, b.mid) };
+  if (b.op === 'mediaDel') { await mediaDel(b.id, b.mid); return { media: ((await col().doc(b.id).get()).data().media || []).map(mediaOut) }; }
+  if (b.op === 'mediaAdd') {   // from his page on the web (the file as base64) or a session (review.mjs media add)
+    await mediaAdd(b.id, { buf: Buffer.from(String(b.data || ''), 'base64'), name: b.name, about: b.about, note: b.note, source: b.source, credit: b.credit, by: guard.text(b.by, 40) || 'shlomi' });
+    return { media: ((await col().doc(b.id).get()).data().media || []).map(mediaOut) };
+  }
+  if (b.op === 'mediaSet') return { media: await mediaSet(b.id, b.mid, b) };
+  if (b.op === 'mediaList') { const d = await col().doc(String(b.id || '')).get(); if (!d.exists) throw new Stop('missing', 404); return { media: (d.data().media || []).map(mediaOut) }; }
   if (b.op === 'list') {
     const s = await col().orderBy('sentAt', 'desc').limit(200).get();
     const at = (t) => (t ? t.toMillis() : null);
@@ -595,6 +625,13 @@ async function handler(req, res) {
         return res.status(404).json({ error: 'missing' });
       }
       const r = d.data(), n = Number(req.query.round);
+      if (req.query.media) {   // one media file, for the page (a hidden one never - his own page reads it through mediaFile)
+        const m = (r.media || []).find((x) => x.id === String(req.query.media));
+        if (!m || m.hidden) return res.status(404).json({ error: 'missing' });
+        const [buf] = await admin.storage().bucket(MEDIA_BUCKET).file(mediaPath(id, m)).download();
+        res.set('Cache-Control', 'private, max-age=86400');
+        return res.type({ png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp3: 'audio/mpeg', wav: 'audio/wav', mp4: 'video/mp4' }[m.ext] || 'application/octet-stream').send(buf);
+      }
       if (n) {  // an earlier round, as it was: the script, the words around it and that round's comments (read-only)
         const x = (r.rounds || []).find((y) => y.n === n && y.board);
         if (!x || n >= r.round) return res.status(404).json({ error: 'missing' });
@@ -621,7 +658,7 @@ async function handler(req, res) {
 }
 
 exports.handler = handler;
-exports.media = { add: mediaAdd, del: mediaDel, file: mediaFile, out: mediaOut };  // the verse MCP: add_script_media / remove / see
+exports.media = { add: mediaAdd, del: mediaDel, set: mediaSet, file: mediaFile, out: mediaOut };  // the verse MCP: add_script_media / remove / see
 exports.owner = owner;  // the verse MCP (mcp.js save_script / get_script / list_scripts) - same ops, same rules, already past its own key check
 exports._test = { boardToText, reconcile, cleanBoard, changedWords };
 exports.castOf = castOf; exports.telegram = telegram;   // the concepts page (concepts.js): the cast's faces, his Telegram

@@ -273,10 +273,12 @@ TOOLS.push(
     inputSchema: S({ concepts_id: str('The set id'), text: str('The comment, exactly as Shlomi approved it (Hebrew)'), reply_to: str('The comment id to answer'),
       concept: str('Or a new comment on one concept: its id or letter'), mark_handled: { type: 'boolean', description: 'With reply_to: also mark that comment handled' } }, ['concepts_id', 'text']) },
   { name: 'add_script_media', title: 'Add a picture to a script\'s media', annotations: W, _meta: { 'openai/fileParams': ['image'] },
-    description: 'Put a picture (or a sound / short clip) made for a script\'s video into that script\'s media folder - a background, a prop, a sign, a screen, a poster, a still for a scene. It is kept with the script and reaches Shlomi\'s editor by itself (the project\'s Media and the asset library), ready when he edits the video. Pass the image from this conversation in `image` (generated or attached), or a public https link in `file_url`. Give it a short name and say what it is and where it goes in the video (`about`). Only what Shlomi asked for or approved. get_script lists the media; get_script_media shows the pictures.',
+    description: 'Put a picture (or a sound / short clip) made for a script\'s video into that script\'s media folder - a background, a prop, a sign, a screen, a poster, a still for a scene. It is kept with the script and reaches Shlomi\'s editor by itself (the project\'s Media and the asset library), ready when he edits the video. Pass the image from this conversation in `image` (generated or attached), or a public https link in `file_url`. Give it a short name and say what it is and where it goes in the video (`about`). Only what Shlomi asked for or approved. The customer sees the script\'s media on their script page (a picture / sound with its `note` under it) only when `show_to_customer` is true - by default it waits hidden for Shlomi to show it from his page. get_script lists the media; get_script_media shows the pictures.',
     inputSchema: S({ script_id: str('The script id'), image: { type: 'object', additionalProperties: true, description: 'The picture from this conversation (generated or attached)' },
       file_url: str('Instead of image: a public https link (png, jpg, webp, gif, mp3, wav, mp4; up to 25 MB)'), name: str('A short name, e.g. "grades sheet close-up"'),
-      about: str('What it is and where it goes in the video, e.g. "scene 4 - the sheet he hides the other grades with"') }, ['script_id']) },
+      about: str('What it is and where it goes in the video, e.g. "scene 4 - the sheet he hides the other grades with"'),
+      note: str('The caption the customer sees under it on the script page (Hebrew, short), e.g. "הדף שרוזנבלום מסתיר בו את שאר הציונים"'),
+      show_to_customer: { type: 'boolean', description: 'Show it to the customer on the script page now (default false: hidden until Shlomi shows it)' } }, ['script_id']) },
   { name: 'get_script_media', title: 'See a script\'s media', annotations: RO,
     description: 'The pictures in a script\'s media folder, as images you can look at (up to 6 at a time), with their ids, names and what they are for. Sounds and clips are listed by name only.',
     inputSchema: S({ script_id: str('The script id'), media_ids: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Optional: which ones (ids from get_script); default the newest 6 pictures' } }, ['script_id']) },
@@ -409,8 +411,9 @@ async function scriptMedia(what, a) {
     if (!/^https:\/\//.test(url)) fail(`I did not receive the file itself${img ? ' (only a reference, without a link to download)' : ''} - pass the generated image in "image", or a public https link in "file_url".`);
     let buf;
     try { const x = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(45000) }); if (!x.ok) throw new Error(`HTTP ${x.status}`); buf = Buffer.from(await x.arrayBuffer()); } catch (e) { fail(`Could not download the file (${e.message}).`); }
-    const m = await M.add(id, { buf, name: a.name, about: a.about, by: 'chatgpt' }).catch(user);
-    return `Saved to the script's media: ${m.id} - "${m.name}" (${m.type}, ${m.ext}, ${Math.round(m.size / 1024)} KB). It reaches Shlomi's editor by itself (the script's project Media + the asset library).`;
+    const m = await M.add(id, { buf, name: a.name, about: a.about, note: a.note, by: 'chatgpt' }).catch(user);
+    if (a.show_to_customer !== true) await M.set(id, m.id, { hidden: true });
+    return `Saved to the script's media: ${m.id} - "${m.name}" (${m.type}, ${m.ext}, ${Math.round(m.size / 1024)} KB). It reaches Shlomi's editor by itself (the script's project Media + the asset library). ${a.show_to_customer === true ? 'The customer sees it on the script page.' : 'Hidden from the customer until Shlomi shows it on his script page.'}`;
   }
   const r = await require('./scriptreview').owner({ op: 'get', id }).catch(user), all = r.media || [];
   if (!all.length) return `The script "${r.title}" has no media yet (add_script_media).`;
