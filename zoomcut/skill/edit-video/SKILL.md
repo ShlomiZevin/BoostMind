@@ -522,7 +522,8 @@ gym PA `speakerphone`, a live / video call `laptop`, through a wall `muffled` (n
 `far-near` (across the table) / `far` (the other end of the room, another table) / `far-hall` (the far end of a big hall)** - the `far` filter
 = what distance really does: the proximity bass out (hp 120, low shelf -3 at 250), the top a little softer (shelf -2 at 6k), the
 consonants KEPT (+1.5 at 2.7k - every word understood), a gentle compressor, then a room (RT60 0.45-1.3 s) and quieter (~5-8 dB under the
-close voices). The three mistakes: both ends cut hard = a box; a low low-pass = a wall; a long loud echo = a bunker. A ready sound he liked
+close voices). An OPEN space (an office kitchen, open plan) = distance by level and tone, very little room - echo there reads as a
+corridor (his note: he picked "across the table" and asked for less echo, and lower while the other one talks over it). The three mistakes: both ends cut hard = a box; a low low-pass = a wall; a long loud echo = a bunker. A ready sound he liked
 (a cheer, a crowd) goes in AS IT IS, only its level set - a "phone recording" filter on top ruined it. A new place = a new setup in
 `render/src/layers/setups.js` (+ its filter in `render/ui/soundfx.ts`), never a one-clip file.
 
