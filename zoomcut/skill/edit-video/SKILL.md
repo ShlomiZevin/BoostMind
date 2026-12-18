@@ -268,7 +268,7 @@ When he approves the video and says to put it out, do ALL of it, in this order, 
 7. **Log it**: `node scripts/stats/event.mjs add --kind release ...` (the day it went live, `--at` the time).
 8. **Tell the other sessions what is live** (`ListAgents` / SendMessage): the one that prepared a release waiting
    for this video (the live strip + a banner waited for the-consultant), Studio Dialoug.
-9. **Hand-over** = the links - **the verse link `https://shlomiverse.com/v/<id>` FIRST, on its own line** (he saves the video from it to his photos and posts it to Facebook himself - his ask, gym-3 2026-12-18), then each platform - + what he does by hand (Facebook share, TikTok Inbox, the IG story;
+9. **Hand-over** = the links - **the CLEAN save-to-Photos link FIRST, on its own line** (the Drop's `_released/<id>.mp4` token link - editor.md "Released"; Photos, never Files: he posts it to Facebook himself; the /v/ page's download adds the logo - his ask, gym-3 2026-12-18), then the verse link, then each platform - + what he does by hand (Facebook share, TikTok Inbox, the IG story;
    a customer's video: only if he picked "Only to my Telegram" for Instagram - editor.md).
    A customer's cut for THEIR review (before posting): `scripts/collab/video.mjs push` -> its review page (editor.md).
 
