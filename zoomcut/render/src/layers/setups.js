@@ -42,6 +42,10 @@ export const SETUPS = [
   { id: 'laptop', label: 'Laptop speaker', about: 'Coming out of a laptop or a phone\'s speaker - a live, a video call.', voice: null, fx: { filter: 'speaker' } },
   { id: 'thought', label: 'Inner thought', about: 'A thought in his head - close, a short soft echo.', voice: null, fx: { filter: 'thought' } },
   { id: 'echo', label: 'Dark echo', about: 'A big dramatic echo (Gen Z\'s dramatic moments).', voice: null, fx: { filter: 'echo', echo: 1.35 } },
+  // far away in the same room (2026-12-18): the 'far' filter (proximity bass out, top a little softer, consonants kept) + a room + quieter
+  { id: 'far-near', label: 'Across the table', about: 'Someone a few metres away - the other side of the table. Clear, a little room, a little quieter.', voice: null, fx: { filter: 'far', room: 0.25, roomSize: 0.45, level: 1 } },
+  { id: 'far', label: 'Far in the room', about: 'Someone talking at the other end of the room (another table in the office kitchen) - every word clear, the room around him, quieter.', voice: null, fx: { filter: 'far', room: 0.4, roomSize: 0.6, level: -1 } },
+  { id: 'far-hall', label: 'Far end of a hall', about: 'Someone at the far end of a big hall - more of the hall, quieter, still understood.', voice: null, fx: { filter: 'far', room: 0.55, roomSize: 1.3, level: -3 } },
   { id: 'muffled', label: 'Muffled', about: 'Through a wall or a closed door.', voice: null, fx: { filter: 'muffled' } },
   { id: 'robot', label: 'Robot', about: 'A robot voice - his voice flattened to one steady buzz (75%), the words clear (Adam, the CEO who may be an AI).',
     clean: 'mild', voice: voice('natural'), fx: { filter: 'robot' } },

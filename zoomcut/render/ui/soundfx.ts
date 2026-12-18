@@ -2,7 +2,7 @@
 // them (render/src/layers/AudioTrack.tsx) and the export renders the very same nodes offline (tools/audio_layers.mjs),
 // so the file sounds like the editor.
 //
-//   fx: { filter: 'phone' | 'speakerphone' | 'speaker' | 'thought' | 'echo' | 'muffled' | 'robot' | null,
+//   fx: { filter: 'phone' | 'speakerphone' | 'speaker' | 'thought' | 'echo' | 'muffled' | 'robot' | 'far' | null,
 //         echo: 0..2 (the echo filter's hall - 1 = as tuned), room: 0..1 + roomSize (his room around it),
 //         robot: 0..1 (the robot filter's strength = the monotone voice's mix; unset = 0.75, as tuned on adam-1),
 //         pitch: semitones (timing kept), level: dB (the filter's own level step - set once by the builder),
@@ -17,6 +17,7 @@ import { roomIR } from './sound';
 
 type Stage =
   | { hp: number } | { lp: number } | { eq: [number, number, number] }  // [freq, width (octaves ~ q), gain dB]
+  | { hs: [number, number] } | { ls: [number, number] }               // high / low shelf: [freq, gain dB]
   | { comp: [number, number, number, number, number?] }               // threshold dB, ratio, attack ms, release ms, makeup dB
   | { echo: [number, number, number[], number[]] }                    // in gain, out gain, delays ms, decays
   | { clip: number } | { crush: [number, number] }                    // softclip threshold; bits, mix
@@ -38,6 +39,12 @@ export const FILTERS: Record<string, { label: string; stages: Stage[] }> = {
   // a robot (adam-1, 2026-11-08 - the CEO nobody is sure is human; he picked "monotone, a bit less" of 7 options):
   // the voice flattened to one steady buzz (ZcMono, 75%) with a little of his own voice under it, then cleaned up
   robot: { label: 'Robot', stages: [{ mono: 0.75 }, { hp: 120 }, { eq: [2800, 1.2, 3] }, { comp: [-22, 3, 5, 80] }] },
+  // someone talking far away in the SAME room (his ask, vova-family-day-midrag 2026-12-18 - my hp 280 / lp 3600 + echo was "a box,
+  // a bunker"): what distance really does to a close phone voice - the proximity bass gone, the top a little softer, the consonants
+  // (2-4 kHz) KEPT so every word is understood, a gentle evening-out. The distance itself = the room (setups: room + size) + quieter
+  // (level). Never cut both ends hard (= a box), never low-pass low (= a wall), never a long loud echo (= a bunker). Terra + mixing guides.
+  far: { label: 'Far in the room', stages: [{ hp: 120 }, { lp: 12000 }, { ls: [250, -3] }, { eq: [350, 1, -1.5] }, { eq: [2700, 1, 1.5] },
+    { hs: [6000, -2] }, { comp: [-20, 1.7, 20, 120] }] },
 };
 
 // ---- the pitch shifter: two read heads sweep a delay line in opposite phase, each faded in / out (sin^2), so the
@@ -149,6 +156,7 @@ export function loadFx(ctx: BaseAudioContext) {
 const db = (x: number) => Math.pow(10, x / 20);
 function stage(ctx: BaseAudioContext, s: Stage): { in: AudioNode; out: AudioNode; failed?: boolean } {
   if ('hp' in s || 'lp' in s) { const b = ctx.createBiquadFilter(); b.type = 'hp' in s ? 'highpass' : 'lowpass'; b.frequency.value = 'hp' in s ? s.hp : (s as any).lp; b.Q.value = 0.707; return { in: b, out: b }; }
+  if ('hs' in s || 'ls' in s) { const b = ctx.createBiquadFilter(); const v = 'hs' in s ? s.hs : (s as any).ls; b.type = 'hs' in s ? 'highshelf' : 'lowshelf'; b.frequency.value = v[0]; b.gain.value = v[1]; return { in: b, out: b }; }
   if ('eq' in s) { const b = ctx.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = s.eq[0]; b.Q.value = 1 / Math.max(0.1, s.eq[1]) * 1.41; b.gain.value = s.eq[2]; return { in: b, out: b }; }
   if ('comp' in s) {
     const c = ctx.createDynamicsCompressor(), m = ctx.createGain();

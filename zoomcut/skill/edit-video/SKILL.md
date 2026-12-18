@@ -514,6 +514,18 @@ a phone held low looking up - ceiling, lights, the top of the walls / board; pre
 image layer (`pin: "span"`, the set props blur 2.2 / brightness 0.82 / saturate 0.75 like rosenblum-1) + episode.json
 `background`.
 
+**SOUND TRICKS - ready setups, never hand-made filters** (his rule, vova-family-day-midrag 2026-12-18: "you don't know how to
+make a simple filter of someone talking far away ... you made crazy things, like from inside a box or a bunker" - I had cut bass AND highs
+hard (hp 280 / lp 3600) + echoes, baked into a file). A voice that must sound like a place = one of the editor's SETUPS on that clip
+(`node tools/setup_apply.mjs <ep> <layer> [item] <setup>`; `--list`), live, he changes it: someone in a phone call `phone`, a loudspeaker /
+gym PA `speakerphone`, a live / video call `laptop`, through a wall `muffled` (no word comes through), **someone far away in the same room
+`far-near` (across the table) / `far` (the other end of the room, another table) / `far-hall` (the far end of a big hall)** - the `far` filter
+= what distance really does: the proximity bass out (hp 120, low shelf -3 at 250), the top a little softer (shelf -2 at 6k), the
+consonants KEPT (+1.5 at 2.7k - every word understood), a gentle compressor, then a room (RT60 0.45-1.3 s) and quieter (~5-8 dB under the
+close voices). The three mistakes: both ends cut hard = a box; a low low-pass = a wall; a long loud echo = a bunker. A ready sound he liked
+(a cheer, a crowd) goes in AS IT IS, only its level set - a "phone recording" filter on top ruined it. A new place = a new setup in
+`render/src/layers/setups.js` (+ its filter in `render/ui/soundfx.ts`), never a one-clip file.
+
 **Sound effects - only what happens OFF his shot** (a class laughing, a murmur, a phone in another room). Never:
 an ambience / room tone / background bed unless he asks ("the sound is stupid and no need"); a sound of something he
 does on camera (the book he puts down is in his take - "you spent money for no reason"); any speech. Where to get them,

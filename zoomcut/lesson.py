@@ -1595,6 +1595,9 @@ SOUND_FILTERS = {
     "echo": ("highpass=f=90,lowpass=f=7500,equalizer=f=180:t=q:w=1:g=2.5,equalizer=f=2600:t=q:w=1.2:g=1.5,"
              "acompressor=threshold=-22dB:ratio=3:attack=5:release=80,"
              "aecho=0.8:0.72:70|150|260|410|620:0.32|0.24|0.17|0.11|0.07,loudnorm=I=-16:TP=-2:LRA=9"),
+    # someone far away in the same room (render/ui/soundfx.ts 'far'): proximity bass out, top a little softer, consonants kept
+    "far": ("highpass=f=120,lowpass=f=12000,lowshelf=f=250:g=-3,equalizer=f=350:t=o:w=1:g=-1.5,equalizer=f=2700:t=o:w=1:g=1.5,"
+            "highshelf=f=6000:g=-2,acompressor=threshold=-20dB:ratio=1.7:attack=20:release=120"),
     # someone talking to you while you are not listening: low, far, through cotton - no word comes through
     "muffled": ("highpass=f=110,lowpass=f=420,lowpass=f=420,equalizer=f=250:t=q:w=1:g=3,"
                 "acompressor=threshold=-24dB:ratio=3:attack=10:release=120,aecho=0.8:0.55:45|95|170:0.3|0.2|0.12,"
