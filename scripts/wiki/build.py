@@ -13,7 +13,8 @@ Sources, in order of authority:
   scripts/wiki/reels.json                 his old Instagram reels, imported with subtitles (scripts/insta): their own
                                           date, "archive" - the 'latest' rows (wiki home, links page) skip them
 Writes:
-  public/wiki/data/wiki.json        what the site shows
+  scripts/wiki/work/wiki.json       what this computer's files would show (push.cjs reads it; out of git - the live
+                                    site's wiki.json is composed on the server from the database, his rule 2026-12-18)
   public/wiki/img/c/<id>.jpg        character portraits, 480x600
   scripts/wiki/records.json         one record per game / site - what push.cjs syncs to the
                                     database (techietech-api/content.js), the site's source since 2026-11-05
@@ -169,7 +170,8 @@ def main():
             'site_list': [{**s, 'img': site_card[s['id']]['img'], **topics.get(s['id'], {})} for s in site_list],
             # every live game, newest first - the character page, the games page and the home read this one list
             'games': games({c['id'] for c in out_chars})}
-    with open(os.path.join(PUB, 'data', 'wiki.json'), 'w', encoding='utf8') as f:
+    os.makedirs(os.path.join(HERE, 'work'), exist_ok=True)
+    with open(os.path.join(HERE, 'work', 'wiki.json'), 'w', encoding='utf8') as f:
         json.dump(site, f, ensure_ascii=False, separators=(',', ':'))
     # each video's sort time (to the second) - push.cjs gives a video the catalog doesn't have yet its place in the list
     # (techietech-api/catalog.js: the list itself lives in the database since 2026-11-05)

@@ -1709,8 +1709,8 @@ $('#theme').onclick = () => {
 // ---------- boot ----------
 // the content lives in the Shlomiverse's bucket (scripts/wiki/push.cjs), so a new video is live without a deploy;
 // the site's own copy is the fallback, and what a local preview (localhost) shows
-const DATA = /^(localhost|127\.)/.test(location.hostname) ? 'data/wiki.json' : 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
-fetch(DATA, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => fetch('data/wiki.json').then((r) => r.json())).then((data) => {
+const DATA = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';   // composed on the server from the database - no copy in git (2026-12-18)
+fetch(DATA, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => fetch(DATA).then((r) => r.json())).then((data) => {
   W = data;
   W.characters.forEach((c) => (C[c.id] = c));
   W.series.forEach((s) => (S[s.id] = s));

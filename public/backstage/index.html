@@ -955,7 +955,7 @@ import { stageHtml, boxesOf, normBox, STYLES, FONTS, COLORS } from '/verse/story
 // פניות / תוכן / פרסום as before. Designs: Documents/shlomiverse-v2-design/admin/ (scripts/v2-design/admin.mjs).
 const LOCAL = /^(localhost|127\.)/.test(location.hostname);
 const API = LOCAL ? '/api/verseOwner' : 'https://europe-west1-boostmind-b052c.cloudfunctions.net/verseOwner';
-const DATA = LOCAL ? '/wiki/data/wiki.json' : 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
+const DATA = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const abs = (p) => (!p ? '' : /^(https?:|\/)/.test(p) ? p : '/wiki/' + p);

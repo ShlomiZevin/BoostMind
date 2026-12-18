@@ -98,7 +98,7 @@ async function main() {
   if (older.length) console.log(`  · ${older.length} file(s) here are older than the live ones - kept the live ones (${older.slice(0, 6).join(', ')}${older.length > 6 ? ', ...' : ''})`);
 
   // 2. videos the catalog doesn't have yet - ADDED (the studio / insta-to-verse use versePublish directly; this catches the rest)
-  const w = JSON.parse(fs.readFileSync(path.join(WIKI, 'data', 'wiki.json'), 'utf8'));
+  const w = JSON.parse(fs.readFileSync(path.join(__dirname, 'work', 'wiki.json'), 'utf8'));   // build.py's output (out of git)
   const brain = JSON.parse(fs.readFileSync(path.join(ROOT, 'techietech-api', 'wiki-brain.json'), 'utf8'));
   const times = JSON.parse(fs.readFileSync(path.join(__dirname, 'catalog-local.json'), 'utf8'));
   const bv = Object.fromEntries(brain.videos.map((v) => [v.id, v]));

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const envKey = (file, name) => { try { return fs.readFileSync(file, 'utf8').split(/\r?\n/).find((l) => l.startsWith(name + '='))?.slice(name.length + 1).trim().replace(/^["']|["']$/g, ''); } catch { return undefined; } };
 const KEY = envKey('C:/workspace/BoostMind/scripts/design.env', 'OPENAI_API_KEY');   // the design key (sessions' work = design on Backstage), never the studio's
 const OUT = 'C:/workspace/BoostMind/v2/site/verse/genders.json';
-const W = JSON.parse(fs.readFileSync('C:/workspace/BoostMind/public/wiki/data/wiki.json', 'utf8'));
+const W = await (await fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json')).json();
 const known = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const todo = W.characters.filter((c) => !known[c.id]);
 if (!todo.length) { console.log('nothing new'); process.exit(0); }

@@ -8,7 +8,7 @@ finish in the studio is not on the site until you run the steps below.
 | What | Where | Files |
 |---|---|---|
 | **Links page** - the link in ALL his social bios | https://shlomiverse.com/links/ (old: boostmind-b052c.web.app/links/ - same site) | `public/links/index.html` |
-| **שלומיוורס** - the wiki of every character, every video, and a chat with each character | https://shlomiverse.com/wiki/ (old: boostmind-b052c.web.app/wiki/ - same site) | `public/wiki/index.html`, data `public/wiki/data/wiki.json` |
+| **שלומיוורס** - the wiki of every character, every video, and a chat with each character | https://shlomiverse.com/wiki/ (old: boostmind-b052c.web.app/wiki/ - same site) | `public/wiki/index.html`, data = the database (composed into gs://shlomiverse-media/wiki/data/wiki.json on the server; no copy in git) |
 | **His analytics dashboard** (private: his link with the key, or the code box - once per device) | https://shlomiverse.com/stats/ (old: boostmind-b052c.web.app/stats/ - same site) | `public/stats/index.html` |
 | **Everything he runs** (private: his link / code, once per device): every page, the Vault, tools, servers | https://shlomiverse.com/all/ (old: boostmind-b052c.web.app/all/ - same site) | `scripts/all/catalog.py` -> redeploy `stats` |
 | The characters' own sites | the table below | `public/<site>/` |
@@ -79,8 +79,8 @@ Keep the words in the middle: Facebook crops the sides on phones and the profile
 **The content is live without a deploy (his ask, 2026-10-31: "adding videos will be without deploy, no code stuff").**
 The wiki's videos, posters, portraits and `wiki.json` live in the bucket **gs://shlomiverse-media/wiki/** (public),
 the chat's brain in **gs://shlomiverse-private/wiki-brain.json**. The wiki, the links page and the stats page read
-`https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json` (falling back to the site's own copy; a local
-preview on localhost reads the local one), and wikiChat reloads its brain from the bucket every 3 minutes. **Since
+`https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json` - always, also on localhost (no copy in git or
+on the hosting since 2026-12-18, his rule: everything comes from the database), and wikiChat reloads its brain from the bucket every 3 minutes. **Since
 2026-11-05 both are composed on the server ONLY from the database** (characters, series, games, sites, videos - one
 record each; portraits = files in the bucket) - **read the `shlomiverse-content` skill** (zoomcut/skill/shlomiverse-content).
 A profile / copy change = `python scripts/wiki/build.py` + **`node scripts/wiki/push.cjs`** (`--dry` first: it lists

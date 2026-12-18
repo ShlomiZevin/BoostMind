@@ -6,6 +6,7 @@
       "**/.*",
       "**/node_modules/**",
       "wiki/v/**",
+      "wiki/data/**",
       "**/*.log"
     ],
     "predeploy": [

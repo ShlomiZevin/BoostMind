@@ -332,7 +332,7 @@ const wikiUrl = (p) => (/^https?:/.test(p) ? p : '/wiki/' + p);
 // the impressions he keeps off the floating faces (the same list as the wiki's NOT_IN_HERO)
 const NOT_IN_HERO = new Set(['omer-koli', 'oded', 'yotam-zamri', 'bennett', 'naor-zion', 'alex-daniel', 'techytech']);
 fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject()))
-  .catch(() => fetch('/wiki/data/wiki.json').then((r) => r.json())).then((w) => {
+  .catch(() => fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json').then((r) => r.json())).then((w) => {
   const people = w.characters.filter((c) => c.img && !NOT_IN_HERO.has(c.id)).slice(0, 10);
   document.getElementById('faces').innerHTML = people.map((c) =>
     `<a href="/c/${c.id}" title="${esc(c.name)}"><img src="${wikiUrl(c.img)}" alt="${esc(c.name)}"></a>`).join('');

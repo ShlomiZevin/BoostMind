@@ -94,6 +94,8 @@ zoomcut/characters/_paces.json
 # characters wiki: his face and the video copies (deployed, not in git), Leonardo/Terra work files
 # old video copies, not deployed (firebase.json ignores them; the videos live in gs://shlomiverse-media)
 public/wiki/v/
+# the site's wiki.json is composed on the server from the database (gs://shlomiverse-media/wiki/data/) - never a copy here (his rule, 2026-12-18)
+public/wiki/data/
 scripts/wiki/portraits/
 scripts/wiki/work/
 

@@ -18,7 +18,7 @@ const AUTH = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
 const FS = 'http://127.0.0.1:8080/v1/projects/demo-shlomiverse/databases/(default)/documents';
 const OWN = 'http://127.0.0.1:5001/demo-shlomiverse/europe-west1/verseOwner';
 const H = { 'content-type': 'application/json', authorization: 'Bearer owner' };
-const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/wiki/data/wiki.json'), 'utf8'));
+const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/wiki/work/wiki.json'), 'utf8'));
 const video = W.videos.find((v) => !v.archive && !v.url && v.src);
 
 const user = async (n) => (await (await fetch(`${AUTH}/accounts:signUp?key=x`, { method: 'POST', headers: { 'content-type': 'application/json' },

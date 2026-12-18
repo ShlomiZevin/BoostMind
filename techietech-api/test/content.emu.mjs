@@ -22,7 +22,7 @@ const ok = (m) => console.log('ok  ' + m);
 const getObj = async (b, n) => JSON.parse((await admin.storage().bucket(b).file(n).download())[0].toString('utf8'));
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 
-const records = read('scripts/wiki/records.json'), built = read('public/wiki/data/wiki.json'), brainBuilt = read('techietech-api/wiki-brain.json');
+const records = read('scripts/wiki/records.json'), built = read('scripts/wiki/work/wiki.json'), brainBuilt = read('techietech-api/wiki-brain.json');
 const times = read('scripts/wiki/catalog-local.json');
 
 // what is already live elsewhere: the portraits (files) and the videos (the catalog)

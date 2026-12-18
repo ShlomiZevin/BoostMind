@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire('C:/workspace/BoostMind/zoomcut/render/package.json');
 const puppeteer = require('puppeteer-core');
-const W = JSON.parse(fs.readFileSync('C:/workspace/BoostMind/public/wiki/data/wiki.json', 'utf8'));
+const W = await (await fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json')).json();
 const skip = new Set(['omer-koli', 'oded', 'yotam-zamri', 'bennett', 'naor-zion', 'alex-daniel']); // his hero list
 const faces = W.characters.filter((c) => c.img && !skip.has(c.id)).slice(0, 36).map((c) => `http://localhost:5050/wiki/${c.img}`);
 const col = (list) => `<div class="col">${list.map((s) => `<div class="t"><img src="${s}"></div>`).join('')}</div>`;

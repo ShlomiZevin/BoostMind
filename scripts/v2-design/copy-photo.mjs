@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 const envKey = (file, name) => { try { return fs.readFileSync(file, 'utf8').split(/\r?\n/).find((l) => l.startsWith(name + '='))?.slice(name.length + 1).trim().replace(/^["']|["']$/g, ''); } catch { return undefined; } };
 const KEY = envKey('C:/workspace/BoostMind/scripts/design.env', 'OPENAI_API_KEY');   // the design key (sessions' work = design on Backstage), never the studio's
-const wiki = JSON.parse(fs.readFileSync('C:/workspace/BoostMind/public/wiki/data/wiki.json', 'utf8'));
+const wiki = await (await fetch('https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json')).json();
 const cast = wiki.characters.map((c) => `${c.name} - ${c.role || ''}`).join('\n');
 const brief = `You write Hebrew interface copy for שלומיוורס (the Shlomiverse): Shlomi Zevin's comedy universe, where his recurring
 characters are treated as real people with their own lives. A viewer just signed in and picks the name (and photo) the characters
