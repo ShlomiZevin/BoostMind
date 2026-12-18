@@ -109,6 +109,13 @@ a.btn-dl { text-decoration: none; }
 /* Faces (his ask 2026-12-08): the face-swap pictures as one album - a tap saves one to the phone for the swap filter */
 .fx { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: none; flex-direction: column; }
 .fx.on { display: flex; }
+.rl-it { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--edge); }
+.rl-n { flex: 1; min-width: 0; }
+.rl-name { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-meta { font-size: 13px; color: var(--dim); margin-top: 3px; }
+.rl-it .btn { flex: none; height: 44px; white-space: nowrap; }
+.rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
+.rl-it .btn.saved { opacity: .6; }
 .fx-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--edge); }
 .fx-top b { flex: 1; min-width: 0; font-size: 20px; }
 .fx-top .btn { height: 40px; }
@@ -154,7 +161,7 @@ a.btn-dl { text-decoration: none; }
     <a href="/studio/" style="color:var(--dim);font-size:14px;text-decoration:none">‹ Studio</a>
     <h1>Drop</h1>
     <p class="sub">Videos from the phone to Sketch Studio - full size, original quality.</p>
-    <div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn" id="toFaces" style="flex:1">Faces</button><button class="btn" id="toFilters" style="flex:1">Filters</button></div>
+    <div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn" id="toFaces" style="flex:1">Faces</button><button class="btn" id="toFilters" style="flex:1">Filters</button><button class="btn" id="toReleased" style="flex:1">Released</button></div>
   </header>
 
   <aside class="side">
@@ -672,6 +679,56 @@ refresh();
     const it = e.target.closest('[data-fx]'); if (it) return save(it.dataset.fx, it);
     const c = e.target.closest('[data-fxc]'); if (c) put(c.dataset.fxc, c);
   });
+})();
+</script>
+<div class="fx" id="rl">
+  <div class="fx-top"><b>Released</b><button class="pl-x" id="rlX" title="Close">✕</button></div>
+  <div class="fx-body">
+    <p class="hint fx-hint" style="margin:0 2px 8px">Every video published from the studio, clean (no logo). Tap Get, then Save to Photos - ready for Facebook.</p>
+    <div id="rlList"></div>
+  </div>
+</div>
+<script>
+// ---- Released (his ask, gym-3 2026-12-18: "the clean video, without the logo the verse page adds - a download-to-Photos button, no
+// need to see the video there"): the studio puts every published video's socials file in _released/ (owner.js released /
+// releasedFile). The file is fetched on the first tap; the second tap opens the share sheet inside the tap -> "Save Video".
+(() => {
+  const RO = import('/studio/owner.js');
+  const rl = $('rl'), files = {};
+  let list = [];
+  const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const label = (id) => (files[id] === 'busy' ? 'Getting…' : files[id] ? 'Save to Photos' : 'Get');
+  function draw() {
+    $('rlList').innerHTML = list.length ? list.map((v) => `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
+      <div class="rl-meta">${day(v.at)} · ${gb(v.size || 0)} · ${esc(v.id)}</div></div>
+      <button class="btn${files[v.id] && files[v.id] !== 'busy' ? ' ready' : ''}" data-rl="${esc(v.id)}">${label(v.id)}</button></div>`).join('')
+      : '<div class="fx-empty">Nothing yet - a video lands here when it is published from the studio.</div>';
+  }
+  async function open() {
+    rl.classList.add('on');
+    if (!list.length) $('rlList').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try { list = (await (await RO).drop.released()).list; } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw();
+  }
+  async function tap(id, el) {
+    const f = files[id];
+    if (f === 'busy') return;
+    if (!f) {
+      files[id] = 'busy'; el.textContent = label(id);
+      try { files[id] = await (await RO).drop.releasedFile({ id }); } catch (e) { delete files[id]; draw(); return alert('Could not get it: ' + e.message); }
+      return draw();
+    }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); el.classList.add('saved'); } catch (e) { /* the sheet was closed */ }
+      return;
+    }
+    const a = document.createElement('a');   // no share sheet (a computer): a download
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); el.classList.add('saved');
+  }
+  $('toReleased').onclick = open;
+  $('rlX').onclick = () => rl.classList.remove('on');
+  rl.addEventListener('click', (e) => { const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
 })();
 </script>
 <div class="fx" id="fl">

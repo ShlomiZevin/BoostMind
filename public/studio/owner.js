@@ -199,6 +199,18 @@ export const drop = {
   // Google sign-in (verse.js DROP_OPS opens only these two ops to it)
   async filters() { return own('charFilters', {}); },
   async filterPut({ id, filter, clear }) { return own('charFilter', { id, filter, clear: !!clear }); },
+  // the released videos (his ask, gym-3 2026-12-18): the clean file each publish sent to the socials - _released/<id>.mp4 + index.json,
+  // written by the studio (zoomcut/render/publish.mjs released) - for the Drop's "Released" window (Save to Photos, then Facebook)
+  async released() {
+    await gate();
+    try { const l = JSON.parse(new TextDecoder().decode(await S.getBytes(R('_released/index.json')))); return { list: Array.isArray(l) ? l : [] }; }
+    catch (e) { if (missing(e)) return { list: [] }; throw e; }
+  },
+  async releasedFile({ id }) {
+    await gate();
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(String(id))) throw new Error('id');
+    return new File([await S.getBytes(R(`_released/${id}.mp4`))], `${id}.mp4`, { type: 'video/mp4' });
+  },
   // the scripts for Shoot's prompter - the studio keeps them up to date under _scripts/ (render/drop.mjs pushScripts)
   async scripts() {
     await gate();

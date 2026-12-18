@@ -449,6 +449,12 @@ end must show at once, with the real footage there.
   **open / delete** (no rename since 2026-11-03: a file leaves the Drop within a minute - rename it in the studio). On the desktop the same page is a **browser**: every project (files, size, last upload, delete
   project) beside the picked one's files. Files land in `gs://boostmind-drop/<project>/<name>.<ext>` (me-west1, private,
   60-day auto-delete; resumable, any size - Firebase Storage's uploadBytesResumable).
+  **Released** (the Drop's third button, his ask gym-3 2026-12-18: "the clean video - the verse page's download adds the logo; a
+  download-to-Photos button, no need to see the video"): every publish that reached a social puts the file it sent (the socials'
+  version, clean) in `gs://boostmind-drop/_released/<id>.mp4` + a line in `_released/index.json` (publish.mjs `released`; a failure =
+  a "send" job line). The window lists them newest first: **Get** (fetches it) → **Save to Photos** (the share sheet → Save Video) →
+  he posts it to Facebook. The bucket's 60-day auto-delete applies (an old one may be gone). A video published before 2026-12-18
+  (or while the studio ran older code): `gcloud storage cp <file> gs://boostmind-drop/_released/<id>.mp4` + its line in index.json.
   The studio (render/drop.mjs) pulls each new file to `Downloads\drop\<project>` every minute and then **removes it
   from the Drop** once the copy here is checked (size + md5) - his rule (2026-10-23): the Drop only holds what is on its
   way; the PC copy is the footage. The cloud never deletes a file here any more (the old mirror did, and wiped the
