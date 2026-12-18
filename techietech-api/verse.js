@@ -1397,8 +1397,7 @@ async function announceVideo(videoId, v, again = false) {
 // catalogue. At most 5 a run, so a big import never floods anyone's phone.
 const WIKI_DATA = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
 async function wikiVideos() {
-  const w = LOCAL ? JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../public/wiki/data/wiki.json'), 'utf8'))
-    : await (await fetch(WIKI_DATA, { cache: 'no-store' })).json();
+  const w = await (await fetch(WIKI_DATA, { cache: 'no-store' })).json();
   return (w.videos || []).filter((v) => v && idOk(v.id) && !v.archive);
 }
 async function autoAnnounce() {

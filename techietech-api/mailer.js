@@ -172,8 +172,7 @@ async function deliver({ to, uid = null, kind, m, fromName = 'השלומיוור
 let wikiCache;
 async function wiki() {
   if (wikiCache && Date.now() - wikiCache.t < 300e3) return wikiCache.w;
-  const w = LOCAL ? JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../public/wiki/data/wiki.json'), 'utf8'))
-    : await (await fetch(WIKI_DATA, { cache: 'no-store' })).json();
+  const w = await (await fetch(WIKI_DATA, { cache: 'no-store' })).json();
   wikiCache = { t: Date.now(), w };
   return w;
 }
