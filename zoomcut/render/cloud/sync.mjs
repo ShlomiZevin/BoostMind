@@ -260,7 +260,7 @@ export function startSync({ app, jobs, heal = null, shared = null, log = (s) => 
           const rel = name.slice(prefix.length); if (!rel || skip(rel)) continue;
           const st = state.files[rel];
           const here = path.join(EPS, id, rel), ls = fs.existsSync(here) ? fs.statSync(here) : null;
-          if (ls && (r.meta?.host === HOST || !r.meta?.host)) continue;  // (this computer sent it - or no host tag: an upload from before 2026-11-18, when only his one computer sent files)
+          if (r.meta?.host === HOST || !r.meta?.host) continue;  // (this computer sent it - or no host tag: an upload from before 2026-11-18, when only his one computer sent files). Also when it is gone from here: deleted here on purpose (scratch frames, a temp log) - never "changed on your other computer" (2026-12-18: he kept getting the window working on one computer only - yaniv-physio-short counted 1,305 of its own deleted export frames)
           const t = +(r.meta?.mtime || 0);  // (the file here IS that copy - same size and time: e.g. an upload cut off before it was recorded)
           if (ls && ls.size === r.size && t && Math.abs(t - ls.mtimeMs) < 2000) continue;
           if (st ? st.fp !== fp(r) : !(state.thinned || []).includes(rel) && !ls) newer++;
