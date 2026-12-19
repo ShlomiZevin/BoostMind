@@ -446,6 +446,11 @@ move with what plays under them when a take is made longer / shorter. When he sa
    times, words, refs) and a still of that exact frame with his spot boxed (`episodes/<ep>/work/notes/<id>.png` -
    LOOK at it). Which project: the one he is on (ask if unsure).
 2. Fix each one the right way (this skill's rules: ops API with the rev / the builder - never hand-edit project.json).
+   **"Start a bit earlier" = ~0.1 s** (vova-family-day-midrag, 2026-12-19: "when I ask to move someone to start a bit earlier, it really
+   means a bit"): one turn's `over` +0.1, never a big jump; "a lot" = ~0.4-0.5 s. Measure the turn on the voices before and after.
+   **A clip plays its take at 1x on the timeline** - take seconds = `in + (frame - from) / 30`; the project's speed is on playback
+   only. Never multiply by the speed when you map a word, a split or a subtitle into a clip (same video: subtitles drifting off
+   further into each clip, a voice split that skipped 1.5 s of Yotam, the end slide 1.5 s before Vova finished - all from `* SP`).
    **"כאן" / "here" on a note = THAT frame** (ami-boxot, 2026-12-16 - three rounds and "כאן כאן יא מפגר"): a note "switch to Ami
    here" put on the middle of Oren's word means the cut goes on the note's frame, the word finishing under the next shot - not
    "after his word ends" by my own rule. Read his frame first, then the words.
