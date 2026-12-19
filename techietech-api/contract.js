@@ -50,13 +50,7 @@ async function telegram(text) {
 function mailOf(subject, title, text, button, href, big) {
   const e = guard.esc;
   return { subject, text: `${title}\n\n${text}${big ? `\n\n${big}` : ''}${href ? `\n\n${href}` : ''}`,
-    html: `<!doctype html><html lang="he" dir="rtl"><body style="margin:0;background:#070404"><div dir="rtl" style="background:#070404;padding:36px 18px;font-family:Heebo,Arial,sans-serif;text-align:center;color:#ffffff">
-<img src="${SITE}/verse/logo-160.png" width="104" alt="שלומיוורס" style="display:block;margin:0 auto 22px;border:0">
-<div style="font-size:24px;line-height:1.25;font-weight:800;margin-bottom:10px">${e(title)}</div>
-<div style="font-size:16px;line-height:1.6;color:#d8d2ce;max-width:440px;margin:0 auto">${e(text)}</div>
-${big ? `<div style="font-size:42px;font-weight:900;letter-spacing:10px;color:#ff6a1f;direction:ltr;margin:18px 0">${e(big)}</div>` : ''}
-${href ? `<a href="${e(href)}" style="display:inline-block;margin-top:24px;background:#ff6a1f;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:15px 34px;border-radius:99px">${e(button)}</a>` : ''}
-<div style="font-size:12px;color:#8a827c;margin-top:30px">שלומיוורס</div></div></body></html>` };
+    html: require('./custmail').layout({ title, body: text, big, button, href, footer: 'שלומיוורס' }) };
 }
 const letter = (c, k, v, href, big) => { const w = words(c, k, v); return mailOf(w.subject, w.title, w.text, w.button, href, big); };
 const myEmail = async () => (await admin.auth().getUser(HIM)).email;
