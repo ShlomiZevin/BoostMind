@@ -111,22 +111,22 @@ function cutMail(r, v, name) {
   const subject = `${r.title} · ${n === 1 ? 'הגרסה הראשונה מוכנה לצפייה' : `שלומיוורס העלה גרסה חדשה (גרסה ${n})`}`;
   const note = firstPara(v.note), dur = v.dur ? `${Math.floor(v.dur / 60)}:${String(Math.round(v.dur % 60)).padStart(2, '0')}` : '';
   const text = `${first ? `היי ${first},\n\n` : ''}${head} - "${r.title}"${n > 1 ? ` (גרסה ${n}). ההערות על הגרסאות הקודמות נשמרות בדף` : ''}.\nצפו, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.${note ? `\n\nמה כדאי לשים לב אליו:\n${note}` : ''}\n\n${link}\n\nשלומיוורס`;
-  const html = `<!doctype html><html lang="he" dir="rtl"><body style="margin:0;background:#070404"><div dir="rtl" style="background:#070404;padding:34px 16px 30px;font-family:Heebo,Arial,sans-serif;text-align:center;color:#ffffff">
+  const html = `<!doctype html><html lang="he" dir="rtl"><body style="margin:0;background:#f3f3f5"><div dir="rtl" style="background:#f3f3f5;padding:34px 16px 30px;font-family:Heebo,Arial,sans-serif;text-align:center;color:#16161a">
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 22px"><tr>
 <td style="padding:0 8px"><img src="${SITE}/verse/logo-160.png" width="64" height="64" alt="שלומיוורס" style="display:block;border:0"></td>
-<td style="padding:0 6px;color:#8a827c;font-size:22px">×</td>
-<td style="padding:0 8px">${r.logo ? `<img src="${e(r.logo)}" width="56" height="56" alt="${e(r.brand)}" style="display:block;border:0;border-radius:14px;background:#ffffff;padding:4px">` : `<span style="font-size:20px;font-weight:800">${e(r.brand)}</span>`}</td></tr></table>
-${first ? `<div style="font-size:17px;color:#d8d2ce;margin-bottom:6px">היי ${e(first)},</div>` : ''}
+<td style="padding:0 6px;color:#9a9aa3;font-size:22px">×</td>
+<td style="padding:0 8px">${r.logo ? `<img src="${e(r.logo)}" width="56" height="56" alt="${e(r.brand)}" style="display:block;border:0;border-radius:14px;background:#ffffff;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)">` : `<span style="font-size:20px;font-weight:800">${e(r.brand)}</span>`}</td></tr></table>
+${first ? `<div style="font-size:17px;color:#44444c;margin-bottom:6px">היי ${e(first)},</div>` : ''}
 <div style="font-size:26px;line-height:1.25;font-weight:900;margin:0 auto 6px;max-width:460px">${e(head)}</div>
-<div style="font-size:16px;color:#ffb88f;font-weight:700;margin-bottom:22px">${e(r.title)}${n > 1 ? ` · גרסה ${n}` : ''}</div>
-${v.poster ? `<a href="${e(link)}" style="text-decoration:none"><img src="${e(v.poster)}" width="240" alt="${e(r.title)}" style="display:block;margin:0 auto;border:0;border-radius:18px;max-width:70%;height:auto;box-shadow:0 18px 40px rgba(255,106,31,.25)"></a>
-<div style="font-size:13px;color:#8a827c;margin-top:8px">▶ ${e(dur)}${dur ? ' · ' : ''}סרטון ${e(r.num)} · גרסה ${n}</div>` : ''}
-<div style="font-size:16px;line-height:1.6;color:#d8d2ce;max-width:440px;margin:20px auto 0">צפו בסרטון, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.</div>
-${n > 1 ? `<div style="font-size:14px;line-height:1.6;color:#a39b95;max-width:440px;margin:10px auto 0">ההערות על הגרסאות הקודמות נשמרות בדף, אפשר לעבור ביניהן.</div>` : ''}
-${note ? `<div dir="rtl" style="max-width:440px;margin:20px auto 0;text-align:right;background:#24150c;border-right:3px solid #ff6a1f;border-radius:12px;padding:14px 16px">
-<div style="font-size:13px;font-weight:800;color:#ffb88f;margin-bottom:4px">מה כדאי לשים לב אליו</div><div style="font-size:15px;line-height:1.6;color:#eee8e4">${e(note)}</div></div>` : ''}
-<a href="${e(link)}" style="display:inline-block;margin-top:26px;background:#ff6a1f;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:15px 36px;border-radius:99px">לצפייה ולהערות</a>
-<div style="font-size:13px;color:#8a827c;margin-top:28px;line-height:1.6">יש שאלה? אפשר פשוט להשיב למייל הזה.<br>שלומיוורס</div></div></body></html>`;
+<div style="font-size:16px;color:#6b6b75;font-weight:700;margin-bottom:22px">${e(r.title)}${n > 1 ? ` · גרסה ${n}` : ''}</div>
+${v.poster ? `<a href="${e(link)}" style="text-decoration:none"><img src="${e(v.poster)}" width="240" alt="${e(r.title)}" style="display:block;margin:0 auto;border:0;border-radius:18px;max-width:70%;height:auto;box-shadow:0 14px 32px rgba(0,0,0,.18)"></a>
+<div style="font-size:13px;color:#8a8a93;margin-top:8px">▶ ${e(dur)}${dur ? ' · ' : ''}סרטון ${e(r.num)} · גרסה ${n}</div>` : ''}
+<div style="font-size:16px;line-height:1.6;color:#33333a;max-width:440px;margin:20px auto 0">צפו בסרטון, עצרו בכל רגע וכתבו הערה - היא נשמרת בדיוק בזמן הזה בסרטון.</div>
+${n > 1 ? `<div style="font-size:14px;line-height:1.6;color:#6b6b75;max-width:440px;margin:10px auto 0">ההערות על הגרסאות הקודמות נשמרות בדף, אפשר לעבור ביניהן.</div>` : ''}
+${note ? `<div dir="rtl" style="max-width:440px;margin:20px auto 0;text-align:right;background:#ffffff;border-right:3px solid #16161a;border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+<div style="font-size:13px;font-weight:800;color:#16161a;margin-bottom:4px">מה כדאי לשים לב אליו</div><div style="font-size:15px;line-height:1.6;color:#33333a">${e(note)}</div></div>` : ''}
+<a href="${e(link)}" style="display:inline-block;margin-top:26px;background:#16161a;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:15px 36px;border-radius:99px">לצפייה ולהערות</a>
+<div style="font-size:13px;color:#8a8a93;margin-top:28px;line-height:1.6">יש שאלה? אפשר פשוט להשיב למייל הזה.<br>שלומיוורס</div></div></body></html>`;
   return { subject, text, html };
 }
 // to = their contact (from the agreement), or him for a preview; returns who it went to (a name), or ''
