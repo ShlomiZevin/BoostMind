@@ -834,3 +834,20 @@ textarea.cv-md-cap { width: 100%; }
 .cv-md-big p { margin: 0; color: #fff; font-size: 1rem; text-align: center; max-width: 560px; }
 .cv-md-big .cv-x { position: absolute; top: 14px; inset-inline-start: 14px; }
 @media print { .cv-md-add, .cv-md-acts, .cv-md-snd audio, .cv-md-vid { display: none; } .cv-md-pic { border-color: #ddd; } .cv-md-cap { color: #000; } }
+
+/* print, made sturdy (his note 2026-12-20: the printed page came out shifted off the paper's left edge, the hero gone, the
+   script cut). On a Hebrew page anything wider than the paper overflows to the LEFT, and Chrome's shrink-to-fit then places
+   the page off the sheet. So in print nothing may be wider than the paper, nothing sticks or scrolls inside itself, and the
+   owner's empty "add ..." fields / media box with nothing in it don't print. */
+@page { margin: 14mm 12mm; }
+@media print {
+  html, body, #root, .cv, .cv-body, .cv-main, .cv-card, .cv-hero, .cv-meta, .cv-side, .cv-side-in { width: auto !important; min-width: 0 !important; max-width: 100% !important; overflow: visible !important; position: static !important; max-height: none !important; transform: none !important; }
+  .cv *, .cv *::before, .cv *::after { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; }
+  .cv p, .cv h1, .cv h2, .cv span, .cv div, .cv textarea { overflow-wrap: anywhere; }
+  .cv-body { display: block !important; margin: 14px 0 0 !important; }
+  .cv-otop, .cv-ar-edit, .cv-md-lead, .cv-md-wait, .cv-md-err, .cv-md-hid { display: none !important; }
+  .cv-media:not(:has(.cv-md-grid)) { display: none !important; }
+  .cv textarea.cv-ed:placeholder-shown, .cv-ar-sec:has(.cv-arow.empty), .cv-ar-sec:has(.cv-clamp2.empty) { display: none !important; }
+  .cv-around-none, .cv-meta { display: none !important; }  /* nothing filled yet; the wide screen's side column (cv-around-m prints the same) */
+  .cv textarea.cv-ed { resize: none; overflow: hidden !important; height: auto; field-sizing: content; }
+}

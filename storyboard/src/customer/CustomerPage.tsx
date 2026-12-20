@@ -789,7 +789,7 @@ function AroundBox({ where }: { where: 'd' | 'm' }) {
   const pov = String(data.pov || '').trim(), caption = String(data.caption || '').trim(), end = endsOf(data.end);
   if (!own && !pov && !caption && !end.length) return null;
   return (
-    <section className={`cv-box cv-around cv-around-${where}`} aria-label="מסביב לסרטון">
+    <section className={`cv-box cv-around cv-around-${where}${!pov && !caption && !end.length ? ' cv-around-none' : ''}`} aria-label="מסביב לסרטון">
       <h2>מסביב לסרטון</h2>
       {(own || pov) && <div className="cv-ar-sec"><span className="cv-ar-l">הטקסט על הסרטון</span>
         <ARow id="pov" onOpen={setOpen} lead={<span className="cv-mini-phone"><i /></span>} text={pov || 'הוספת הטקסט על הסרטון'} empty={!pov} /></div>}
