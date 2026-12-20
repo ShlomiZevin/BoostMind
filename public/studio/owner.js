@@ -211,6 +211,18 @@ export const drop = {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(String(id))) throw new Error('id');
     return new File([await S.getBytes(R(`_released/${id}.mp4`))], `${id}.mp4`, { type: 'video/mp4' });
   },
+  // Pre-release (his ask, 2026-12-20): a version to look at before it is published - _prerelease/<id>.mp4 + index.json, put there by
+  // the studio's Send -> "Drop (pre-release)" (zoomcut/render/dropshelf.mjs) instead of an email; shown on top of the Released window
+  async prerelease() {
+    await gate();
+    try { const l = JSON.parse(new TextDecoder().decode(await S.getBytes(R('_prerelease/index.json')))); return { list: Array.isArray(l) ? l : [] }; }
+    catch (e) { if (missing(e)) return { list: [] }; throw e; }
+  },
+  async prereleaseFile({ id }) {
+    await gate();
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(String(id))) throw new Error('id');
+    return new File([await S.getBytes(R(`_prerelease/${id}.mp4`))], `${id}.mp4`, { type: 'video/mp4' });
+  },
   // the scripts for Shoot's prompter - the studio keeps them up to date under _scripts/ (render/drop.mjs pushScripts)
   async scripts() {
     await gate();

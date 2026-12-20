@@ -116,6 +116,9 @@ a.btn-dl { text-decoration: none; }
 .rl-it .btn { flex: none; height: 44px; white-space: nowrap; }
 .rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
 .rl-it .btn.saved { opacity: .6; }
+.rl-b { flex: none; display: flex; gap: 8px; }
+.rl-h { font-size: 13px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 2px; }
+.rl-it .btn.copied { background: #1f9d55; color: #fff; border-color: transparent; }
 .fx-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--edge); }
 .fx-top b { flex: 1; min-width: 0; font-size: 20px; }
 .fx-top .btn { height: 40px; }
@@ -684,7 +687,7 @@ refresh();
 <div class="fx" id="rl">
   <div class="fx-top"><b>Released</b><button class="pl-x" id="rlX" title="Close">✕</button></div>
   <div class="fx-body">
-    <p class="hint fx-hint" style="margin:0 2px 8px">Every video published from the studio, clean (no logo). Get, then Save to Photos → Save Video. Or open its link → Share → Save Video.</p>
+    <p class="hint fx-hint" style="margin:0 2px 8px">Pre-release: versions sent here from the studio to look at. Released: every video published from the studio, clean (no logo). Get, then Save to Photos → Save Video. Or open its link → Share → Save Video.</p>
     <div id="rlList"></div>
   </div>
 </div>
@@ -694,28 +697,36 @@ refresh();
 // releasedFile). The file is fetched on the first tap; the second tap opens the share sheet inside the tap -> "Save Video".
 (() => {
   const RO = import('/studio/owner.js');
-  const rl = $('rl'), files = {};
-  let list = [];
+  const rl = $('rl'), files = {};   // files['<shelf>:<id>'] = the File once fetched ('busy' while it comes)
+  let lists = { pre: [], rel: [] };   // pre = Pre-release (his ask, 2026-12-20: a version to look at before it is published), rel = Released
   const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-  const label = (id) => (files[id] === 'busy' ? 'Getting…' : files[id] ? 'Save to Photos' : 'Get');
-  function draw() {
-    $('rlList').innerHTML = list.length ? list.map((v) => `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
+  const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
+  const row = (shelf, v) => { const k = `${shelf}:${v.id}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
       <div class="rl-meta">${day(v.at)} · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
-      <button class="btn${files[v.id] && files[v.id] !== 'busy' ? ' ready' : ''}" data-rl="${esc(v.id)}">${label(v.id)}</button></div>`).join('')
-      : '<div class="fx-empty">Nothing yet - a video lands here when it is published from the studio.</div>';
+      <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button></div></div>`; };
+  function draw() {
+    const pre = lists.pre.length ? `<div class="rl-h">Pre-release · not published yet</div>${lists.pre.map((v) => row('pre', v)).join('')}<div class="rl-h">Released</div>` : '';
+    $('rlList').innerHTML = pre + (lists.rel.length ? lists.rel.map((v) => row('rel', v)).join('')
+      : '<div class="fx-empty">Nothing yet - a video lands here when it is published from the studio.</div>');
   }
   async function open() {
     rl.classList.add('on');
-    if (!list.length) $('rlList').innerHTML = '<div class="fx-empty">Loading…</div>';
-    try { list = (await (await RO).drop.released()).list; } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    if (!lists.pre.length && !lists.rel.length) $('rlList').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try {
+      const d = (await RO).drop;
+      const [rel, pre] = await Promise.all([d.released(), d.prerelease ? d.prerelease() : { list: [] }]);
+      lists = { rel: rel.list, pre: pre.list };
+    } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
     draw();
   }
-  async function tap(id, el) {
-    const f = files[id];
+  const itemOf = (k) => { const [shelf, ...r] = k.split(':'), id = r.join(':'); return { shelf, id, v: (lists[shelf] || []).find((x) => x.id === id) }; };
+  async function tap(k, el) {
+    const f = files[k], { shelf, id } = itemOf(k);
     if (f === 'busy') return;
     if (!f) {
-      files[id] = 'busy'; el.textContent = label(id);
-      try { files[id] = await (await RO).drop.releasedFile({ id }); } catch (e) { delete files[id]; draw(); return alert('Could not get it: ' + e.message); }
+      files[k] = 'busy'; el.textContent = label(k);
+      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); }
+      catch (e) { delete files[k]; draw(); return alert('Could not get it: ' + e.message); }
       return draw();
     }
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -726,9 +737,20 @@ refresh();
     a.href = URL.createObjectURL(f); a.download = f.name;
     document.body.appendChild(a); a.click(); a.remove(); el.classList.add('saved');
   }
+  // Copy text (his ask, 2026-12-20): the post's text as Instagram / Facebook got it - paste it with the video on Facebook
+  async function copyText(k, el) {
+    const { v } = itemOf(k); if (!v || !v.caption) return;
+    try { await navigator.clipboard.writeText(v.caption); }
+    catch (e) {   // (no clipboard API: the old way)
+      const t = document.createElement('textarea'); t.value = v.caption; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, t.value.length); document.execCommand('copy'); t.remove();
+    }
+    el.textContent = 'Copied ✓'; el.classList.add('copied');
+    setTimeout(() => { el.textContent = 'Copy text'; el.classList.remove('copied'); }, 1600);
+  }
   $('toReleased').onclick = open;
   $('rlX').onclick = () => rl.classList.remove('on');
-  rl.addEventListener('click', (e) => { const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
+  rl.addEventListener('click', (e) => { const t = e.target.closest('[data-rlt]'); if (t) return copyText(t.dataset.rlt, t); const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
 })();
 </script>
 <div class="fx" id="fl">
