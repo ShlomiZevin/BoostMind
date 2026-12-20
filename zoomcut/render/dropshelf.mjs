@@ -43,9 +43,10 @@ export async function shelve(folder, { id, video = id, kind = 'main', title, fil
   fs.writeFileSync(tmp, JSON.stringify(list));
   try { await gcloud(['storage', 'cp', tmp, `${BUCKET}/${folder}/index.json`]); } finally { fs.rmSync(tmp, { force: true }); }
   for (const x of gone) if (x.id !== id) await gcloud(['storage', 'rm', `${BUCKET}/${folder}/${x.id}.mp4`]).catch(() => {});   // the older version's file
-  // a Telegram to him every time something lands in the Drop (his rule, 2026-12-20) - once per video (not again for its socials' cut)
-  if (kind === 'main') {
-    const shelf = folder === '_prerelease' ? 'Pre-release' : 'Released';
+  // a Telegram to him every time something lands in the Drop (his rule, 2026-12-20) - once per video (not again for its socials' cut);
+  // Released already sends its own (publish.mjs: the clean file's link), so only Pre-release here - one message, never two
+  if (kind === 'main' && folder === '_prerelease') {
+    const shelf = 'Pre-release';
     await sendTelegramText(`<b>${tgEsc(title)}</b>\nבדרופ: Released → ${shelf}${gone.length ? ' (במקום הגרסה הקודמת)' : ''}\nhttps://shlomiverse.com/drop/`, { html: true }).catch(() => {});
   }
   return url;
