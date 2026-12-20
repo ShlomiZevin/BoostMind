@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { execFile, spawn } from 'node:child_process';
 import { sendTelegramText, tgEsc, sendTelegram, sizedCopy } from './share.mjs';
-import { shelve } from './dropshelf.mjs';
+import { shelve, videoOf } from './dropshelf.mjs';
 import { toVerse, castOf, verseApi, saveSite, namesOf, cleanEndLink, endLinkOf, endLinkFor } from './verse.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -414,7 +414,7 @@ export function startPublish({ app, ROOT, epDir, readJson, writeJson, recordJob,
   // The Drop's "Released" window lists them with a Save to Photos button (he posts it to Facebook by hand). "_" folders never
   // come down to the studio, so nothing reaches his projects.
   async function released(id, title, file, caption = '') {   // (the shelf itself: dropshelf.mjs - Pre-release uses the same)
-    return shelve('_released', { id, title, file, caption, tmpDir: path.join(ROOT, 'episodes', '_cloud') });
+    return shelve('_released', { id, video: videoOf(id, path.join(ROOT, 'episodes', id)), title, file, caption, tmpDir: path.join(ROOT, 'episodes', '_cloud') });
   }
 
   // a platform refused it (TikTok's "too many pending shares", a lost key...) -> the video comes to his Telegram so he

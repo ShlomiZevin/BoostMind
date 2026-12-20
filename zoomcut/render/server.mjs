@@ -25,7 +25,7 @@ import { startSync } from './cloud/sync.mjs';
 import { startKeys } from './cloud/keys.mjs';
 import { startShared } from './cloud/shared.mjs';
 import { startPools } from './cloud/pool.mjs';
-import { shelve } from './dropshelf.mjs';
+import { shelve, videoOf } from './dropshelf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -741,10 +741,11 @@ function startShare(id, channel, to, draft = false) {
     if (channel === 'drop') {   // Pre-release (his ask, 2026-12-20): the full-quality file onto the Drop's Pre-release shelf, no email
       log(`Putting ${Math.round(fs.statSync(master).size / 1048576)} MB in the Drop (Pre-release)…`);
       const pj = readJson(path.join(d, 'publish.json'), {});
-      await shelve('_prerelease', { id, title, file: master, caption: pj.caption || '', tmpDir: path.join(ROOT, 'episodes', '_cloud') });
+      const video = videoOf(id, d);   // one line per video: a new version replaces the older one (his rule, 2026-12-20)
+      await shelve('_prerelease', { id, video, title, file: master, caption: pj.caption || '', tmpDir: path.join(ROOT, 'episodes', '_cloud') });
       log('✓ In the Drop → Released → Pre-release');
       const cutF = master.replace(/\.mp4$/, '.social.mp4');
-      if (!test && !draft && fs.existsSync(cutF)) { await shelve('_prerelease', { id: id + '-social', title: title + ' - socials', file: cutF, caption: pj.caption || '', tmpDir: path.join(ROOT, 'episodes', '_cloud') }); log(`✓ + the socials' version`); }
+      if (!test && !draft && fs.existsSync(cutF)) { await shelve('_prerelease', { id: id + '-social', video, kind: 'social', title: title + ' - socials', file: cutF, caption: pj.caption || '', tmpDir: path.join(ROOT, 'episodes', '_cloud') }); log(`✓ + the socials' version`); }
       job.ok = true; return;
     }
     const file = await sizedCopy(master, channel, log);
