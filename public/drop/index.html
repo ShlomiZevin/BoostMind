@@ -118,6 +118,8 @@ a.btn-dl { text-decoration: none; }
 .rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
 .rl-it .btn.saved { opacity: .6; }
 .rl-b { flex: none; display: flex; gap: 8px; }
+.rl-del { padding-left: 10px; padding-right: 10px; color: #e5484d; }
+.rl-del.armed { background: #e5484d; color: #fff; border-color: #e5484d; }
 .rl-h { font-size: 13px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 2px; }
 .rl-it .btn.copied { background: #1f9d55; color: #fff; border-color: transparent; }
 .fx-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--edge); }
@@ -706,7 +708,7 @@ refresh();
   const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
   const row = (shelf, v) => { const k = `${shelf}:${v.id}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
       <div class="rl-meta">${day(v.at)} · <b class="rl-t">${hm(v.at)}</b> · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
-      <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button></div></div>`; };
+      <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button><button class="btn rl-del" data-rld="${esc(k)}" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>`; };
   function draw() {
     const pre = lists.pre.length ? `<div class="rl-h">Pre-release · not published yet</div>${lists.pre.map((v) => row('pre', v)).join('')}<div class="rl-h">Released</div>` : '';
     $('rlList').innerHTML = pre + (lists.rel.length ? lists.rel.map((v) => row('rel', v)).join('')
@@ -751,9 +753,16 @@ refresh();
     el.textContent = 'Copied ✓'; el.classList.add('copied');
     setTimeout(() => { el.textContent = 'Copy text'; el.classList.remove('copied'); }, 1600);
   }
+  // delete (his ask, 2026-12-20): first tap arms it ("Delete?"), the second within 3 s deletes - no pop-up
+  async function del(k, el) {
+    if (!el.classList.contains('armed')) { el.classList.add('armed'); el.textContent = 'Delete?'; setTimeout(() => { if (el.isConnected && el.classList.contains('armed')) draw(); }, 3000); return; }
+    const { shelf, id } = itemOf(k); el.textContent = '…';
+    try { await (await RO).drop.shelfDelete({ shelf, id }); lists[shelf] = lists[shelf].filter((x) => x.id !== id); delete files[k]; draw(); }
+    catch (e) { draw(); alert('Could not delete: ' + e.message); }
+  }
   $('toReleased').onclick = open;
   $('rlX').onclick = () => rl.classList.remove('on');
-  rl.addEventListener('click', (e) => { const t = e.target.closest('[data-rlt]'); if (t) return copyText(t.dataset.rlt, t); const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
+  rl.addEventListener('click', (e) => { const x = e.target.closest('[data-rld]'); if (x) return del(x.dataset.rld, x); const t = e.target.closest('[data-rlt]'); if (t) return copyText(t.dataset.rlt, t); const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
 })();
 </script>
 <div class="fx" id="fl">

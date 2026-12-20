@@ -223,6 +223,19 @@ export const drop = {
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(String(id))) throw new Error('id');
     return new File([await S.getBytes(R(`_prerelease/${id}.mp4`))], `${id}.mp4`, { type: 'video/mp4' });
   },
+  // delete a line from a shelf (his ask, 2026-12-20: "let me delete things from Released and Pre-release"): out of the shelf's
+  // index.json, and its file goes. The studio only writes these shelves (dropshelf.mjs reads the index fresh each time), so nothing comes back
+  async shelfDelete({ shelf, id }) {
+    await gate();
+    const f = { pre: '_prerelease', rel: '_released' }[shelf];
+    if (!f || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(String(id))) throw new Error('id');
+    let l = [];
+    try { l = JSON.parse(new TextDecoder().decode(await S.getBytes(R(`${f}/index.json`)))); } catch (e) { if (!missing(e)) throw e; }
+    l = (Array.isArray(l) ? l : []).filter((x) => x.id !== id);
+    await S.uploadString(R(`${f}/index.json`), JSON.stringify(l), 'raw', { contentType: 'application/json', cacheControl: 'no-cache' });
+    await quiet(S.deleteObject(R(`${f}/${id}.mp4`)));
+    return { ok: true };
+  },
   // the scripts for Shoot's prompter - the studio keeps them up to date under _scripts/ (render/drop.mjs pushScripts)
   async scripts() {
     await gate();
