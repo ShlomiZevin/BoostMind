@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drop">
+<meta name="theme-color" content="#141312">
+<link rel="icon" href="/verse/favicon-32.png">
+<link rel="apple-touch-icon" href="/verse/icon-180.png">
+<title>Drop · Sketch Studio</title>
+<style>
+:root { --bg: #141312; --panel: #1c1b1a; --panel-2: #242321; --edge: rgba(255,255,255,.08); --edge-2: rgba(255,255,255,.14);
+  --text: #f2f0ed; --dim: #a8a39c; --faint: #6f6a64; --accent: #ff6b57; --ok: #7fd29a; --err: #ff8a7a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, Inter, system-ui, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+h1 { font-size: 26px; margin: 4px 0 2px; letter-spacing: -.01em; }
+.sub { color: var(--dim); margin: 0 0 18px; font-size: 14px; }
+.sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 22px 0 8px; }
+.sec span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+input[type=text], input[type=password], input[type=url], select { width: 100%; height: 46px; padding: 0 12px; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--edge-2); border-radius: 8px; outline: none; }
+input:focus, select:focus { border-color: var(--accent); }
+select { appearance: none; -webkit-appearance: none; }
+.row { display: flex; gap: 8px; }
+.row > :first-child { flex: 1; min-width: 0; }
+.btn { height: 46px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:active { opacity: .8; }
+.btn.go { width: 100%; height: 58px; margin-top: 14px; background: var(--accent); border-color: var(--accent); color: #fff; font-size: 17px; font-weight: 700; }
+.btn[disabled] { opacity: .4; }
+.gos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gos .btn.go.alt { background: var(--panel-2); border-color: var(--edge-2); }
+.btn.go.on { background: var(--err); border-color: var(--err); font-variant-numeric: tabular-nums; }
+.lvl { height: 6px; margin-top: 10px; background: var(--panel-2); border-radius: 3px; overflow: hidden; display: none; }
+.lvl.on { display: block; }
+.lvl > div { height: 100%; width: 0; background: var(--ok); transition: width .08s; }
+/* a voice take: hear it, keep it or delete it (it is already on its way up) */
+.take audio { display: block; width: 100%; height: 40px; margin-top: 10px; }
+.take-b { display: flex; gap: 8px; margin-top: 8px; }
+.take-b button { flex: 1; height: 40px; border-radius: 8px; border: 1px solid var(--edge-2); background: transparent; color: var(--text); font-size: 15px; font-weight: 600; }
+.take-b .del { color: var(--err); }
+.f.gone { opacity: .45; }
+.hint { color: var(--faint); font-size: 13px; margin: 8px 2px 0; }
+/* the files about to go up: a name each */
+.p { padding: 10px 12px; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; margin-bottom: 8px; }
+.p { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: start; }
+.p-th { width: 62px; height: 88px; border-radius: 6px; background: #000; object-fit: cover; display: block; }
+.p-body { min-width: 0; }
+.p-top { display: flex; gap: 8px; align-items: center; }
+.p-top input { height: 42px; font-size: 16px; }
+.p-ext { color: var(--dim); font-size: 14px; }
+.p-x { width: 38px; height: 42px; border: 1px solid var(--edge-2); border-radius: 8px; background: transparent; color: var(--dim); font-size: 16px; }
+.p-line { margin-top: 6px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+.chip { height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); font-size: 14px; cursor: pointer; }
+.chip:active { border-color: var(--accent); }
+/* uploading */
+.sum { display: flex; justify-content: space-between; margin: 18px 2px 8px; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.f { padding: 12px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; margin-bottom: 8px; }
+.f-top { display: flex; gap: 10px; align-items: baseline; }
+.f-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
+.f-st { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f-st.ok { color: var(--ok); } .f-st.err { color: var(--err); }
+.bar { height: 4px; margin-top: 10px; background: var(--panel-2); border-radius: 2px; overflow: hidden; }
+.bar > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.f.done .bar > div { background: var(--ok); }
+.f-line { margin-top: 6px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.keep { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 8px; font-size: 14px; display: none; }
+.keep.on { display: block; }
+/* a project's files */
+.it { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--edge); }
+.it-n { flex: 1; min-width: 0; }
+.it-th { width: 44px; height: 62px; border-radius: 5px; background: #000; object-fit: cover; flex: none; }
+@media (min-width: 900px) { .it-th { width: 54px; height: 76px; } }
+.it-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it-meta { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+a.btn-dl { text-decoration: none; }
+.it button { height: 36px; min-width: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--edge-2); background: transparent; color: var(--dim); font-size: 14px; cursor: pointer; }
+.it input { height: 38px; font-size: 15px; }
+.empty { color: var(--faint); font-size: 14px; padding: 10px 2px; }
+.key { display: none; } .key.on { display: block; }
+/* playing a file right here: what was just uploaded (from the phone itself) or what is in the project (from the Drop) */
+.it-th { cursor: pointer; }
+.it .play, .f-play { color: var(--text); }
+.f-play { height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--edge-2); background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; flex: none; }
+.pl { position: fixed; inset: 0; z-index: 50; background: #000; display: none; flex-direction: column; }
+.pl.on { display: flex; }
+.pl-top { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
+.pl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
+.pl-x { width: 44px; height: 40px; border-radius: 8px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); font-size: 18px; cursor: pointer; }
+.pl-box { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
+.pl-box video, .pl-box img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.pl-wait { position: absolute; color: var(--dim); font-size: 14px; pointer-events: none; }
+/* the desktop: every project on the left, the picked one on the right */
+.side { display: none; }
+@media (min-width: 900px) {
+  main { max-width: 1180px; display: grid; grid-template-columns: 300px 1fr; gap: 0 32px; }
+  header { grid-column: 1 / -1; }
+  .side { display: block; }
+  .pick-mobile { display: none; }
+  #curTitle { display: flex !important; }
+  .pr { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+  .pr:hover { background: var(--panel); }
+  .pr.on { background: var(--panel); border-color: var(--accent); }
+  .pr-n { flex: 1; min-width: 0; }
+  .pr-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pr-meta { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+}
+/* Faces (his ask 2026-12-08): the face-swap pictures as one album - a tap saves one to the phone for the swap filter */
+.fx { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: none; flex-direction: column; }
+.fx.on { display: flex; }
+.rl-it { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--edge); }
+.rl-n { flex: 1; min-width: 0; }
+.rl-name { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-meta { font-size: 13px; color: var(--dim); margin-top: 3px; }
+.rl-it .btn { flex: none; height: 44px; white-space: nowrap; }
+.rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
+.rl-it .btn.saved { opacity: .6; }
+.rl-b { flex: none; display: flex; gap: 8px; }
+.rl-h { font-size: 13px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 2px; }
+.rl-it .btn.copied { background: #1f9d55; color: #fff; border-color: transparent; }
+.fx-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--edge); }
+.fx-top b { flex: 1; min-width: 0; font-size: 20px; }
+.fx-top .btn { height: 40px; }
+.fx-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); width: 100%; max-width: 760px; margin: 0 auto; }
+.fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px 10px; }
+.fx-it { border: 0; padding: 0; background: none; color: var(--text); text-align: center; cursor: pointer; font: inherit; min-width: 0; }
+.fx-it img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--panel); }
+.fx-it span { display: block; font-size: 13px; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-it.saved img { outline: 3px solid var(--ok); outline-offset: -3px; }
+.fx-empty { grid-column: 1 / -1; color: var(--dim); text-align: center; padding: 40px 0; font-size: 14px; }
+.fx-who { display: none; }
+.fx.pick .fx-who { display: block; }
+.fx.pick .fx-grid, .fx.pick .fx-hint { display: none; }
+.fx-prev { display: block; width: 110px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; margin: 0 auto 12px; background: var(--panel); }
+.fx-list { margin-top: 8px; }
+.fx-c { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--text); font: inherit; font-size: 16px; text-align: right; direction: rtl; cursor: pointer; }
+.fx-c img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; }
+.fx-c small { color: var(--faint); margin-inline-start: auto; font-size: 12px; }
+.fx-c[disabled] { opacity: .5; }
+.fl-who, .fl-form { display: none; }
+.fx.who .fl-main, .fx.form .fl-main, .fx.form .fl-who { display: none; }
+.fx.who .fl-who, .fx.form .fl-form { display: block; }
+.fl-r { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--edge); }
+.fl-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 2px; color: var(--text); text-decoration: none; direction: rtl; }
+.fl-go img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; }
+.fl-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.fl-t b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-t small { color: var(--dim); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+.fl-ed { flex: none; height: 36px; padding: 0 12px; }
+.fl-head { display: flex; align-items: center; gap: 12px; direction: rtl; margin: 4px 0 18px; }
+.fl-head img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--panel); }
+.fl-head b { font-size: 18px; }
+.fl-lab { display: block; color: var(--dim); font-size: 13px; margin: 12px 2px 6px; }
+.fl-paste { display: flex; gap: 8px; }
+.fl-paste input { flex: 1; min-width: 0; }
+.fl-paste .btn { flex: none; }
+.fl-err { color: #ff8a7a; font-size: 14px; margin: 10px 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="/studio/" style="color:var(--dim);font-size:14px;text-decoration:none">‹ Studio</a>
+    <h1>Drop</h1>
+    <p class="sub">Videos from the phone to Sketch Studio - full size, original quality.</p>
+    <div style="display:flex;gap:8px;margin:0 0 6px"><button class="btn" id="toFaces" style="flex:1">Faces</button><button class="btn" id="toFilters" style="flex:1">Filters</button><button class="btn" id="toReleased" style="flex:1">Released</button></div>
+  </header>
+
+  <aside class="side">
+    <div class="sec">Projects <span id="sideSum"></span></div>
+    <div id="projects"></div>
+    <button class="btn" id="newSide" style="width:100%;margin-top:10px">+ New project</button>
+  </aside>
+
+  <section>
+    <div class="pick-mobile">
+      <div class="sec">Project</div>
+      <div class="row"><select id="folder"></select><button class="btn" id="newMob">+ New</button></div>
+    </div>
+    <div class="sec" id="curTitle" style="display:none"></div>
+
+    <input type="file" id="files" multiple hidden>  <!-- (no accept="": iOS gives the original file, not a "compatible" copy) -->
+    <div class="gos"><button class="btn go" id="rec">● Record voice</button><button class="btn go alt" id="pick">Choose videos</button></div>
+    <div class="lvl" id="lvl"><div></div></div>
+    <p class="hint">The size under each file should match the size in Photos (swipe up on the video) - the studio checks every file that arrives.</p>
+
+    <div id="pendBox" style="display:none">
+      <div class="sec">Name them <span>tap a name you used, or type</span></div>
+      <div class="chips" id="chips"></div>
+      <div id="pending" style="margin-top:8px"></div>
+      <button class="btn go" id="upload">Upload</button>
+    </div>
+
+    <div class="keep" id="keep">Uploading - keep this page open and the phone unlocked.</div>
+    <div class="sum" id="sum" hidden><span id="sumL"></span><span id="sumR"></span></div>
+    <div id="list"></div>
+
+    <div class="sec">In this project <span id="filesSum"></span></div>
+    <div id="filesBox"></div>
+    <button class="btn" id="rmdir" style="margin-top:14px;display:none">Delete this project</button>
+  </section>
+</main>
+<div class="pl" id="pl"><div class="pl-top"><span class="pl-name" id="plName" dir="auto"></span><button class="pl-x" id="plX" title="Close">✕</button></div>
+  <div class="pl-box"><span class="pl-wait" id="plWait">Loading…</span><video id="plV" controls playsinline></video><img id="plI" alt=""></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const gb = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + ' MB');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + d.toTimeString().slice(0, 5); };
+const splitExt = (n) => { const i = n.lastIndexOf('.'); return i > 0 ? [n.slice(0, i), n.slice(i)] : [n, '']; };
+const cleanName = (s) => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N}\-_. ]+/gu, '-').replace(/^[-. ]+|[-. ]+$/g, '').slice(0, 100);
+
+// his Google account only (shlomi@boostart.io): the sign-in card first, then every call goes straight to the bucket
+// (/studio/owner.js - Firebase Storage, storage.rules). No key, no server
+const O = import('/studio/owner.js');
+O.then((m) => m.gate().then(refresh)).catch((e) => alert('Could not load: ' + e.message));
+const api = async (path, data = {}) => (await O).drop[path](data);
+
+// ---- projects (folders) ----
+let folders = [], cur = store.get('drop-folder');
+const curFolder = () => folders.find((f) => f.name === cur);
+async function refresh() {
+  try { folders = (await api('list')).folders; } catch (e) { return; }
+  if (cur && !folders.some((f) => f.name === cur)) folders.unshift({ name: cur, files: [], bytes: 0, updated: '' });  // (made here, nothing in it yet)
+  if ((!cur || !folders.some((f) => f.name === cur && isNew(f))) && folders.some(isNew) && store.get('drop-folder-day') !== new Date().toDateString()) cur = folders.find(isNew).name;  // (a new day: today's project, not last week's)
+  if (!cur && folders.length) cur = folders[0].name;
+  drawProjects(); drawFiles(); drawChips();
+}
+function pickFolder(name) { cur = name; store.set('drop-folder', name); store.set('drop-folder-day', new Date().toDateString()); drawProjects(); drawFiles(); if (pend.length) drawPending(); }
+// only today's projects (his ask, 2026-11-26: he records, makes a folder, works in it - yesterday's are done):
+// changed since midnight or in the last 12 hours (a night shoot past midnight), and the one he is on. The rest behind
+// "Older projects"
+let showOld = false;
+const isNew = (f) => { if (!f.updated) return true; const t = new Date(f.updated), mid = new Date(); mid.setHours(0, 0, 0, 0); return t >= mid || Date.now() - t < 12 * 3600e3; };
+function drawProjects() {
+  const shown = showOld ? folders : folders.filter((f) => f.name === cur || isNew(f));
+  const old = folders.length - shown.length;
+  $('folder').innerHTML = (shown.length ? '' : '<option value="">- make a project -</option>')
+    + shown.map((f) => `<option value="${esc(f.name)}" ${f.name === cur ? 'selected' : ''}>${esc(f.name)}  ·  ${f.files.length} file${f.files.length === 1 ? '' : 's'}</option>`).join('')
+    + (old ? `<option value="*older*">Older projects (${old})...</option>` : '');
+  $('projects').innerHTML = (shown.map((f) => `<div class="pr ${f.name === cur ? 'on' : ''}" data-f="${esc(f.name)}"><div class="pr-n">
+      <div class="pr-name" dir="auto">${esc(f.name)}</div><div class="pr-meta">${f.files.length} file${f.files.length === 1 ? '' : 's'} · ${gb(f.bytes)}${f.updated ? ' · ' + when(f.updated) : ''}</div></div></div>`).join('')
+    || '<div class="empty">Nothing today yet - make a project.</div>')
+    + (old ? `<button class="btn" id="oldSide" style="width:100%;margin-top:10px">Older projects (${old})</button>` : '');
+  const tot = folders.reduce((s, f) => s + f.bytes, 0);
+  $('sideSum').textContent = folders.length ? `${folders.length} · ${gb(tot)}` : '';
+  $('curTitle').textContent = cur || '';
+}
+$('folder').onchange = () => { const v = $('folder').value; if (v === '*older*') { showOld = true; drawProjects(); $('folder').value = cur; return; } pickFolder(v); };
+$('projects').onclick = (e) => { if (e.target.id === 'oldSide') { showOld = true; return drawProjects(); } const r = e.target.closest('.pr'); if (r) pickFolder(r.dataset.f); };
+async function newProject() {
+  const n = cleanName(prompt('New project name (e.g. tadar-6)', ''));
+  if (!n) return;
+  try { await api('mkdir', { folder: n }); } catch (e) { return alert(e.message); }
+  cur = n; store.set('drop-folder', n);
+  await refresh();
+}
+$('newMob').onclick = newProject;
+$('newSide').onclick = newProject;
+
+// ---- the project's files: open, delete ----
+function drawFiles() {
+  const f = curFolder();
+  const files = (f?.files || []).slice().sort((a, b) => (b.updated > a.updated ? 1 : -1));
+  $('filesSum').textContent = f ? `${files.length} · ${gb(f.bytes)}` : '';
+  $('filesBox').innerHTML = files.map((x) => `<div class="it" data-n="${esc(x.name)}">
+      <img class="it-th" alt="" src="${thumbCache[`${cur}/${x.name}`] || ''}">
+      <div class="it-n"><div class="it-name" dir="auto">${esc(x.name)}</div><div class="it-meta">${gb(x.size)} · ${when(x.updated)}${x.type ? ' · ' + esc(x.type) : ''}</div></div>
+      ${/^(video|audio|image)\//.test(x.type || '') || /\.(mov|mp4|m4v|m4a|mp3|wav|webm|jpe?g|png|heic)$/i.test(x.name) ? '<button data-a="play" class="play" title="Play">▶</button>' : ''}<button data-a="open" title="Open">⬇</button><button data-a="del" title="Delete">🗑</button></div>`).join('')
+    || `<div class="empty">${cur ? 'Nothing here yet. Files stay in the Drop until you delete them - on the PC, Download here brings them to that computer.' : 'Make a project to start.'}</div>`;
+  $('rmdir').style.display = f ? '' : 'none';
+  for (const x of files.filter((y) => y.thumb && !thumbCache[`${cur}/${y.name}`])) {  // (the pictures kept in the Drop)
+    const folder = cur;
+    get(`${folder}/.thumbs/${x.name}.jpg`).then((u) => { const el = rowOf(x.name)?.querySelector('.it-th'); if (el && cur === folder) el.src = u; }).catch(() => {});
+  }
+  missingThumbs(f, files);
+}
+const rowOf = (name) => [...document.querySelectorAll('.it')].find((r) => r.dataset.n === name);
+// a file's own link in the Drop (an <img>, a <video>, opening it)
+const get = async (path) => (await O).drop.url(path);
+// a file without a picture (sent from Files, the Shortcut): drawn once from the video itself (it reads only the bytes
+// it needs), shown, and kept in the Drop for every device
+const thumbCache = {};
+let drawingThumbs = false;
+async function missingThumbs(f, files) {
+  if (drawingThumbs || !f) return;
+  drawingThumbs = true;
+  for (const x of files.filter((y) => !y.thumb && !thumbCache[`${f.name}/${y.name}`] && (y.type || '').startsWith('video/'))) {
+    const img = await frameOf(await get(`${f.name}/${x.name}`).catch(() => ''), 30000);  // (from the cloud: slower to open)
+    if (!img) continue;  // (not this time - again on the next visit)
+    thumbCache[`${f.name}/${x.name}`] = img;
+    const el = rowOf(x.name)?.querySelector('.it-th');
+    if (el && cur === f.name) el.src = img;
+    api('thumb', { folder: f.name, name: x.name, data: img }).then(() => { x.thumb = true; }).catch(() => {});
+  }
+  drawingThumbs = false;
+}
+// the player: a file plays right on the page (his ask, 2026-12-03 - see what went up). A file just uploaded plays from
+// the phone itself (no download); one in the project plays from the Drop (it streams - it starts before it is all here)
+const isImg = (type, name) => /^image\//.test(type || '') || /\.(jpe?g|png|heic|webp|gif)$/i.test(name);
+function play(src, name, type, poster) {
+  const v = $('plV'), im = $('plI'), img = isImg(type, name);
+  $('plName').textContent = name;
+  $('plWait').style.display = '';
+  v.style.display = img ? 'none' : ''; im.style.display = img ? '' : 'none';
+  if (!src) { v.pause(); v.removeAttribute('src'); v.poster = poster || ''; }  // (the Drop's link is on its way)
+  else if (img) { im.onload = () => { $('plWait').style.display = 'none'; }; im.src = src; }
+  else {
+    v.poster = poster || '';
+    v.onloadeddata = v.onplaying = () => { $('plWait').style.display = 'none'; };
+    v.onerror = () => { $('plWait').textContent = 'This phone can\'t play it here - ⬇ opens it.'; };
+    v.src = src; v.play().catch(() => {});
+  }
+  $('plWait').textContent = 'Loading…';
+  $('pl').classList.add('on');
+}
+function closePlayer() {
+  const v = $('plV');
+  v.pause(); v.removeAttribute('src'); v.load(); $('plI').removeAttribute('src');
+  $('pl').classList.remove('on');
+}
+$('plX').onclick = closePlayer;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('pl').classList.contains('on')) closePlayer(); });
+async function playFromDrop(name) {
+  const x = curFolder()?.files.find((f) => f.name === name);
+  play('', name, x?.type, thumbCache[`${cur}/${name}`] || rowOf(name)?.querySelector('.it-th')?.src || '');
+  try { const u = await get(`${cur}/${name}`); if ($('plName').textContent === name && $('pl').classList.contains('on')) play(u, name, x?.type, $('plV').poster); }
+  catch (err) { $('plWait').textContent = err.message; }
+}
+$('filesBox').onclick = async (e) => {
+  const th = e.target.closest('.it-th');
+  if (th) { const n = th.closest('.it').dataset.n; if (rowOf(n)?.querySelector('.play')) playFromDrop(n); return; }
+  const b = e.target.closest('button'); if (!b || !b.dataset.a) return;
+  const row = b.closest('.it'), name = row.dataset.n;
+  if (b.dataset.a === 'play') return playFromDrop(name);
+  if (b.dataset.a === 'open') {  // (a tab opened at the tap, filled once the link is there - the phone allows that)
+    const w = window.open('', '_blank');
+    try { const u = await get(`${cur}/${name}`); if (w) w.location = u; else location.href = u; } catch (err) { w?.close(); alert(err.message); }
+    return;
+  }
+  if (!confirm(`Delete ${name}?`)) return;
+  const size = curFolder()?.files.find((f) => f.name === name)?.size;
+  try { await api('delete', { folder: cur, name, size }); } catch (err) { return alert(err.message); }
+  refresh();
+};
+$('rmdir').onclick = async () => {
+  const f = curFolder(); if (!f) return;
+  if (!confirm(`Delete the project "${f.name}" and its ${f.files.length} file(s) from the cloud?`)) return;
+  try { await api('rmdir', { folder: f.name }); } catch (e) { return alert(e.message); }
+  cur = ''; store.set('drop-folder', ''); refresh();
+};
+
+// ---- names: the ones used before, one tap ----
+const remember = (n) => { const l = JSON.parse(store.get('drop-names') || '[]').filter((x) => x !== n); l.unshift(n); store.set('drop-names', JSON.stringify(l.slice(0, 40))); drawChips(); };
+function names() {
+  const used = JSON.parse(store.get('drop-names') || '[]');
+  const fromCloud = folders.flatMap((f) => f.files).sort((a, b) => (b.updated > a.updated ? 1 : -1)).map((x) => splitExt(x.name)[0].replace(/-\d+$/, ''));
+  const out = [];
+  for (const n of [...used, ...fromCloud]) if (n && !/^[0-9A-F]{8}-[0-9A-F]{4}-/i.test(n) && !/^IMG_\d+$/i.test(n) && !out.includes(n)) out.push(n);
+  return out.slice(0, 16);
+}
+let focused = null;  // the name box a chip goes into (else the first one not named yet)
+function drawChips() { $('chips').innerHTML = names().map((n) => `<button class="chip" dir="auto">${esc(n)}</button>`).join(''); }
+$('chips').onmousedown = (e) => e.preventDefault();  // (a chip keeps the name box focused)
+$('chips').onclick = (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const t = focused && document.body.contains(focused) ? focused : [...document.querySelectorAll('.p input')].find((i) => !i.dataset.named) || document.querySelector('.p input');
+  if (!t) return;
+  t.value = c.textContent; t.dataset.named = '1';
+  const next = [...document.querySelectorAll('.p input')].find((i) => !i.dataset.named);
+  focused = next || t;
+};
+
+// ---- choose → name → upload ----
+let pend = [];
+$('pick').onclick = () => { if (!cur) return newProject(); $('files').click(); };
+// Record voice: the phone's microphone, recorded here (raw - no echo cancelling, noise suppression or auto gain, the
+// studio cleans it), then straight up to this project with no naming step - rec-<time>, so takes sort in the order
+// they were recorded (rename it in the list if you like). The screen stays on while it records.
+let rec = null;
+$('rec').onclick = async () => {
+  if (rec) return rec.mr.stop();
+  if (!cur) return newProject();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { return alert('No microphone: ' + e.message); }
+  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+  const mr = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 256000 });
+  const parts = [], t0 = Date.now(), d = new Date(), folder = cur;
+  // a level bar, so he sees the microphone hears him
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser();
+  an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  rec = { mr, timer: setInterval(() => {
+    const t = Math.floor((Date.now() - t0) / 1000);
+    $('rec').textContent = `■ Stop  ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    an.getFloatTimeDomainData(buf);
+    let pk = 0; for (const v of buf) pk = Math.max(pk, Math.abs(v));
+    $('lvl').firstElementChild.style.width = `${Math.min(100, Math.round(Math.sqrt(pk) * 100))}%`;
+  }, 100) };
+  try { rec.wake = await navigator.wakeLock?.request('screen'); } catch {}
+  mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+  mr.onstop = () => {
+    clearInterval(rec.timer); try { rec.wake?.release(); } catch {}
+    stream.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {});
+    rec = null;
+    $('rec').textContent = '● Record voice'; $('rec').classList.remove('on'); $('lvl').classList.remove('on');
+    const mime = (mr.mimeType || type || 'audio/mp4').split(';')[0];
+    const ext = mime.includes('webm') ? '.webm' : '.m4a';
+    const pad = (n) => String(n).padStart(2, '0'), stamp = `rec-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const taken = new Set([...(folders.find((f) => f.name === folder)?.files || []).map((f) => f.name), ...queue.filter((q) => q.folder === folder).map((q) => q.name)]);
+    let n = stamp + ext, k = 2;
+    while (taken.has(n)) n = `${stamp}-${k++}${ext}`;
+    const file = new File(parts, n, { type: mime });
+    if (!file.size) return alert('Nothing was recorded');
+    const q = { file, folder, name: n, sent: 0, state: 'waiting', el: row1(n, file), meta: { recordedAt: d.toISOString(), pickedAt: new Date().toISOString(), origName: n, recorded: 'drop' } };
+    takeControls(q);
+    queue.push(q);
+    draw(); run();
+  };
+  mr.start(1000);  // (a chunk a second: nothing is lost if it stops early)
+  $('rec').classList.add('on'); $('lvl').classList.add('on');
+  $('rec').textContent = '■ Stop  0:00';
+};
+// a take uploads at once; under it: listen (from the phone itself),
+// Delete (off the Drop and off the PC too) or Record another
+function takeControls(q) {
+  q.el.classList.add('take');
+  const box = document.createElement('div');
+  box.innerHTML = `<audio controls preload="metadata" src="${URL.createObjectURL(q.file)}"></audio>
+    <div class="take-b"><button class="del">Delete</button><button class="again">● Record another</button></div>`;
+  q.el.appendChild(box);
+  box.querySelector('.again').onclick = () => { box.querySelector('audio').pause(); $('rec').click(); };
+  box.querySelector('.del').onclick = async () => {
+    if (!confirm(`Delete ${q.name}?`)) return;
+    box.querySelector('audio').pause();
+    q.del = true;
+    if (q.state === 'waiting') { q.state = 'deleted'; queue.splice(queue.indexOf(q), 1); }
+    else if (q.state === 'done' || q.state === 'failed') await gone(q);
+    else q.el.querySelector('.f-st').textContent = 'deleting…';  // (uploading: deleted the moment it is up - run())
+    q.el.remove(); draw();
+  };
+}
+async function gone(q) {
+  try { await api('delete', { folder: q.folder, name: q.name, size: q.file.size }); q.state = 'deleted'; } catch (e) { alert(e.message); }
+  refresh();
+}
+// each take's facts, kept on the object for the studio (drop.json): the file's own time (lastModified - on an iPhone a
+// library pick may give the moment it was picked; recordedAtNow says so) and the order he picked them in (2026-12-09,
+// longevity-1: iOS rewrites the video's creation_time to the export, so nothing else knew which retake came later)
+function factsOf(file, pickedAt, i) {
+  const lm = file.lastModified || 0;
+  return { recordedAt: lm ? new Date(lm).toISOString() : '', recordedAtNow: lm && Math.abs(pickedAt - lm) < 5 * 60e3 ? '1' : '',
+    pickedAt: new Date(pickedAt).toISOString(), pickIndex: i, origName: file.name };
+}
+$('files').onchange = () => {
+  const at = Date.now();
+  [...$('files').files].forEach((file, i) => pend.push({ file, name: cleanName(splitExt(file.name)[0]) || 'video', url: URL.createObjectURL(file), meta: factsOf(file, at, i) }));
+  thumbs();
+  $('files').value = '';
+  drawPending();
+};
+let thumbing = false;
+async function thumbs() {
+  if (thumbing) return;
+  thumbing = true;
+  for (let p; (p = pend.find((x) => !x.thumb && !x.file.type.startsWith('image/'))); ) {
+    p.thumb = await frameOf(p.url) || 'data:,';
+    const i = pend.indexOf(p), img = document.querySelector(`.p[data-i="${i}"] .p-th`);
+    if (img && p.thumb !== 'data:,') img.src = p.thumb;
+  }
+  thumbing = false;
+}
+function frameOf(url, wait = 8000) {  // load it quietly, half a second in, onto a small canvas
+  return new Promise((ok) => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    v.crossOrigin = 'anonymous';  // (a video from storage: the frame can be drawn)
+    let done = false;
+    const finish = (img) => { if (done) return; done = true; v.removeAttribute('src'); v.load(); ok(img); };
+    const draw = () => {
+      try {
+        const w = 120, h = Math.round(w * (v.videoHeight || 16) / (v.videoWidth || 9));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(v, 0, 0, w, h);
+        finish(c.toDataURL('image/jpeg', 0.7));
+      } catch { finish(''); }
+    };
+    v.onloadeddata = () => { try { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); } catch { draw(); } };
+    v.onseeked = draw;
+    v.onerror = () => finish('');
+    setTimeout(() => finish(''), wait);
+    v.src = url;
+    v.load();
+    v.play?.().then(() => v.pause()).catch(() => {});  // (the phone loads a frame only once it is asked to play - muted)
+  });
+}
+function drawPending() {
+  $('pendBox').style.display = pend.length ? '' : 'none';
+  $('pending').innerHTML = pend.map((p, i) => `<div class="p" data-i="${i}">
+      <img class="p-th" src="${p.file.type.startsWith('image/') ? p.url : p.thumb || ''}" alt="">
+      <div class="p-body"><div class="p-top">
+      <input type="text" value="${esc(p.name)}" dir="auto" autocapitalize="off" spellcheck="false"><span class="p-ext">${esc(splitExt(p.file.name)[1])}</span>
+      <button class="p-x" title="Leave it out">✕</button></div>
+      <div class="p-line">${esc(p.file.name)} · ${gb(p.file.size)}${p.file.type ? ' · ' + esc(p.file.type) : ''}</div></div></div>`).join('');
+  $('upload').textContent = `Upload ${pend.length} file${pend.length === 1 ? '' : 's'} to ${cur}`;
+  drawChips();
+}
+$('pending').addEventListener('focusin', (e) => { if (e.target.matches('input')) focused = e.target; });
+$('pending').addEventListener('input', (e) => { if (e.target.matches('input')) { e.target.dataset.named = '1'; pend[+e.target.closest('.p').dataset.i].name = e.target.value; } });
+$('pending').onclick = (e) => { const x = e.target.closest('.p-x'); if (!x) return; pend.splice(+x.closest('.p').dataset.i, 1); drawPending(); };
+$('upload').onclick = () => {
+  const taken = new Set((curFolder()?.files || []).map((f) => f.name));
+  for (const q of queue) if (q.folder === cur) taken.add(q.name);
+  [...document.querySelectorAll('.p')].forEach((row) => {  // each its name (+ its own extension); a name already there gets -2, -3
+    const p = pend[+row.dataset.i], ext = splitExt(p.file.name)[1];
+    const base = cleanName(row.querySelector('input').value) || 'video';
+    let n = base + ext, k = 2;
+    while (taken.has(n)) n = `${base}-${k++}${ext}`;
+    taken.add(n);
+    remember(base);
+    queue.push({ file: p.file, folder: cur, name: n, sent: 0, state: 'waiting', el: row1(n, p.file), thumb: p.thumb, meta: p.meta });
+  });
+  pend = []; drawPending();
+  draw(); run();
+};
+
+// ---- uploading ----
+const queue = [];
+let busy = false, wake = null;
+function row1(name, file) {
+  const d = document.createElement('div');
+  d.className = 'f';
+  const media = /^(video|image)\//.test(file.type || '') || /\.(mov|mp4|m4v|jpe?g|png|heic)$/i.test(name);  // (a voice take has its own player)
+  d.innerHTML = `<div class="f-top"><span class="f-name" dir="auto">${esc(name)}</span><span class="f-st">waiting</span>${media ? '<button class="f-play" title="Play it">▶ Play</button>' : ''}</div>
+    <div class="bar"><div></div></div><div class="f-line">${gb(file.size)}</div>`;
+  let url = '';
+  if (media) d.querySelector('.f-play').onclick = () => play(url ||= URL.createObjectURL(file), name, file.type);
+  $('list').prepend(d);
+  return d;
+}
+function draw() {
+  for (let i = queue.length - 1; i >= 0; i--) if (queue[i].state === 'deleted') queue.splice(i, 1);
+  const total = queue.reduce((s, q) => s + q.file.size, 0), sent = queue.reduce((s, q) => s + q.sent, 0);
+  const left = queue.filter((q) => q.state !== 'done').length;
+  $('sum').hidden = !queue.length;
+  $('sumL').textContent = `${queue.length} file${queue.length === 1 ? '' : 's'} · ${gb(total)}`;
+  $('sumR').textContent = left ? `${Math.floor((sent / Math.max(1, total)) * 100)}%` : 'all done ✓';
+  for (const q of queue) {
+    const st = q.el.querySelector('.f-st'), pct = Math.floor((q.sent / q.file.size) * 100);
+    st.className = 'f-st' + (q.state === 'done' ? ' ok' : q.state === 'failed' ? ' err' : '');
+    st.textContent = q.state === 'done' ? 'done ✓' : q.state === 'uploading' ? `${pct}%` : q.state === 'retrying' ? `${pct}% · reconnecting` : q.state;
+    q.el.classList.toggle('done', q.state === 'done');
+    q.el.querySelector('.bar > div').style.width = `${pct}%`;
+    q.el.querySelector('.f-line').textContent = `${gb(q.file.size)}${q.file.type ? ` · ${q.file.type}` : ''}${q.speed ? ` · ${gb(q.speed)}/s` : ''}${q.err ? ` · ${q.err}` : ''}`;
+  }
+}
+// straight into the bucket, resumable (Firebase Storage sends it in pieces and goes on after a dropped connection - a
+// tunnel, a switch from Wi-Fi)
+async function upload(q) {
+  const t0 = Date.now();
+  q.state = 'uploading'; draw();
+  await (await O).drop.upload({ folder: q.folder, name: q.name, file: q.file, meta: q.meta, onProgress: (n) => {
+    q.sent = n;
+    const dt = (Date.now() - t0) / 1000; if (dt > 1) q.speed = q.sent / dt;
+    draw();
+  } });
+  q.sent = q.file.size; q.state = 'done'; q.speed = 0; draw();
+}
+async function run() {
+  if (busy) return;
+  busy = true;
+  $('keep').classList.add('on');
+  try { wake = await navigator.wakeLock?.request('screen'); } catch {}  // the screen stays on while it uploads
+  for (let q; (q = queue.find((x) => x.state === 'waiting')); ) {
+    try { await upload(q); if (q.del) { await gone(q); continue; } if (q.thumb && q.thumb !== 'data:,') await api('thumb', { folder: q.folder, name: q.name, data: q.thumb }).catch(() => {}); }
+    catch (e) { q.state = 'failed'; q.err = e.message; draw(); }
+    refresh();
+  }
+  busy = false;
+  $('keep').classList.remove('on');
+  try { await wake?.release(); } catch {}
+}
+document.addEventListener('visibilitychange', async () => { if (busy && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock?.request('screen'); } catch {} } });
+refresh();
+</script>
+<div class="fx" id="fx">
+  <div class="fx-top"><b id="fxT">Faces</b><button class="btn" id="fxAdd">+ Add</button><button class="pl-x" id="fxX" title="Close">✕</button></div>
+  <div class="fx-body">
+    <p class="hint fx-hint" style="margin:0 2px 12px">Tap a face, then Save Image - it becomes the newest photo, ready for the swap filter.</p>
+    <div class="fx-grid" id="fxGrid"></div>
+    <div class="fx-who"><img class="fx-prev" id="fxPrev" alt=""><input type="text" id="fxQ" placeholder="Who is it?" dir="auto" autocomplete="off" spellcheck="false"><div class="fx-list" id="fxList"></div></div>
+  </div>
+  <input type="file" id="fxFile" accept="image/*" hidden>
+</div>
+<script>
+// ---- Faces (his ask 2026-12-08): every face-swap picture in one album (_faceswap/ in the Drop's bucket - owner.js faces / faceUp;
+// Backstage → דמויות saves them too). A tap = the phone's share sheet -> "Save Image": it becomes the newest photo, the one the swap
+// filter takes. "+ Add" = a photo, then the resident it is for (a new one replaces theirs). A window of its own over the Drop -
+// the Drop's own flow above is not touched.
+(() => {
+  const FO = import('/studio/owner.js');
+  const WIKI = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
+  const fx = $('fx');
+  let faces = [], chars = null, pickBlob = null, pickUrl = '';
+  const files = {};   // id -> { v, file }: each picture ready as a file, so the share sheet opens inside the tap
+  const title = (t) => { $('fxT').textContent = t; };
+  const back = () => { fx.classList.remove('pick'); title('Faces'); $('fxAdd').hidden = false; };
+  const open = () => { fx.classList.add('on'); back(); load(); };
+  const close = () => (fx.classList.contains('pick') ? back() : fx.classList.remove('on'));
+  async function load() {
+    if (!faces.length) $('fxGrid').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try { faces = (await (await FO).drop.faces()).faces; }
+    catch (e) { $('fxGrid').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw();
+    for (const f of faces) {
+      if (files[f.id] && files[f.id].v === f.updated) continue;
+      fetch(f.url).then((r) => r.blob()).then((b) => { files[f.id] = { v: f.updated, file: new File([b], f.id + '.jpg', { type: 'image/jpeg' }) }; }).catch(() => {});
+    }
+  }
+  function draw() {
+    $('fxGrid').innerHTML = faces.length
+      ? faces.map((f) => `<button class="fx-it" data-fx="${esc(f.id)}"><img src="${esc(f.url)}" alt="" loading="lazy"><span dir="auto">${esc(f.name)}</span></button>`).join('')
+      : '<div class="fx-empty">No faces yet - "+ Add", or save one in Backstage → דמויות.</div>';
+  }
+  async function save(id, el) {
+    const f = faces.find((x) => x.id === id), got = files[id];
+    if (!f) return;
+    if (got && navigator.canShare && navigator.canShare({ files: [got.file] })) {
+      try { await navigator.share({ files: [got.file] }); el.classList.add('saved'); } catch (e) { /* the sheet was closed */ }
+      return;
+    }
+    const a = document.createElement('a');   // no share sheet (a computer): a download
+    a.href = got ? URL.createObjectURL(got.file) : f.url; a.download = id + '.jpg'; a.target = '_blank';
+    document.body.appendChild(a); a.click(); a.remove(); el.classList.add('saved');
+  }
+  // a big phone photo -> a JPEG of at most 1600 px, the way the phone holds it
+  async function jpeg(file, max = 1600) {
+    let src = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+    if (!src) src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+    const k = Math.min(1, max / Math.max(src.width, src.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k);
+    cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+    return new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.92));
+  }
+  function list() {
+    const q = $('fxQ').value.trim().toLowerCase(), has = new Set(faces.map((f) => f.id));
+    const l = chars.filter((c) => !q || c.name.toLowerCase().includes(q) || c.id.includes(q));
+    $('fxList').innerHTML = l.map((c) => `<button class="fx-c" data-fxc="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy"><span>${esc(c.name)}</span>${has.has(c.id) ? '<small>replaces theirs</small>' : ''}</button>`).join('')
+      || '<div class="fx-empty">No one by that name</div>';
+  }
+  async function put(id, el) {
+    const c = chars.find((x) => x.id === id);
+    if (!c || !pickBlob) return;
+    el.disabled = true;
+    try { await (await FO).drop.faceUp({ id, name: c.name, blob: pickBlob }); }
+    catch (e) { el.disabled = false; return alert('Not saved: ' + e.message); }
+    delete files[id]; back(); load();
+  }
+  $('toFaces').onclick = open;
+  $('fxX').onclick = close;
+  $('fxAdd').onclick = () => { $('fxFile').value = ''; $('fxFile').click(); };
+  $('fxFile').onchange = async () => {
+    const file = $('fxFile').files[0];
+    if (!file) return;
+    pickBlob = await jpeg(file).catch(() => null);
+    if (!pickBlob) return alert('Could not read this picture');
+    if (pickUrl) URL.revokeObjectURL(pickUrl);
+    pickUrl = URL.createObjectURL(pickBlob); $('fxPrev').src = pickUrl;
+    fx.classList.add('pick'); title('Who is it?'); $('fxAdd').hidden = true; $('fxQ').value = '';
+    if (!chars) {
+      $('fxList').innerHTML = '<div class="fx-empty">Loading…</div>';
+      try { chars = (await (await fetch(WIKI)).json()).characters.map((c) => ({ id: c.id, name: c.name, img: c.img || '' })).sort((a, b) => a.name.localeCompare(b.name, 'he')); }
+      catch (e) { $('fxList').innerHTML = '<div class="fx-empty">Could not load the residents</div>'; return; }
+    }
+    list();
+  };
+  $('fxQ').oninput = list;
+  fx.addEventListener('click', (e) => {
+    const it = e.target.closest('[data-fx]'); if (it) return save(it.dataset.fx, it);
+    const c = e.target.closest('[data-fxc]'); if (c) put(c.dataset.fxc, c);
+  });
+})();
+</script>
+<div class="fx" id="rl">
+  <div class="fx-top"><b>Released</b><button class="pl-x" id="rlX" title="Close">✕</button></div>
+  <div class="fx-body">
+    <p class="hint fx-hint" style="margin:0 2px 8px">Pre-release: versions sent here from the studio to look at. Released: every video published from the studio, clean (no logo). Get, then Save to Photos → Save Video. Or open its link → Share → Save Video.</p>
+    <div id="rlList"></div>
+  </div>
+</div>
+<script>
+// ---- Released (his ask, gym-3 2026-12-18: "the clean video, without the logo the verse page adds - a download-to-Photos button, no
+// need to see the video there"): the studio puts every published video's socials file in _released/ (owner.js released /
+// releasedFile). The file is fetched on the first tap; the second tap opens the share sheet inside the tap -> "Save Video".
+(() => {
+  const RO = import('/studio/owner.js');
+  const rl = $('rl'), files = {};   // files['<shelf>:<id>'] = the File once fetched ('busy' while it comes)
+  let lists = { pre: [], rel: [] };   // pre = Pre-release (his ask, 2026-12-20: a version to look at before it is published), rel = Released
+  const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
+  const row = (shelf, v) => { const k = `${shelf}:${v.id}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
+      <div class="rl-meta">${day(v.at)} · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
+      <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button></div></div>`; };
+  function draw() {
+    const pre = lists.pre.length ? `<div class="rl-h">Pre-release · not published yet</div>${lists.pre.map((v) => row('pre', v)).join('')}<div class="rl-h">Released</div>` : '';
+    $('rlList').innerHTML = pre + (lists.rel.length ? lists.rel.map((v) => row('rel', v)).join('')
+      : '<div class="fx-empty">Nothing yet - a video lands here when it is published from the studio.</div>');
+  }
+  async function open() {
+    rl.classList.add('on');
+    if (!lists.pre.length && !lists.rel.length) $('rlList').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try {
+      const d = (await RO).drop;
+      const [rel, pre] = await Promise.all([d.released(), d.prerelease ? d.prerelease() : { list: [] }]);
+      lists = { rel: rel.list, pre: pre.list };
+    } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw();
+  }
+  const itemOf = (k) => { const [shelf, ...r] = k.split(':'), id = r.join(':'); return { shelf, id, v: (lists[shelf] || []).find((x) => x.id === id) }; };
+  async function tap(k, el) {
+    const f = files[k], { shelf, id } = itemOf(k);
+    if (f === 'busy') return;
+    if (!f) {
+      files[k] = 'busy'; el.textContent = label(k);
+      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); }
+      catch (e) { delete files[k]; draw(); return alert('Could not get it: ' + e.message); }
+      return draw();
+    }
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f] }); el.classList.add('saved'); } catch (e) { /* the sheet was closed */ }
+      return;
+    }
+    const a = document.createElement('a');   // no share sheet (a computer): a download
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); el.classList.add('saved');
+  }
+  // Copy text (his ask, 2026-12-20): the post's text as Instagram / Facebook got it - paste it with the video on Facebook
+  async function copyText(k, el) {
+    const { v } = itemOf(k); if (!v || !v.caption) return;
+    try { await navigator.clipboard.writeText(v.caption); }
+    catch (e) {   // (no clipboard API: the old way)
+      const t = document.createElement('textarea'); t.value = v.caption; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, t.value.length); document.execCommand('copy'); t.remove();
+    }
+    el.textContent = 'Copied ✓'; el.classList.add('copied');
+    setTimeout(() => { el.textContent = 'Copy text'; el.classList.remove('copied'); }, 1600);
+  }
+  $('toReleased').onclick = open;
+  $('rlX').onclick = () => rl.classList.remove('on');
+  rl.addEventListener('click', (e) => { const t = e.target.closest('[data-rlt]'); if (t) return copyText(t.dataset.rlt, t); const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
+})();
+</script>
+<div class="fx" id="fl">
+  <div class="fx-top"><b id="flT">Filters</b><button class="btn" id="flAdd">+ Add</button><button class="pl-x" id="flX" title="Close">✕</button></div>
+  <div class="fx-body">
+    <div class="fl-main">
+      <p class="hint" style="margin:0 2px 12px">Tap a resident to open their filter in the app.</p>
+      <div id="flRows"></div>
+    </div>
+    <div class="fl-who"><input type="text" id="flQ" placeholder="Who is it for?" dir="auto" autocomplete="off" spellcheck="false"><div class="fx-list" id="flList"></div></div>
+    <div class="fl-form">
+      <div class="fl-head"><img id="flImg" alt=""><b id="flName" dir="auto"></b></div>
+      <label class="fl-lab" for="flUrl">The filter's link</label>
+      <div class="fl-paste"><input type="url" id="flUrl" placeholder="https://snapchat.com/t/..." autocomplete="off" spellcheck="false" inputmode="url"><button class="btn" id="flPaste">Paste</button></div>
+      <label class="fl-lab" for="flNm">Its name (optional - a TikTok filter has no link, the name is enough)</label>
+      <input type="text" id="flNm" placeholder="e.g. Comedy Face" dir="auto" autocomplete="off" spellcheck="false">
+      <button class="btn go" id="flSave" style="width:100%;margin-top:16px">Save</button>
+      <button class="btn" id="flDel" style="width:100%;margin-top:8px">Remove the filter</button>
+      <p class="fl-err" id="flErr" hidden></p>
+    </div>
+  </div>
+</div>
+<script>
+// ---- Filters (his ask 2026-12-08): every resident with the camera filter he films them with - the record's own `filter` field
+// (content.js), read and written through verseOwner with his Google sign-in (owner.js filters / filterPut; verse.js DROP_OPS).
+// A tap opens the filter in its app; "+ Add" = the resident, then the link. A window of its own over the Drop, like Faces.
+(() => {
+  const FO = import('/studio/owner.js');
+  const WIKI = 'https://storage.googleapis.com/shlomiverse-media/wiki/data/wiki.json';
+  const APP = { snapchat: 'Snapchat', tiktok: 'TikTok', instagram: 'Instagram', other: '' };
+  const fl = $('fl');
+  let chars = [], imgs = null, cur = null;
+  const title = (t) => { $('flT').textContent = t; };
+  const view = (v) => { fl.classList.remove('who', 'form'); if (v) fl.classList.add(v); $('flAdd').hidden = !!v; title(v === 'who' ? 'Who is it for?' : v === 'form' ? 'The filter' : 'Filters'); };
+  const open = () => { fl.classList.add('on'); view(''); load(); };
+  const close = () => (fl.classList.contains('form') || fl.classList.contains('who') ? view('') : fl.classList.remove('on'));
+  const img = (id) => (imgs && imgs[id]) || '';
+  async function load() {
+    if (!chars.length) $('flRows').innerHTML = '<div class="fx-empty">Loading…</div>';
+    try {
+      const [r, w] = await Promise.all([(await FO).drop.filters(), imgs ? null : fetch(WIKI).then((x) => x.json()).catch(() => null)]);
+      if (w) imgs = Object.fromEntries(w.characters.map((c) => [c.id, c.img || '']));
+      chars = r.chars.sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    } catch (e) { $('flRows').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw();
+  }
+  function draw() {
+    const l = chars.filter((c) => c.filter);
+    $('flRows').innerHTML = l.length ? l.map((c) => {
+      const f = c.filter, sub = [APP[f.app] || f.app, f.name].filter(Boolean).join(' · ');
+      const main = `<img src="${esc(img(c.id))}" alt="" loading="lazy"><span class="fl-t"><b dir="auto">${esc(c.name)}</b><small dir="auto">${esc(sub)}</small></span>`;
+      return `<div class="fl-r">${f.url ? `<a class="fl-go" href="${esc(f.url)}" target="_blank" rel="noopener">${main}</a>` : `<div class="fl-go">${main}</div>`}<button class="btn fl-ed" data-fled="${esc(c.id)}">Edit</button></div>`;
+    }).join('') : '<div class="fx-empty">No filters yet - "+ Add".</div>';
+  }
+  function list() {
+    const q = $('flQ').value.trim().toLowerCase();
+    const l = chars.filter((c) => !c.hidden && (!q || c.name.toLowerCase().includes(q) || c.id.includes(q)));
+    $('flList').innerHTML = l.map((c) => `<button class="fx-c" data-flc="${esc(c.id)}"><img src="${esc(img(c.id))}" alt="" loading="lazy"><span>${esc(c.name)}</span>${c.filter ? '<small>has one</small>' : ''}</button>`).join('')
+      || '<div class="fx-empty">No one by that name</div>';
+  }
+  function form(id) {
+    cur = chars.find((c) => c.id === id);
+    if (!cur) return;
+    const f = cur.filter || {};
+    $('flImg').src = img(id); $('flName').textContent = cur.name;
+    $('flUrl').value = f.url || ''; $('flNm').value = f.name || '';
+    $('flDel').hidden = !cur.filter; $('flErr').hidden = true; $('flSave').disabled = false;
+    view('form');
+  }
+  const err = (t) => { $('flErr').textContent = t; $('flErr').hidden = false; };
+  // a shared link often comes inside a sentence ("Check out this Lens ... https://...") - the link alone
+  const link = (s) => ((String(s).match(/https?:\/\/[^\s"'<>]+/i) || [''])[0]).replace(/^http:/i, 'https:');
+  async function save(clear) {
+    if (!cur) return;
+    const url = link($('flUrl').value), name = $('flNm').value.trim();
+    if (!clear && $('flUrl').value.trim() && !url) return err('That is not a link');
+    if (!clear && !url && !name) return err('Paste the link (or give it a name)');
+    if (clear && !confirm(`Remove ${cur.name}'s filter?`)) return;
+    $('flSave').disabled = $('flDel').disabled = true;
+    try {
+      const old = cur.filter || {};
+      const r = await (await FO).drop.filterPut(clear ? { id: cur.id, clear: true } : { id: cur.id, filter: { app: old.app, url, name, note: old.note || '' } });
+      cur.filter = r.filter || null;
+    } catch (e) { $('flSave').disabled = $('flDel').disabled = false; return err('Not saved: ' + e.message); }
+    $('flDel').disabled = false;
+    view(''); draw();
+  }
+  $('toFilters').onclick = open;
+  $('flX').onclick = close;
+  $('flAdd').onclick = () => { $('flQ').value = ''; list(); view('who'); };
+  $('flQ').oninput = list;
+  $('flPaste').onclick = async () => { try { $('flUrl').value = link(await navigator.clipboard.readText()) || $('flUrl').value; } catch (e) { $('flUrl').focus(); } };
+  $('flSave').onclick = () => save(false);
+  $('flDel').onclick = () => save(true);
+  fl.addEventListener('click', (e) => {
+    const ed = e.target.closest('[data-fled]'); if (ed) return form(ed.dataset.fled);
+    const c = e.target.closest('[data-flc]'); if (c) form(c.dataset.flc);
+  });
+})();
+</script>
+</body>
+</html>

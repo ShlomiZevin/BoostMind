@@ -34,7 +34,8 @@ export const Mark = ({ id, size = 34 }: { id: string; size?: number }) => {
 const saysPaid = (t: string) => /ממומן|ממומנת|במימון|פרסומת|תוכן שיווקי|שותפות בתשלום|\bsponsored\b|\bpaid partnership\b|#ad\b/i.test(t);
 // the caption says outright that it's paid -> YouTube and X get it declared even with no customer on the project (as publish.mjs `paidOf`)
 const declares = (t: string) => /ממומן על[ -]ידי|ממומן ע["״']י|שותפות בתשלום|\bpaid partnership\b|#ad\b/i.test(t);
-const CHANNELS = [{ id: 'telegram', name: 'Telegram' }, { id: 'email', name: 'Email' }];
+const CHANNELS = [{ id: 'telegram', name: 'Telegram' }, { id: 'email', name: 'Email' }, { id: 'drop', name: 'Drop (pre-release)' }];   // drop = the Drop app's Pre-release shelf (his ask, 2026-12-20)
+const chanName = (c: string) => CHANNELS.find((x) => x.id === c)?.name || c;
 
 type SendProps = { ep: string; canTest: boolean; onExport: (send: string[]) => void; onTest: () => void; onClose: () => void };
 // a personal greeting (episode.json "greeting") gets its own Send - never the socials (render/greeting.mjs)
@@ -61,7 +62,9 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   const [opt, setOpt] = useState<any>({ instagram: { reelsOnly: false }, youtube: { privacy: 'public' } });
   const [customer, setCustomer] = useState<{ brand: string } | null>(null);  // a customer's video (its script is a customer's)
   const [run, setRun] = useState<Run>(null);
-  const [sends, setSends] = useState<Record<string, any>>({});  // Telegram / Email going out now (the share endpoint)
+  const [sends, setSends] = useState<Record<string, any>>({});
+  const [canDrop, setCanDrop] = useState(false);   // the studio running now knows the Drop channel (/api/caps - after a restart)
+  useEffect(() => { fetch('/api/caps').then((r) => (r.ok ? r.json() : {})).then((c: any) => setCanDrop(!!c.drop)).catch(() => {}); }, []);  // Telegram / Email going out now (the share endpoint)
   const [err, setErr] = useState('');
   const [duration, setDuration] = useState(0);
   const [file, setFile] = useState<{ name: string; size: number; exported: number; stale: boolean; social?: boolean } | null>(null);
@@ -135,7 +138,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
   }, [onClose]);
 
   const picked = useMemo(() => (platforms || []).filter((p) => on[p.id]), [platforms, on]);
-  const chans = CHANNELS.filter((c) => ch[c.id]).map((c) => c.id);
+  const chans = CHANNELS.filter((c) => ch[c.id] && (c.id !== 'drop' || canDrop)).map((c) => c.id);
   // one caption for every platform (X takes its first 280, without links - the server does it)
   const post = () => ({ platforms: picked.map((p) => p.id), caption, title: yTitle, options: { instagram: opt.instagram, youtube: opt.youtube } });
   // his caption / title are kept as he types (and when the window closes) - only Publish saved them, so a caption
@@ -214,7 +217,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
     </button>
   );
   const results: { id: string; name: string; state: string; text: any; url?: string | null }[] = [
-    ...Object.entries(sends).map(([c, s]: any) => ({ id: c, name: c === 'email' ? 'Email' : 'Telegram', state: s.running ? 'publishing' : s.ok ? 'done' : 'failed',
+    ...Object.entries(sends).map(([c, s]: any) => ({ id: c, name: chanName(c), state: s.running ? 'publishing' : s.ok ? 'done' : 'failed',
       text: s.running ? (s.log?.at(-1) || 'sending…') : s.ok ? (s.log?.at(-1) || 'sent') : s.error })),
     ...Object.entries(run?.items || {}).map(([id, it]) => ({ id, name: (platforms || []).find((x) => x.id === id)?.name || id, state: it.state,
       url: it.state === 'done' ? it.url : null, text: it.state === 'done' ? it.note : it.state === 'failed' || it.state === 'skipped' ? it.error : it.log.at(-1) || 'waiting' })),
@@ -252,7 +255,7 @@ function SendWindow({ ep, canTest, onExport, onTest, onClose }: {
 
         <div className="pb-sec">Send the file</div>
         <div className="pb-tiles two">
-          {CHANNELS.map((c) => tile(c.id, c.name, !!ch[c.id], () => setCh({ ...ch, [c.id]: !ch[c.id] }), false, sends[c.id] ? (sends[c.id].running ? 'running' : sends[c.id].ok ? 'done' : 'failed') : undefined))}
+          {CHANNELS.filter((c) => c.id !== 'drop' || canDrop).map((c) => tile(c.id, c.name, !!ch[c.id], () => setCh({ ...ch, [c.id]: !ch[c.id] }), false, sends[c.id] ? (sends[c.id].running ? 'running' : sends[c.id].ok ? 'done' : 'failed') : undefined))}
         </div>
 
         <div className="pb-sec">Publish</div>

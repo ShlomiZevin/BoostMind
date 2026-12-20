@@ -201,7 +201,7 @@ function Editor() {
     if (!ep) return;
     let stop = false;
     const look = async () => {
-      const all = (await Promise.all(['telegram', 'email'].map((c) => api(`/api/ep/${ep}/share/${c}`).catch(() => null)))).filter(Boolean) as any[];
+      const all = (await Promise.all(['telegram', 'email', 'drop'].map((c) => api(`/api/ep/${ep}/share/${c}`).catch(() => null)))).filter(Boolean) as any[];
       const now = all.find((x) => x.running) || all.sort((x, y) => (y.ended || 0) - (x.ended || 0))[0];
       if (!stop && now && (now.running || !share?.running)) setShare(now);
       if (!stop) setTimeout(look, all.some((x) => x.running) ? 1500 : 6000);
@@ -210,7 +210,7 @@ function Editor() {
     return () => { stop = true; };
   }, [ep]);
   const shareText = share && (share.running ? (share.log[share.log.length - 1] || 'Preparing…')
-    : share.ok ? (share.channel === 'email' ? '✓ Sent by email' : '✓ Sent to Telegram') : `Send failed: ${share.error}`);
+    : share.ok ? (share.channel === 'email' ? '✓ Sent by email' : share.channel === 'drop' ? '✓ In the Drop (Pre-release)' : '✓ Sent to Telegram') : `Send failed: ${share.error}`);
 
   const busy = !!job?.running;
   const last = (job?.log?.length ? job.log[job.log.length - 1] : '').trim();
@@ -239,7 +239,7 @@ function Editor() {
           const rendered = /Rendered (\d+)\/(\d+)/.exec((job?.log || []).filter((l: string) => l.startsWith('Rendered')).at(-1) || '');
           const p = rendered ? +rendered[1] / +rendered[2] : 0;
           const stage = !busy ? (share?.log?.at(-1) || 'Sending…') : rendered ? `Rendering ${Math.round(p * 100)}%` : 'Preparing the layers and the sound…';
-          const dest = (job?.send || []).map((c: string) => (c === 'email' ? 'Email' : 'Telegram')).join(' + ');
+          const dest = (job?.send || []).map((c: string) => (c === 'email' ? 'Email' : c === 'drop' ? 'the Drop' : 'Telegram')).join(' + ');
           return <div className="xp">
             <span className="xp-k">Exporting {ep}</span>
             <div className="xp-bar"><div style={{ width: `${Math.round((busy ? (rendered ? 0.08 + 0.92 * p : 0.04) : 1) * 100)}%` }} /></div>

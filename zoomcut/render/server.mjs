@@ -25,6 +25,7 @@ import { startSync } from './cloud/sync.mjs';
 import { startKeys } from './cloud/keys.mjs';
 import { startShared } from './cloud/shared.mjs';
 import { startPools } from './cloud/pool.mjs';
+import { shelve } from './dropshelf.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -724,7 +725,7 @@ app.post('/api/ep/:id/settings', (q, res) => {
   res.json(pub(runJob(q.params.id, ['--preview'])));
 });
 
-// share the exported MP4: {channel: 'email' | 'telegram', to?}
+// share the exported MP4: {channel: 'email' | 'telegram' | 'drop' (the Drop's Pre-release shelf), to?}
 const shares = {};
 // draft: false (the real file) | true (the Quick check) | 'test' (the phone test - small, marked TEST)
 function startShare(id, channel, to, draft = false) {
@@ -737,6 +738,15 @@ function startShare(id, channel, to, draft = false) {
   const log = (m, replace) => { if (replace && job.log.length && job.log.at(-1).startsWith(m.split(' ·')[0])) job.log[job.log.length - 1] = m; else job.log.push(m); };
   const title = readJson(path.join(d, 'episode.json'), {}).title || id;
   (async () => {
+    if (channel === 'drop') {   // Pre-release (his ask, 2026-12-20): the full-quality file onto the Drop's Pre-release shelf, no email
+      log(`Putting ${Math.round(fs.statSync(master).size / 1048576)} MB in the Drop (Pre-release)…`);
+      const pj = readJson(path.join(d, 'publish.json'), {});
+      await shelve('_prerelease', { id, title, file: master, caption: pj.caption || '', tmpDir: path.join(ROOT, 'episodes', '_cloud') });
+      log('✓ In the Drop → Released → Pre-release');
+      const cutF = master.replace(/\.mp4$/, '.social.mp4');
+      if (!test && !draft && fs.existsSync(cutF)) { await shelve('_prerelease', { id: id + '-social', title: title + ' - socials', file: cutF, caption: pj.caption || '', tmpDir: path.join(ROOT, 'episodes', '_cloud') }); log(`✓ + the socials' version`); }
+      job.ok = true; return;
+    }
     const file = await sizedCopy(master, channel, log);
     if (channel === 'email') log(`Sending ${Math.round(fs.statSync(file).size / 1048576)} MB by email…`);
     if (channel === 'email') {
@@ -772,6 +782,7 @@ app.post('/api/ep/:id/share', (q, res) => {
   if (!fs.existsSync(path.join(epDir(id), 'out', `${id}.mp4`))) return res.status(400).json({ error: 'Export the video first' });
   res.json(startShare(id, q.body.channel, q.body.to));
 });
+app.get('/api/caps', (_q, res) => res.json({ drop: true }));   // what this server can do (the editor shows the Drop channel only when it answers - an older running studio sends an unknown channel to Telegram)
 app.get('/api/ep/:id/share/:channel', (q, res) => res.json(shares[`${q.params.id}:${q.params.channel}`] || null));
 
 // text on video changes instantly: patch episode.json and the current edit — no rebuild needed
