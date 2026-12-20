@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
+import { sendTelegramText, tgEsc } from './share.mjs';
 
 const BUCKET = 'gs://boostmind-drop';
 const gcloud = (args) => new Promise((ok, fail) => execFile('cmd', ['/c', 'gcloud', ...args],
@@ -42,6 +43,11 @@ export async function shelve(folder, { id, video = id, kind = 'main', title, fil
   fs.writeFileSync(tmp, JSON.stringify(list));
   try { await gcloud(['storage', 'cp', tmp, `${BUCKET}/${folder}/index.json`]); } finally { fs.rmSync(tmp, { force: true }); }
   for (const x of gone) if (x.id !== id) await gcloud(['storage', 'rm', `${BUCKET}/${folder}/${x.id}.mp4`]).catch(() => {});   // the older version's file
+  // a Telegram to him every time something lands in the Drop (his rule, 2026-12-20) - once per video (not again for its socials' cut)
+  if (kind === 'main') {
+    const shelf = folder === '_prerelease' ? 'Pre-release' : 'Released';
+    await sendTelegramText(`<b>${tgEsc(title)}</b>\nבדרופ: Released → ${shelf}${gone.length ? ' (במקום הגרסה הקודמת)' : ''}\nhttps://shlomiverse.com/drop/`, { html: true }).catch(() => {});
+  }
   return url;
 }
 
