@@ -113,6 +113,7 @@ a.btn-dl { text-decoration: none; }
 .rl-n { flex: 1; min-width: 0; }
 .rl-name { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rl-meta { font-size: 13px; color: var(--dim); margin-top: 3px; }
+.rl-t { color: var(--text); font-weight: 700; font-size: 14px; }
 .rl-it .btn { flex: none; height: 44px; white-space: nowrap; }
 .rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
 .rl-it .btn.saved { opacity: .6; }
@@ -700,9 +701,11 @@ refresh();
   const rl = $('rl'), files = {};   // files['<shelf>:<id>'] = the File once fetched ('busy' while it comes)
   let lists = { pre: [], rel: [] };   // pre = Pre-release (his ask, 2026-12-20: a version to look at before it is published), rel = Released
   const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  // the exact time it landed, always shown (his ask, 2026-12-20: "so I know for sure it's the version I want to see - sometimes the changes are small")
+  const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
   const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
   const row = (shelf, v) => { const k = `${shelf}:${v.id}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
-      <div class="rl-meta">${day(v.at)} · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
+      <div class="rl-meta">${day(v.at)} · <b class="rl-t">${hm(v.at)}</b> · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
       <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button></div></div>`; };
   function draw() {
     const pre = lists.pre.length ? `<div class="rl-h">Pre-release · not published yet</div>${lists.pre.map((v) => row('pre', v)).join('')}<div class="rl-h">Released</div>` : '';
