@@ -998,6 +998,16 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
    the live ones first (md5 of local vs `curl`), and say what else would go out.
 
 ## More of his rules
+- **Colour that comes back slowly ("like a Spielberg film, the picture fills with colour") = the `grade` effect, never a
+  faded copy or a hard switch** (poland-guide, 2026-12-22 - three rounds: a look split on the word was "extreme", a
+  faded copy fading out over 2 s was "terrible, it just switches"). An effect row `{filter: "grade", amount: 0.9}`
+  right above the picture, one item from 0 to the switch word + ~6 s, `fade_in: 0`, `fade_out` ~6 s (eased, editor
+  and export the same curve). "Subtle - people on social won't notice, people who know will". **Trap:** a video clip's
+  `anim.opacity` shows in the editor but the export ignores it (export_layers.py: only a fixed `opacity`) - measure an
+  export's colour over time (`signalstats` SATAVG at 6 fps) before trusting a fade. Tool gap, not fixed yet.
+- **Two Drop sends (Pre-release) never at the same time** (same day): each one reads and rewrites the shelf's
+  index.json, the second overwrote the first and only one video was on the shelf. Send one, wait for it to end, then
+  the next.
 - **Illustrations on a talking video = ONE fixed window from the character's world, never a sticker "out of nowhere"**
   (naomi-midrag-blend, 2026-12-16 - he called the previous card-over-her-face "disgusting", then "really really excellent" for
   this): Naomi (a doula) got a small NICU incubator top-left, above her head, never on a face or the sponsor strip; 4 rows -
