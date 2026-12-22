@@ -720,26 +720,48 @@ refresh();
     $('rlList').innerHTML = pre + (lists.rel.length ? lists.rel.map((v) => row('rel', v)).join('')
       : '<div class="fx-empty">Nothing yet - a video lands here when it is published from the studio.</div>');
   }
+  // the lists, fresh from the shelves (an older version's fetched file is let go)
+  async function fetchLists() {
+    const d = (await RO).drop;
+    const [rel, pre] = await Promise.all([d.released(), d.prerelease ? d.prerelease() : { list: [] }]);
+    lists = { rel: rel.list, pre: pre.list };
+    const now = new Set([...lists.pre.map((v) => `pre:${v.id}:${v.at}`), ...lists.rel.map((v) => `rel:${v.id}:${v.at}`)]);
+    for (const k of Object.keys(files)) if (!now.has(k)) delete files[k];
+    if (localStorage.getItem(SEEN) === null) for (const v of lists.rel) markGot('rel', v.id, v.at);   // (first time on this phone: what is already Released isn't "New")
+  }
+  // the Released button says how many versions he hasn't got yet - he keeps the Drop open, so it looks again by itself (below)
+  function markBtn() {
+    const g = got(), n = [...lists.pre.map((v) => ['pre', v]), ...lists.rel.map((v) => ['rel', v])].filter(([s, v]) => g[`${s}:${v.id}`] !== v.at).length;
+    $('toReleased').innerHTML = n ? `Released <span class="rl-new">${n} new</span>` : 'Released';
+  }
   async function open() {
     rl.classList.add('on');
     if (!lists.pre.length && !lists.rel.length) $('rlList').innerHTML = '<div class="fx-empty">Loading…</div>';
-    try {
-      const d = (await RO).drop;
-      const [rel, pre] = await Promise.all([d.released(), d.prerelease ? d.prerelease() : { list: [] }]);
-      lists = { rel: rel.list, pre: pre.list };
-      const now = new Set([...lists.pre.map((v) => `pre:${v.id}:${v.at}`), ...lists.rel.map((v) => `rel:${v.id}:${v.at}`)]);
-      for (const k of Object.keys(files)) if (!now.has(k)) delete files[k];   // an older version's file is let go
-      if (localStorage.getItem(SEEN) === null) for (const v of lists.rel) markGot('rel', v.id, v.at);   // (first time on this phone: what is already Released isn't "New")
-    } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
-    draw();
+    try { await fetchLists(); } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
+    draw(); markBtn();
   }
+  // his ask (poland-guide, 2026-12-22): "I don't close and open the Drop - when I come back to it I must see there is a new version":
+  // when the page comes back to the screen, and every 45 s while it is on screen, the shelves are read again (signed in only - never
+  // the sign-in window by itself); an open list is redrawn, the button shows the count
+  let looking = false;
+  async function again() {
+    if (looking || document.hidden) return;
+    try { if (!(await RO).user()) return; } catch { return; }
+    looking = true;
+    try { await fetchLists(); if (rl.classList.contains('on') && !rl.querySelector('.armed')) draw(); markBtn(); } catch {} finally { looking = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+  window.addEventListener('focus', again);
+  window.addEventListener('pageshow', again);
+  setInterval(again, 45000);
+  setTimeout(again, 2500);
   const itemOf = (k) => { const [shelf, id, at] = k.split(':'); return { shelf, id, v: (lists[shelf] || []).find((x) => x.id === id && String(x.at) === at) }; };
   async function tap(k, el) {
     const f = files[k], { shelf, id } = itemOf(k);
     if (f === 'busy') return;
     if (!f) {
       files[k] = 'busy'; el.textContent = label(k);
-      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); const { v } = itemOf(k); if (v) markGot(shelf, id, v.at); }
+      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); const { v } = itemOf(k); if (v) markGot(shelf, id, v.at); markBtn(); }
       catch (e) { delete files[k]; draw(); return alert('Could not get it: ' + e.message); }
       return draw();
     }
