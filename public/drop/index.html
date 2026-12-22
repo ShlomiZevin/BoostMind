@@ -114,6 +114,7 @@ a.btn-dl { text-decoration: none; }
 .rl-name { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rl-meta { font-size: 13px; color: var(--dim); margin-top: 3px; }
 .rl-t { color: var(--text); font-weight: 700; font-size: 14px; }
+.rl-new { display: inline-block; margin-inline-end: 6px; padding: 1px 7px; border-radius: 9px; background: #f5b400; color: #111; font-size: 12px; font-weight: 700; vertical-align: 2px; }
 .rl-it .btn { flex: none; height: 44px; white-space: nowrap; }
 .rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
 .rl-it .btn.saved { opacity: .6; }
@@ -690,7 +691,7 @@ refresh();
 <div class="fx" id="rl">
   <div class="fx-top"><b>Released</b><button class="pl-x" id="rlX" title="Close">✕</button></div>
   <div class="fx-body">
-    <p class="hint fx-hint" style="margin:0 2px 8px">Pre-release: versions sent here from the studio to look at. Released: every video published from the studio, clean (no logo). Get, then Save to Photos → Save Video. Or open its link → Share → Save Video.</p>
+    <p class="hint fx-hint" style="margin:0 2px 8px">Pre-release: versions sent here from the studio to look at. Released: every video published from the studio, clean (no logo). Get downloads that version to the phone, then Save to Photos → Save Video. A yellow New / New version = a version you haven't got yet. Or open its link → Share → Save Video.</p>
     <div id="rlList"></div>
   </div>
 </div>
@@ -700,13 +701,18 @@ refresh();
 // releasedFile). The file is fetched on the first tap; the second tap opens the share sheet inside the tap -> "Save Video".
 (() => {
   const RO = import('/studio/owner.js');
-  const rl = $('rl'), files = {};   // files['<shelf>:<id>'] = the File once fetched ('busy' while it comes)
+  const rl = $('rl'), files = {};   // files['<shelf>:<id>:<at>'] = the File once fetched ('busy' while it comes) - per VERSION:
+  // a new version of a video keeps its id, so a key without its time kept the old file and offered "Save" for it (poland-guide, 2026-12-22)
+  const SEEN = 'drop.rl.got';   // the version (at) of each line he already got on this phone - a newer one is marked New
+  const got = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch { return {}; } };
+  const markGot = (shelf, id, at) => { const g = got(); g[`${shelf}:${id}`] = at; try { localStorage.setItem(SEEN, JSON.stringify(g)); } catch {} };
   let lists = { pre: [], rel: [] };   // pre = Pre-release (his ask, 2026-12-20: a version to look at before it is published), rel = Released
   const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   // the exact time it landed, always shown (his ask, 2026-12-20: "so I know for sure it's the version I want to see - sometimes the changes are small")
   const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
   const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
-  const row = (shelf, v) => { const k = `${shelf}:${v.id}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${esc(v.title || v.id)}</div>
+  const badge = (shelf, v) => { const was = got()[`${shelf}:${v.id}`]; return was === v.at ? '' : `<span class="rl-new">${was ? 'New version' : 'New'}</span>`; };
+  const row = (shelf, v) => { const k = `${shelf}:${v.id}:${v.at}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${badge(shelf, v)}${esc(v.title || v.id)}</div>
       <div class="rl-meta">${day(v.at)} · <b class="rl-t">${hm(v.at)}</b> · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
       <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button><button class="btn rl-del" data-rld="${esc(k)}" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>`; };
   function draw() {
@@ -721,16 +727,19 @@ refresh();
       const d = (await RO).drop;
       const [rel, pre] = await Promise.all([d.released(), d.prerelease ? d.prerelease() : { list: [] }]);
       lists = { rel: rel.list, pre: pre.list };
+      const now = new Set([...lists.pre.map((v) => `pre:${v.id}:${v.at}`), ...lists.rel.map((v) => `rel:${v.id}:${v.at}`)]);
+      for (const k of Object.keys(files)) if (!now.has(k)) delete files[k];   // an older version's file is let go
+      if (localStorage.getItem(SEEN) === null) for (const v of lists.rel) markGot('rel', v.id, v.at);   // (first time on this phone: what is already Released isn't "New")
     } catch (e) { $('rlList').innerHTML = `<div class="fx-empty">${esc(e.message)}</div>`; return; }
     draw();
   }
-  const itemOf = (k) => { const [shelf, ...r] = k.split(':'), id = r.join(':'); return { shelf, id, v: (lists[shelf] || []).find((x) => x.id === id) }; };
+  const itemOf = (k) => { const [shelf, id, at] = k.split(':'); return { shelf, id, v: (lists[shelf] || []).find((x) => x.id === id && String(x.at) === at) }; };
   async function tap(k, el) {
     const f = files[k], { shelf, id } = itemOf(k);
     if (f === 'busy') return;
     if (!f) {
       files[k] = 'busy'; el.textContent = label(k);
-      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); }
+      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); const { v } = itemOf(k); if (v) markGot(shelf, id, v.at); }
       catch (e) { delete files[k]; draw(); return alert('Could not get it: ' + e.message); }
       return draw();
     }
