@@ -47,7 +47,7 @@ def upload(kind, path, ctype):
     req = urllib.request.Request(uri, open(path, 'rb').read(), {'content-type': ctype}, method='PUT')
     urllib.request.urlopen(req, timeout=300).read()
 
-rid = 'ig-' + mid
+rid = mid if mid.startswith('tt-') else 'ig-' + mid   # a TikTok file he gave (tt-<its id>), published the same way
 who = load(os.path.join(d, 'who.json'), {})
 words = [g for g in load(os.path.join(d, 'words.json'), []) if not g.get('doubt')]
 transcript = ' '.join(g['text'].strip() for g in words)
