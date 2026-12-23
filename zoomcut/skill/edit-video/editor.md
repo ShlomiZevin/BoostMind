@@ -456,6 +456,12 @@ end must show at once, with the real footage there.
   he posts it to Facebook. Each also has its own LINK (a Firebase download token, served inline as video/mp4 - never as an
   attachment): on the iPhone it opens the player → Share → **Save Video = Photos, never Files** ("the most important thing in the
   world", 2026-12-18); the studio sends it to his Telegram after every publish, and a session puts it in the hand-over.
+  **▶ Watch + "This is the one"** (his ask, poland-guide 2026-12-23: "let me watch the video in the Drop, then mark it as the one I
+  want to release"): every line has ▶ (plays it full screen from its link); on a Pre-release line the player has **✓ This is the one**,
+  which writes `picked` (ms) on THAT version's line in `_prerelease/index.json` (owner.js `shelfPick`; tap again = off) and shows a
+  green "✓ This one" on the line. When he sends two versions to choose from and says "release the one I marked":
+  `gcloud storage cat gs://boostmind-drop/_prerelease/index.json` -> the line with `picked`. A new version of the same id = a new
+  line without the mark.
   The bucket's 60-day auto-delete applies (an old one may be gone). A video published before 2026-12-18
   (or while the studio ran older code): `gcloud storage cp <file> gs://boostmind-drop/_released/<id>.mp4` + its line in index.json.
   The studio (render/drop.mjs) pulls each new file to `Downloads\drop\<project>` every minute and then **removes it

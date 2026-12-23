@@ -109,8 +109,8 @@ a.btn-dl { text-decoration: none; }
 /* Faces (his ask 2026-12-08): the face-swap pictures as one album - a tap saves one to the phone for the swap filter */
 .fx { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: none; flex-direction: column; }
 .fx.on { display: flex; }
-.rl-it { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--edge); }
-.rl-n { flex: 1; min-width: 0; }
+.rl-it { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 0; border-bottom: 1px solid var(--edge); }
+.rl-n { flex: 1 1 150px; min-width: 0; }   /* (narrow + 3 buttons: the buttons go to a second line) */
 .rl-name { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rl-meta { font-size: 13px; color: var(--dim); margin-top: 3px; }
 .rl-t { color: var(--text); font-weight: 700; font-size: 14px; }
@@ -118,11 +118,22 @@ a.btn-dl { text-decoration: none; }
 .rl-it .btn { flex: none; height: 44px; white-space: nowrap; }
 .rl-it .btn.ready { background: var(--accent, #2f7cf6); color: #fff; border-color: transparent; }
 .rl-it .btn.saved { opacity: .6; }
-.rl-b { flex: none; display: flex; gap: 8px; }
+.rl-b { flex: none; display: flex; gap: 8px; margin-inline-start: auto; }
 .rl-del { padding-left: 10px; padding-right: 10px; color: #e5484d; }
 .rl-del.armed { background: #e5484d; color: #fff; border-color: #e5484d; }
 .rl-h { font-size: 13px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 2px; }
 .rl-it .btn.copied { background: #1f9d55; color: #fff; border-color: transparent; }
+/* watch a version + "this is the one" (his ask, poland-guide 2026-12-23) */
+.rl-play { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.rl-pick { display: inline-block; margin-inline-end: 6px; padding: 1px 7px; border-radius: 9px; background: #1f9d55; color: #fff; font-size: 12px; font-weight: 700; vertical-align: 2px; }
+.rp { position: fixed; inset: 0; z-index: 70; background: #000; display: none; flex-direction: column; }
+.rp.on { display: flex; }
+.rp-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 8px; color: #fff; }
+.rp-top b { flex: 1; min-width: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp video { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
+.rp-bar { display: flex; gap: 10px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+.rp-bar .btn { flex: 1; height: 50px; font-size: 16px; font-weight: 700; }
+.rp-bar .btn.on { background: #1f9d55; color: #fff; border-color: transparent; }
 .fx-top { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--edge); }
 .fx-top b { flex: 1; min-width: 0; font-size: 20px; }
 .fx-top .btn { height: 40px; }
@@ -691,9 +702,14 @@ refresh();
 <div class="fx" id="rl">
   <div class="fx-top"><b>Released</b><button class="pl-x" id="rlX" title="Close">✕</button></div>
   <div class="fx-body">
-    <p class="hint fx-hint" style="margin:0 2px 8px">Pre-release: versions sent here from the studio to look at. Released: every video published from the studio, clean (no logo). Get downloads that version to the phone, then Save to Photos → Save Video. A yellow New / New version = a version you haven't got yet. Or open its link → Share → Save Video.</p>
+    <p class="hint fx-hint" style="margin:0 2px 8px">Pre-release: versions sent here from the studio to look at - ▶ plays one here; under it, "This is the one" marks the version to release (green). Released: every video published from the studio, clean (no logo). Get downloads that version to the phone, then Save to Photos → Save Video. A yellow New / New version = a version you haven't got yet. Or open its link → Share → Save Video.</p>
     <div id="rlList"></div>
   </div>
+</div>
+<div class="rp" id="rp">
+  <div class="rp-top"><b id="rpT" dir="auto"></b><button class="pl-x" id="rpX" title="Close">✕</button></div>
+  <video id="rpV" controls playsinline preload="auto"></video>
+  <div class="rp-bar" id="rpBar"><button class="btn" id="rpPick">✓ This is the one</button></div>
 </div>
 <script>
 // ---- Released (his ask, gym-3 2026-12-18: "the clean video, without the logo the verse page adds - a download-to-Photos button, no
@@ -712,7 +728,9 @@ refresh();
   const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
   const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
   const badge = (shelf, v) => { const was = got()[`${shelf}:${v.id}`]; return was === v.at ? '' : `<span class="rl-new">${was ? 'New version' : 'New'}</span>`; };
-  const row = (shelf, v) => { const k = `${shelf}:${v.id}:${v.at}`; return `<div class="rl-it"><div class="rl-n"><div class="rl-name" dir="auto">${badge(shelf, v)}${esc(v.title || v.id)}</div>
+  const picked = (v) => (v.picked ? '<span class="rl-pick">✓ This one</span>' : '');
+  const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const row = (shelf, v) => { const k = `${shelf}:${v.id}:${v.at}`; return `<div class="rl-it"><button class="rl-play" data-rlp="${esc(k)}" title="Watch" aria-label="Watch">${PLAY}</button><div class="rl-n"><div class="rl-name" dir="auto">${badge(shelf, v)}${picked(v)}${esc(v.title || v.id)}</div>
       <div class="rl-meta">${day(v.at)} · <b class="rl-t">${hm(v.at)}</b> · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
       <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button><button class="btn rl-del" data-rld="${esc(k)}" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>`; };
   function draw() {
@@ -791,9 +809,45 @@ refresh();
     try { await (await RO).drop.shelfDelete({ shelf, id }); lists[shelf] = lists[shelf].filter((x) => x.id !== id); delete files[k]; draw(); }
     catch (e) { draw(); alert('Could not delete: ' + e.message); }
   }
+  // watch a version in the Drop, then "This is the one" (his ask, poland-guide 2026-12-23: "I want to be able to watch the video in
+  // the Drop, and then mark it as the one I want to release") - it plays from its own link (a Firebase token, inline video/mp4), or
+  // from the file already got; the mark is `picked` on that version's line (owner.js shelfPick), for the session to read
+  const rp = $('rp'), rpV = $('rpV');
+  let watching = null, blobUrl = null;
+  const pickBtn = () => {
+    const { shelf, v } = itemOf(watching || '::');
+    $('rpBar').style.display = shelf === 'pre' && v ? '' : 'none';
+    const on = !!(v && v.picked);
+    $('rpPick').classList.toggle('on', on);
+    $('rpPick').textContent = on ? '✓ Marked as the one - tap to undo' : '✓ This is the one';
+  };
+  async function watch(k) {
+    const { shelf, id, v } = itemOf(k); if (!v) return;
+    watching = k; $('rpT').textContent = v.title || v.id; pickBtn();
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    rp.classList.add('on');
+    let src = v.url;
+    if (!src) {
+      try {
+        if (!files[k] || files[k] === 'busy') { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); markGot(shelf, id, v.at); markBtn(); }
+        src = blobUrl = URL.createObjectURL(files[k]);
+      } catch (e) { rp.classList.remove('on'); return alert('Could not play it: ' + e.message); }
+    }
+    rpV.src = src; rpV.play().catch(() => {});
+    markGot(shelf, id, v.at); markBtn(); draw();   // (watched = seen: the New mark goes)
+  }
+  function stop() { rpV.pause(); rpV.removeAttribute('src'); rpV.load(); rp.classList.remove('on'); watching = null; if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; } }
+  $('rpX').onclick = stop;
+  $('rpPick').onclick = async () => {
+    const { shelf, id, v } = itemOf(watching || '::'); if (!v) return;
+    const el = $('rpPick'); el.textContent = '…';
+    try { const r = await (await RO).drop.shelfPick({ shelf, id, at: v.at, pick: !v.picked }); if (r.picked) v.picked = r.picked; else delete v.picked; draw(); }
+    catch (e) { alert('Could not mark it: ' + e.message); }
+    pickBtn();
+  };
   $('toReleased').onclick = open;
   $('rlX').onclick = () => rl.classList.remove('on');
-  rl.addEventListener('click', (e) => { const x = e.target.closest('[data-rld]'); if (x) return del(x.dataset.rld, x); const t = e.target.closest('[data-rlt]'); if (t) return copyText(t.dataset.rlt, t); const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
+  rl.addEventListener('click', (e) => { const p = e.target.closest('[data-rlp]'); if (p) return watch(p.dataset.rlp); const x = e.target.closest('[data-rld]'); if (x) return del(x.dataset.rld, x); const t = e.target.closest('[data-rlt]'); if (t) return copyText(t.dataset.rlt, t); const b = e.target.closest('[data-rl]'); if (b) tap(b.dataset.rl, b); });
 })();
 </script>
 <div class="fx" id="fl">

@@ -236,6 +236,22 @@ export const drop = {
     await quiet(S.deleteObject(R(`${f}/${id}.mp4`)));
     return { ok: true };
   },
+  // "this is the one" (his ask, poland-guide 2026-12-23: "let me watch the video in the Drop, then mark it as the one I want to
+  // release"): `picked` (when) on that VERSION's line of the shelf - a new version under the same id is a new line, so the mark goes
+  // with the version he watched. A session reads it from <shelf>/index.json (editor.md "Released"). pick false = the mark is taken off
+  async shelfPick({ shelf, id, at, pick }) {
+    await gate();
+    const f = { pre: '_prerelease', rel: '_released' }[shelf];
+    if (!f || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$/.test(String(id))) throw new Error('id');
+    let l = [];
+    try { l = JSON.parse(new TextDecoder().decode(await S.getBytes(R(`${f}/index.json`)))); } catch (e) { if (!missing(e)) throw e; }
+    l = Array.isArray(l) ? l : [];
+    const v = l.find((x) => x.id === id && x.at === at);
+    if (!v) throw new Error('This version is not on the shelf any more - refresh');
+    if (pick) v.picked = Date.now(); else delete v.picked;
+    await S.uploadString(R(`${f}/index.json`), JSON.stringify(l), 'raw', { contentType: 'application/json', cacheControl: 'no-cache' });
+    return { ok: true, picked: v.picked || null };
+  },
   // the scripts for Shoot's prompter - the studio keeps them up to date under _scripts/ (render/drop.mjs pushScripts)
   async scripts() {
     await gate();
