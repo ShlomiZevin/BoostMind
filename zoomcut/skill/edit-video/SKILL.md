@@ -172,6 +172,13 @@ them below stay as reference for when he asks.
      on a "quiet word" search - it finds noise and opens silence.
    - **A retake: no handle into the try you dropped** (alla-brel, 2026-12-14 - "you see the word לקחת twice"): the clip before a
      re-done line ends on its last word and its voice gets NO tail there - the 0.14 s tail carried the first "לק..." in.
+   - **Never open a pause at a join to "give it air"** (poland-guide-8, 2026-12-24 - "your joins are bad, look in the skill: we
+     butt them and run the sounds a little before and after"): I left 0.4-0.6 s beats between clips; he wanted word to word.
+   - **Wind / handling noise at a take's head is NOT a word** (same video, two rounds on "משויך / תם"): a street take's first
+     0.1-0.6 s was a gust at speech level; whisper put "תם" on it and the loudness map agreed, so the picture and voice started
+     on the wind. Find the first word by transcribing slices (3b2) - the slice that is ONLY the head comes back empty - and the
+     voice handle never reaches into the noise. When it still sounds off: send him 3-4 short samples of THAT join only
+     (A/B/C/D = the next clip from 0.6 / 0.7 / 0.8 / 0.9 s, ffmpeg, to Telegram) and build only his pick (he took the latest, D).
    - **Fast talk + a song / music he performs in one video: the project's speed = the SONG's (1-1.1), the talk groups get their own
      faster pace** (`tools/pace.mjs --from 0 --to <talk end> --pace 1.3`). Never the other way round (project 1.3, the song slowed
      back to 1): the clip gets `rate` < 1, every ~3rd frame is doubled, and it looks like slow motion although its length is right.
