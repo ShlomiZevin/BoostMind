@@ -34,6 +34,11 @@ When he gives you a new preference or correction, add it HERE (high level, no on
   "best time" page) and answer honestly by day of week / hour.
 - **Trains (door to door):** include the real cost. If he says "no need to trouble about the train", give the price of
   buying it on the day at the station (the flexible fare) and move on.
+- **McDonald's on the way home - always (his rule, 2026-12-24):** every return-to-the-airport plan includes a McDonald's
+  meal, already timed and placed in the trip app's day: WHERE (before security / after security / outside the airport -
+  check the airport's own shop page, landside vs airside), and the ORDER of steps with times (e.g. train in -> bag drop ->
+  McDonald's -> security -> gate), leaving enough time for security (flights to Israel: extra screening). She always ends
+  up boarding hungry - the plan must make sure she doesn't. Tip in the plan: buy something solid for the flight too.
 
 ## How he wants the answer
 - **Short. Bottom line.** Per option: flight cost per person (airline, day, date, hours), hotel cost per person (name,
