@@ -793,7 +793,8 @@ refresh();
     if (f === 'busy') return;
     if (!f) {
       files[k] = 'busy'; el.textContent = label(k);
-      try { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); const { v } = itemOf(k); if (v) markGot(shelf, id, v.at); markBtn(); }
+      try { const d = (await RO).drop; const onProgress = (got, total) => { if (files[k] === 'busy' && el.isConnected) el.textContent = total ? `Getting… ${Math.floor(got / total * 100)}%` : `Getting… ${Math.round(got / 1048576)} MB`; };
+      files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id, onProgress }) : d.releasedFile({ id, onProgress })); const { v } = itemOf(k); if (v) markGot(shelf, id, v.at); markBtn(); }
       catch (e) { delete files[k]; draw(); return alert('Could not get it: ' + e.message); }
       return draw();
     }
@@ -843,7 +844,8 @@ refresh();
     let src = v.url;
     if (!src) {
       try {
-        if (!files[k] || files[k] === 'busy') { const d = (await RO).drop; files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id }) : d.releasedFile({ id })); markGot(shelf, id, v.at); markBtn(); }
+        if (!files[k] || files[k] === 'busy') { const d = (await RO).drop; const onProgress = (got, total) => { if (files[k] === 'busy' && el.isConnected) el.textContent = total ? `Getting… ${Math.floor(got / total * 100)}%` : `Getting… ${Math.round(got / 1048576)} MB`; };
+      files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id, onProgress }) : d.releasedFile({ id, onProgress })); markGot(shelf, id, v.at); markBtn(); }
         src = blobUrl = URL.createObjectURL(files[k]);
       } catch (e) { rp.classList.remove('on'); return alert('Could not play it: ' + e.message); }
     }
