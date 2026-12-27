@@ -175,7 +175,8 @@ export const drop = {
     await gate();
     return (urls[path] ||= await S.getDownloadURL(R(path)));
   },
-  // the face-swap pictures (his ask 2026-12-08): _faceswap/<resident id>.jpg, the resident's name in the file's own metadata - the
+  // the face-swap pictures (his ask 2026-12-08): _faceswap/<resident id>.jpg (or x-<time>.jpg: a face with just a name, no
+  // resident - his ask 2026-12-27), the name in the file's own metadata - the
   // Drop's "Faces" album, and Backstage → דמויות saves them too (techietech-api/charnotes.js charSwap). The studio on his PC never
   // pulls "_" folders, so none of this reaches his projects
   async faces() {

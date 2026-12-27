@@ -153,6 +153,7 @@ a.btn-dl { text-decoration: none; }
 .fx-c img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--panel); flex: none; }
 .fx-c small { color: var(--faint); margin-inline-start: auto; font-size: 12px; }
 .fx-c[disabled] { opacity: .5; }
+.fx-free .fx-plus { width: 42px; height: 42px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font-size: 22px; flex: none; }
 .fl-who, .fl-form { display: none; }
 .fx.who .fl-main, .fx.form .fl-main, .fx.form .fl-who { display: none; }
 .fx.who .fl-who, .fx.form .fl-form { display: block; }
@@ -606,7 +607,7 @@ refresh();
   <div class="fx-body">
     <p class="hint fx-hint" style="margin:0 2px 12px">Tap a face, then Save Image - it becomes the newest photo, ready for the swap filter.</p>
     <div class="fx-grid" id="fxGrid"></div>
-    <div class="fx-who"><img class="fx-prev" id="fxPrev" alt=""><input type="text" id="fxQ" placeholder="Who is it?" dir="auto" autocomplete="off" spellcheck="false"><div class="fx-list" id="fxList"></div></div>
+    <div class="fx-who"><img class="fx-prev" id="fxPrev" alt=""><input type="text" id="fxQ" placeholder="Who is it? A resident, or any name" dir="auto" autocomplete="off" spellcheck="false"><div class="fx-list" id="fxList"></div></div>
   </div>
   <input type="file" id="fxFile" accept="image/*" hidden>
 </div>
@@ -663,14 +664,26 @@ refresh();
   function list() {
     const q = $('fxQ').value.trim().toLowerCase(), has = new Set(faces.map((f) => f.id));
     const l = chars.filter((c) => !q || c.name.toLowerCase().includes(q) || c.id.includes(q));
-    $('fxList').innerHTML = l.map((c) => `<button class="fx-c" data-fxc="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy"><span>${esc(c.name)}</span>${has.has(c.id) ? '<small>replaces theirs</small>' : ''}</button>`).join('')
-      || '<div class="fx-empty">No one by that name</div>';
+    // any name, not only a resident (his ask 2026-12-27: "עמית סגל" - a real person for a swap): the typed name, on top
+    const typed = $('fxQ').value.trim(), same = typed && faces.find((f) => f.id.startsWith('x-') && f.name === typed);
+    const free = typed ? `<button class="fx-c fx-free" data-fxn="1"><span class="fx-plus">+</span><span dir="ltr">Save as <bdi><b>${esc(typed)}</b></bdi></span>${same ? '<small>replaces it</small>' : ''}</button>` : '';
+    $('fxList').innerHTML = free + l.map((c) => `<button class="fx-c" data-fxc="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy"><span>${esc(c.name)}</span>${has.has(c.id) ? '<small>replaces theirs</small>' : ''}</button>`).join('')
+      || (free ? '' : '<div class="fx-empty">Type a name, or pick a resident</div>');
   }
   async function put(id, el) {
     const c = chars.find((x) => x.id === id);
     if (!c || !pickBlob) return;
     el.disabled = true;
     try { await (await FO).drop.faceUp({ id, name: c.name, blob: pickBlob }); }
+    catch (e) { el.disabled = false; return alert('Not saved: ' + e.message); }
+    delete files[id]; back(); load();
+  }
+  async function putFree(el) {   // a face with just a name (no resident): its own id x-<time>; the same name again replaces it
+    const name = $('fxQ').value.trim();
+    if (!name || !pickBlob) return;
+    const same = faces.find((f) => f.id.startsWith('x-') && f.name === name), id = same ? same.id : 'x-' + Date.now().toString(36);
+    el.disabled = true;
+    try { await (await FO).drop.faceUp({ id, name, blob: pickBlob }); }
     catch (e) { el.disabled = false; return alert('Not saved: ' + e.message); }
     delete files[id]; back(); load();
   }
@@ -695,7 +708,8 @@ refresh();
   $('fxQ').oninput = list;
   fx.addEventListener('click', (e) => {
     const it = e.target.closest('[data-fx]'); if (it) return save(it.dataset.fx, it);
-    const c = e.target.closest('[data-fxc]'); if (c) put(c.dataset.fxc, c);
+    const c = e.target.closest('[data-fxc]'); if (c) return put(c.dataset.fxc, c);
+    const n = e.target.closest('[data-fxn]'); if (n) putFree(n);
   });
 })();
 </script>
