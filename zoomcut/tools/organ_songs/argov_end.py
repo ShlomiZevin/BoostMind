@@ -18,7 +18,7 @@ def warp(x, rit_from):           # x in eighths -> seconds; a molto rit. from ri
 PICK = [(3, 1, 'A4'), (4, 1, 'B4'), (5, 1, 'C5')]                                      # מה לך יל- / מה לך קט-
 R = {
  'dah':   [(0, 6, 'A4')],                                                               # -דה / -נה
- 'nah2':  [(0, 1.5, 'A4'), (1.5, .5, 'B4'), (2, .5, 'A4'), (2.5, .5, 'G#4'), (3, 3, 'A4')],   # -נה (2nd time, ornamented)
+ 'nah':   [(0, 6, 'A4')],                                                               # -נה (round 4, 2026-12-27: "an extra show-off note at the end of קטנה" - plain, no ornament, no harmony note)
  # these two lines are sung AS THE RECORDING HAS THEM, not as the score (his note 2026-12-15, second round: "על מה את חולמת
  # אני גם חולם - a real mess, learn from the original"): read off Argov's voice drawn over the grid (scratchpad roll.png) -
  # a scoop into "על מה", "את" half an eighth late, "חו" just before the bar line, "ל" after it, the G melisma, and
@@ -30,12 +30,15 @@ R = {
  'ani':   [(2, 1, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'A4')],                    # ול-יבי גם חו-
  'lam':   [(0, 6, 'E4')],                                                              # -לם
 }
-ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['dah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
-ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah2']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
+ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['nah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
+ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
 TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),        # וליבי גם חו-
-       ('Am', [(0, 4, 'E5'), (4, 1, 'D5'), (5, 1, 'C5')]),                           # -לם
-       ('Am', [(0, 1, 'D5'), (1, 1, 'E5'), (2, 1, 'D5'), (3, 1, 'C5'), (4, 1, 'A4'), (5, 1, 'G4')]),
+       ('Am', [(0, 6, 'E5')]),                                                       # -לם  (round 4: the score's run here -> single notes)
+       ('Am', [(0, 3, 'D5'), (3, 3, 'C5')]),
        ('Am', [(0, 6, 'A4')])]
+# round 4 (his note 2026-12-27: "על מה את חולמת - way too complicated, single notes; אני גם חולם the same"): these lines are
+# the melody ALONE - no sixth under a held note, no octave the second time
+PLAIN = [R['nah'], R['al'], R['mel'], R['ani'], R['lam']] + [mel for _, mel in TAG]
 # her own bars in: the intro's last figure (F, then E rising), then the E bar that holds his pickup
 LEADIN = [('F', [(0, 6, 'F4')]),
           ('F', [(0, 3, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'F4')]),
@@ -74,8 +77,9 @@ def song(bars, octave_from=10 ** 9, rit_from=None):
             t, d = T(b, e), (T(b, e + ln) - T(b, e)) * .96; v = 84 if ln >= 1 else 72
             v = int(v + rng.integers(-3, 4)); k = m(nt)
             n['mel'].append((t, d, k, v))
-            if b >= octave_from: n['mel'].append((t, d, k + 12, v - 16))
-            if ln >= 3: n['mel'].append((t + .03, d, six_below(nt, ch.split('|')[0 if e < 3 else -1]), v - 22))
+            plain = any(mel is x for x in PLAIN)
+            if b >= octave_from and not plain: n['mel'].append((t, d, k + 12, v - 16))
+            if ln >= 3 and not plain: n['mel'].append((t + .03, d, six_below(nt, ch.split('|')[0 if e < 3 else -1]), v - 22))
     end = T(len(bars), 0)
     # the last chord, rolled from A3 to A5, held
     for i, x in enumerate('A2 E3 A3 C4 E4 A4 C5 E5 A5'.split()): n['mel'].append((end + .07 * i, 5.0, m(x), 50 + 3 * i))
