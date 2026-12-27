@@ -33,9 +33,7 @@ R = {
 ROUND = [('Am', R['dah']), ('Am', PICK), ('F', R['nah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
 ROUND2 = [('Am', R['dah']), ('Am', PICK), ('F', R['nah']), ('F', R['al']), ('G', R['mel']), ('F', R['ani']), ('E', R['lam'])]
 TAG = [('E', [(2.5, .5, 'A4'), (3, 1, 'A4'), (4, 1, 'A4'), (5, 1, 'C5')]),        # וליבי גם חו-
-       ('Am', [(0, 6, 'E5')]),                                                       # -לם  (round 4: the score's run here -> single notes)
-       ('Am', [(0, 3, 'D5'), (3, 3, 'C5')]),
-       ('Am', [(0, 6, 'A4')])]
+       ('Am', [(0, 6, 'E5')])]                                                       # -לם  (round 5: one note, then the rolled chord)
 # round 4 (his note 2026-12-27: "על מה את חולמת - way too complicated, single notes; אני גם חולם the same"): these lines are
 # the melody ALONE - no sixth under a held note, no octave the second time
 PLAIN = [R['nah'], R['al'], R['mel'], R['ani'], R['lam']] + [mel for _, mel in TAG]
@@ -43,7 +41,7 @@ PLAIN = [R['nah'], R['al'], R['mel'], R['ani'], R['lam']] + [mel for _, mel in T
 LEADIN = [('F', [(0, 6, 'F4')]),
           ('F', [(0, 3, 'F4'), (3, 1, 'F4'), (4, 1, 'G4'), (5, 1, 'F4')]),
           ('E', [(0, .75, 'E4'), (.75, .25, 'E4'), (1, 2, 'E4'), (3, .75, 'G#4'), (3.75, .25, 'G#4'), (4, 2, 'G#4')]),
-          ('E', [(0, 3, 'B4')] + PICK + [(3, 1, 'C5'), (4, 1, 'D5'), (5, 1, 'E5')])]
+          ('E', [(0, 3, 'B4')] + PICK)]
 FILL = {   # her runs in his rests (the first three eighths of a pickup bar), over the chord there
  'Am': [(0, .5, 'E5'), (.5, .5, 'D5'), (1, .5, 'C5'), (1.5, .5, 'B4'), (2, 1, 'G#4')],
  'E':  [(0, .5, 'G#4'), (.5, .5, 'B4'), (1, .5, 'D5'), (1.5, .5, 'C5'), (2, 1, 'B4')],
@@ -77,7 +75,7 @@ def song(bars, octave_from=10 ** 9, rit_from=None):
             t, d = T(b, e), (T(b, e + ln) - T(b, e)) * .96; v = 84 if ln >= 1 else 72
             v = int(v + rng.integers(-3, 4)); k = m(nt)
             n['mel'].append((t, d, k, v))
-            plain = any(mel is x for x in PLAIN)
+            plain = True   # round 5 (his note 2026-12-27: "one note per syllable, nothing added"): no sixths, octaves or thirds anywhere
             if b >= octave_from and not plain: n['mel'].append((t, d, k + 12, v - 16))
             if ln >= 3 and not plain: n['mel'].append((t + .03, d, six_below(nt, ch.split('|')[0 if e < 3 else -1]), v - 22))
     end = T(len(bars), 0)
@@ -103,11 +101,11 @@ def render(name, bars, octave_from=10 ** 9, rit_from=None):
     return end, total
 if __name__ == '__main__':
     lead = [(c, mel, False) for c, mel in LEADIN]
-    r1 = [(c, mel, c == 'Am' and mel is PICK) for c, mel in ROUND]
-    r2 = [(c, mel, c == 'Am' and mel is PICK) for c, mel in ROUND2]
+    r1 = [(c, mel, False) for c, mel in ROUND]      # no runs in his rests (round 5)
+    r2 = [(c, mel, False) for c, mel in ROUND2]
     tag = [(c, mel, False) for c, mel in TAG]
     once = lead + r1 + tag
-    twice = lead + r1 + [('E', PICK, True)] + r2 + tag
+    twice = lead + r1 + [('E', PICK, False)] + r2 + tag
     sing_at = LEAD + (3 * 6 + 3) * E
     for name, bars, octv in (('end-once', once, 10 ** 9), ('end-twice', twice, len(lead) + len(r1) + 1)):
         end, total = render(name, bars, octv, rit_from=len(bars) - 2)
