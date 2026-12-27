@@ -740,13 +740,23 @@ refresh();
   const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   // the exact time it landed, always shown (his ask, 2026-12-20: "so I know for sure it's the version I want to see - sometimes the changes are small")
   const hm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const label = (k) => (files[k] === 'busy' ? 'Getting…' : files[k] ? 'Save to Photos' : 'Get');
+  // the download's progress on the button itself (his ask, asaf-2 2026-12-27: "show some progress so I know something is happening"):
+  // the % and the MB as text + the button filling up; kept per version, so a redraw of the list (every 45 s) never loses it
+  const prog = {};
+  const mb = (n) => Math.round(n / 1048576);
+  const label = (k) => { if (files[k] !== 'busy') return files[k] ? 'Save to Photos' : 'Get'; const p = prog[k]; if (!p || !p.got) return 'Getting… 0%';
+    return p.total ? `Getting… ${Math.floor(p.got / p.total * 100)}% · ${mb(p.got)}/${mb(p.total)} MB` : `Getting… ${mb(p.got)} MB`; };
+  const fill = (k) => { const p = prog[k]; if (files[k] !== 'busy' || !p || !p.total) return ''; const pc = Math.floor(p.got / p.total * 100);
+    return ` style="background:linear-gradient(90deg,var(--accent,#2f7cf6) ${pc}%,transparent ${pc}%);color:#fff;border-color:var(--accent,#2f7cf6)"`; };
+  const showProg = (k) => { const b = document.querySelector(`[data-rl="${CSS.escape(k)}"]`); if (!b) return; b.textContent = label(k);
+    const p = prog[k], pc = p && p.total ? Math.floor(p.got / p.total * 100) : 0;
+    b.style.background = `linear-gradient(90deg,var(--accent,#2f7cf6) ${pc}%,transparent ${pc}%)`; b.style.color = '#fff'; b.style.borderColor = 'var(--accent,#2f7cf6)'; };
   const badge = (shelf, v) => { const was = got()[`${shelf}:${v.id}`]; return was === v.at ? '' : `<span class="rl-new">${was ? 'New version' : 'New'}</span>`; };
   const picked = (v) => (v.picked ? '<span class="rl-pick">✓ This one</span>' : '');
   const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   const row = (shelf, v) => { const k = `${shelf}:${v.id}:${v.at}`; return `<div class="rl-it"><button class="rl-play" data-rlp="${esc(k)}" title="Watch" aria-label="Watch">${PLAY}</button><div class="rl-n"><div class="rl-name" dir="auto">${badge(shelf, v)}${picked(v)}${esc(v.title || v.id)}</div>
       <div class="rl-meta">${day(v.at)} · <b class="rl-t">${hm(v.at)}</b> · ${gb(v.size || 0)}${v.url ? ` · <a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent)">link</a>` : ''}</div></div>
-      <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}">${label(k)}</button><button class="btn rl-del" data-rld="${esc(k)}" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>`; };
+      <div class="rl-b">${v.caption ? `<button class="btn" data-rlt="${esc(k)}">Copy text</button>` : ''}<button class="btn${files[k] && files[k] !== 'busy' ? ' ready' : ''}" data-rl="${esc(k)}"${fill(k)}>${label(k)}</button><button class="btn rl-del" data-rld="${esc(k)}" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></div>`; };
   function draw() {
     const pre = lists.pre.length ? `<div class="rl-h">Pre-release · not published yet</div>${lists.pre.map((v) => row('pre', v)).join('')}<div class="rl-h">Released</div>` : '';
     $('rlList').innerHTML = pre + (lists.rel.length ? lists.rel.map((v) => row('rel', v)).join('')
@@ -792,8 +802,9 @@ refresh();
     const f = files[k], { shelf, id } = itemOf(k);
     if (f === 'busy') return;
     if (!f) {
-      files[k] = 'busy'; el.textContent = label(k);
-      try { const d = (await RO).drop; const onProgress = (got, total) => { if (files[k] === 'busy' && el.isConnected) el.textContent = total ? `Getting… ${Math.floor(got / total * 100)}%` : `Getting… ${Math.round(got / 1048576)} MB`; };
+      files[k] = 'busy'; prog[k] = { got: 0, total: 0 }; showProg(k);
+      try { const d = (await RO).drop; let shown = -1;
+      const onProgress = (got, total) => { prog[k] = { got, total }; const pc = total ? Math.floor(got / total * 100) : mb(got); if (pc !== shown) { shown = pc; showProg(k); } };
       files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id, onProgress }) : d.releasedFile({ id, onProgress })); const { v } = itemOf(k); if (v) markGot(shelf, id, v.at); markBtn(); }
       catch (e) { delete files[k]; draw(); return alert('Could not get it: ' + e.message); }
       return draw();
@@ -844,7 +855,8 @@ refresh();
     let src = v.url;
     if (!src) {
       try {
-        if (!files[k] || files[k] === 'busy') { const d = (await RO).drop; const onProgress = (got, total) => { if (files[k] === 'busy' && el.isConnected) el.textContent = total ? `Getting… ${Math.floor(got / total * 100)}%` : `Getting… ${Math.round(got / 1048576)} MB`; };
+        if (!files[k] || files[k] === 'busy') { const d = (await RO).drop; let shown = -1;
+      const onProgress = (got, total) => { prog[k] = { got, total }; const pc = total ? Math.floor(got / total * 100) : mb(got); if (pc !== shown) { shown = pc; showProg(k); } };
       files[k] = await (shelf === 'pre' ? d.prereleaseFile({ id, onProgress }) : d.releasedFile({ id, onProgress })); markGot(shelf, id, v.at); markBtn(); }
         src = blobUrl = URL.createObjectURL(files[k]);
       } catch (e) { rp.classList.remove('on'); return alert('Could not play it: ' + e.message); }
