@@ -913,12 +913,14 @@ function viewMeet() {
   if (!S.ag.connected) return `<div class="wrap home meet-v">${head('')}<div class="empty"><b>היומנים עוד לא מחוברים</b>במחשב: node scripts/mind/google-connect.mjs - כניסה אחת לכל חשבון</div></div>`;
   const today = agToday(), ahead = today.filter((m) => !m.allDay && new Date(m.end) > now), nx = nextOf(today, now);
   const days = {}; for (const m of S.ag.meetings) if (mDay(m) > day) (days[mDay(m)] ||= []).push(m);
+  // calendar meetings and PA items (repeats) arrive in two runs - order days and each day's list by time (his note 2026-12-27: "הסדר מבולגן")
+  for (const l of Object.values(days)) l.sort((a, b) => (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || String(a.start).localeCompare(String(b.start)));
   const tmr = dayOf(new Date(Date.now() + 86400e3)).slice(0, 10);
   const sum = !today.length ? 'אין פגישות היום' : ahead.length ? `${ahead.length === 1 ? 'עוד פגישה אחת' : `עוד ${ahead.length} פגישות`} היום${nx ? ` · הבאה ${hmOf(nx.start)}` : ''}` : 'סיימת את הפגישות של היום';
   return `<div class="wrap home meet-v">${head(esc(sum))}${pushInvite()}
     <div class="mday">היום</div>
     <div class="mlist">${today.length ? today.map((m) => meetRow(m, now, nx && mKey(nx))).join('') : '<div class="mempty">היומן פנוי היום</div>'}</div>
-    ${Object.entries(days).map(([d, l]) => `<div class="mday">${d === tmr ? 'מחר' : esc(nice(d, { weekday: 'long' }))}<small>${esc(nice(d, { day: 'numeric', month: 'numeric' }))} · ${l.length === 1 ? 'פגישה אחת' : l.length + ' פגישות'}</small></div>
+    ${Object.entries(days).sort(([a], [b]) => a.localeCompare(b)).map(([d, l]) => `<div class="mday">${d === tmr ? 'מחר' : esc(nice(d, { weekday: 'long' }))}<small>${esc(nice(d, { day: 'numeric', month: 'numeric' }))} · ${l.length === 1 ? 'פגישה אחת' : l.length + ' פגישות'}</small></div>
       <div class="mlist">${l.map((m) => meetRow(m, now, '')).join('')}</div>`).join('')}
     <div class="accs">${S.ag.accounts.map((a) => `<span class="${a.ok ? '' : 'bad'}" title="${esc(a.err || '')}"><i></i>${esc(a.email)}${a.ok ? '' : ' - מנותק'}</span>`).join('')}<button class="btn" data-act="agrefresh" style="margin-inline-start:auto">רענן</button></div>
   </div>`;
