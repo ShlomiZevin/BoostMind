@@ -1734,6 +1734,13 @@ clips, length, pauses left, problems), then `--go`. **Every new monologue / dial
 example builders below are only for what it doesn't do yet (a phone call, off-screen voices, stickers, music).
 Tested 2026-11-25 against naomi-1-tight (the cut he loved) - run from scratch on her raw take he called it "perfect": 157.9 s kept vs his 157.3 s, 150.6 s the same; it keeps a
 breath before a word when whisper hears a word starting there (never lose a word) - his "tighten" note takes it out.
+**Check fast_cut's edges on a dense one-take monologue** (segal-whatsapp, 2026-12-27 - "more rhythmic and precise, one cut
+clipped a word, stretch the sound before and after, cut the silences"): it ended clips up to 0.33 s before a soft last
+syllable ("אחרון", "הזאת?") and opened clips with 0.15-0.26 s of silence. What fixed it: pieces from the take's loudness
+(speech > -34 dB at 10 ms; a pause >= 0.12 s is cut; a beat before a punch kept by hand), the picture 0.04 s past the loud
+sound, each voice handle up to 0.25 s but never past the middle of the cut-out pause (so no stretch of the take plays twice),
+two alternating voice rows, then every other timed item moved through take seconds. Check: render the voice items alone,
+transcribe, diff with the raw take - every word there. Worked code: `episodes/segal-whatsapp/work/recut.py`.
 
 ## Recipes - read the one you need
 Under the hood two engines exist: `lesson.py` (one camera - almost everything) and `zoomcut.py` (a Zoom grid of
