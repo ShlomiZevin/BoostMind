@@ -1,6 +1,7 @@
 // Send for a personal greeting (his ask, 2026-11-19 - render/greeting.mjs): a greeting is not a video of the resident's
 // life, so this window has no socials and no Shlomiverse videos - only the greeting's own three steps, each his click:
 // 1. make its private page (+ the video to his Telegram, for a story), 2. a test email to himself, 3. send it to the person.
+// Beside them: the Drop's Pre-release shelf (his ask, 2026-12-28) - the full file on his phone to look at, like the Send window's channel.
 import React, { useEffect, useState } from 'react';
 import './publish.css';
 
@@ -16,6 +17,15 @@ export function GreetingWindow({ ep, greeting, onExport, onClose }: { ep: string
   const [run, setRun] = useState<Run>(null);
   const [file, setFile] = useState<{ exported: number; stale: boolean } | null>(null);
   const [err, setErr] = useState('');
+  const [drop, setDrop] = useState<{ running: boolean; ok: boolean | null; log: string[]; error: string | null } | null>(null);
+  useEffect(() => { api(`/api/ep/${ep}/share/drop`).then(setDrop).catch(() => {}); }, [ep]);
+  useEffect(() => { if (!drop?.running) return; const t = setTimeout(() => api(`/api/ep/${ep}/share/drop`).then(setDrop).catch(() => {}), 1200); return () => clearTimeout(t); }, [drop]);
+  const toDrop = async () => {   // an old / no export: export first, then the server puts it in the Drop (the same as the Send window's "Drop" channel)
+    setErr('');
+    if (exportFirst) { onExport(['drop']); onClose(); return; }
+    const j = await api(`/api/ep/${ep}/share`, { channel: 'drop' });
+    if (j.error && !j.channel) setErr(j.error); else setDrop(j);
+  };
   const load = async () => { const j = await api(`/api/ep/${ep}/greeting`); setSt(j.state || {}); setRun(j.run || null); setFile(j.file || null); return j; };
   useEffect(() => { load(); }, [ep]);
   useEffect(() => { if (!run?.running) return; const t = setTimeout(load, 1200); return () => clearTimeout(t); }, [run]);
@@ -32,7 +42,7 @@ export function GreetingWindow({ ep, greeting, onExport, onClose }: { ep: string
     const j = await api(`/api/ep/${ep}/greeting`, { step, ...(step === 'send' && st.sent ? { again: true } : {}) });
     if (j.error) setErr(j.error); else setRun(j.run);
   };
-  const line = (n: number, title: string, sub: React.ReactNode, done: boolean, button: React.ReactNode) => (
+  const line = (n: React.ReactNode, title: string, sub: React.ReactNode, done: boolean, button: React.ReactNode) => (
     <div className={`gr-step ${done ? 'done' : ''}`}>
       <span className="gr-n">{done ? '✓' : n}</span>
       <div className="gr-t"><b>{title}</b><small>{sub}</small></div>
@@ -65,6 +75,9 @@ export function GreetingWindow({ ep, greeting, onExport, onClose }: { ep: string
             <button className="pb-go sm ghost" disabled={busy || !st.url} onClick={() => go('test')}>Test email</button>)}
           {line(3, `Send to ${who}`, st.sent ? `sent ${when(st.sent)}` : 'Only when you watched it and it is good - this sends the email to the person who asked', !!st.sent,
             <button className="pb-go sm" disabled={busy || !st.url || newer} onClick={() => go('send')}>{st.sent ? 'Send again' : `Send to ${who}`}</button>)}
+          {line('', 'Drop (pre-release)', drop?.running ? drop.log.at(-1) || 'putting it in the Drop…' : drop?.ok ? 'in the Drop → Released → Pre-release' : drop?.error ? `didn't go: ${drop.error}` : exportFirst ? 'It exports the greeting first, then puts it in the Drop' : 'The full file on your phone, to look at before sending',
+            !!drop?.ok && !exportFirst,
+            <button className="pb-go sm ghost" disabled={busy || !!drop?.running} onClick={toDrop}>{exportFirst ? 'Export & put in Drop' : drop?.ok ? 'Put in Drop again' : 'Put in Drop'}</button>)}
         </div>
 
         {run && <div className="pb-results"><div className={`pb-res ${run.running ? 'publishing' : run.ok ? 'done' : 'failed'}`}>
