@@ -530,6 +530,10 @@ end must show at once, with the real footage there.
 - Never run a script that rewrites work/ files (mix, edit.json) while an export runs - it cut an export's audio once.
 - The mask videos are TV range (16-235): `mask_curve()` maps them to 0-255 before the cut-off (read raw, the person
   was 70-75% solid - see-through).
+- **Long ffmpeg commands (2026-12-28)**: a dense project (family-day-zoom-midrag: ~1,000 cut-out pieces) made a chunk's ffmpeg
+  command pass Windows' 32,767 characters ("[WinError 206] The filename or extension is too long"). A filter graph over 16K
+  characters now goes in a file (`-/filter_complex <file>`, ffmpeg 7+), and plan_chunks also cuts a chunk at 40 video items
+  (each one is an input + its matte / mask). A chunk still too long stops with a clear message instead of WinError 206.
 - **Temp folders (2026-12-15)**: every Remotion run (a still, the export's drawing, the Zoom window picture) left ~120 MB in
   %TEMP% (remotion-v*-assets*, remotion-webpack-bundle-*, puppeteer_dev_chrome_profile-*) - Remotion's own delete fails on
   Windows while its browser holds the files; 3,110 of them filled his C: (69 GB, found by the naomi-midrag session). Now

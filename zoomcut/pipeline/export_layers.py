@@ -255,17 +255,25 @@ def crf_for(scale):
     return "18" if scale >= 1 else "24" if scale >= 0.45 else "30"
 
 
-def plan_chunks(items, total, min_len=60, max_len=300):
-    """Cut the timeline where no video item crosses; a stretch longer than max_len is cut anyway."""
+def plan_chunks(items, total, min_len=60, max_len=300, max_items=40):
+    """Cut the timeline where no video item crosses; a stretch longer than max_len is cut anyway - and so is one with
+    more than max_items video items in it: every item is an ffmpeg input (+ its matte / mask), and a dense project
+    (family-day-zoom-midrag, 2026-12-28: ~1,000 cut-out pieces) passed Windows' 32,767-character command line
+    ("[WinError 206] The filename or extension is too long")."""
     bounds = sorted({0, total} | {int(it["from"]) for it in items} | {int(it["from"] + it["dur"]) for it in items})
     crossing = lambda b: any(it["from"] < b < it["from"] + it["dur"] for it in items)
-    cuts, start = [0], 0
+    inside = lambda a, z: sum(1 for it in items if it["from"] < z and it["from"] + it["dur"] > a)
+    cuts, start, prev = [0], 0, 0
     for b in bounds[1:]:
         if b >= total:
             break
+        if prev > start and inside(start, b) > max_items:  # (too many inputs up to here: cut at the bound before)
+            cuts.append(prev)
+            start = prev
         if (b - start >= min_len and not crossing(b)) or b - start >= max_len:
             cuts.append(b)
             start = b
+        prev = b
     while total - cuts[-1] > max_len:
         cuts.append(cuts[-1] + max_len)
     cuts.append(total)
@@ -473,9 +481,19 @@ def render_chunk(ep, project, k, c0, c1, runs, gdirs, scale, base=None, name=Non
         fc.append(f"{last}format=yuv420p,select='{keep_expr(c0, n, speed)}',setpts=N/({fps}*TB)[out]")
     else:
         fc.append(f"{last}format=yuv420p[out]")
-    args += ["-filter_complex", ";".join(fc), "-map", "[out]", "-frames:v", str(frames), "-r", str(fps),
+    graph = ";".join(fc)
+    if len(graph) > 16000:  # (a long graph from a file - off the command line, its 32,767-character limit; ffmpeg 7+)
+        gfile = out + ".graph.txt"
+        with open(gfile, "w", encoding="utf-8") as fh:
+            fh.write(graph)
+        fca = ["-/filter_complex", gfile]
+    else:
+        fca = ["-filter_complex", graph]
+    args += [*fca, "-map", "[out]", "-frames:v", str(frames), "-r", str(fps),
              "-c:v", "libx264", "-threads", str(X264_THREADS), "-preset", "medium" if scale >= 1 else "ultrafast",
              "-crf", crf_for(scale), "-pix_fmt", "yuv420p", "-an", out]
+    if len(subprocess.list2cmdline(args)) > 32000:
+        raise RuntimeError(f"chunk {k} ({c0}-{c1}): its ffmpeg command is still too long for Windows - lower plan_chunks max_items")
     r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=LOW)
     if r.returncode:
         raise RuntimeError(f"chunk {k} ({c0}-{c1}) failed:\n{r.stderr[-1500:]}")
