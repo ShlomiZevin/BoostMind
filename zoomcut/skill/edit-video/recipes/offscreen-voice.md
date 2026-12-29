@@ -271,8 +271,13 @@ He films Rina WAITING for the other side, then records the patient as short voic
 "play with the pace of the man's speech ... so that when I later change the whole project's pace, he gets it too".
 - **Her takes run on - never a cut inside a wait, never a wait borrowed from another take** (round 2: "I waited for every line as needed,
   so don't take from other places, just continue the video"; each new take also opens on its wait). A wait longer than his line = the
-  same clip played faster (`rate` up to ~2.5 on a clip of its own, no voice on it), not a jump. A wait too short = they talk over each
+  same clip simply running on at 1x, not a jump. A wait too short = they talk over each
   other and he goes a little faster. Short dips inside a wait are the keyboard taps, not speech - find word edges per 50 ms.
+  **THE ONE ON SCREEN IS ALWAYS AT 1x - never `rate` her, not even in a silent wait** (his round 3, 2026-12-29: "never ever speed her
+  up, she can't move at different paces"; I had played long waits at up to x2.5). In a dialogue her take is ONE clip running on, no cuts.
+  Only two tools fit the off-screen voice: start his line earlier / later, and speed him up - never below 1x. A wait longer than
+  his line stays a beat of silence: list those spots for Shlomi (he records a longer line or drops something). Cuts to take out
+  silences (>= 0.3 s) = only inside a long speech of hers where nobody answers. Worked code: `episodes/rina-1/work/cut/build3.py`.
 - **Every turn starts ON the last word before it, both ways** (~0.14 s on the timeline, measured on the rendered rows). Touching at 0-0.04 s was
   "the whole dialogue is terrible - you don't make one start over the other". Where the script begs for it, a lot more: she calls "Rina!"
   as he says the name; "stuck?! on me?!" is said while he is still explaining.
