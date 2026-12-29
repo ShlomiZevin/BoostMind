@@ -265,3 +265,16 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
   it, so every paced clip exports at x1 and cut short - zugiyut-1 went out that way. Until the Studio session fixes it: each paced clip = its own file at
   that speed (ffmpeg atempo, pitch kept) with no pace on the item (`_assets/zugiyut/z2` + `episodes/zugiyut-2/work/bake_pace.py`). After EVERY export check the
   voices in the file itself (match each line against its sound, fast vs slow), never only length / loudness / picture.
+
+## Series "rina" - the dental receptionist, the patient only heard (rina-1, 2026-12-29)
+He films Rina WAITING for the other side, then records the patient as short voice memos (`rec-*.m4a`, Drop folder "רינה"). His ask:
+"play with the pace of the man's speech ... so that when I later change the whole project's pace, he gets it too".
+- **Her waits are the timing.** Her takes stay in long `whole` stretches (fast_cut), the wait included; the memo is laid into it so its
+  last word ends ~0.04 s over her next first word. A wait too long = trimmed inside the wait; too short = the same wait from her other
+  take joined on (A93E + D6B0), or a silent stare from the take. Never a silence opened.
+- **His pace = the row's `tempo` (1.15, pitch kept)** - it multiplies the project's speed. Never `pace` on the clips or `own_pace` on
+  the row: both ignore a later project speed. One row, one tempo = one knob.
+- His memos differ by up to 14 dB: even them by item `gain`, measured on the rendered row. Then transcribe the row alone and the mix,
+  at 1x and at a faster project speed.
+- The face filter held the picture back: `tools/av_sync.py` said video `in` += 0.08. Worked code: `episodes/rina-1/work/cut/` (plan.py, post.py).
+- AI voices for the patient were rejected whole ("all bad") - he records him.
