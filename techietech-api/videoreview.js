@@ -79,8 +79,13 @@ async function comment(b, req) {
     if (comments.length >= 600) throw new Stop('full', 429);
     const at = b.t == null || b.t === '' ? NaN : Number(b.t), tt = Number.isFinite(at) && at >= 0 && at <= 3600 ? Math.round(at * 10) / 10 : null;
     const typed = guard.text(b.name, 60).trim();
-    const c = { id: `n_${rid(8)}`, v: v.n, t: tt, to: '', author: team.includes(typed) ? typed : r.brand || 'הלקוח', text, at: Date.now(), owner: false, resolved: false, kh: sha(ckey).slice(0, 24) };
-    note = `${r.brand || r.cslug} - הערה על הסרטון "${r.title}" (גרסה ${v.n}${tt != null ? `, ${mmss(tt)}` : ''}):\n${text.slice(0, 600)}`;
+    // a reply (2026-12-29: the customer answers too, like on the scripts): it joins the thread - its first comment's id and moment
+    const under = b.to ? comments.find((x) => x.id === String(b.to) && !x.gone && x.v === v.n) : null;
+    if (b.to && !under) throw new Stop('bad');
+    const root = under && under.to ? comments.find((x) => x.id === under.to && !x.gone) || under : under;
+    const c = { id: `n_${rid(8)}`, v: v.n, t: root ? root.t : tt, to: root ? root.id : '', author: team.includes(typed) ? typed : r.brand || 'הלקוח', text, at: Date.now(), owner: false, resolved: false, kh: sha(ckey).slice(0, 24) };
+    note = root ? `${r.brand || r.cslug} - ${c.author} הגיב/ה ל${root.owner ? 'שלומיוורס' : root.author} על הסרטון "${r.title}" (גרסה ${v.n}):\n${text.slice(0, 600)}`
+      : `${r.brand || r.cslug} - הערה על הסרטון "${r.title}" (גרסה ${v.n}${tt != null ? `, ${mmss(tt)}` : ''}):\n${text.slice(0, 600)}`;
     t.update(ref, { comments: [...comments, c], updatedAt: Timestamp.now() });
     return { r: { ...r, comments: [...comments, c] }, cid: c.id };
   });
@@ -193,7 +198,8 @@ async function owner(b) {
       if (b.act === 'resolve' || b.act === 'unresolve') comments = comments.map((c) => (c.id === cid ? { ...c, resolved: b.act === 'resolve' } : c));
       else if (b.act === 'delete') comments = comments.map((c) => (c.id === cid ? { ...c, gone: true } : c));
       else if (b.act === 'add') {
-        const text = guard.text(b.text, 2000, true).trim(), to = b.to ? comments.find((c) => c.id === String(b.to) && !c.gone) : null;
+        const text = guard.text(b.text, 2000, true).trim(), to0 = b.to ? comments.find((c) => c.id === String(b.to) && !c.gone) : null;
+        const to = to0 && to0.to ? comments.find((c) => c.id === to0.to && !c.gone) || to0 : to0;
         const v = to ? to.v : Number(b.v);
         if (!text || (b.to && !to) || !(cur.versions || []).some((x) => x.n === v)) throw new Stop('bad');
         const at = b.t == null || b.t === '' ? NaN : Number(b.t), tt = to ? to.t : Number.isFinite(at) && at >= 0 ? Math.round(at * 10) / 10 : null;

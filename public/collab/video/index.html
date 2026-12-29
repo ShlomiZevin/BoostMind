@@ -512,8 +512,10 @@ button, input, textarea { font-family: inherit; }
   }
   function actsOf(c) {
     const acts = [];
+    const top = !c.to || !notes().some((x) => x.id === c.to);   // a thread's first comment (replies sit inside it)
+    if (top) acts.push(`<button class="kv-ic" data-reply="${esc(c.id)}">${I.reply}תגובה</button>`);
     if (mine) {
-      if (!c.owner && !c.to) acts.push(`<button class="kv-ic" data-reply="${esc(c.id)}">${I.reply}תגובה</button>`, `<button class="kv-ic" data-act="${c.resolved ? 'unresolve' : 'resolve'}" data-cid="${esc(c.id)}">${I.check}${c.resolved ? 'לא טופל' : 'טופל'}</button>`);
+      if (!c.owner && top) acts.push(`<button class="kv-ic" data-act="${c.resolved ? 'unresolve' : 'resolve'}" data-cid="${esc(c.id)}">${I.check}${c.resolved ? 'לא טופל' : 'טופל'}</button>`);
       acts.push(`<button class="kv-ic" data-act="delete" data-cid="${esc(c.id)}">${I.trash}מחיקה</button>`);
     } else if (!c.owner && myIds.has(c.id)) acts.push(`<button class="kv-ic" data-del="${esc(c.id)}">${I.trash}מחיקה</button>`);
     return acts.length ? `<div class="kv-msg-a">${acts.join('')}</div>` : '';
@@ -534,7 +536,7 @@ button, input, textarea { font-family: inherit; }
     const whoGrp = !mine && team().length ? `<div class="kv-grp kv-whog"><label for="who">מי כותב/ת?</label><div class="kv-sel"><select id="who">${team().includes(name) ? '' : '<option value="">בחירה</option>'}${team().map((n) => `<option${n === name ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>${I.chev}</div></div>` : '';
     const atGrp = to ? '' : `<div class="kv-grp"><label>ההערה תישמר ב-</label><div class="kv-rds"><button class="kv-rd${atHere ? ' on' : ''}" data-aton><i></i><span id="atl">${mmss(cur)}</span></button><button class="kv-rd${atHere ? '' : ' on'}" data-atoff><i></i>על כל הסרטון</button></div></div>`;
     return `<div class="kv-write">
-      ${to ? `<div class="kv-to">${I.reply.replace('<svg', '<svg width="14" height="14"')}<span>תגובה ל${esc(who(to))}: ${esc(to.text.slice(0, 80))}</span><button class="kv-ic" data-unreply>ביטול</button></div>` : ''}
+      ${to ? `<div class="kv-to">${I.reply.replace('<svg', '<svg width="14" height="14"')}<span>תגובה ל${esc(who(to))}: ${esc(to.text.slice(0, 80))}</span><button class="kv-ic" data-unreply>ביטול</button></div>${whoGrp ? `<div class="kv-wtop"><div class="kv-opts">${whoGrp}</div></div>` : ''}` : ''}
       ${to ? '' : `<div class="kv-wtop"><div class="kv-wh">${I.pen}הערה חדשה</div><div class="kv-opts">${whoGrp}${atGrp}</div></div>`}
       <div class="kv-send"><textarea id="tx" rows="1" placeholder="${to ? 'התגובה שלך…' : mine ? 'הערה משלומיוורס…' : 'כתבו הערה…'}">${esc(draft)}</textarea><button data-send aria-label="שליחה">${I.plane}</button></div>
     </div>`;
@@ -607,18 +609,18 @@ button, input, textarea { font-family: inherit; }
     const ta = document.getElementById('tx'), text = ta.value.trim(), btn = app.querySelector('[data-send]');
     if (!text) return ta.focus();
     if (busy) return;
-    if (!mine && !replyTo && team().length && !team().includes(name)) { const w = app.querySelector('.kv-whog'); if (w) { w.classList.remove('need'); void w.offsetWidth; w.classList.add('need'); } return toast('בחרו מי כותב/ת'); }
+    if (!mine && team().length && !team().includes(name)) { const w = app.querySelector('.kv-whog'); if (w) { w.classList.remove('need'); void w.offsetWidth; w.classList.add('need'); } return toast('בחרו מי כותב/ת'); }
     busy = true; btn.disabled = true;
-    const t = replyTo ? null : at != null && atOn ? at : null;
+    const t = replyTo ? null : at != null && atOn ? at : null, wasReply = !!replyTo;
     try {
       if (mine) data = await post({ op: 'note', id: data.id, act: 'add', v: vn, t, to: replyTo, text }, true);
       else {
-        const j = await post({ op: 'comment', id: data.id, v: vn, t, text, name, ckey });
+        const j = await post({ op: 'comment', id: data.id, v: vn, t, to: replyTo, text, name, ckey });
         if (j.cid) { myIds.add(j.cid); store.set('kv-my-notes', JSON.stringify([...myIds].slice(-200))); }
         data = j;
       }
       draft = ''; replyTo = ''; busy = false; render();
-      toast(mine ? 'התגובה עלתה' : 'ההערה נשמרה - תודה!');
+      toast(mine || wasReply ? 'התגובה עלתה' : 'ההערה נשמרה - תודה!');
     } catch { busy = false; btn.disabled = false; toast('לא נשמר - נסו שוב'); }
   }
   async function act(body, owner, done) {
