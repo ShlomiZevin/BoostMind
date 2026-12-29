@@ -281,6 +281,9 @@ He films Rina WAITING for the other side, then records the patient as short voic
   Round 4 ("excellent version"): at a change of speaker on screen the off-screen man starts ~1 s before the one leaving finishes, so the next
   one is not shown waiting; only on his note may a line go a touch under 1x (`man.slow` .86) to reach her answer. No one-word subtitle that
   flashes by - join it to its sentence. Generated phone rings (ElevenLabs sfx) for the clinic = "terrible"; he brings his own.
+  Round 5: she taps the desk ~0.4-0.7 s BEFORE many first words (a ~0.1 s burst as loud as speech) - a level meter takes the tap for the
+  word and she answers late ("she must already answer here"). Start her on the word the transcript confirms, not on the first burst.
+  A music bed that ends inside the video: loop back into its middle by its own period, never restart it from its ending.
 - **Every turn starts ON the last word before it, both ways** (~0.14 s on the timeline, measured on the rendered rows). Touching at 0-0.04 s was
   "the whole dialogue is terrible - you don't make one start over the other". Where the script begs for it, a lot more: she calls "Rina!"
   as he says the name; "stuck?! on me?!" is said while he is still explaining.
