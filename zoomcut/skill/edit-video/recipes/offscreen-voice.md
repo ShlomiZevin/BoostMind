@@ -278,6 +278,9 @@ He films Rina WAITING for the other side, then records the patient as short voic
   Only two tools fit the off-screen voice: start his line earlier / later, and speed him up - never below 1x. A wait longer than
   his line stays a beat of silence: list those spots for Shlomi (he records a longer line or drops something). Cuts to take out
   silences (>= 0.3 s) = only inside a long speech of hers where nobody answers. Worked code: `episodes/rina-1/work/cut/build3.py`.
+  Round 4 ("excellent version"): at a change of speaker on screen the off-screen man starts ~1 s before the one leaving finishes, so the next
+  one is not shown waiting; only on his note may a line go a touch under 1x (`man.slow` .86) to reach her answer. No one-word subtitle that
+  flashes by - join it to its sentence. Generated phone rings (ElevenLabs sfx) for the clinic = "terrible"; he brings his own.
 - **Every turn starts ON the last word before it, both ways** (~0.14 s on the timeline, measured on the rendered rows). Touching at 0-0.04 s was
   "the whole dialogue is terrible - you don't make one start over the other". Where the script begs for it, a lot more: she calls "Rina!"
   as he says the name; "stuck?! on me?!" is said while he is still explaining.
