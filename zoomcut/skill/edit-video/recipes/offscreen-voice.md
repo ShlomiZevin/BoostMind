@@ -269,12 +269,17 @@ Her lines are NOT a stand-in - they are the final voice (his ask: "real, not a m
 ## Series "rina" - the dental receptionist, the patient only heard (rina-1, 2026-12-29)
 He films Rina WAITING for the other side, then records the patient as short voice memos (`rec-*.m4a`, Drop folder "רינה"). His ask:
 "play with the pace of the man's speech ... so that when I later change the whole project's pace, he gets it too".
-- **Her waits are the timing.** Her takes stay in long `whole` stretches (fast_cut), the wait included; the memo is laid into it so its
-  last word ends ~0.04 s over her next first word. A wait too long = trimmed inside the wait; too short = the same wait from her other
-  take joined on (A93E + D6B0), or a silent stare from the take. Never a silence opened.
+- **Her takes run on - never a cut inside a wait, never a wait borrowed from another take** (round 2: "I waited for every line as needed,
+  so don't take from other places, just continue the video"; each new take also opens on its wait). A wait longer than his line = the
+  same clip played faster (`rate` up to ~2.5 on a clip of its own, no voice on it), not a jump. A wait too short = they talk over each
+  other and he goes a little faster. Short dips inside a wait are the keyboard taps, not speech - find word edges per 50 ms.
+- **Every turn starts ON the last word before it, both ways** (~0.14 s on the timeline, measured on the rendered rows). Touching at 0-0.04 s was
+  "the whole dialogue is terrible - you don't make one start over the other". Where the script begs for it, a lot more: she calls "Rina!"
+  as he says the name; "stuck?! on me?!" is said while he is still explaining.
+- **He is background**: `far-near` setup, ~8 dB under her. His subtitles on their own upper line (y 1270, hers 1400) so both read at once.
 - **His pace = the row's `tempo` (1.15, pitch kept)** - it multiplies the project's speed. Never `pace` on the clips or `own_pace` on
-  the row: both ignore a later project speed. One row, one tempo = one knob.
+  the row: both ignore a later project speed. A second row (`man.fast`, 1.25) only for the lines that must fit a short wait.
 - His memos differ by up to 14 dB: even them by item `gain`, measured on the rendered row. Then transcribe the row alone and the mix,
   at 1x and at a faster project speed.
-- The face filter held the picture back: `tools/av_sync.py` said video `in` += 0.08. Worked code: `episodes/rina-1/work/cut/` (plan.py, post.py).
+- The face filter held the picture back: `tools/av_sync.py` said video `in` += 0.08. Worked code: `episodes/rina-1/work/cut/build2.py`.
 - AI voices for the patient were rejected whole ("all bad") - he records him.
