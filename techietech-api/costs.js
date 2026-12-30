@@ -257,6 +257,7 @@ async function owner(op, b) {
 // Shlomiverse, Plaxzy, the Mind; ElevenLabs is credits, not dollars, so not in it). Today = the providers' day, UTC
 // (OpenAI's buckets are UTC days). Each level crossed = ONE mail to him that day (owner/costAlert {day, level}):
 // $10 a heads-up, $30 a big warning (his ask, 2026-11-08: "On $30, I want you to send a big warning email").
+// Since 2026-12-30 the total also has every OTHER key on his accounts (otherToday) - a leaked / forgotten key shows up the same day.
 const LEVELS = [10, 30];
 const ALERT_USD = LEVELS[0];
 const ALERT_TO = 'shlomi@boostart.io';
@@ -311,6 +312,57 @@ ${errors.length ? `<p style="color:#a33">(לא נטען: ${esc(errors.join('; ')
   return { subject, text, html };
 }
 
+// every OTHER key on his personal accounts (his ask, 2026-12-30, after a leaked Anthropic key and a stolen OpenAI key spent ~$100 with
+// no alert): Backstage counts only the verse's keys (areaOf), so the alert also adds today's spend of every key areaOf skips -
+// OpenAI (every project: Trader, Mystic AI, Default...) and Anthropic (every key but the verse's, already in the bill above).
+// Alert only - Backstage's numbers don't change. One line per key: "מפתח אחר: <project> / <key name>".
+async function otherToday(day) {
+  const lines = {}, errors = [], add = (name, usd, kind) => {
+    if (!(usd > 0)) return;
+    const l = (lines[name] ||= { name, usd: 0, kinds: {} });
+    l.usd += usd; l.kinds[kind] = (l.kinds[kind] || 0) + usd;
+  };
+  const t0 = Math.floor(Date.parse(day + 'T00:00:00Z') / 1000);
+  try {
+    const get = async (u) => {
+      const r = await fetch('https://api.openai.com/v1/organization' + u, { headers: { authorization: 'Bearer ' + OPENAI_ADMIN.value() } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`openai ${u.split('?')[0]}: ${j.error?.message || r.status}`);
+      return j;
+    };
+    const projects = (await get('/projects?limit=100&include_archived=true')).data, keys = {};
+    await Promise.all(projects.map(async (p) => {
+      for (const k of (await get(`/projects/${p.id}/api_keys?limit=100`)).data) keys[k.id] = { project: p.name, name: k.name || k.owner?.service_account?.name || k.owner?.user?.name || '' };
+    }));
+    const pname = Object.fromEntries(projects.map((p) => [p.id, p.name]));
+    const j = await get(`/costs?start_time=${t0}&end_time=${t0 + 86400}&bucket_width=1d&limit=1&group_by=project_id&group_by=api_key_id&group_by=line_item`);
+    for (const b of j.data || []) for (const r of b.results || []) {
+      const k = keys[r.api_key_id] || { project: pname[r.project_id] || r.project_id || '?', name: r.api_key_id ? 'מפתח שנמחק' : '' };
+      if (areaOf(k.project, k.name)) continue;   // already in the verse's total
+      add(`מפתח אחר (OpenAI): ${k.project}${k.name ? ' / ' + k.name : ''}`, r.amount?.value || 0, kindOf(r.line_item));
+    }
+  } catch (e) { errors.push(e.message); }
+  try {
+    const H = { 'x-api-key': AN_ADMIN.value(), 'anthropic-version': '2023-06-01', 'anthropic-beta': 'analytics-usage-cost-2026-08-24' };
+    const get = async (u) => {
+      const r = await fetch('https://api.anthropic.com/v1/organizations' + u, { headers: H });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`anthropic ${u.split('?')[0]}: ${j.error?.message || r.status}`);
+      return j;
+    };
+    const ks = (await get('/api_keys?limit=100')).data || [], tail = String(AN_VERSE.value() || '').slice(-4);
+    const verse = ks.find((k) => String(k.partial_key_hint || '').endsWith(tail)), name = Object.fromEntries(ks.map((k) => [k.id, k.name]));
+    const q = new URLSearchParams({ starting_at: day + 'T00:00:00Z', ending_at: nextDay(day) + 'T00:00:00Z', time_bucket_width: '1d', limit: '1000', order_by: 'time' });
+    q.append('group_by[]', 'api_key_id');
+    for (const row of (await get('/analytics/cost?' + q)).data || []) {
+      const id = (row.group || {}).api_key_id;
+      if (verse && id === verse.id) continue;   // the verse's key is in the bill already
+      add(`מפתח אחר (Anthropic): ${name[id] || (id ? 'מפתח שנמחק' : 'Console / Claude Code')}`, Number((row.cost || {}).amount || 0) / 100, 'text');
+    }
+  } catch (e) { errors.push(e.message); }
+  return { lines: Object.values(lines), errors };
+}
+
 // one run: ask (at most 20 minutes old), and mail him when the day passes a level not mailed yet today (only the highest
 // one crossed, if two at once). dry = say what it would send, send nothing.
 async function alert({ now = Date.now(), dry = false } = {}) {
@@ -321,7 +373,11 @@ async function alert({ now = Date.now(), dry = false } = {}) {
   if (done >= LEVELS[LEVELS.length - 1] && !dry) return { day, sent: true };
   const c = await owner('costs', { maxAge: 20 * 60e3 });
   const t = dayTotal(c.rows, day);
-  if (c.errors?.length) console.error('costAlert: providers not answering', c.errors);
+  const o = await otherToday(day);
+  for (const l of o.lines) t.total += l.usd;
+  t.lines = [...t.lines, ...o.lines].sort((a, b) => b.usd - a.usd);
+  c.errors = [...(c.errors || []), ...o.errors];
+  if (c.errors.length) console.error('costAlert: providers not answering', c.errors);
   const level = LEVELS.filter((l) => t.total >= l).pop() || 0;
   const out = { day, total: Math.round(t.total * 100) / 100, level, over: level > (dry ? 0 : done) };
   if (!out.over) return out;
@@ -337,4 +393,4 @@ const costAlert = onSchedule({ schedule: '0 * * * *', timeZone: 'Asia/Jerusalem'
   console.log('costAlert', JSON.stringify(await alert()));
 });
 
-module.exports = { owner, SECRETS, areaOf, kindOf, costAlert, alert, dayTotal, alertMail, ALERT_USD, LEVELS, syncsRows, anthropicRows, anthropicBill, anthropicSplit, DOLLARS };
+module.exports = { owner, SECRETS, areaOf, kindOf, costAlert, alert, otherToday, dayTotal, alertMail, ALERT_USD, LEVELS, syncsRows, anthropicRows, anthropicBill, anthropicSplit, DOLLARS };
