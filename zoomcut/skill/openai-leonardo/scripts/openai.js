@@ -21,11 +21,14 @@ const path = require('path');
 
 const API = 'https://api.openai.com/v1';
 
-/** Where to look for a key, in order. The last entry is this machine's default. */
+/** Where to look for a key, in order. The last entry is this machine's default: the Shlomiverse's design key.
+ *  (Until 2026-12-30 it was aspect-agent-server's .env - so a session running this from C:\\tmp or Downloads spent on
+ *  the "Aspect" key in his personal OpenAI account, unseen by Backstage. Aspect work runs from inside the aspect repo,
+ *  where cwd/.env finds that project's own key.) */
 const ENV_CANDIDATES = [
   path.join(process.cwd(), '.env'),
   path.join(process.cwd(), '..', '.env'),
-  'C:\\workspace\\aspect\\aspect-agent-server\\.env',
+  'C:\\workspace\\BoostMind\\scripts\\design.env',
 ];
 
 // Inside the Shlomiverse (c:/workspace/BoostMind) its design key always wins, so Backstage -> הוצאות counts the call
