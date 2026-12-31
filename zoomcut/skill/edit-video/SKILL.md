@@ -166,6 +166,12 @@ them below stay as reference for when he asks.
    - **The handles stop before another loud word of the same take** (a re-said line must not leak in) and inside the
      recording's first 0.3 s / last 0.25 s (no record tap). A voice that would overlap on both rows: end the earlier
      tail where the next begins.
+   - **THE WORD ALWAYS ENDS - extend the sound over the next clip, by default, at every join** (alla-argov, 2026-12-31, he had to ask
+     for it 4 times: "the simplest is to extend the sound over the next one, and then she surely finishes the word ... you keep
+     missing this"). Every clip's voice tail = 0.25-0.3 s past the picture (the soft last syllable, -30..-40 dB, is part of the word),
+     shortened ONLY where another loud word of the same take comes. A 0.05-0.14 s tail with a fade on it eats the ending. A played
+     chord / a word over music gets longer (0.5 s+). Pulling the next clip in early never shortens the tail. A breath can be VOICED (a
+     gasp at -11 dB before "אתה"): transcribe with and without it before deciding it is a word.
    - **Where to cut**: the picture edge on the LOUD speech (peak -22 dB, walked out a few hundredths over the soft
      sound); a pause = a gap between loud runs at a word boundary - a breath (-37..-44 dB) is a pause, cut it; never a
      cut that saves under ~0.12 s (a tiny jump inside one take plays the picture off the sound). Never start a picture
