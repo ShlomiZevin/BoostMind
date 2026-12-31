@@ -441,21 +441,6 @@ export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit,
   // ---- nudging a cut edge: pick a start / end (click it), then , . (Shift = 3 frames) or type +120 / -80 and Enter.
   // The video cuts on whole frames (33 ms at 30 fps), so ms are rounded to frames and the chip says what it became.
   // Presses close together are one change (one Ctrl+Z, one builder run); everything linked follows like a drag
-  // (the line follows the mouse; a short rest locks it there with its buttons, so the mouse can go to them - his note:
-  // "when I want to choose them I just move the line". Moving on past the buttons, or back left, unlocks it)
-  const qnAt = useRef(0), qn = useRef<{ lock: number | null; t: any }>({ lock: null, t: 0 });
-  const qnMove = (e: React.MouseEvent) => {
-    const tr = e.currentTarget as HTMLElement, x = e.clientX - tr.getBoundingClientRect().left, st = qn.current;
-    tr.classList.toggle('shift', e.shiftKey);  // (Shift held = about to mark a stretch: the quick buttons step aside)
-    if ((e.target as HTMLElement).closest('.ltl-qn, .ltl-qp')) return;  // (on the buttons: the line stays - never stopPropagation here, it would cut a playhead drag)
-    if (st.lock != null && x >= st.lock - 10 && x <= st.lock + 250) return;  // (the three buttons right of the line)
-    if (st.lock != null) { st.lock = null; tr.classList.remove('qn-lock'); }
-    qnAt.current = Math.max(0, Math.min(total - 1, Math.round((x / pps) * fps)));
-    tr.style.setProperty('--qx', `${px(qnAt.current)}px`);
-    clearTimeout(st.t);
-    st.t = setTimeout(() => { st.lock = px(qnAt.current); tr.classList.add('qn-lock'); }, 160);
-  };
-  const qnLeave = (e: React.MouseEvent) => { const st = qn.current; clearTimeout(st.t); st.lock = null; (e.currentTarget as HTMLElement).classList.remove('qn-lock', 'shift'); };
   // a range note (his ask, 2026-11-10: "dragging the mouse ... mark a range and say something on it"): Shift+drag on
   // the ruler (a plain drag there still moves the playhead), or press the ruler's note button and drag along it. The
   // stretch shows while the mouse moves; letting go opens the note for it (a tiny drag = the plain click)
@@ -467,7 +452,7 @@ export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit,
   }, []);
   const rangeDragged = useRef(false);
   const markRange = (e: React.MouseEvent, from?: number) => {
-    const tr = (e.currentTarget as HTMLElement).closest('.ltl-track') as HTMLElement;
+    const tr = ((e.currentTarget as HTMLElement).closest('.ltl-track') || document.querySelector('.ltl-ruler .ltl-track')) as HTMLElement;  // (from the choices drawn over the editor: the ruler's track)
     const fAt = (cx: number) => Math.max(0, Math.min(total, Math.round(((cx - tr.getBoundingClientRect().left) / pps) * fps)));
     const a = from ?? fAt(e.clientX), x0 = e.clientX;
     let b = a;
@@ -491,7 +476,7 @@ export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit,
     };
     addEventListener('mousemove', mv); addEventListener('mouseup', up);
   };
-  const quickNote = (k: string, at = qnAt.current) => {
+  const quickNote = (k: string, at: number) => {
     const pr = PRESETS.find((x) => x.kind === k)!;
     saveNotes(send, [...notes, { ...newNote(at), kind: pr.kind, text: pr.text }], pr.label.toLowerCase());
   };
@@ -843,15 +828,11 @@ export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit,
         <div className="ltl-in" style={{ width: NW + width }}>
           <div className="ltl-row ltl-ruler" style={{ height: rulerH }}>
             <div className="ltl-name" />
-            <div className="ltl-track" style={{ width }} onMouseDown={(e) => (onNote && e.shiftKey ? (e.preventDefault(), markRange(e)) : seekAt(e))} onMouseMove={onNote ? qnMove : undefined} onMouseLeave={onNote ? qnLeave : undefined}
+            <div className="ltl-track" style={{ width }} onMouseDown={(e) => (onNote && e.shiftKey ? (e.preventDefault(), markRange(e)) : seekAt(e))} 
               title={onNote ? 'Click / drag = move the playhead · Shift+drag = mark a stretch and write a note on it' : undefined}>
               {ticks.map((s) => <div key={s} className="tick" style={{ left: s * pps }}><span>{fmtT(s).replace(/\.\d$/, '')}</span></div>)}
-              {onNote && <div className="ltl-qn" onMouseDown={(e) => e.stopPropagation()}>
-                <button title="A note for Claude right here (at the line) - write what to fix. Press and drag along the ruler = a note on that stretch"
-                  onMouseDown={(e) => markRange(e, qnAt.current)} onClick={() => { if (!rangeDragged.current) onNote(null, qnAt.current); rangeDragged.current = false; }}>{QN_IC.note}<span>{QN_WORD.note}</span></button>
-                {PRESETS.map((pr) => <button key={pr.kind} title={`${pr.label} - a note for Claude right here (at the line)`}
-                  onClick={() => quickNote(pr.kind)}>{QN_IC[pr.kind]}<span>{QN_WORD[pr.kind]}</span></button>)}
-              </div>}
+              {/* (the note buttons that followed the mouse along the ruler are gone - his ask, 2026-12-31: he kept opening a note
+                  where the mouse was, not where the playhead stopped. Notes go only at the playhead: the chip beside it) */}
               {(() => {  // (and it stays while he writes the new note - his ask, 2026-11-11: "see the chosen area ... during I'm writing"; Cancel drops it)
                 const r = rangeDraft || (noteDraft?.end != null ? { a: noteDraft.at, b: noteDraft.end } : null);
                 return r && <div className="ltl-nband draft" style={{ left: px(Math.min(r.a, r.b)), width: Math.max(2, Math.abs(px(r.b) - px(r.a))), top: barTop(0) }}>

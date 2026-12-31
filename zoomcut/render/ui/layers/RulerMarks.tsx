@@ -6,7 +6,8 @@
 //   - marks that would touch become ONE chip with their count; hovering it lists them (click = open / go there)
 //   - the socials' end and the video's end also keep a thin line across the ruler you can drag, grouped or not
 //   - a range note's bar takes the first row where it touches no other bar (the ruler grows a row for it)
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fmtT } from './api';
 import { Note, NoteView, inView, noteState, noteDrag, noteStateWord, PinIc } from './Notes';
 
@@ -107,6 +108,22 @@ export function RulerMarks({ notes, view, split, total, width, fps, speed, pps, 
       return <div key={m.k} className="rmk rend" style={{ left: px(total), top: MARK_TOP }} onMouseDown={onEndDown} title="The video's end - drag it left or right (nothing is deleted; Ctrl+Z undoes)">End</div>;
     })}
 
-    {quick && <div className="ltl-qp" style={{ left: qx, top: MARK_TOP - 1 }} onMouseDown={(e) => e.stopPropagation()}>{quick.node}</div>}
+    {quick && <QuickChip left={qx}>{quick.node}</QuickChip>}
+  </>;
+}
+
+// the note chip at the stopped playhead; over it, its three choices open UPWARD (his ask, 2026-12-31: "open it up, not to
+// the sides"), Note where the chip is, Tighten and Cut silence above it. The timeline scrolls (overflow), which cuts off
+// anything above the ruler - so the choices are drawn over the whole editor (a portal, fixed), held while the mouse is on
+// the chip or on them.
+function QuickChip({ left, children }: { left: number; children: React.ReactNode }) {
+  const chip = useRef<HTMLDivElement>(null), t = useRef<any>(0);
+  const [at, setAt] = useState<{ left: number; bottom: number } | null>(null);
+  const show = () => { clearTimeout(t.current); const r = chip.current?.getBoundingClientRect(); if (r) setAt({ left: r.left, bottom: innerHeight - r.bottom }); };
+  const hide = () => { clearTimeout(t.current); t.current = setTimeout(() => setAt(null), 120); };
+  return <>
+    <div ref={chip} className={`ltl-qp ${at ? 'open' : ''}`} style={{ left, top: MARK_TOP - 1 }} onMouseDown={(e) => e.stopPropagation()} onMouseEnter={show} onMouseLeave={hide}>{children}</div>
+    {at && createPortal(<div className="ltl-qp-up" style={{ left: at.left, bottom: at.bottom }} onMouseEnter={show} onMouseLeave={hide}
+      onMouseDown={(e) => e.stopPropagation()} onClick={() => setAt(null)}>{children}</div>, document.body)}
   </>;
 }

@@ -74,6 +74,12 @@
 .ltl-qp:hover button { opacity: 1; }
 .ltl-qp button:hover { background: var(--warn, #f0b44c); color: #1a1716; }
 .ltl-track:has(.ltl-qp:hover) .ltl-qn { display: none; }
+/* its three choices, opened UPWARD over the editor (RulerMarks QuickChip - his ask, 2026-12-31): Note where the chip is */
+.ltl-qp.open { visibility: hidden; }
+.ltl-qp-up { position: fixed; z-index: 60; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 3px; padding: 6px 6px 0 0; }
+.ltl-qp-up button { height: 22px; padding: 0 7px 0 5px; display: flex; align-items: center; gap: 4px; border: 1px solid rgba(240, 180, 76, 0.55);
+  border-radius: 5px; background: rgba(20, 18, 17, 0.97); color: var(--warn, #f0b44c); cursor: pointer; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.ltl-qp-up button:hover { background: var(--warn, #f0b44c); color: #1a1716; }
 
 /* a fixed note's window: Looks good (checked, the next fixed opens) / Not yet (back to Claude) */
 .note-check { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 6px; font-size: 12.5px;

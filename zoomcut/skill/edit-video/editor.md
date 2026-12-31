@@ -205,7 +205,7 @@ One format, one composition, one editor, one export. The format and the API: `la
 - **Notes for Claude (2026-10-28, his ask):** `render/ui/layers/Notes.tsx` (+ notes.css) - "+ Note" on the timeline bar /
   N = a note at the playhead (window opens right above its flag on the ruler - his ask; click the video = the spot, a
   ring there while the playhead is at it; Ctrl+Enter / Esc / click Save keeps the words, an empty new one just goes);
-  flags on the ruler (click opens, drag moves); on the ruler's line / at the playhead three quick buttons: a plain note (first), Tighten the cut, Cut the silence; ready-made notes as chips in the window (`PRESETS` in Notes.tsx: Tighten the cut = kind `tighten`, Cut the silence = `silence` - one click fills the words, again = off; more go in that list + SKILL.md "fix notes");
+  flags on the ruler (click opens, drag moves); at the playhead three quick buttons: a plain note (first), Tighten the cut, Cut the silence; ready-made notes as chips in the window (`PRESETS` in Notes.tsx: Tighten the cut = kind `tighten`, Cut the silence = `silence` - one click fills the words, again = off; more go in that list + SKILL.md "fix notes");
   **a note's three states (2026-11-09, his ask: "know what was fixed on the last run, go to those places, then make them
   disappear")**: open (yellow - for Claude) -> fixed (GREEN: `notes.mjs done` sets `done` + `fixed` = this run's fix) ->
   checked (grey, hidden: he pressed Looks good = `seen`, or ticked Handled himself). The bar: a small menu of what shows
@@ -220,11 +220,12 @@ One format, one composition, one editor, one export. The format and the API: `la
   band with its times while dragging, then the window says "0:12.3 – 0:15.1"). On the ruler it is a slim bar along its bottom from the flag (under the quick buttons, on top where they meet - a click always reaches it):
   drag it = move, its edges = start / end; "Just the start" in its window makes it a moment again. notes.mjs prints the
   stretch, everything playing through it and a still of its first and last frame; project.py merge moves `end` too.
-- **Quick notes on the ruler (2026-11-03, his ask):** hover the ruler = a yellow line at the mouse + the PRESETS as small
-  icon buttons beside it (tighten = arrows together, silence = scissors), faint while the mouse moves; a short rest locks
-  them (solid) so the mouse can reach them; one click = that note at the line, no window. Stopped (Space) = the same two
-  buttons wait faint beside the playhead; a click = the note at the playhead. A click elsewhere on the ruler still moves
-  the playhead. (Timeline.tsx `qnMove` / `quickNote`, notes.css `.ltl-qn` / `.ltl-qp`.) Same `kind`s as the chips.
+- **Quick notes on the ruler - only at the playhead (2026-12-31, his ask):** stopped (Space) = ONE small note chip beside the
+  playhead; hover = its three choices open UPWARD over the editor (Note where the chip is, then Tighten, Cut silence -
+  RulerMarks `QuickChip`, a portal: the timeline's scroll cuts off anything above the ruler); one click = that note at the
+  playhead. The buttons that followed the mouse along the ruler (2026-11-03) are GONE: he kept opening a note where the
+  mouse was instead of where the playhead stopped. A click on the ruler moves the playhead; Shift+drag still marks a
+  stretch. Same `kind`s as the chips (`quickNote` in Timeline.tsx).
 - **The ruler's marks never cover each other (2026-11-17, his ask: "the flag where the social lives is hiding other
   stuff ... make it not a mess"):** `ui/layers/RulerMarks.tsx` lays out everything on the ruler in one pass. Top to
   bottom: the times, then one row of small chips (a note's flag, ✂ the socials end, End), then the range bars, each in
@@ -232,7 +233,7 @@ One format, one composition, one editor, one export. The format and the API: `la
   reply, "Socials end · 1:45.1 ×"). Marks that would touch become one chip with coloured dots and a count; hovering it
   lists them (click = open the note / go there), and zooming in pulls them apart. The socials end and the video's end
   keep a thin line across the ruler that drags, grouped or not. "Only on the Shlomiverse" shows only where it fits.
-  Stopped = ONE small note chip beside the playhead, pushed past any mark; hover = all three buttons. Never put a new
+  Stopped = ONE small note chip beside the playhead, pushed past any mark; hover = all three, opening upward. Never put a new
   mark on the ruler outside RulerMarks.
 - **Keep things (2026-11-04, his ask):** video panel -> Person (cut-out on) -> "Keep things too…" opens a window
   (`inspect/keep.tsx` + keep.css): a frame of the take at the playhead (a Moment slider for another), tap / paint on the
