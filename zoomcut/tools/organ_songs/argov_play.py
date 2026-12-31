@@ -110,8 +110,8 @@ def play(name, sf, tracks, total, pedal_at=None, end=0, room=(.5, .35)):
     out = np.zeros((int(total * SR), 2)); k = min(len(y), len(out)); out[:k] = y[:k]
     return out / (np.sqrt(np.mean(out ** 2)) + 1e-9)
 db = lambda d: 10 ** (d / 20)
-def render(name, bars, mel=None, rhythm=False, strings=False, ring='last'):
-    n, drums, end, ch_t = build(bars, mel, rhythm, ring); total = end + 5.0
+def render(name, bars, mel=None, rhythm=False, strings=False, ring='last', tail=5.0):
+    n, drums, end, ch_t = build(bars, mel, rhythm, ring); total = end + tail
     y = play(name + '-piano', GRAND, [(0, 0, n['bass'] + n['lh'] + n['rh'] + n['mel'], {91: 45})], total, ch_t, end)
     if strings: y = y + db(-12) * play(name + '-str', GU, [(0, 48, n['pad'], {91: 70, 11: 90})], total, room=(.7, .5))
     if rhythm: y = y + db(-9) * play(name + '-bass', GU, [(0, 33, n['gbass'], {91: 10})], total) + db(-11) * play(name + '-dr', GU, [(9, 0, drums, {91: 40})], total)
@@ -122,6 +122,12 @@ def render(name, bars, mel=None, rhythm=False, strings=False, ring='last'):
                    input=y.astype(np.float32).tobytes(), check=True)
     return end, total
 if __name__ == '__main__':
+    # the demos under his hum, SHORT (his note 2026-12-31: "not much playing - a few seconds each"; the opening hum has no
+    # backing at all): 4 chords down + back to A minor / the verse end hanging on E7 / E7 -> A minor / the two phrases (Am, F)
+    for name, bars, ring in (('demo-chords', [bar('Am', 'G'), bar('F', 'E')], 'Am'), ('demo-dominant', [bar('G', 'E7')], 'last'),
+                             ('demo-tonic', [bar('E7', 'Am')], 'last'), ('demo-phrases', [bar('E7', 'Am'), bar('Am', 'F')], 'last')):
+        end, total = render(name, bars, ring=ring, tail=3.0); print(f'{name}: {total:.1f} s (chords {LEAD:.2f}-{end:.2f})')
+    if 'demos' in sys.argv: sys.exit()
     for name, bars in (('hum-intro', INTRO * 2), ('cadence-song', INTRO), ('hum-verse-end', VERSE_END),
                        ('hum-tonic', [bar('E7', 'Am')]), ('hum-questions', CHORUS[:2])):
         end, total = render(name, bars); print(f'{name}: {total:.1f} s (chords {LEAD:.2f}-{end:.2f})')
