@@ -3,16 +3,17 @@
 //                                                     (every layer's item at that frame) + a still of that exact frame
 //                                                     with the spot boxed: episodes/<ep>/work/notes/<id>.png
 //   node tools/notes.mjs <episode> --all --no-stills  answered ones too / skip the stills (faster)
+//   a note with EXACT POINTS (his Mark exactly): each point's time to the ms + the source second (3 decimals) of every item under it
 //   node tools/notes.mjs <episode> done <id> "what I did"   answer it: done + the reply he reads on the note
 //   node tools/notes.mjs <episode> reply <id> "a question"  a reply, the note stays open (when it needs his answer)
 // Through the studio's ops API with the rev (the studio must be running) - he presses F5 to see the answers.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const base = 'http://127.0.0.1:4747';
+const base = `http://127.0.0.1:${process.env.ZC_STUDIO_PORT || 4747}`;  // (ZC_STUDIO_PORT=4848: a test studio's _ copy)
 const args = process.argv.slice(2);
 const [ep, cmd, id, ...rest] = args.filter((a) => !a.startsWith('--'));
 const flag = (f) => args.includes(f);
@@ -23,6 +24,7 @@ const p = view.project;
 if (!p) { console.log(`no layered project "${ep}"`); process.exit(1); }
 const fps = p.canvas.fps, speed = p.speed || 1;
 const notes = Array.isArray(p.notes) ? p.notes : [];
+const { perSecOf } = await import(pathToFileURL(path.join(ROOT, 'render', 'src', 'layers', 'clock.js')).href);
 const mmss = (f) => { const s = f / fps / speed; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
 
 if (cmd === 'done' || cmd === 'reply') {
@@ -74,6 +76,18 @@ const joins = (f) => p.layers.filter((l) => l.kind === 'video' && !l.hidden).fla
   return out;
 }).sort((x, y) => x.d - y.d).slice(0, 2).map((x) => x.t);
 
+// a point he marked exactly (Mark exactly - MarkExact.tsx): t = timeline seconds with decimals (not a frame). Every
+// sound / picture item under it with the EXACT source second (in + (t - from) x seconds of source per timeline second)
+const pointLine = (pt) => {
+  const f = pt.t * fps;
+  const under = p.layers.filter((l) => l.kind === 'audio' || l.kind === 'video').flatMap((l) => (l.items || []).filter((i) => i.in != null && i.from <= f && i.from + i.dur > f).map((i) => {
+    const a = p.assets?.[i.asset];
+    return `       ${l.hidden || l.muted ? '(off) ' : ''}${l.kind.padEnd(5)} ${l.id} / ${i.id}  ${a ? path.basename(String(a.src)) : i.asset || ''}  @ ${(i.in + (pt.t - i.from / fps) * perSecOf(p, l, i)).toFixed(3)} s in the source`;
+  }));
+  const s = pt.t / speed;
+  return [`    ${({ start: 'START', end: 'END', ref: 'POINT' })[pt.role] || pt.role}${pt.label ? ` "${pt.label}"` : ''}  ${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')} as he sees it  = timeline ${pt.t.toFixed(4)} s (frame ${f.toFixed(2)})`, ...(under.length ? under : ['       (nothing under it)'])].join('\n');
+};
+
 let still = null;
 if (!flag('--no-stills')) {  // every still in one run, through tools/stills.mjs (one browser, nothing left in %TEMP%)
   const { renderStills } = await import('./stills.mjs');
@@ -101,6 +115,7 @@ for (const n of list) {
   console.log(`  his note: ${n.text}`);
   if (n.kind === 'tighten') console.log(['  nearest join:', ...(joins(n.at).length ? joins(n.at) : ['   (no two clips meet near here)'])].join('\n'));
   if (n.reply) console.log(`  replied: ${n.reply}`);
+  if (n.points?.length) console.log(['  EXACT POINTS he marked by ear (Mark exactly) - work to these, not to the frame:', ...n.points.map(pointLine)].join('\n'));
   console.log(n.end != null ? '  on screen / heard through the stretch:' : '  on screen / heard there:');
   console.log(at(n.at, n.end ?? n.at + 1).join('\n') || '   (nothing)');
   if (still) console.log(`  still: ${await still(n)}`);

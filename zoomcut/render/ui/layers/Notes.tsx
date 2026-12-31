@@ -5,12 +5,14 @@
 // `node tools/notes.mjs <ep>` and answers on the note (done + reply).
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { fmtT, Send } from './api';
+import { fmtMs } from './MarkExact';
 import './notes.css';
 
 // end (2026-11-10, his ask: "mark a range ... start and end"): a note about a stretch - at = its start, end = its end
 // (frames); none = a moment. Made by Shift+drag on the ruler (or dragging from the ruler's note button).
 export type Note = { id: string; at: number; end?: number; text: string; kind?: string; x?: number; y?: number; done?: boolean; reply?: string; t?: number;
-  fixed?: number; seen?: boolean; back?: number };  // back: when he sent it back (Not yet) - a new round, tools/notes.mjs
+  fixed?: number; seen?: boolean; back?: number;
+  points?: { t: number; role: 'start' | 'end' | 'ref'; label?: string }[] };  // exact points (MarkExact.tsx): t = timeline seconds, not rounded to a frame  // back: when he sent it back (Not yet) - a new round, tools/notes.mjs
 
 // a note's life (his ask, 2026-11-09 - "know what was fixed on the last run, go to those places, then make them
 // disappear"): open (yellow, for Claude) -> fixed (green: Claude fixed it - tools/notes.mjs done sets `fixed`; he hasn't
@@ -76,8 +78,8 @@ export function NoteSpots({ notes, frame, fps, canvas, open }: { notes: Note[]; 
 
 /** The note's window: right above its flag on the ruler (a new one: above the playhead) - his ask, 2026-10-28; a click
  *  on the video marks the spot. */
-export function NoteWindow({ note, isNew, fps, speed, onSave, onDelete, onClose, onSeek, onNext }: { note: Note; isNew: boolean; fps: number; speed: number;
-  onSave: (n: Note) => void; onDelete: () => void; onClose: () => void; onSeek: (f: number) => void; onNext?: () => void }) {
+export function NoteWindow({ note, isNew, fps, speed, onSave, onDelete, onClose, onSeek, onNext, onMark }: { note: Note; isNew: boolean; fps: number; speed: number;
+  onSave: (n: Note) => void; onDelete: () => void; onClose: () => void; onSeek: (f: number) => void; onNext?: () => void; onMark?: (n: Note) => void }) {
   const [text, setText] = useState(note.text);
   const [kind, setKind] = useState(note.kind);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -128,6 +130,8 @@ export function NoteWindow({ note, isNew, fps, speed, onSave, onDelete, onClose,
       <textarea ref={box} className="field note-text" dir="auto" rows={5} value={text} onChange={(e) => setText(e.target.value)}
         placeholder={note.end != null ? "What's wrong in this stretch and what to fix… (Ctrl+Enter saves)" : "What's wrong here and what to fix… (Ctrl+Enter saves)"} />
       <div className="help" style={{ margin: 0 }}>{note.x != null ? 'The spot is marked on the video - click the video to move it.' : 'Optional: click the video to point at the exact spot.'}</div>
+      {!!note.points?.length && <div className="note-pts" title="Exact points (Mark exactly)">{note.points.map((p, i) => (
+        <span key={i} className={p.role} onClick={() => onSeek(Math.floor(p.t * fps + 1e-6))}>{{ start: 'Start', end: 'End', ref: 'Point' }[p.role]} {fmtMs(p.t / speed)}{p.label ? ` · ${p.label}` : ''}</span>))}</div>}
       {note.reply && <div className="note-reply"><b>Claude:</b> <span dir="auto">{note.reply}</span></div>}
       {noteState(note) === 'fixed' && <div className="note-check">
         <span className="grow">Claude fixed this - is it right?</span>
@@ -140,6 +144,7 @@ export function NoteWindow({ note, isNew, fps, speed, onSave, onDelete, onClose,
         {note.x != null && <button className="btn ghost" onClick={() => onSave({ ...note, text: text.trim() || note.text, kind, x: undefined, y: undefined })}>Clear the spot</button>}
         {note.end != null && !isNew && <button className="btn ghost" title="Make it a note about one moment (its start)" onClick={() => onSave({ ...note, text: text.trim() || note.text, kind, end: undefined })}>Just the start</button>}
         <div className="grow" />
+        {onMark && <button className="btn ghost" title="Mark the exact moment on the sound - to the millisecond: one point, or a start and an end" onClick={() => onMark({ ...note, text: text.trim() || note.text, kind })}>{note.points?.length ? 'Exact points…' : 'Mark exactly…'}</button>}
         <button className="btn ghost" style={{ color: 'var(--bad)' }} onClick={() => { onDelete(); onClose(); }}>{isNew ? 'Cancel' : 'Delete'}</button>
         <button className="btn primary" disabled={!text.trim()} onClick={close}>Save</button>
       </div>

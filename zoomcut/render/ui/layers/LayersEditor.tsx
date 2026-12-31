@@ -22,6 +22,7 @@ import { Subtitles } from './Subtitles';
 import { VideoPeek } from './VideoPeek';
 import { FaceSwap } from './FaceSwap';
 import { Note, notesOf, saveNotes, newNote, NoteWindow, NoteSpots, NoteView, inView, noteState } from './Notes';
+import { MarkExact } from './MarkExact';
 import { removeBlock } from './dialogue';
 import { removeOps } from './group';
 
@@ -249,10 +250,14 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   const saveNote = (n: Note) => {
     const c: Note = { ...n };
     if (c.x == null) { delete c.x; delete c.y; }
+    if (c.end == null) delete c.end;
     const has = notes.some((x) => x.id === c.id);
     saveNotes(L.send, has ? notes.map((x) => (x.id === c.id ? c : x)) : [...notes, c], has ? 'note' : 'new note');
     setNoteOpen((o) => (o && o.note.id === c.id ? { note: c, isNew: false } : o));
   };
+  // Mark exactly (MarkExact.tsx): from the playhead chip (a new note there) or from an open note
+  const [markOpen, setMarkOpen] = useState<{ note: Note; isNew: boolean } | null>(null);
+  const openMark = (n: Note | null, at?: number) => { pauseP(); setNoteOpen(null); setMarkOpen(n ? { note: n, isNew: !notes.some((x) => x.id === n.id) } : { note: newNote(at ?? frame), isNew: true }); };
   const deleteNote = (id: string) => { if (notes.some((x) => x.id === id)) saveNotes(L.send, notes.filter((x) => x.id !== id), 'delete note'); };
   const noteSpot = (e: React.MouseEvent) => {  // (the note's window is open: a click on the video points at the spot)
     const r = frameEl.current!.getBoundingClientRect();
@@ -267,6 +272,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   // keys: space play, arrows step / jump, Ctrl+Z / Ctrl+Shift+Z, Delete the picked item
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if (markOpen) return;  // (Mark exactly has its own keys)
       // (only a box he TYPES in keeps the keys - a slider / switch that still has the focus after he moved it doesn't:
       // Ctrl+Z right after a slider did nothing)
       const t = e.target as HTMLInputElement, tag = t.tagName;
@@ -582,11 +588,12 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
         </div>
       </div>
       <div className="split" onMouseDown={startSplit} />
-      <Timeline project={project} frame={frame} sel={sel} onSel={pickItem} onSeek={seek} send={L.send} onItemEdit={onItemEdit} onItemPreview={onItemPreview} onSolo={playOnly} soloKey={soloKey} onOpen={openClip} playing={playing} notes={notes} onNote={openNote} noteDraft={noteOpen?.isNew ? noteOpen.note : null} version={ver} onVersion={setVersion} noteView={noteView} onNoteView={setNoteView}
+      <Timeline project={project} frame={frame} sel={sel} onSel={pickItem} onSeek={seek} send={L.send} onItemEdit={onItemEdit} onItemPreview={onItemPreview} onSolo={playOnly} soloKey={soloKey} onOpen={openClip} playing={playing} notes={notes} onNote={openNote} onMark={(at) => openMark(null, at)} noteDraft={noteOpen?.isNew ? noteOpen.note : null} version={ver} onVersion={setVersion} noteView={noteView} onNoteView={setNoteView}
         canUndo={L.canUndo} canRedo={L.canRedo} onUndo={L.undo} onRedo={L.redo} />
       {openedView()}
       {noteOpen && <NoteWindow note={noteOpen.note} isNew={noteOpen.isNew} fps={fps} speed={speed} onSave={saveNote} onSeek={seek}
-        onDelete={() => deleteNote(noteOpen.note.id)} onClose={() => setNoteOpen(null)} onNext={() => nextFixed(noteOpen.note)} />}
+        onDelete={() => deleteNote(noteOpen.note.id)} onClose={() => setNoteOpen(null)} onNext={() => nextFixed(noteOpen.note)} onMark={(n) => openMark(n)} />}
+      {markOpen && <MarkExact note={markOpen.note} isNew={markOpen.isNew} project={project} urls={L.view!.urls} onSave={saveNote} onSeek={seek} onClose={() => setMarkOpen(null)} />}
     </div>
   );
 }

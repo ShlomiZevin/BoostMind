@@ -88,3 +88,53 @@
 .note-check .btn.ok { background: var(--ok, #4cc38a); color: #10231a; border-color: transparent; font-weight: 600; }
 /* the timeline bar's notes: which to show, and going through the fixed ones */
 .tl-notes { flex: none; width: auto; max-width: 170px; height: 26px; font-size: 12px; padding: 0 22px 0 8px; }  /* (its words only - never the whole bar) */
+
+/* Mark exactly (MarkExact.tsx, 2026-12-31): docked over the timeline, the big viewer above stays in sight (it shows the
+   frame of the chosen point); a wave line per sound layer, the points as lines (start green, end red, a point yellow) */
+.mx-back { position: fixed; inset: 0; z-index: 160; background: rgba(0, 0, 0, 0.18); display: flex; align-items: flex-end; justify-content: center; }
+.mx { width: min(1400px, calc(100vw - 24px)); margin-bottom: 12px; display: grid; gap: 10px; padding: 12px 14px; outline: none;
+  background: var(--panel); border: 1px solid var(--edge-2); border-radius: 8px; box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45); }
+.mx-h { display: flex; align-items: center; gap: 10px; }
+.mx-h b { color: #f0b44c; font-size: 14px; }
+.mx-sub { color: var(--faint); font-size: 12px; }
+.mx-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mx-tools .btn { height: 28px; padding: 0 10px; font-size: 12px; }
+.mx-win { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; margin-left: 6px; }
+.mx-tg { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--dim); margin-left: 6px; cursor: pointer; }
+.mx-wave { position: relative; border: 1px solid var(--edge); border-radius: 6px; background: rgba(0, 0, 0, 0.25); cursor: crosshair; overflow: hidden; user-select: none; }
+.mx-wave canvas { display: block; }
+.mx-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--faint); font-size: 13px; pointer-events: none; }
+.mx-pt { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #f0b44c; pointer-events: none; }
+.mx-pt.start { background: #4cc38a; } .mx-pt.end { background: #e5655b; }
+.mx-pt span { position: absolute; top: 2px; left: 4px; white-space: nowrap; font-size: 11px; font-weight: 600; padding: 0 5px; border-radius: 3px;
+  background: currentColor; color: #1a1716; }
+.mx-pt span { background: #f0b44c; } .mx-pt.start span { background: #4cc38a; } .mx-pt.end span { background: #e5655b; }
+.mx-pt.end span { left: auto; right: 4px; }
+.mx-pt.on { width: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.mx-cur { position: absolute; top: 0; bottom: 0; width: 1px; background: #fff; pointer-events: none; }
+.mx-foot { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; align-items: start; }
+.mx-list { display: grid; gap: 4px; max-height: 150px; overflow: auto; }
+.mx-row { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 5px; cursor: pointer; }
+.mx-row.on { background: var(--panel-2, rgba(255, 255, 255, 0.06)); }
+.mx-row select { height: 26px; font-size: 12px; width: 82px; flex: none; }
+.mx-row .field { height: 26px; font-size: 12px; flex: 1; min-width: 0; }
+.mx-row .btn.icon { width: 24px; height: 24px; }
+.mx-t { font-variant-numeric: tabular-nums; font-size: 13px; width: 74px; }
+.mx-dot { width: 8px; height: 8px; border-radius: 50%; background: #f0b44c; flex: none; }
+.mx-dot.start { background: #4cc38a; } .mx-dot.end { background: #e5655b; }
+.mx-dur { font-size: 12px; color: var(--dim); padding: 2px 6px; }
+.mx-words { display: grid; gap: 8px; }
+.mx-words textarea { resize: vertical; }
+.mx-acts { display: flex; gap: 8px; }
+/* a note's exact points (Mark exactly) in its window: a chip each, click = go there */
+.note-pts { display: flex; flex-wrap: wrap; gap: 4px; }
+.note-pts span { font-size: 11px; padding: 2px 7px; border-radius: 10px; cursor: pointer; font-variant-numeric: tabular-nums;
+  background: rgba(240, 180, 76, 0.16); color: #f0b44c; }
+.note-pts span.start { background: rgba(76, 195, 138, 0.16); color: #4cc38a; } .note-pts span.end { background: rgba(229, 101, 91, 0.16); color: #e5655b; }
+/* Mark exactly: the film strip (what is on screen) over the sound lines, and the mouse's moment */
+.mx-strip { position: absolute; left: 0; right: 0; pointer-events: none; border-bottom: 1px solid var(--edge); }
+.mx-strip > span { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--faint); }
+.mx-strip > div { position: absolute; top: 2px; bottom: 2px; overflow: hidden; border-right: 1px solid rgba(0, 0, 0, 0.6); background: rgba(255, 255, 255, 0.03); }
+.mx-strip img { height: 100%; width: 100%; object-fit: cover; display: block; }
+.mx-hov { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.45); pointer-events: none; }
+.mx-hov span { position: absolute; bottom: 2px; left: 4px; font-size: 10px; padding: 0 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
