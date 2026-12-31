@@ -17,6 +17,7 @@ export type InspectorProps = {
   scope?: 'clip' | 'row';  // what the panel edits (the bar on top - Scoped below): this clip, or the whole row
   close?: () => void;       // close the panel (its head's x)
   openClip?: () => void;    // play / open the picked clip's own file (its head's Play)
+  showMedia?: () => void;   // the clip's file in Media: the list scrolls to it, lit (his ask, 2026-12-31: "get to the media from the layers")
 };
 
 /** voice / music / effect - from what a sound lane holds (a voice chain or his takes = a voice; a bed's name = music) */
@@ -67,6 +68,7 @@ function Top({ end, extra }: { end?: React.ReactNode; extra?: React.ReactNode })
       {end}
       {P.openClip && <button className="btn ctx-play" onClick={P.openClip} title={`Play ${media || 'this clip'} on its own`}>
         <svg width="10" height="11" viewBox="0 0 10 11"><path d="M1.5 1.2l7.3 4.3-7.3 4.3z" fill="currentColor" /></svg>Play</button>}
+      {P.showMedia && <button className="btn ghost ctx-play" onClick={P.showMedia} title={`Show ${media || 'its file'} in Media - open it big there, mark on it`}>In Media</button>}
       {P.close && <button className="btn ghost icon" onClick={P.close} title="Close (back to the project)">✕</button>}
     </div>
     <div className="ctx-scope">

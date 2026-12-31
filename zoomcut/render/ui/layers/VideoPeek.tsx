@@ -7,9 +7,10 @@ import React, { createContext, useEffect } from 'react';
 export const PeekMedia = createContext<React.MutableRefObject<HTMLMediaElement | null> | null>(null);
 import './peek.css';
 
-export function VideoPeek({ src, audio, name, sub, kind = 'video', start, end, text, onClose, children, actions, below }: {
+export function VideoPeek({ src, audio, audioOffset, name, sub, kind = 'video', start, end, text, onClose, children, actions, below }: {
   src: string; name: string; sub?: string; kind?: string; onClose: () => void;
   audio?: string;                // a video whose file has no sound of its own (a Zoom take's clip): its sound, played in step
+  audioOffset?: number;          // a SEPARATED sound (SourceMarks linkedSound): its file's time = the video's + this; the video's own sound off
   start?: number; end?: number;  // (a timeline clip: its piece of the file - it starts there and stops once at its end)
   text?: string;                 // kind 'text': words, shown big
   children?: React.ReactNode;  // under the file: its marks / pickers
@@ -44,16 +45,18 @@ export function VideoPeek({ src, audio, name, sub, kind = 'video', start, end, t
   useEffect(() => {
     const v = media.current, a = snd.current;
     if (!audio || kind !== 'video' || !v || !a) return;
-    const align = () => { if (Math.abs(a.currentTime - v.currentTime) > 0.12) a.currentTime = v.currentTime; };
-    const go = () => { if (a.error) return; align(); a.playbackRate = v.playbackRate; if (!v.paused) a.play().catch(() => {}); };
+    const off = audioOffset || 0, linked = audioOffset != null;
+    if (linked) v.muted = true;  // (the separated sound is the one heard)
+    const align = () => { const want = v.currentTime + off; if (want >= 0 && Math.abs(a.currentTime - want) > 0.12) a.currentTime = want; };
+    const go = () => { if (a.error) return; align(); a.playbackRate = v.playbackRate; if (!v.paused && v.currentTime + off >= 0) a.play().catch(() => {}); };
     const stop = () => a.pause();
-    const vol = () => { a.volume = v.volume; a.muted = v.muted; };
+    const vol = () => { a.volume = v.volume; if (!linked) a.muted = v.muted; };
     const on: [string, () => void][] = [['play', go], ['playing', go], ['pause', stop], ['waiting', stop], ['ended', stop],
       ['seeked', go], ['ratechange', go], ['volumechange', vol], ['timeupdate', () => { if (!v.paused) align(); }]];
     for (const [e, f] of on) v.addEventListener(e, f);
     a.addEventListener('canplay', go, { once: true });
     return () => { for (const [e, f] of on) v.removeEventListener(e, f); a.pause(); };
-  }, [audio, kind]);
+  }, [audio, kind, audioOffset]);
   return (
     <PeekMedia.Provider value={media}>
     <div className="vp" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

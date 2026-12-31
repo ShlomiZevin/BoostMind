@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Send, upload, build } from './api';
 import { newId } from '../../src/layers/ops.js';
 import { VideoPeek, PeekThumb } from './VideoPeek';
-import { SourceMarks } from './SourceMarks';
+import { SourceMarks, linkedSound } from './SourceMarks';
 
 // in the window: Use / Don't use + a note for one file
 function Marks({ id, a, send }: { id: string; a: any; send: Send }) {
@@ -43,8 +43,9 @@ const SECTIONS: [string, string, (a: any) => boolean][] = [
   ['font', 'Fonts', (a) => a.kind === 'font'],
 ];
 
-export function Media({ ep, project, urls, frame, send, onLoaded, pick }: {
+export function Media({ ep, project, urls, frame, send, onLoaded, pick, show }: {
   ep: string; project: any; urls: Record<string, string>; frame: number; send: Send; onLoaded: () => void;
+  show?: { id: string; n: number } | null;  // "In Media" on a clip: scroll to its file and light it (every filter off so it is there)
   pick?: { kind: string; onPick: (id: string) => void } | null;
 }) {
   const fileIn = useRef<HTMLInputElement>(null);
@@ -61,6 +62,17 @@ export function Media({ ep, project, urls, frame, send, onLoaded, pick }: {
   // Clips: all, or only the ones with a question for him (tools/prepare_clips.py) - remembered
   const [onlyQ, setOnlyQ] = useState(() => { try { return localStorage.getItem('zc-media-q') === '1'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('zc-media-q', onlyQ ? '1' : '0'); } catch {} }, [onlyQ]);
+  useEffect(() => {
+    if (!show) return;
+    setOnlyNew(false); setOnlyQ(false);
+    const t = setTimeout(() => {
+      const el = document.querySelector(`[data-asset="${CSS.escape(show.id)}"]`) as HTMLElement | null;
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.remove('m-flash'); void el.offsetWidth; el.classList.add('m-flash');
+    }, 80);
+    return () => clearTimeout(t);
+  }, [show?.n]);
   const when = (id: string) => (dates[id] ? new Date(dates[id]).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
   const W = project.canvas.w, H = project.canvas.h, fps = project.canvas.fps;
   const add = async (files: FileList | null) => {
@@ -163,7 +175,7 @@ export function Media({ ep, project, urls, frame, send, onLoaded, pick }: {
             {(k === 'bg' || k === 'image') ? (
               <div className="pm-grid">
                 {list.map(([id, a]) => (
-                  <div key={id} className={`pm ${pick?.kind === 'image' ? 'on' : ''}`} title={a.src}>
+                  <div key={id} data-asset={id} className={`pm ${pick?.kind === 'image' ? 'on' : ''}`} title={a.src}>
                     <button className="pm-img" style={{ position: 'relative' }} title="Open it big" onClick={() => (pick && pick.kind === 'image' ? pick.onPick(id) : setPeek(id))}>
                       <img src={urls[id]} loading="lazy" style={{ objectFit: k === 'bg' ? 'cover' : 'contain' }} onError={(e) => { const i = e.currentTarget; i.style.visibility = 'hidden'; i.parentElement?.classList.add('thumb-wait'); }} /><Dot a={a} /></button>
                     <div className="pm-name">{a.label || a.src.split('/').pop()}</div>
@@ -172,7 +184,7 @@ export function Media({ ep, project, urls, frame, send, onLoaded, pick }: {
                 ))}
               </div>
             ) : shown.map(([id, a]) => (
-              <div key={id} className="m-row" onClick={() => (pick && pick.kind === a.kind ? pick.onPick(id) : null)}>
+              <div key={id} data-asset={id} className="m-row" onClick={() => (pick && pick.kind === a.kind ? pick.onPick(id) : null)}>
                 {a.kind === 'video' ? <span className="mk-wrap"><PeekThumb src={`/api/p/${ep}/thumb?asset=${encodeURIComponent(id)}`} onPlay={() => (pick ? pick.kind === 'video' && pick.onPick(id) : setPeek(id))} /><Dot a={a} /></span>
                   : a.kind === 'audio' ? <span className="mk-wrap"><button className="m-ic" style={{ cursor: 'pointer', border: 0, font: 'inherit', color: 'inherit' }} title="Listen" onClick={(e) => { e.stopPropagation(); pick ? pick.kind === 'audio' && pick.onPick(id) : setPeek(id); }}>♪</button><Dot a={a} /></span>
                   : <div className="m-ic">Aa</div>}
@@ -187,13 +199,13 @@ export function Media({ ep, project, urls, frame, send, onLoaded, pick }: {
         );
       })}
       {peek && project.assets?.[peek] && (() => {
-        const a = project.assets[peek];
+        const a = project.assets[peek], snd = a.kind === 'video' ? linkedSound(project, peek) : null;
         return <VideoPeek kind={a.kind} src={a.kind === 'image' ? urls[peek] : `/api/p/${ep}/asset?a=${encodeURIComponent(peek)}`}
           start={a.clip?.in} end={a.clip?.out}
-          audio={a.kind === 'video' && a.audio ? `/api/p/${ep}/asset-sound?a=${encodeURIComponent(peek)}` : undefined} name={a.label || a.src.split('/').pop()} onClose={() => setPeek(null)}
+          audio={snd ? urls[snd.asset] : a.kind === 'video' && a.audio ? `/api/p/${ep}/asset-sound?a=${encodeURIComponent(peek)}` : undefined} audioOffset={snd?.off} name={a.label || a.src.split('/').pop()} onClose={() => setPeek(null)}
           sub={[a.clip ? `${(a.clip.out - a.clip.in).toFixed(1)} s, ${a.clip.in.toFixed(1)}-${a.clip.out.toFixed(1)} s of the take${a.clip.kept === false ? ' · set aside' : ''}` : a.duration ? a.duration.toFixed(1) + ' s' : '',a.w ? `${a.w}×${a.h}` : '', used.has(peek) ? 'in use' : ''].filter(Boolean).join(' · ')}
           actions={<button className="btn" onClick={() => { place(peek, a); setPeek(null); }}>{used.has(peek) ? '+ Timeline again' : '+ Timeline'}</button>}
-          below={a.kind === 'video' || a.kind === 'audio' ? <SourceMarks key={peek} ep={ep} project={project} asset={peek} send={send} frame={frame} start={a.clip?.in} /> : undefined}>
+          below={a.kind === 'video' || a.kind === 'audio' ? <SourceMarks key={peek} ep={ep} project={project} asset={peek} send={send} frame={frame} start={a.clip?.in} sound={snd} /> : undefined}>
           {a.clip?.flags?.length > 0 && <div className="m-qs">{a.clip.flags.map((f: string, i: number) => <div key={i} className="m-q">? {f}</div>)}</div>}
           <Marks id={peek} a={a} send={send} /></VideoPeek>;
       })()}

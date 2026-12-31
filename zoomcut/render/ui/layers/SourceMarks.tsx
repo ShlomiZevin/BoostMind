@@ -35,12 +35,40 @@ export function timelineAt(project: any, asset: string, s: number): number | nul
   return hits.length ? hits[0].f : null;
 }
 
-export function SourceMarks({ ep, project, asset, send, frame, start }: { ep: string; project: any; asset: string; send: Send; frame: number; start?: number }) {
+/** A video's sound when it was separated from it (his ask, 2026-12-31: "a video clip linked to its sound, even if it was
+ *  separated"): the sound clip that shares the picture clip's `link` (the builders link a picture and its voice), else a
+ *  sound clip of the same file under it. off = seconds to add to the video's time to get the sound file's time (they run
+ *  together on the timeline). From one clip (opened from the timeline) or any clip of that take (opened from Media).
+ *  null = none (the file's own sound, or a Zoom take's `audio` wav, plays as before). */
+export function linkedSound(project: any, videoAsset: string, clip?: { layer: string; item: string }): { asset: string; off: number } | null {
+  const fps = project.canvas.fps || 30, layers = project.layers || [];
+  const vids: { l: any; it: any }[] = [];
+  for (const l of layers) if (l.kind === 'video') for (const it of l.items || []) if (it.asset === videoAsset && (!clip || (l.id === clip.layer && it.id === clip.item))) vids.push({ l, it });
+  for (const sameLink of [true, false]) for (const { l: vl, it: v } of vids) {
+    for (const l of layers) {
+      if (l.kind !== 'audio') continue;
+      for (const a of l.items || []) {
+        if (!a.asset || a.hidden) continue;
+        const hit = sameLink ? !!v.link && a.link === v.link : a.asset === videoAsset && a.from < v.from + v.dur && a.from + a.dur > v.from;
+        if (!hit) continue;
+        const pv = perSecOf(project, vl, v) || 1, pa = perSecOf(project, l, a) || 1;
+        if (Math.abs(pv - pa) > 1e-3) continue;  // (a different speed: not one moment for one moment)
+        if (a.asset === videoAsset) return null;  // (the file's own sound - it plays by itself)
+        return { asset: a.asset, off: ((a.in ?? 0) - (a.from / fps) * pa) - ((v.in ?? 0) - (v.from / fps) * pv) };
+      }
+    }
+  }
+  return null;
+}
+
+export function SourceMarks({ ep, project, asset, send, frame, start, sound }: { ep: string; project: any; asset: string; send: Send; frame: number; start?: number;
+  sound?: { asset: string; off: number } | null }) {
+  const off = sound?.off || 0;  // (the wave of the linked sound, lined up with the video's time)
   const media = useContext(PeekMedia);
   const fps = project.canvas.fps || 30, dur0 = project.assets?.[asset]?.duration || 0;
   const [peaks, setPeaks] = useState<Int16Array | null>(null);
   const [failed, setFailed] = useState(false);
-  const dur = peaks ? peaks.length / SR : dur0 || 1;
+  const dur = dur0 || (peaks ? peaks.length / SR - off : 1);
   const [t, setT] = useState(start || 0);  // the cursor (seconds of the take)
   const [win, setWin] = useState(() => { const a = Math.max(0, (start || 0) - 0.5); return { a, b: a + 4 }; });
   const [marks, setMarks] = useState<Mark[]>([]);
@@ -52,12 +80,12 @@ export function SourceMarks({ ep, project, asset, send, frame, start }: { ep: st
   const stopAt = useRef<number | null>(null);
 
   useEffect(() => {
-    const u = `/api/p/${ep}/peaks?a=${encodeURIComponent(asset)}`;
+    const u = `/api/p/${ep}/peaks?a=${encodeURIComponent(sound?.asset || asset)}`;
     if (!peaksCache.has(u)) peaksCache.set(u, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => new Int16Array(b)).catch(() => { peaksCache.delete(u); return null; }));
     let live = true;
     peaksCache.get(u)!.then((p) => { if (!live) return; if (p) setPeaks(p); else setFailed(true); });
     return () => { live = false; };
-  }, [ep, asset]);
+  }, [ep, asset, sound?.asset]);
   useEffect(() => { const ro = new ResizeObserver(() => setW(box.current?.clientWidth || 1000)); if (box.current) ro.observe(box.current); return () => ro.disconnect(); }, []);
 
   // the cursor follows the file (playing, or moved by its own bar); the window keeps it in sight; "up to the mark" stops on it
@@ -139,8 +167,8 @@ export function SourceMarks({ ep, project, asset, send, frame, start }: { ep: st
     // the whole take, thin, the window boxed
     if (peaks) {
       g.fillStyle = '#4a5560';
-      const per = peaks.length / w;
-      for (let x = 0; x < w; x++) { let pk = 0; for (let i = Math.floor(x * per), e = Math.floor((x + 1) * per); i < e; i += 8) pk = Math.max(pk, Math.abs(peaks[i])); const h = Math.max(1, (pk / 32768) * (OV - 2)); g.fillRect(x, OV - 1 - h, 1, h); }
+      const per = (dur * SR) / w;
+      for (let x = 0; x < w; x++) { let pk = 0; for (let i = Math.max(0, Math.floor(x * per + off * SR)), e = Math.min(peaks.length, Math.floor((x + 1) * per + off * SR)); i < e; i += 8) pk = Math.max(pk, Math.abs(peaks[i])); const h = Math.max(1, (pk / 32768) * (OV - 2)); g.fillRect(x, OV - 1 - h, 1, h); }
       g.strokeStyle = '#f0b44c'; g.lineWidth = 1; g.strokeRect((win.a / dur) * w + 0.5, 0.5, Math.max(2, ((win.b - win.a) / dur) * w), OV - 1);
     }
     // the time ticks
@@ -150,16 +178,16 @@ export function SourceMarks({ ep, project, asset, send, frame, start }: { ep: st
     // the wave of the window
     if (peaks) {
       const mid = OV + 14 + (H - OV - 14) / 2, half = (H - OV - 14) / 2 - 3;
-      let top = 1; for (let i = Math.max(0, Math.floor(win.a * SR)), e = Math.min(peaks.length, Math.floor(win.b * SR)); i < e; i++) top = Math.max(top, Math.abs(peaks[i]));
+      let top = 1; for (let i = Math.max(0, Math.floor((win.a + off) * SR)), e = Math.min(peaks.length, Math.floor((win.b + off) * SR)); i < e; i++) top = Math.max(top, Math.abs(peaks[i]));
       const k = half / top;
       g.fillStyle = '#6fb3e0';
       for (let x = 0; x < w; x++) {
-        const i0 = Math.max(0, Math.floor(sOf(x) * SR)), i1 = Math.min(peaks.length, Math.max(i0 + 1, Math.floor(sOf(x + 1) * SR)));
+        const i0 = Math.max(0, Math.floor((sOf(x) + off) * SR)), i1 = Math.min(peaks.length, Math.max(i0 + 1, Math.floor((sOf(x + 1) + off) * SR)));
         let lo = 0, hi = 0; for (let i = i0; i < i1; i++) { const v = peaks[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
         g.fillRect(x, mid - hi * k, 1, Math.max(1, (hi - lo) * k));
       }
     }
-  }, [peaks, win.a, win.b, w]);
+  }, [peaks, win.a, win.b, w, off]);
 
   const startM = marks.find((m) => m.role === 'start'), endM = marks.find((m) => m.role === 'end');
   const send_ = () => {
@@ -176,7 +204,7 @@ export function SourceMarks({ ep, project, asset, send, frame, start }: { ep: st
   return (
     <div className="smk">
       <div className="smk-h">
-        <b>Mark on the source</b>
+        <b>Mark on the source</b>{sound && <span className="smk-help" title="The sound was separated from this video - it plays and shows with it">+ its sound: {project.assets?.[sound.asset]?.label || String(project.assets?.[sound.asset]?.src || sound.asset).split('/').pop()}</span>}
         <span className="smk-t">{fmtS(t)}</span>
         <span className="smk-help">click / drag = the cursor only · <kbd>[</kbd> start · <kbd>]</kbd> end · <kbd>M</kbd> point · ← → 10 ms (Shift: a frame) · Space play</span>
         <div className="grow" />

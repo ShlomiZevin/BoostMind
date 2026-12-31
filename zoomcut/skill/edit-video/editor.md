@@ -80,6 +80,12 @@ One format, one composition, one editor, one export. The format and the API: `la
   the SOURCE file, 3 decimals; the note's at / end = where the marks play on the timeline. It is ONLY for notes - "a
   human aid for the cases Claude gets stuck" (his words); it changes nothing in the cut. (A first version marked on the
   finished timeline - "not what I meant", taken out the same day; notes.mjs still prints its `points` on old notes.)
+  **From the layers to Media (2026-12-31, his ask):** a picked clip's panel has **In Media** beside Play - the left panel
+  goes to Media (filters off), scrolls to that file and lights it (Media `show`, rows carry `data-asset`). **A video with
+  its sound separated** (his ask: "a video clip linked to its sound, even if it was separated"): the big window plays the
+  sound clip that shares the picture clip's `link` (the builders link a picture and its voice; else a sound clip of the
+  same file under it) in step at its offset, the video's own sound off, and the marking strip shows THAT sound's wave
+  (`SourceMarks.linkedSound` -> VideoPeek `audio` + `audioOffset`, SourceMarks `sound`).
   (project panel, `inspect/*` per kind by boostmind-31, a plain fallback for the rest), api.ts (ops, undo, saves in
   order with `rev`).
 - **Groups (2026-11-11, his ask):** clips sharing a `link` are one group - moved, stretched, cut (S / Ctrl-click

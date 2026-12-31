@@ -20,7 +20,7 @@ import { Media as FootageAssign } from '../footage';
 import { Handles, pickAt } from './Handles';
 import { Subtitles } from './Subtitles';
 import { VideoPeek } from './VideoPeek';
-import { SourceMarks } from './SourceMarks';
+import { SourceMarks, linkedSound } from './SourceMarks';
 import { FaceSwap } from './FaceSwap';
 import { Note, notesOf, saveNotes, newNote, NoteWindow, NoteSpots, NoteView, inView, noteState } from './Notes';
 import { removeBlock } from './dialogue';
@@ -159,15 +159,18 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
     // a video clip: the face swap (beta) under it - and once made, the window plays the swapped copy while it is on
     const take = kind === 'video' && l.kind === 'video';
     const swapped = take && l.props?.face !== false && L.view!.urls[`${id}:face`];
+    const snd = take ? linkedSound(project, id, { layer: l.id, item: it.id }) || linkedSound(project, id) : null;  // (its separated sound)
     return <VideoPeek kind={kind} src={kind === 'image' ? L.view!.urls[id] : swapped || `/api/p/${ep}/asset?a=${encodeURIComponent(id)}`}
-      audio={kind === 'video' && a.audio ? `/api/p/${ep}/asset-sound?a=${encodeURIComponent(id)}` : undefined} name={a.label || String(a.src).split('/').pop()}
+      audio={snd ? L.view!.urls[snd.asset] : kind === 'video' && a.audio ? `/api/p/${ep}/asset-sound?a=${encodeURIComponent(id)}` : undefined} audioOffset={snd?.off} name={a.label || String(a.src).split('/').pop()}
       sub={kind === 'image' ? (a.w ? `${a.w}×${a.h}` : '') : `this clip: ${fmtT(from)} – ${fmtT(to)} of the file`} start={kind === 'image' ? undefined : from} end={kind === 'image' ? undefined : to} onClose={close}
-      below={kind !== 'image' ? <SourceMarks key={`${l.id}|${it.id}`} ep={ep} project={project} asset={id} send={L.send} frame={frame} start={from} /> : undefined}>
+      below={kind !== 'image' ? <SourceMarks key={`${l.id}|${it.id}`} ep={ep} project={project} asset={id} send={L.send} frame={frame} start={from} sound={snd} /> : undefined}>
       {take && <FaceSwap key={`${l.id}|${id}`} ep={ep} project={project} layer={l} asset={id} urls={L.view!.urls} send={L.send} reload={L.load} onMade={close}
         build={async (action, args) => { before(action); const j = await build(ep, { action, ...(args || {}) }); if (j?.running) setJob(j); else reloaded(); }} />}
     </VideoPeek>;
   };
   const [line, setLine] = useState<number | null>(null);
+  const [mediaShow, setMediaShow] = useState<{ id: string; n: number } | null>(null);  // "In Media" on a clip's panel
+  const showInMedia = (id: string) => { setTab('media'); setMediaShow({ id, n: Date.now() }); };
   const [pick, setPick] = useState<{ kind: string; onPick: (id: string) => void } | null>(null);  // a panel asked for a file from Media
   const [tab, setTab] = useState<'media' | 'script' | 'subs'>(() => (localStorage.getItem('zc-ly-tab') as any) || 'media');
   useEffect(() => { try { localStorage.setItem('zc-ly-tab', tab); } catch {} }, [tab]);
@@ -529,7 +532,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
           </div>
           <div className="scroll">
             {tab === 'media' && setup}
-            {tab === 'media' && <Media ep={ep} project={project} urls={L.view!.urls} frame={frame} send={L.send} onLoaded={L.load}
+            {tab === 'media' && <Media ep={ep} project={project} urls={L.view!.urls} frame={frame} send={L.send} onLoaded={L.load} show={mediaShow}
               pick={pick && { kind: pick.kind, onPick: (id) => { pick.onPick(id); setPick(null); } }} />}
             {tab === 'subs' && <Subtitles project={project} frame={frame} sel={sel} onPick={pickItem} />}
             {tab === 'script' && <div className="lines">
@@ -577,7 +580,7 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
             {L.error && <div className="note" style={{ whiteSpace: 'pre-wrap' }} onClick={() => L.setError(null)}>{L.error}</div>}
             {jobLine && <div className="note">{jobLine}</div>}
             {curLine ? <div className="insp">{lineCard}</div>
-              : <Inspector project={project} sel={sel} send={L.send} frame={frame} onSel={(s) => { setSel(s); setLine(null); }} urls={L.view!.urls} onOpen={openClip}
+              : <Inspector project={project} sel={sel} send={L.send} frame={frame} onSel={(s) => { setSel(s); setLine(null); }} urls={L.view!.urls} onOpen={openClip} onShowMedia={showInMedia}
                   pickAsset={(kind, onPick) => { setTab('media'); setPick({ kind, onPick }); }}
                   build={async (action, args) => { before(action); const j = await build(ep, { action, ...(args || {}) }); if (j?.running) setJob(j); else reloaded(); }} />}
           </div>
