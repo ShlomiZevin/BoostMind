@@ -127,6 +127,9 @@ if __name__ == '__main__':
     for name, bars, ring in (('demo-chords', [bar('Am', 'G'), bar('F', 'E')], 'Am'), ('demo-dominant', [bar('G', 'E7')], 'last'),
                              ('demo-tonic', [bar('E7', 'Am')], 'last'), ('demo-phrases', [bar('E7', 'Am'), bar('Am', 'F')], 'last')):
         end, total = render(name, bars, ring=ring, tail=3.0); print(f'{name}: {total:.1f} s (chords {LEAD:.2f}-{end:.2f})')
+    # one chord each (the footage, 2026-12-31: he names / plays the chords at his own pace - each sits on its own word)
+    for c in ('Am', 'G', 'F', 'E', 'E7'):
+        render('chord-' + c, [bar(c)], ring=None, tail=1.2)
     if 'demos' in sys.argv: sys.exit()
     for name, bars in (('hum-intro', INTRO * 2), ('cadence-song', INTRO), ('hum-verse-end', VERSE_END),
                        ('hum-tonic', [bar('E7', 'Am')]), ('hum-questions', CHORUS[:2])):
