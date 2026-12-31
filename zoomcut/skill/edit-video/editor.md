@@ -445,8 +445,9 @@ end must show at once, with the real footage there.
   the page (raw mic: no echo cancel / noise suppression / auto gain - the studio cleans it; AAC 256 kbps, `.m4a`; a
   level bar shows the mic hears him); on Stop it uploads straight away, no naming step, as `rec-HHMMSS.m4a` (recording
   time - the takes sort in order; he renames if he wants). Under each take: a player (from the phone itself), **Delete**
-  (off the Drop and off the PC too) and **Record another**. Or he chooses videos and **names each file** before it goes up
-  (chips = names he used before, e.g. amir / ofer - a taken name gets -2) and sees the project's files with
+  (off the Drop and off the PC too) and **Record another**. Or he chooses videos and **they start uploading the moment he picks them** (since
+  2026-12-31, his ask: no naming step, no Upload button, no chips of old names - each keeps its own name, a taken name gets
+  -2) and sees the project's files with
   **open / delete** (no rename since 2026-11-03: a file leaves the Drop within a minute - rename it in the studio). On the desktop the same page is a **browser**: every project (files, size, last upload, delete
   project) beside the picked one's files. Files land in `gs://boostmind-drop/<project>/<name>.<ext>` (me-west1, private,
   60-day auto-delete; resumable, any size - Firebase Storage's uploadBytesResumable).

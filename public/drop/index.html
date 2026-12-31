@@ -41,19 +41,6 @@ select { appearance: none; -webkit-appearance: none; }
 .take-b .del { color: var(--err); }
 .f.gone { opacity: .45; }
 .hint { color: var(--faint); font-size: 13px; margin: 8px 2px 0; }
-/* the files about to go up: a name each */
-.p { padding: 10px 12px; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; margin-bottom: 8px; }
-.p { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: start; }
-.p-th { width: 62px; height: 88px; border-radius: 6px; background: #000; object-fit: cover; display: block; }
-.p-body { min-width: 0; }
-.p-top { display: flex; gap: 8px; align-items: center; }
-.p-top input { height: 42px; font-size: 16px; }
-.p-ext { color: var(--dim); font-size: 14px; }
-.p-x { width: 38px; height: 42px; border: 1px solid var(--edge-2); border-radius: 8px; background: transparent; color: var(--dim); font-size: 16px; }
-.p-line { margin-top: 6px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
-.chip { height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--edge-2); background: var(--panel-2); color: var(--text); font-size: 14px; cursor: pointer; }
-.chip:active { border-color: var(--accent); }
 /* uploading */
 .sum { display: flex; justify-content: space-between; margin: 18px 2px 8px; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .f { padding: 12px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; margin-bottom: 8px; }
@@ -201,13 +188,6 @@ a.btn-dl { text-decoration: none; }
     <div class="lvl" id="lvl"><div></div></div>
     <p class="hint">The size under each file should match the size in Photos (swipe up on the video) - the studio checks every file that arrives.</p>
 
-    <div id="pendBox" style="display:none">
-      <div class="sec">Name them <span>tap a name you used, or type</span></div>
-      <div class="chips" id="chips"></div>
-      <div id="pending" style="margin-top:8px"></div>
-      <button class="btn go" id="upload">Upload</button>
-    </div>
-
     <div class="keep" id="keep">Uploading - keep this page open and the phone unlocked.</div>
     <div class="sum" id="sum" hidden><span id="sumL"></span><span id="sumR"></span></div>
     <div id="list"></div>
@@ -242,9 +222,9 @@ async function refresh() {
   if (cur && !folders.some((f) => f.name === cur)) folders.unshift({ name: cur, files: [], bytes: 0, updated: '' });  // (made here, nothing in it yet)
   if ((!cur || !folders.some((f) => f.name === cur && isNew(f))) && folders.some(isNew) && store.get('drop-folder-day') !== new Date().toDateString()) cur = folders.find(isNew).name;  // (a new day: today's project, not last week's)
   if (!cur && folders.length) cur = folders[0].name;
-  drawProjects(); drawFiles(); drawChips();
+  drawProjects(); drawFiles();
 }
-function pickFolder(name) { cur = name; store.set('drop-folder', name); store.set('drop-folder-day', new Date().toDateString()); drawProjects(); drawFiles(); if (pend.length) drawPending(); }
+function pickFolder(name) { cur = name; store.set('drop-folder', name); store.set('drop-folder-day', new Date().toDateString()); drawProjects(); drawFiles(); }
 // only today's projects (his ask, 2026-11-26: he records, makes a folder, works in it - yesterday's are done):
 // changed since midnight or in the last 12 hours (a night shoot past midnight), and the one he is on. The rest behind
 // "Older projects"
@@ -368,29 +348,7 @@ $('rmdir').onclick = async () => {
   cur = ''; store.set('drop-folder', ''); refresh();
 };
 
-// ---- names: the ones used before, one tap ----
-const remember = (n) => { const l = JSON.parse(store.get('drop-names') || '[]').filter((x) => x !== n); l.unshift(n); store.set('drop-names', JSON.stringify(l.slice(0, 40))); drawChips(); };
-function names() {
-  const used = JSON.parse(store.get('drop-names') || '[]');
-  const fromCloud = folders.flatMap((f) => f.files).sort((a, b) => (b.updated > a.updated ? 1 : -1)).map((x) => splitExt(x.name)[0].replace(/-\d+$/, ''));
-  const out = [];
-  for (const n of [...used, ...fromCloud]) if (n && !/^[0-9A-F]{8}-[0-9A-F]{4}-/i.test(n) && !/^IMG_\d+$/i.test(n) && !out.includes(n)) out.push(n);
-  return out.slice(0, 16);
-}
-let focused = null;  // the name box a chip goes into (else the first one not named yet)
-function drawChips() { $('chips').innerHTML = names().map((n) => `<button class="chip" dir="auto">${esc(n)}</button>`).join(''); }
-$('chips').onmousedown = (e) => e.preventDefault();  // (a chip keeps the name box focused)
-$('chips').onclick = (e) => {
-  const c = e.target.closest('.chip'); if (!c) return;
-  const t = focused && document.body.contains(focused) ? focused : [...document.querySelectorAll('.p input')].find((i) => !i.dataset.named) || document.querySelector('.p input');
-  if (!t) return;
-  t.value = c.textContent; t.dataset.named = '1';
-  const next = [...document.querySelectorAll('.p input')].find((i) => !i.dataset.named);
-  focused = next || t;
-};
-
-// ---- choose → name → upload ----
-let pend = [];
+// ---- choose → upload ----
 $('pick').onclick = () => { if (!cur) return newProject(); $('files').click(); };
 // Record voice: the phone's microphone, recorded here (raw - no echo cancelling, noise suppression or auto gain, the
 // studio cleans it), then straight up to this project with no naming step - rec-<time>, so takes sort in the order
@@ -471,21 +429,30 @@ function factsOf(file, pickedAt, i) {
   return { recordedAt: lm ? new Date(lm).toISOString() : '', recordedAtNow: lm && Math.abs(pickedAt - lm) < 5 * 60e3 ? '1' : '',
     pickedAt: new Date(pickedAt).toISOString(), pickIndex: i, origName: file.name };
 }
+// a pick goes straight up (his ask, 2026-12-31: no naming step, no list of old names) - each file keeps its own name;
+// a name already in the project gets -2, -3
 $('files').onchange = () => {
-  const at = Date.now();
-  [...$('files').files].forEach((file, i) => pend.push({ file, name: cleanName(splitExt(file.name)[0]) || 'video', url: URL.createObjectURL(file), meta: factsOf(file, at, i) }));
-  thumbs();
+  const at = Date.now(), folder = cur;
+  const taken = new Set([...(curFolder()?.files || []).map((f) => f.name), ...queue.filter((q) => q.folder === folder).map((q) => q.name)]);
+  [...$('files').files].forEach((file, i) => {
+    const [b, ext] = splitExt(file.name), base = cleanName(b) || 'video';
+    let n = base + ext, k = 2;
+    while (taken.has(n)) n = `${base}-${k++}${ext}`;
+    taken.add(n);
+    queue.push({ file, folder, name: n, sent: 0, state: 'waiting', el: row1(n, file), meta: factsOf(file, at, i) });
+  });
   $('files').value = '';
-  drawPending();
+  draw(); run(); thumbs();
 };
+// each video's picture, drawn from the phone's own file while it uploads (sent to the Drop once it is up)
 let thumbing = false;
 async function thumbs() {
   if (thumbing) return;
   thumbing = true;
-  for (let p; (p = pend.find((x) => !x.thumb && !x.file.type.startsWith('image/'))); ) {
-    p.thumb = await frameOf(p.url) || 'data:,';
-    const i = pend.indexOf(p), img = document.querySelector(`.p[data-i="${i}"] .p-th`);
-    if (img && p.thumb !== 'data:,') img.src = p.thumb;
+  for (let q; (q = queue.find((x) => !x.thumb && x.state !== 'deleted' && !x.file.type.startsWith('image/') && !x.file.type.startsWith('audio/'))); )
+  {
+    q.thumb = await frameOf(URL.createObjectURL(q.file)) || 'data:,';
+    if (q.state === 'done' && q.thumb !== 'data:,') api('thumb', { folder: q.folder, name: q.name, data: q.thumb }).then(refresh, () => {});  // (up before its picture was ready)
   }
   thumbing = false;
 }
@@ -513,36 +480,6 @@ function frameOf(url, wait = 8000) {  // load it quietly, half a second in, onto
     v.play?.().then(() => v.pause()).catch(() => {});  // (the phone loads a frame only once it is asked to play - muted)
   });
 }
-function drawPending() {
-  $('pendBox').style.display = pend.length ? '' : 'none';
-  $('pending').innerHTML = pend.map((p, i) => `<div class="p" data-i="${i}">
-      <img class="p-th" src="${p.file.type.startsWith('image/') ? p.url : p.thumb || ''}" alt="">
-      <div class="p-body"><div class="p-top">
-      <input type="text" value="${esc(p.name)}" dir="auto" autocapitalize="off" spellcheck="false"><span class="p-ext">${esc(splitExt(p.file.name)[1])}</span>
-      <button class="p-x" title="Leave it out">✕</button></div>
-      <div class="p-line">${esc(p.file.name)} · ${gb(p.file.size)}${p.file.type ? ' · ' + esc(p.file.type) : ''}</div></div></div>`).join('');
-  $('upload').textContent = `Upload ${pend.length} file${pend.length === 1 ? '' : 's'} to ${cur}`;
-  drawChips();
-}
-$('pending').addEventListener('focusin', (e) => { if (e.target.matches('input')) focused = e.target; });
-$('pending').addEventListener('input', (e) => { if (e.target.matches('input')) { e.target.dataset.named = '1'; pend[+e.target.closest('.p').dataset.i].name = e.target.value; } });
-$('pending').onclick = (e) => { const x = e.target.closest('.p-x'); if (!x) return; pend.splice(+x.closest('.p').dataset.i, 1); drawPending(); };
-$('upload').onclick = () => {
-  const taken = new Set((curFolder()?.files || []).map((f) => f.name));
-  for (const q of queue) if (q.folder === cur) taken.add(q.name);
-  [...document.querySelectorAll('.p')].forEach((row) => {  // each its name (+ its own extension); a name already there gets -2, -3
-    const p = pend[+row.dataset.i], ext = splitExt(p.file.name)[1];
-    const base = cleanName(row.querySelector('input').value) || 'video';
-    let n = base + ext, k = 2;
-    while (taken.has(n)) n = `${base}-${k++}${ext}`;
-    taken.add(n);
-    remember(base);
-    queue.push({ file: p.file, folder: cur, name: n, sent: 0, state: 'waiting', el: row1(n, p.file), thumb: p.thumb, meta: p.meta });
-  });
-  pend = []; drawPending();
-  draw(); run();
-};
-
 // ---- uploading ----
 const queue = [];
 let busy = false, wake = null;
