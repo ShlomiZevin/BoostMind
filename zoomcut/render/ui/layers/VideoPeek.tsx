@@ -1,16 +1,20 @@
 // A file big, in a window over the editor: a video or a sound plays (with sound, seekable), a picture shows large.
 // Media opens it from any file's picture; the "Who is this?" list from a take's. Everything about the file (marks,
 // a note, putting it on the timeline) goes in this window - the panels stay as they are. Esc or a click outside closes.
-import React, { useEffect } from 'react';
+import React, { createContext, useEffect } from 'react';
+
+/** the window's playing file - the marking strip under it (SourceMarks.tsx) moves it and listens to it */
+export const PeekMedia = createContext<React.MutableRefObject<HTMLMediaElement | null> | null>(null);
 import './peek.css';
 
-export function VideoPeek({ src, audio, name, sub, kind = 'video', start, end, text, onClose, children, actions }: {
+export function VideoPeek({ src, audio, name, sub, kind = 'video', start, end, text, onClose, children, actions, below }: {
   src: string; name: string; sub?: string; kind?: string; onClose: () => void;
   audio?: string;                // a video whose file has no sound of its own (a Zoom take's clip): its sound, played in step
   start?: number; end?: number;  // (a timeline clip: its piece of the file - it starts there and stops once at its end)
   text?: string;                 // kind 'text': words, shown big
   children?: React.ReactNode;  // under the file: its marks / pickers
   actions?: React.ReactNode;   // buttons beside Close
+  below?: React.ReactNode;     // a full-width row under the file and its side (the marking strip)
 }) {
   // the window owns Esc and Space while it is open (caught first: Esc no longer also unpicks the clip behind it, Space
   // plays / pauses this file, not the video behind)
@@ -51,8 +55,9 @@ export function VideoPeek({ src, audio, name, sub, kind = 'video', start, end, t
     return () => { for (const [e, f] of on) v.removeEventListener(e, f); a.pause(); };
   }, [audio, kind]);
   return (
+    <PeekMedia.Provider value={media}>
     <div className="vp" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`vp-box vp-${kind}`}>
+      <div className={`vp-box vp-${kind} ${below ? 'vp-below' : ''}`}>
         {kind === 'image' ? <div className="vp-media"><img src={src} alt="" /></div>
           : kind === 'text' ? <div className="vp-words he" dir="auto">{text}</div>
           : kind === 'audio' ? <div className="vp-snd"><div className="vp-ic">♪</div><audio ref={media as any} src={src} controls autoPlay onLoadedMetadata={piece} onTimeUpdate={atEnd} /></div>
@@ -67,8 +72,10 @@ export function VideoPeek({ src, audio, name, sub, kind = 'video', start, end, t
             <button className="btn ghost" onClick={onClose}>Close</button>
           </div>
         </div>
+        {below && <div className="vp-row">{below}</div>}
       </div>
     </div>
+    </PeekMedia.Provider>
   );
 }
 

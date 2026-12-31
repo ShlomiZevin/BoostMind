@@ -3,7 +3,8 @@
 //                                                     (every layer's item at that frame) + a still of that exact frame
 //                                                     with the spot boxed: episodes/<ep>/work/notes/<id>.png
 //   node tools/notes.mjs <episode> --all --no-stills  answered ones too / skip the stills (faster)
-//   a note with EXACT POINTS (his Mark exactly): each point's time to the ms + the source second (3 decimals) of every item under it
+//   a note with MARKS ON THE SOURCE (his exact marks in Media's big window): each mark's second in the take (3 decimals)
+//   and where it plays on the timeline
 //   node tools/notes.mjs <episode> done <id> "what I did"   answer it: done + the reply he reads on the note
 //   node tools/notes.mjs <episode> reply <id> "a question"  a reply, the note stays open (when it needs his answer)
 // Through the studio's ops API with the rev (the studio must be running) - he presses F5 to see the answers.
@@ -76,16 +77,18 @@ const joins = (f) => p.layers.filter((l) => l.kind === 'video' && !l.hidden).fla
   return out;
 }).sort((x, y) => x.d - y.d).slice(0, 2).map((x) => x.t);
 
-// a point he marked exactly (Mark exactly - MarkExact.tsx): t = timeline seconds with decimals (not a frame). Every
-// sound / picture item under it with the EXACT source second (in + (t - from) x seconds of source per timeline second)
-const pointLine = (pt) => {
-  const f = pt.t * fps;
-  const under = p.layers.filter((l) => l.kind === 'audio' || l.kind === 'video').flatMap((l) => (l.items || []).filter((i) => i.in != null && i.from <= f && i.from + i.dur > f).map((i) => {
-    const a = p.assets?.[i.asset];
-    return `       ${l.hidden || l.muted ? '(off) ' : ''}${l.kind.padEnd(5)} ${l.id} / ${i.id}  ${a ? path.basename(String(a.src)) : i.asset || ''}  @ ${(i.in + (pt.t - i.from / fps) * perSecOf(p, l, i)).toFixed(3)} s in the source`;
+// a mark he put on the SOURCE take (SourceMarks.tsx - Media's big window): s = seconds of the take's file, exact. Where
+// it plays on the timeline: every clip of that take whose piece holds it (frame = from + (s - in) / its seconds per second)
+const markLine = (m) => {
+  const a = p.assets?.[m.asset];
+  const on = p.layers.filter((l) => l.kind === 'video' || l.kind === 'audio').flatMap((l) => (l.items || []).filter((i) => i.asset === m.asset && i.in != null).flatMap((i) => {
+    const ps = perSecOf(p, l, i) || 1, end = i.in + (i.dur / fps) * ps;
+    if (m.s < i.in || m.s >= end) return [];
+    const f = i.from + ((m.s - i.in) / ps) * fps;
+    return [`       ${l.hidden || l.muted ? '(off) ' : ''}${l.kind.padEnd(5)} ${l.id} / ${i.id}  plays it at timeline ${(f / fps).toFixed(3)} s = ${mmss(f)} as he sees it (frame ${f.toFixed(1)})`];
   }));
-  const s = pt.t / speed;
-  return [`    ${({ start: 'START', end: 'END', ref: 'POINT' })[pt.role] || pt.role}${pt.label ? ` "${pt.label}"` : ''}  ${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, '0')} as he sees it  = timeline ${pt.t.toFixed(4)} s (frame ${f.toFixed(2)})`, ...(under.length ? under : ['       (nothing under it)'])].join('\n');
+  return [`    ${({ start: 'START', end: 'END', ref: 'POINT' })[m.role] || m.role}${m.label ? ` "${m.label}"` : ''}  ${m.s.toFixed(3)} s in ${m.asset} (${a ? path.basename(String(a.src)) : '?'})`,
+    ...(on.length ? on : ['       (not on the timeline now - this part of the take is cut out)'])].join('\n');
 };
 
 let still = null;
@@ -115,7 +118,11 @@ for (const n of list) {
   console.log(`  his note: ${n.text}`);
   if (n.kind === 'tighten') console.log(['  nearest join:', ...(joins(n.at).length ? joins(n.at) : ['   (no two clips meet near here)'])].join('\n'));
   if (n.reply) console.log(`  replied: ${n.reply}`);
-  if (n.points?.length) console.log(['  EXACT POINTS he marked by ear (Mark exactly) - work to these, not to the frame:', ...n.points.map(pointLine)].join('\n'));
+  if (n.points?.length) console.log(['  EXACT POINTS (marked in the first, timeline version of the marking window - 2026-12-31) - timeline seconds:',
+    ...n.points.map((q) => `    ${({ start: 'START', end: 'END', ref: 'POINT' })[q.role] || q.role}${q.label ? ` "${q.label}"` : ''}  timeline ${q.t.toFixed(3)} s = ${mmss(q.t * fps)} as he sees it (frame ${(q.t * fps).toFixed(2)})\n` +
+      p.layers.filter((l) => l.kind === 'audio' || l.kind === 'video').flatMap((l) => (l.items || []).filter((i) => i.in != null && i.from <= q.t * fps && i.from + i.dur > q.t * fps)
+        .map((i) => `       ${l.hidden || l.muted ? '(off) ' : ''}${l.kind.padEnd(5)} ${l.id} / ${i.id}  ${p.assets?.[i.asset] ? path.basename(String(p.assets[i.asset].src)) : ''}  @ ${(i.in + (q.t - i.from / fps) * perSecOf(p, l, i)).toFixed(3)} s in the source`)).join('\n'))].join('\n'));
+  if (n.marks?.length) console.log(['  MARKS ON THE SOURCE (he marked them by ear / eye in the take itself) - work to these seconds:', ...n.marks.map(markLine)].join('\n'));
   console.log(n.end != null ? '  on screen / heard through the stretch:' : '  on screen / heard there:');
   console.log(at(n.at, n.end ?? n.at + 1).join('\n') || '   (nothing)');
   if (still) console.log(`  still: ${await still(n)}`);

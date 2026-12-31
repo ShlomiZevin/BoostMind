@@ -449,9 +449,10 @@ playhead, his words in a window right above it, optionally a spot he clicked on 
 `notes: [{id, at (frame), end? (frame - a note on a STRETCH: fix the whole of it, at..end), text, x?, y? (canvas px), done?, reply?}]` - saved, Ctrl+Z, kept through rebuilds, and they
 move with what plays under them when a take is made longer / shorter. When he says **"fix notes"** (or "תתקן את
 ההערות"):
-   **A note with EXACT POINTS** (his Mark exactly - editor.md): notes.mjs prints "EXACT POINTS he marked by ear" - each
-   START / END / POINT to the millisecond and the source second (3 decimals) of every item under it. Work to those seconds,
-   not to the note's frame: an end point = the word ends there (cut / start the next sound there), never "about there".
+   **A note with MARKS ON THE SOURCE** (he marked the take itself in Media's big window - editor.md): notes.mjs prints each
+   START / END / POINT as the exact second of the take's file (3 decimals) and where it plays on the timeline. These are
+   his answer to "where exactly" - work to those seconds (cut / trim / start there), never "about there". He uses it when
+   a session got an edge wrong; read them before anything else on that note.
 1. `node tools/notes.mjs <ep>` - every open note: when, his words, the spot, EVERY layer's item at that frame (ids,
    times, words, refs) and a still of that exact frame with his spot boxed (`episodes/<ep>/work/notes/<id>.png` -
    LOOK at it). Which project: the one he is on (ask if unsure).

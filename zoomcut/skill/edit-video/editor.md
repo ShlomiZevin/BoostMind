@@ -71,6 +71,15 @@ One format, one composition, one editor, one export. The format and the API: `la
   asset's `audio` wav), so the window plays that wav in step with the picture (`/api/p/<id>/asset-sound?a=` - 404
   when the file has its own sound; VideoPeek `audio`). Any new kind of picture-only asset gets an `audio` field so it
   plays with sound here too - never a silent window), Inspector
+  **Mark on the source (2026-12-31, his ask)** - under a video / sound in that window (from Media or from a clip's ▶):
+  `SourceMarks.tsx`, a strip with the take's wave (`/api/p/<id>/peaks?a=` - mono 8 kHz s16, the take's own sound or
+  its `audio` wav; 404 = no sound, the strip still marks by picture), the whole take on top (click = jump). **Click /
+  drag = ONLY the cursor** (the picture and sound follow); a mark only on purpose: `[` start, `]` end, `M` point (or
+  the buttons) at the cursor; drag a mark's line to move it; ← → 10 ms, Shift a frame; Space plays; "Up to the mark"
+  stops on it. Then his words + **Send to Claude** = a note with `marks: [{asset, s, role, label?}]` - s = seconds of
+  the SOURCE file, 3 decimals; the note's at / end = where the marks play on the timeline. It is ONLY for notes - "a
+  human aid for the cases Claude gets stuck" (his words); it changes nothing in the cut. (A first version marked on the
+  finished timeline - "not what I meant", taken out the same day; notes.mjs still prints its `points` on old notes.)
   (project panel, `inspect/*` per kind by boostmind-31, a plain fallback for the rest), api.ts (ops, undo, saves in
   order with `rev`).
 - **Groups (2026-11-11, his ask):** clips sharing a `link` are one group - moved, stretched, cut (S / Ctrl-click
@@ -220,20 +229,6 @@ One format, one composition, one editor, one export. The format and the API: `la
   band with its times while dragging, then the window says "0:12.3 – 0:15.1"). On the ruler it is a slim bar along its bottom from the flag (under the quick buttons, on top where they meet - a click always reaches it):
   drag it = move, its edges = start / end; "Just the start" in its window makes it a moment again. notes.mjs prints the
   stretch, everything playing through it and a still of its first and last frame; project.py merge moves `end` too.
-- **Mark exactly (2026-12-31, his ask - from rosenblum-leak, three rounds on one word's end):** a note sits on a frame (33 ms);
-  a word's end on fast speech is 10-50 ms. `ui/layers/MarkExact.tsx` - a window docked over the timeline (the big viewer stays
-  above and shows the frame under the mouse / of the chosen point). Opened from the playhead chip's 4th choice **Mark exactly**
-  (a new note there) or an open note's **Mark exactly… / Exact points…** button. In it: a **film strip** (the top visible
-  video item's frames, from its own file) and **a wave line per sound layer** heard in the window (mixed in the browser from
-  the same files the live player plays - clip in / rate / gain, layer volume; `clock.js perSecOf`), zoom (wheel, + / -),
-  pan (Shift+wheel, ◀ ▶). By picture, by sound or both (his words: "sometimes by the video, sometimes both"). Click = a
-  point, drag = move, ← → = 10 ms, Shift = one frame, Delete, Tab = next. One point = a reference point (`ref`), two =
-  start / end (by order), more = each picks its role. Listening: **Up to the point** (1.5 s before, ending EXACTLY on it -
-  a WAV of the mix that stops there, played at the project's speed, pitch kept), From the point, Start to end, Loop,
-  ½ speed. Saved on the note: `points: [{t, role, label?}]`, t = TIMELINE seconds with decimals (not a frame); at / end
-  follow the first / last point for the ruler. They move with what plays under them (project.py merge, group.ts speed).
-  `tools/notes.mjs` prints each point to the ms + the exact source second (3 decimals) of every sound / picture item
-  under it (`ZC_STUDIO_PORT=4848` reads a test studio).
 - **Quick notes on the ruler - only at the playhead (2026-12-31, his ask):** stopped (Space) = ONE small note chip beside the
   playhead; hover = its three choices open UPWARD over the editor (Note where the chip is, then Tighten, Cut silence -
   RulerMarks `QuickChip`, a portal: the timeline's scroll cuts off anything above the ruler); one click = that note at the

@@ -29,7 +29,7 @@ type Props = {
   onSolo?: (s: Sel) => void; soloKey?: string | null;  // play one clip alone in the video (Shift+Space, the edge card)
   playing?: boolean;  // (stopped: the quick notes wait, faint, beside the playhead on the ruler)
   onOpen?: (s: Sel) => void;  // open the clip's own file in a window (▶ above the block, on hover)
-  notes?: Note[]; onNote?: (n: Note | null, at?: number, end?: number) => void; noteView?: NoteView; onNoteView?: (v: NoteView) => void; noteDraft?: Note | null; onMark?: (at: number) => void;  // notes for Claude: a flag each on the ruler (null = a new one at the playhead)
+  notes?: Note[]; onNote?: (n: Note | null, at?: number, end?: number) => void; noteView?: NoteView; onNoteView?: (v: NoteView) => void; noteDraft?: Note | null;  // notes for Claude: a flag each on the ruler (null = a new one at the playhead)
   version?: 'verse' | 'social'; onVersion?: (v: 'verse' | 'social') => void;  // which version plays (render/src/layers/version.js)
 };
 
@@ -73,10 +73,9 @@ const lineAt = (g: number) => { const d = Math.max(-18, Math.min(6, dbOf(g))); r
 const QN_IC: Record<string, React.ReactNode> = {
   tighten: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12h7M6 8.5 9.5 12 6 15.5M22 12h-7M18 8.5 14.5 12l3.5 3.5M12 4v16" /></svg>,
   note: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M12 8.5v4M10 10.5h4" /></svg>,
-  mark: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 3v18M3 12h3M18 12h3M8 8v8M16 9v6" /></svg>,
   silence: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9v6h4l5 4V5L7 9z" /><path d="M16 9l6 6M22 9l-6 6" /></svg>,
 };
-const QN_WORD: Record<string, string> = { note: 'Note', tighten: 'Tighten', silence: 'Cut silence', mark: 'Mark exactly' };
+const QN_WORD: Record<string, string> = { note: 'Note', tighten: 'Tighten', silence: 'Cut silence' };
 const OPEN_WORD: Record<string, string> = { video: 'video', image: 'picture', audio: 'sound', text: 'text', subtitle: 'line' };
 
 // what a block says: its words (a text, a subtitle, a voice's line), else its file's name
@@ -92,7 +91,7 @@ const blockText = (l: any, it: any, project: any) => {
   return a ? a.label || String(a.src).split('/').pop() : '';
 };
 
-export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit, onItemPreview, onSolo, soloKey, onOpen, playing, canUndo, canRedo, onUndo, onRedo, notes = [], onNote, noteView = 'active', onNoteView, noteDraft, onMark, version = 'verse', onVersion }: Props) {
+export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit, onItemPreview, onSolo, soloKey, onOpen, playing, canUndo, canRedo, onUndo, onRedo, notes = [], onNote, noteView = 'active', onNoteView, noteDraft, version = 'verse', onVersion }: Props) {
   const fps = project.canvas.fps, total = project.duration;
   const [pps, setPps] = useState(() => +(localStorage.getItem('zc-ly-pps') || 60));  // pixels per second
   useEffect(() => { try { localStorage.setItem('zc-ly-pps', String(pps)); } catch {} }, [pps]);
@@ -845,8 +844,7 @@ export function Timeline({ project, frame, sel, onSel, onSeek, send, onItemEdit,
                   <button title="A note for Claude here, at the playhead - write what to fix. Press and drag along the ruler = a note on that stretch"
                     onMouseDown={(e) => markRange(e, frame)} onClick={() => { if (!rangeDragged.current) onNote(null); rangeDragged.current = false; }}>{QN_IC.note}<span>{QN_WORD.note}</span></button>
                   {PRESETS.map((pr) => <button key={pr.kind} title={`${pr.label} - a note for Claude here, at the playhead`}
-                    onClick={() => quickNote(pr.kind, frame)}>{QN_IC[pr.kind]}<span>{QN_WORD[pr.kind]}</span></button>)}
-                  {onMark && <button title="Mark exactly - the exact moment on the sound, to the millisecond (one point, or a start and an end)" onClick={() => onMark(frame)}>{QN_IC.mark}<span>{QN_WORD.mark}</span></button>}</> } : null} />
+                    onClick={() => quickNote(pr.kind, frame)}>{QN_IC[pr.kind]}<span>{QN_WORD[pr.kind]}</span></button>)}</> } : null} />
             </div>
           </div>
           {view && (() => {

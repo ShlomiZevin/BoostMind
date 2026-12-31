@@ -1349,7 +1349,7 @@ app.get('/pm-tempo/:id', async (q, res) => {
       p.on('error', () => { tempoJobs.delete(out); ok(); });
     }));
     await tempoJobs.get(out);
-    if (!fs.existsSync(out)) return res.status(500).end();
+    if (!fs.existsSync(out)) return res.status(404).end();  // (no sound in it)
   } else { const t = new Date(); try { fs.utimesSync(out, t, t); } catch {} }  // (played: fresh - the sweep keeps it)
   res.sendFile(out, { cacheControl: false, headers: { 'Cache-Control': 'private, max-age=31536000, immutable' } });
 });
@@ -1380,6 +1380,33 @@ app.get('/api/p/:id/asset-sound', (q, res) => {
     if (hasSound.get(k)) return res.status(404).end();
   }
   res.sendFile(w);
+});
+// a take's sound, light: mono, 8000 a second, 16-bit (raw s16le) - the marking strip in Media's big window draws its wave and
+// he marks exact points on the SOURCE (SourceMarks.tsx, his ask 2026-12-31). The take's own sound, or its separate wav (a
+// Zoom take's picture has none). Made once per file + date, kept with the sped-up copies (swept the same way)
+const peakJobs = new Map();
+app.get('/api/p/:id/peaks', async (q, res) => {
+  const a = readProject(q.params.id)?.assets?.[String(q.query.a || '')];
+  if (!a?.src) return res.status(404).end();
+  const d = epDir(q.params.id), f = localPath(path.resolve(d, a.src)), w = a.audio ? localPath(path.resolve(d, a.audio)) : '';
+  let src = fs.existsSync(f) ? f : '';
+  if (w && fs.existsSync(w) && src) { let out = ''; try { out = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', f], { windowsHide: true, encoding: 'utf8' }); } catch {} if (!out.trim()) src = w; }
+  else if (!src && w && fs.existsSync(w)) src = w;
+  if (!src) return res.status(404).end();
+  const key = crypto.createHash('sha1').update(`peaks|${src}|${fs.statSync(src).mtimeMs}`).digest('hex').slice(0, 16);
+  const dir = path.join(d, 'work', 'public', 'layers', 'tempo'), out = path.join(dir, key + '.s16');
+  if (!fs.existsSync(out)) {
+    if (!peakJobs.has(out)) peakJobs.set(out, new Promise((ok) => {
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = out + '.part';
+      const p = spawn('ffmpeg', ['-y', '-v', 'error', '-i', src, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', tmp], { windowsHide: true });
+      p.on('close', (code) => { if (!code) { try { fs.renameSync(tmp, out); } catch {} } peakJobs.delete(out); ok(); });
+      p.on('error', () => { peakJobs.delete(out); ok(); });
+    }));
+    await peakJobs.get(out);
+    if (!fs.existsSync(out)) return res.status(404).end();  // (no sound in it)
+  } else { const t = new Date(); try { fs.utimesSync(out, t, t); } catch {} }
+  res.sendFile(out, { headers: { 'Content-Type': 'application/octet-stream' } });
 });
 const projectView = (q, id) => {
   const d = epDir(id), project = readProject(id);

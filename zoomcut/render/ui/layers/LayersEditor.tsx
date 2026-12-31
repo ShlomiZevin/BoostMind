@@ -20,9 +20,9 @@ import { Media as FootageAssign } from '../footage';
 import { Handles, pickAt } from './Handles';
 import { Subtitles } from './Subtitles';
 import { VideoPeek } from './VideoPeek';
+import { SourceMarks } from './SourceMarks';
 import { FaceSwap } from './FaceSwap';
 import { Note, notesOf, saveNotes, newNote, NoteWindow, NoteSpots, NoteView, inView, noteState } from './Notes';
-import { MarkExact } from './MarkExact';
 import { removeBlock } from './dialogue';
 import { removeOps } from './group';
 
@@ -161,7 +161,8 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
     const swapped = take && l.props?.face !== false && L.view!.urls[`${id}:face`];
     return <VideoPeek kind={kind} src={kind === 'image' ? L.view!.urls[id] : swapped || `/api/p/${ep}/asset?a=${encodeURIComponent(id)}`}
       audio={kind === 'video' && a.audio ? `/api/p/${ep}/asset-sound?a=${encodeURIComponent(id)}` : undefined} name={a.label || String(a.src).split('/').pop()}
-      sub={kind === 'image' ? (a.w ? `${a.w}×${a.h}` : '') : `this clip: ${fmtT(from)} – ${fmtT(to)} of the file`} start={kind === 'image' ? undefined : from} end={kind === 'image' ? undefined : to} onClose={close}>
+      sub={kind === 'image' ? (a.w ? `${a.w}×${a.h}` : '') : `this clip: ${fmtT(from)} – ${fmtT(to)} of the file`} start={kind === 'image' ? undefined : from} end={kind === 'image' ? undefined : to} onClose={close}
+      below={kind !== 'image' ? <SourceMarks key={`${l.id}|${it.id}`} ep={ep} project={project} asset={id} send={L.send} frame={frame} start={from} /> : undefined}>
       {take && <FaceSwap key={`${l.id}|${id}`} ep={ep} project={project} layer={l} asset={id} urls={L.view!.urls} send={L.send} reload={L.load} onMade={close}
         build={async (action, args) => { before(action); const j = await build(ep, { action, ...(args || {}) }); if (j?.running) setJob(j); else reloaded(); }} />}
     </VideoPeek>;
@@ -250,14 +251,10 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   const saveNote = (n: Note) => {
     const c: Note = { ...n };
     if (c.x == null) { delete c.x; delete c.y; }
-    if (c.end == null) delete c.end;
     const has = notes.some((x) => x.id === c.id);
     saveNotes(L.send, has ? notes.map((x) => (x.id === c.id ? c : x)) : [...notes, c], has ? 'note' : 'new note');
     setNoteOpen((o) => (o && o.note.id === c.id ? { note: c, isNew: false } : o));
   };
-  // Mark exactly (MarkExact.tsx): from the playhead chip (a new note there) or from an open note
-  const [markOpen, setMarkOpen] = useState<{ note: Note; isNew: boolean } | null>(null);
-  const openMark = (n: Note | null, at?: number) => { pauseP(); setNoteOpen(null); setMarkOpen(n ? { note: n, isNew: !notes.some((x) => x.id === n.id) } : { note: newNote(at ?? frame), isNew: true }); };
   const deleteNote = (id: string) => { if (notes.some((x) => x.id === id)) saveNotes(L.send, notes.filter((x) => x.id !== id), 'delete note'); };
   const noteSpot = (e: React.MouseEvent) => {  // (the note's window is open: a click on the video points at the spot)
     const r = frameEl.current!.getBoundingClientRect();
@@ -272,7 +269,6 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
   // keys: space play, arrows step / jump, Ctrl+Z / Ctrl+Shift+Z, Delete the picked item
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (markOpen) return;  // (Mark exactly has its own keys)
       // (only a box he TYPES in keeps the keys - a slider / switch that still has the focus after he moved it doesn't:
       // Ctrl+Z right after a slider did nothing)
       const t = e.target as HTMLInputElement, tag = t.tagName;
@@ -588,12 +584,11 @@ export function LayersEditor({ ep, top, job, setJob, jobLine, chars, epData, rel
         </div>
       </div>
       <div className="split" onMouseDown={startSplit} />
-      <Timeline project={project} frame={frame} sel={sel} onSel={pickItem} onSeek={seek} send={L.send} onItemEdit={onItemEdit} onItemPreview={onItemPreview} onSolo={playOnly} soloKey={soloKey} onOpen={openClip} playing={playing} notes={notes} onNote={openNote} onMark={(at) => openMark(null, at)} noteDraft={noteOpen?.isNew ? noteOpen.note : null} version={ver} onVersion={setVersion} noteView={noteView} onNoteView={setNoteView}
+      <Timeline project={project} frame={frame} sel={sel} onSel={pickItem} onSeek={seek} send={L.send} onItemEdit={onItemEdit} onItemPreview={onItemPreview} onSolo={playOnly} soloKey={soloKey} onOpen={openClip} playing={playing} notes={notes} onNote={openNote} noteDraft={noteOpen?.isNew ? noteOpen.note : null} version={ver} onVersion={setVersion} noteView={noteView} onNoteView={setNoteView}
         canUndo={L.canUndo} canRedo={L.canRedo} onUndo={L.undo} onRedo={L.redo} />
       {openedView()}
       {noteOpen && <NoteWindow note={noteOpen.note} isNew={noteOpen.isNew} fps={fps} speed={speed} onSave={saveNote} onSeek={seek}
-        onDelete={() => deleteNote(noteOpen.note.id)} onClose={() => setNoteOpen(null)} onNext={() => nextFixed(noteOpen.note)} onMark={(n) => openMark(n)} />}
-      {markOpen && <MarkExact note={markOpen.note} isNew={markOpen.isNew} project={project} urls={L.view!.urls} onSave={saveNote} onSeek={seek} onClose={() => setMarkOpen(null)} />}
+        onDelete={() => deleteNote(noteOpen.note.id)} onClose={() => setNoteOpen(null)} onNext={() => nextFixed(noteOpen.note)} />}
     </div>
   );
 }

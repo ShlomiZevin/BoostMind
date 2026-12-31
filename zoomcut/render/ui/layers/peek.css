@@ -50,3 +50,43 @@
 .vp-fs-add { color: var(--dim); font-size: 20px; border: 1px dashed var(--edge-2); }
 .vp-fs-go { width: 100%; margin-top: 4px; }
 .vp-fs-q { margin-top: 0 !important; }
+/* the marking strip under the file (SourceMarks.tsx): a row across the window; the video gives it room */
+.vp-row { grid-column: 1 / -1; min-width: 0; }
+.vp-box.vp-below { width: min(94vw, 1400px); }
+.vp-box.vp-below .vp-media video { max-height: calc(92vh - 300px); }
+.vp-box.vp-audio.vp-below { width: min(94vw, 1400px); }
+/* marking exact points on the source (SourceMarks.tsx): the take's wave, the cursor (white), marks (start green, end red, point yellow) */
+.smk { border-top: 1px solid var(--edge); padding-top: 10px; display: grid; gap: 8px; }
+.smk-h { display: flex; align-items: center; gap: 10px; }
+.smk-h b { color: #f0b44c; font-size: 13px; }
+.smk-h .btn { height: 26px; width: 30px; padding: 0; }
+.smk-t { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; }
+.smk-help { font-size: 11.5px; color: var(--faint); }
+.smk-help kbd { font: inherit; padding: 0 4px; border: 1px solid var(--edge-2); border-radius: 3px; color: var(--dim); }
+.smk-strip { position: relative; border: 1px solid var(--edge); border-radius: 4px; background: rgba(0, 0, 0, 0.3); cursor: text; user-select: none; overflow: hidden; }
+.smk-strip canvas { display: block; }
+.smk-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 12px; pointer-events: none; }
+.smk-cur { position: absolute; bottom: 0; width: 1px; background: #fff; pointer-events: none; }
+.smk-mk { position: absolute; bottom: 0; width: 2px; margin-left: -1px; background: #f0b44c; cursor: ew-resize; }
+.smk-mk::before { content: ''; position: absolute; inset: 0 -5px; }
+.smk-mk.start { background: #4cc38a; } .smk-mk.end { background: #e5655b; }
+.smk-mk.on { width: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.smk-mk span { position: absolute; top: 14px; left: 4px; font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 3px; white-space: nowrap; color: #1a1716; background: #f0b44c; pointer-events: none; }
+.smk-mk.start span { background: #4cc38a; } .smk-mk.end span { background: #e5655b; left: auto; right: 4px; }
+.smk-foot { display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; align-items: start; }
+.smk-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.smk-btns .btn { height: 30px; font-size: 12px; padding: 0 10px; }
+.smk-btns .btn.ghost { grid-column: span 3; }
+.smk-list { display: grid; gap: 4px; max-height: 120px; overflow: auto; }
+.smk-row { display: flex; align-items: center; gap: 8px; padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.smk-row.on { background: rgba(255, 255, 255, 0.06); }
+.smk-row .field { margin: 0 !important; height: 24px; font-size: 12px; flex: 1; min-width: 0; }
+.smk-row .btn.icon { width: 22px; height: 22px; }
+.smk-ts { font-variant-numeric: tabular-nums; width: 64px; }
+.smk-dot { width: 8px; height: 8px; border-radius: 50%; background: #f0b44c; flex: none; }
+.smk-dot.start { background: #4cc38a; } .smk-dot.end { background: #e5655b; }
+.smk-dur { font-size: 11.5px; color: var(--dim); padding: 0 6px; }
+.smk-send { display: grid; gap: 6px; }
+.smk-send .field { margin: 0 !important; resize: vertical; }
+.smk-acts { display: flex; align-items: center; gap: 8px; }
+.smk-ok { font-size: 12px; color: var(--ok, #4cc38a); }

@@ -105,7 +105,6 @@ function warpOps(p: any, members: Member[], k: number, rateK: number | ((m: Memb
   const g0 = span ? span[0] : Math.min(...members.map((m) => m.it.from)), E = span ? span[1] : Math.max(...members.map((m) => m.it.from + m.it.dur));
   const d = Math.round((E - g0) * k) - (E - g0);
   const map = (b: number) => (b <= g0 ? b : b >= E ? b + d : Math.round(g0 + (b - g0) * k));
-  const mapX = (b: number) => (b <= g0 ? b : b >= E ? b + d : g0 + (b - g0) * k);  // (unrounded - exact points)
   const mine = new Map(members.map((m) => [`${m.layer.id}|${m.it.id}`, m]));
   // another group moves as a whole (by where it starts - its first clip that isn't a subtitle)
   const starts: Record<string, number> = {};
@@ -132,8 +131,7 @@ function warpOps(p: any, members: Member[], k: number, rateK: number | ((m: Memb
     const na = map(a), nb = map(b);
     if (na !== a || nb !== b) ops.push({ op: 'item.update', layer: ly.id, id: x.id, set: { from: na, dur: Math.max(1, nb - na) } });
   }
-  const notes = (p.notes || []).map((n: any) => ({ ...n, at: map(n.at), ...(n.end != null ? { end: map(n.end) } : {}),
-    ...(Array.isArray(n.points) ? { points: n.points.map((q: any) => ({ ...q, t: +(mapX(q.t * (p.canvas?.fps || 30)) / (p.canvas?.fps || 30)).toFixed(4) })) } : {}) }));  // (exact points move too)
+  const notes = (p.notes || []).map((n: any) => ({ ...n, at: map(n.at), ...(n.end != null ? { end: map(n.end) } : {}) }));
   ops.push({ op: 'project', set: { duration: Math.max(1, map(p.duration)), ...(p.notes?.length ? { notes } : {}) } });
   return ops;
 }

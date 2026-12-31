@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Send, upload, build } from './api';
 import { newId } from '../../src/layers/ops.js';
 import { VideoPeek, PeekThumb } from './VideoPeek';
+import { SourceMarks } from './SourceMarks';
 
 // in the window: Use / Don't use + a note for one file
 function Marks({ id, a, send }: { id: string; a: any; send: Send }) {
@@ -191,7 +192,8 @@ export function Media({ ep, project, urls, frame, send, onLoaded, pick }: {
           start={a.clip?.in} end={a.clip?.out}
           audio={a.kind === 'video' && a.audio ? `/api/p/${ep}/asset-sound?a=${encodeURIComponent(peek)}` : undefined} name={a.label || a.src.split('/').pop()} onClose={() => setPeek(null)}
           sub={[a.clip ? `${(a.clip.out - a.clip.in).toFixed(1)} s, ${a.clip.in.toFixed(1)}-${a.clip.out.toFixed(1)} s of the take${a.clip.kept === false ? ' · set aside' : ''}` : a.duration ? a.duration.toFixed(1) + ' s' : '',a.w ? `${a.w}×${a.h}` : '', used.has(peek) ? 'in use' : ''].filter(Boolean).join(' · ')}
-          actions={<button className="btn" onClick={() => { place(peek, a); setPeek(null); }}>{used.has(peek) ? '+ Timeline again' : '+ Timeline'}</button>}>
+          actions={<button className="btn" onClick={() => { place(peek, a); setPeek(null); }}>{used.has(peek) ? '+ Timeline again' : '+ Timeline'}</button>}
+          below={a.kind === 'video' || a.kind === 'audio' ? <SourceMarks key={peek} ep={ep} project={project} asset={peek} send={send} frame={frame} start={a.clip?.in} /> : undefined}>
           {a.clip?.flags?.length > 0 && <div className="m-qs">{a.clip.flags.map((f: string, i: number) => <div key={i} className="m-q">? {f}</div>)}</div>}
           <Marks id={peek} a={a} send={send} /></VideoPeek>;
       })()}
