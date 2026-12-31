@@ -132,13 +132,12 @@ export function SourceMarks({ ep, project, asset, send, frame, start, sound }: {
   });
 
   // ---- the strip: the whole take on top (the window boxed), the window's wave under it ----
-  const OV = 14, H = 120;
+  const OV = 0, H = 112;  // (OV: an overview of the whole take used to sit on top - gone, he didn't know what it was)
   const xOf = (s: number) => ((s - win.a) / (win.b - win.a)) * w;
   const sOf = (x: number) => win.a + (x / w) * (win.b - win.a);
   const down = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
     const r = box.current!.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (y < OV) { const s = (x / w) * dur, span = win.b - win.a; setWin({ a: Math.max(0, s - span / 2), b: Math.max(0, s - span / 2) + span }); seekTo(s); return; }  // (the whole take: jump there)
     const hit = marks.findIndex((m) => Math.abs(xOf(m.s) - x) <= 6);
     if (hit >= 0) {  // a mark's line: drag it
       setSel(hit);
@@ -164,13 +163,6 @@ export function SourceMarks({ ep, project, asset, send, frame, start, sound }: {
     const dpr = devicePixelRatio || 1; c.width = w * dpr; c.height = H * dpr;
     const g = c.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, H);
     const dim = '#8a847e';
-    // the whole take, thin, the window boxed
-    if (peaks) {
-      g.fillStyle = '#4a5560';
-      const per = (dur * SR) / w;
-      for (let x = 0; x < w; x++) { let pk = 0; for (let i = Math.max(0, Math.floor(x * per + off * SR)), e = Math.min(peaks.length, Math.floor((x + 1) * per + off * SR)); i < e; i += 8) pk = Math.max(pk, Math.abs(peaks[i])); const h = Math.max(1, (pk / 32768) * (OV - 2)); g.fillRect(x, OV - 1 - h, 1, h); }
-      g.strokeStyle = '#f0b44c'; g.lineWidth = 1; g.strokeRect((win.a / dur) * w + 0.5, 0.5, Math.max(2, ((win.b - win.a) / dur) * w), OV - 1);
-    }
     // the time ticks
     const span = win.b - win.a, steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30], st = steps.find((s) => (s / span) * w >= 80) || 30;
     g.font = '10px system-ui'; g.fillStyle = dim;
@@ -204,41 +196,45 @@ export function SourceMarks({ ep, project, asset, send, frame, start, sound }: {
   return (
     <div className="smk">
       <div className="smk-h">
-        <b>Mark on the source</b>{sound && <span className="smk-help" title="The sound was separated from this video - it plays and shows with it">+ its sound: {project.assets?.[sound.asset]?.label || String(project.assets?.[sound.asset]?.src || sound.asset).split('/').pop()}</span>}
+        <b>Mark on the source</b>
         <span className="smk-t">{fmtS(t)}</span>
-        <span className="smk-help">click / drag = the cursor only · <kbd>[</kbd> start · <kbd>]</kbd> end · <kbd>M</kbd> point · ← → 10 ms (Shift: a frame) · Space play</span>
+        {sound && <span className="smk-snd" title="The sound was separated from this video - it plays and shows with it">♪ {project.assets?.[sound.asset]?.label || String(project.assets?.[sound.asset]?.src || sound.asset).split('/').pop()}</span>}
         <div className="grow" />
-        <button className="btn ghost" title="Zoom out (wheel)" onClick={() => zoom(1.5)}>−</button>
-        <button className="btn ghost" title="Zoom in (wheel)" onClick={() => zoom(1 / 1.5)}>+</button>
+        <span className="smk-help" title="Click / drag on the wave moves only the cursor. ← → move it 10 ms (Shift: one frame). Space plays / pauses. Wheel zooms, Shift+wheel scrolls.">click = cursor · <kbd>[</kbd> <kbd>]</kbd> <kbd>M</kbd> = marks · ← → 10 ms</span>
+        <button className="btn ghost smk-z" title="Zoom out (wheel)" onClick={() => zoom(1.5)}>−</button>
+        <button className="btn ghost smk-z" title="Zoom in (wheel)" onClick={() => zoom(1 / 1.5)}>+</button>
       </div>
       <div className="smk-strip" ref={box} onMouseDown={down} onWheel={wheel} style={{ height: H }}>
         <canvas ref={canvas} style={{ width: '100%', height: H }} />
-        {!peaks && <div className="smk-load">{failed ? 'No sound in this file' : 'Loading the sound…'}</div>}
+        {!peaks && <div className="smk-load">{failed ? 'No sound in this file - mark by the picture' : 'Loading the sound…'}</div>}
         {marks.map((m, i) => { const x = xOf(m.s); return x < -2 || x > w + 2 ? null : (
           <div key={i} className={`smk-mk ${m.role} ${i === sel ? 'on' : ''}`} style={{ left: x, top: OV }}><span>{ROLE[m.role]}{m.label ? ` · ${m.label}` : ''}</span></div>); })}
         {(() => { const x = xOf(t); return x >= 0 && x <= w ? <div className="smk-cur" style={{ left: x, top: OV }} /> : null; })()}
       </div>
+      <div className="smk-bar">
+        <button className="btn" onClick={() => put('start')} title="A start mark at the cursor ([)"><kbd>[</kbd> Start</button>
+        <button className="btn" onClick={() => put('end')} title="An end mark at the cursor (])"><kbd>]</kbd> End</button>
+        <button className="btn" onClick={() => put('ref')} title="A point at the cursor (M)"><kbd>M</kbd> Point</button>
+        <span className="smk-sep" />
+        <button className="btn ghost" disabled={!cur && !marks.length} onClick={() => upTo((cur || marks[marks.length - 1]).s)} title="Play the second and a half before the chosen mark and stop on it">▶| Up to the mark</button>
+        <button className="btn ghost" disabled={!startM || !endM} onClick={() => { const m = media?.current; if (m && startM && endM) { m.currentTime = startM.s; stopAt.current = endM.s; m.play().catch(() => {}); } }} title="Play from the start mark to the end mark">▶ Start to end</button>
+        {startM && endM && <span className="smk-dur">{(endM.s - startM.s).toFixed(3)} s</span>}
+      </div>
       <div className="smk-foot">
-        <div className="smk-btns">
-          <button className="btn" onClick={() => put('start')} title="A start mark at the cursor ([)">[ Start</button>
-          <button className="btn" onClick={() => put('end')} title="An end mark at the cursor (])">] End</button>
-          <button className="btn" onClick={() => put('ref')} title="A point at the cursor (M)">Point</button>
-          <button className="btn ghost" disabled={!cur && !marks.length} onClick={() => upTo((cur || marks[marks.length - 1]).s)} title="Play the second and a half before the chosen mark and stop on it">▶| Up to the mark</button>
-          {startM && endM && <button className="btn ghost" onClick={() => { const m = media?.current; if (m) { m.currentTime = startM.s; stopAt.current = endM.s; m.play().catch(() => {}); } }}>▶ Start to end</button>}
-        </div>
         <div className="smk-list">
+          {!marks.length && <div className="smk-empty">No marks yet - put the cursor on the moment, then <kbd>[</kbd> start, <kbd>]</kbd> end or <kbd>M</kbd> a point.</div>}
           {marks.map((m, i) => <div key={i} className={`smk-row ${i === sel ? 'on' : ''}`} onClick={() => { setSel(i); seekTo(m.s); }}>
             <i className={`smk-dot ${m.role}`} /><b>{ROLE[m.role]}</b><span className="smk-ts">{fmtS(m.s)}</span>
             <input className="field" dir="auto" placeholder="label (optional)" value={m.label || ''} onClick={(e) => e.stopPropagation()} onChange={(e) => setMarks(marks.map((q, k) => (k === i ? { ...q, label: e.target.value } : q)))} />
             <button className="btn ghost icon" title="Remove (Delete)" onClick={(e) => { e.stopPropagation(); setMarks(marks.filter((_, k) => k !== i)); setSel(-1); }}>✕</button>
           </div>)}
-          {startM && endM && <div className="smk-dur">Start to end: {(endM.s - startM.s).toFixed(3)} s</div>}
         </div>
         <div className="smk-send">
           <textarea className="field" dir="auto" rows={2} value={words} onChange={(e) => setWords(e.target.value)} placeholder="What to do with it, for Claude (e.g. cut from the start to the end)" />
-          <div className="smk-acts">{sent && <span className="smk-ok">✓ {sent}</span>}<div className="grow" /><button className="btn primary" disabled={!marks.length} onClick={send_}>Send to Claude</button></div>
+          <button className="btn primary" disabled={!marks.length} onClick={send_}>Send to Claude</button>
         </div>
       </div>
+      {sent && <div className="smk-ok">✓ {sent}</div>}
     </div>
   );
 }

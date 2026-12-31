@@ -72,7 +72,7 @@ One format, one composition, one editor, one export. The format and the API: `la
   when the file has its own sound; VideoPeek `audio`). Any new kind of picture-only asset gets an `audio` field so it
   plays with sound here too - never a silent window), Inspector
   **Mark on the source (2026-12-31, his ask)** - under a video / sound in that window (from Media or from a clip's ▶):
-  `SourceMarks.tsx`, a strip with the take's wave (`/api/p/<id>/peaks?a=` - mono 8 kHz s16, the take's own sound or
+  `SourceMarks.tsx` (header: title, time, zoom | the wave | ONE row: [ Start, ] End, M Point, Up to the mark, Start to end | marks + his words + Send; no overview bar - he did not know what it was), the take's wave (`/api/p/<id>/peaks?a=` - mono 8 kHz s16, the take's own sound or
   its `audio` wav; 404 = no sound, the strip still marks by picture), the whole take on top (click = jump). **Click /
   drag = ONLY the cursor** (the picture and sound follow); a mark only on purpose: `[` start, `]` end, `M` point (or
   the buttons) at the cursor; drag a mark's line to move it; ← → 10 ms, Shift a frame; Space plays; "Up to the mark"
