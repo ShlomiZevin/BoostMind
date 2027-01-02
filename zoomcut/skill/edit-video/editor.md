@@ -299,6 +299,10 @@ One format, one composition, one editor, one export. The format and the API: `la
   "לפני שמסיימים – צילמתי?" - the list of them all. So: **name the character in every direction.**
 - **A click on a line while the Reader plays (or counts down) stops it AND goes to that line** - ready to play from
   there (2026-10-28, his ask).
+- **Moving to the next line never re-flows the page (2027-01-02, his note "it changes everything, I can't see where I was in
+  the line before"):** a one-person script draws every line at the same size / weight / width (it used to blow the current
+  line up and shrink the one just said), and every line keeps the room for the progress bar (it used to be only the current
+  one's). Only the frame moves; lines already said are a little dimmer (0.5), the ones ahead 0.7.
 - **Free keys (2027-01-02, his ask "type on the keyboard with no effect"):** the **Free keys** button beside Play/countdown/⏮ -
   a switch that STAYS on (kept in localStorage `reader-freekeys`) until he clicks it off (his rule: releasing it, even while
   recording, is a physical click). With it on: while the Reader plays (or counts down) NO key does anything in the Reader (one

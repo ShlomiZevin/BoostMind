@@ -166,6 +166,14 @@ body.dragging-line .gap button { opacity: 0; }
 .ln.past { opacity: 0.28; }
 .solo .ln .who { display: none; }
 .solo .ln.mine { --c: #ff6b57; }
+/* a one-person script: every line the same size, weight and width, so moving on never re-flows the page - the line just
+   said stays where it was, readable (his note, 2027-01-02: "it changes everything, I can't see where I was"); only the
+   frame moves to the current line, the lines already said a little dimmer */
+.solo .ln:not(.dir) { border-right: 6px solid transparent; }
+.solo .ln:not(.dir) .t { font-size: var(--fs); font-weight: 700; line-height: 1.35; color: var(--text); }
+.solo .ln.mine { border-right-color: var(--c); }
+.solo .ln.other { opacity: 0.7; }
+.solo .ln.past { opacity: 0.5; }
 dialog input { width: 100%; height: 38px; margin-bottom: 10px; background: var(--panel-2); border: 1px solid var(--edge-2); border-radius: 8px; padding: 0 12px; direction: rtl; font-size: 15px; }
 /* a direction (הוראת בימוי): a note to see, not a line to say - Play and the arrows pass it by */
 .ln.dir { margin: 10px 0; padding: 8px 18px; border: 1px dashed var(--edge-2); border-radius: 8px; opacity: 1; cursor: default; }
@@ -191,7 +199,7 @@ dialog input { width: 100%; height: 38px; margin-bottom: 10px; background: var(-
 /* the line's progress while playing: inside the box, clear of its border and the checkpoint's ring, on a faint track */
 .ln .bar { position: absolute; right: 18px; bottom: 7px; height: 6px; border-radius: 3px; background: var(--accent); width: 0; }
 body.playing .ln.cur::before { content: ''; position: absolute; right: 18px; left: 18px; bottom: 7px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.10); }
-.ln.cur:not(.dir) { padding-bottom: 22px; }  /* (room for it always - no jump when Play starts) */
+.ln:not(.dir) { padding-bottom: 22px; }  /* (room for it on every line, always - no jump when Play starts or the next line becomes the current one) */
 .ln .bar.run { transition: width linear; }
 .count { position: fixed; inset: 0; display: none; place-items: center; z-index: 50; background: rgba(19,18,17,0.55); pointer-events: none; }
 .count.on { display: grid; }
