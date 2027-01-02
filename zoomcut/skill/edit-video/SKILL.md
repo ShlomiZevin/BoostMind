@@ -167,6 +167,10 @@ them below stay as reference for when he asks.
      **Never take a breath out of the voice alone** - I did, and it left dead holes in the talk ("why is there silence here?") and ate the first
      letter of "אדושם". The voice rows together have NO hole: a long pause is cut in picture + sound, a short one stays as recorded.
      Sound = the Podcast setup with `clean: off` when he filmed into a real mic: `nn` swallowed first words, `fft` + holes sounded odd to him.
+   - **A monologue where he breathes between sentences = NO handles at all** (tadar-7, 2027-01-02: "no need to pull here, it mainly adds the
+     breaths" + "make it tighter"): one voice row, voice = exactly the picture's range. Each clip starts ~0.03 s before its first word's sound and
+     ends where the last word has decayed into the room level (+0.02 s). Cut ONLY between sentences / at a comma, never inside a phrase ("הוא | אחד":
+     "why did you cut here, it's really dumb"); a small pause inside a phrase stays as recorded.
    - **Two voice rows, alternating** (`voice` / `voice.2`, same settings): the overlapping voices never sit on one row,
      and he can drag each handle himself. Every voice keeps its picture's `link` (the group) - only its from / dur /
      `in` reach past the picture.
