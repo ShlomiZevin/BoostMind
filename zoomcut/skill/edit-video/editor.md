@@ -299,11 +299,11 @@ One format, one composition, one editor, one export. The format and the API: `la
   "לפני שמסיימים – צילמתי?" - the list of them all. So: **name the character in every direction.**
 - **A click on a line while the Reader plays (or counts down) stops it AND goes to that line** - ready to play from
   there (2026-10-28, his ask).
-- **Free keys (2027-01-02, his ask "type on the keyboard with no effect"):** the **Free keys** button beside Play/countdown/⏮.
-  While the Reader plays (or counts down) with it on, NO key does anything in the Reader (one window-capture listener swallows
-  keydown/keyup/keypress before every other handler) - he types freely. The play's stop (Pause with the mouse, the last line,
-  the countdown cancelled, a project change) turns it off and the keys are the Reader's again; ⏮ and the checkpoint replay
-  keep it on (a stop-and-go, not a stop).
+- **Free keys (2027-01-02, his ask "type on the keyboard with no effect"):** the **Free keys** button beside Play/countdown/⏮ -
+  a switch that STAYS on (kept in localStorage `reader-freekeys`) until he clicks it off (his rule: releasing it, even while
+  recording, is a physical click). With it on: while the Reader plays (or counts down) NO key does anything in the Reader (one
+  window-capture listener swallows keydown/keyup/keypress before every other handler) - he types freely; stopped, every key
+  works as usual. Stopping while it plays = Pause with the mouse.
   Paste → "Create a new project for it" makes a project + its Drop folder from a script.
 - **A customer's script - ONE script, two views (2026-12-03, his rule "the same thing, just different views"):** the Reader's
   **Customer** button gives a script (a project's, or a saved one) its customer once. From then on the record on the server IS the
