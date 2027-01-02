@@ -1167,8 +1167,8 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
   1. **"אף אחד:" / "אף אחת:"** (the social "Nobody:" format) + a VERY specific description of something, e.g.
      "אף אחת: / מטפלות שהמציאו תחום טיפולי חדש / מתארחות בפודקאסט". The "אף אחד/ת:" line is part of the text.
      **The description ALSO ends with ":"** (his rule, naomi-emergency 2027-01-02): "אף אחת: / מטפלות ש... למצבי חירום:".
-     **Dr. Naomi seated / interviewed = her own podcast studio** ("בפתיחה מלאה", project `naomi-midrag-blend`: room + neon sign +
-     mug / mic + burgundy name strip) - never a new set (I made a TV studio unasked and he rejected it).
+     **Dr. Naomi interviewed / a guest = the set, mic, name strip, white hook AND voice settings of `naomi-1-tight`**
+     (`_assets/naomi/guest/low/low-A.jpg` + `mic4.png`), never her own podcast's "בפתיחה מלאה" (the midrag videos) and never a new set.
   2. **"פוב:"** (never "POV:") + you in a specific situation, e.g. "פוב: ההנהלה הביאה יועץ AI חיצוני".
   3. **Pointing at the person**: "הבחור הזה ש...", "האיש הזה ש...", "החבר המאוס הזה ש..." etc.
   Short, specific, something people instantly connect to; never an explanation of the joke. When he gives the words,
