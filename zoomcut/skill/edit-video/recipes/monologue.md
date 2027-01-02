@@ -232,8 +232,8 @@ the editor stay.
   tadar-5 (logo top, tilted polaroid, gold WordArt line, dashed link box below).
 - **Nothing ever covers her logo on the wall** (his note, tadar-7, 2027-01-02): it sits top right (x 720-1080, y 115-550). Every sticker goes
   top LEFT (x 8, y 105, up to 400 x 385 px - above her hair, never on the face); a second one at the same time = under the logo (x 795, y 570, w 265).
-- **Her takes of 2027-01-02:** the phone's filter put the voice ~0.08 s before the lips (video `in` +0.08); cut-out engine = `quality` (`hybrid` kept
-  white wall under the hair when his hands are up); breaths inside the clips are cut too ("so it is rhythmic"); fast_cut needs `--keep-retakes` when two
+- **Her takes of 2027-01-02:** the phone's filter put the voice ~0.08 s before the lips (video `in` +0.07); cut-out engine = `quality` (`hybrid` kept
+  white wall under the hair when his hands are up); breaths inside the clips go too, on the voice only (SKILL.md "THE SAME BREATH NEVER PLAYS TWICE"); fast_cut needs `--keep-retakes` when two
   sentences open alike ("פיקוד ... מנחה אותנו" was dropped as a retake).
 - **Her site: https://boostmind-b052c.web.app/ayelet/** (`public/ayelet/`, on the bio hub). Deliberately 2009: a
   real `<marquee>`, WordArt glow, beveled buttons, guestbook, angel visitor counter, harp music button, the stickers
