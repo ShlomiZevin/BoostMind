@@ -230,8 +230,9 @@ the editor stay.
   holding a glowing ballot envelope, "התודעה כבר בחרה בך 💜", "✨ לקביעת טיפול אצלי ✨ / הלינק בביו") and the
   stories in `Downloads\תדרyelet-bchirot-story-*.jpg`. Poster HTML templates: the end card / story layout of
   tadar-5 (logo top, tilted polaroid, gold WordArt line, dashed link box below).
-- **Nothing ever covers her logo on the wall** (his note, tadar-7, 2027-01-02): it sits top right (x 720-1080, y 115-550). Every sticker goes
-  top LEFT (x 8, y 105, up to 400 x 385 px - above her hair, never on the face); a second one at the same time = under the logo (x 795, y 570, w 265).
+- **Ayelet's editing guidelines = her record's `editing` field** (Backstage -> דמויות; his "now you edited it great, remember it", tadar-7, 2027-01-02).
+  Stickers sit in the MIDDLE, low, over the microphone (x ~500 centre, y 965-1405, up to 480 x 440, above the subtitles); never on her logo (top
+  right, x 720-1080, y 115-550) or her face. While the on-video text covers the mic they go top left (x 8, y 105, up to 400 x 385).
 - **Her takes of 2027-01-02:** the phone's filter put the voice ~0.08 s before the lips (video `in` +0.07); cut-out engine = `quality` (`hybrid` kept
   white wall under the hair when his hands are up); long pauses are cut in picture + sound together, never the voice alone (SKILL.md "THE SAME BREATH NEVER PLAYS TWICE"); fast_cut needs `--keep-retakes` when two
   sentences open alike ("פיקוד ... מנחה אותנו" was dropped as a retake).
