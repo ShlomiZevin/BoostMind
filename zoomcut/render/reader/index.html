@@ -160,6 +160,8 @@ body.dragging-line .gap button { opacity: 0; }
 .toast .btn { height: 28px; }
 .btn.ck { display: inline-flex; align-items: center; gap: 6px; }
 .btn.ck.on { color: #ffd60a; border-color: #ffd60a; }
+.btn.fk { display: inline-flex; align-items: center; gap: 6px; }
+.btn.fk.on { color: #30d158; border-color: #30d158; background: rgba(48,209,88,.14); }
 .ln.cur.other .t { color: var(--text); }
 .ln.past { opacity: 0.28; }
 .solo .ln .who { display: none; }
@@ -280,6 +282,7 @@ dialog textarea::-webkit-scrollbar-track { background: transparent; margin: 6px 
   <button class="btn play" id="play" title="Play / pause (Space)">▶ Play</button>
   <select id="cd" title="Countdown before it starts"><option value="0">⏱ No countdown</option><option value="3">⏱ 3 s</option><option value="5">⏱ 5 s</option><option value="10">⏱ 10 s</option></select>
   <button class="btn" id="restart" title="From the start: back to the first line and play">⏮</button>
+  <button class="btn fk" id="freekeys" title="Free keyboard: while it plays, the keyboard does nothing here - type freely. Back to normal when the play stops."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Free keys</span></button>
   <button class="btn ck" id="mark" title="Checkpoint: mark the current line to start again from (M). Or hover any line and click its bookmark."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Checkpoint</span></button>
   <button class="btn ck" id="tomark" title="Back to the checkpoint and play (B)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-2"/></svg></button>
   <label class="pace" title="Reading pace in words per minute">Pace <input type="range" id="pace" min="120" max="500" step="5"><input type="number" id="paceN" min="60" max="600" step="5" title="Type the pace (words per minute) - Enter to apply"><span class="unit">wpm</span></label>
@@ -663,8 +666,9 @@ function startWithCountdown() {
   $('play').textContent = '✕ Cancel';
 }
 function toggle() { if (cdTimer) { cancelCd(); setPlay(false); } else if (playing) setPlay(false); else startWithCountdown(); }
-function setPlay(on) {
+function setPlay(on, keepKeys) {
   playing = on;
+  if (!on && !keepKeys) setFreeKeys(false);  // the play stopped: the keyboard is the Reader's again
   document.body.classList.toggle('playing', on);
   $('play').textContent = on ? '❚❚ Pause' : '▶ Play';
   if (on) { if (lines[cur]?.dir) return go(cur); schedule(); return; }  // (never starts on a direction)
@@ -725,10 +729,24 @@ $('paceN').onchange = typedPace;
 showPace();  // the number is there before any script is picked
 $('paceN').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); typedPace(); $('paceN').blur(); } if (e.key === 'Escape') { $('paceN').value = wpm; $('paceN').blur(); } };
 $('lock').onclick = () => { locked = !locked; save(); showPace(); };
-$('restart').onclick = () => { cancelCd(); setPlay(false); go(0); startWithCountdown(); };
+$('restart').onclick = () => { cancelCd(); setPlay(false, true); go(0); startWithCountdown(); };
+// ---- free keyboard: while it plays (or counts down) no key does anything here - he types freely; the play's stop
+// (Pause with the mouse, the last line, the countdown cancelled) gives the keys back ----
+var freeKeys = false;  // (var: setPlay may run before this line)
+function setFreeKeys(on) {
+  freeKeys = on;
+  $('freekeys').classList.toggle('on', on);
+  $('freekeys').querySelector('span').textContent = on ? 'Keys free' : 'Free keys';
+}
+$('freekeys').onclick = (e) => { setFreeKeys(!freeKeys); e.currentTarget.blur(); };
+const swallow = (e) => {
+  if (!freeKeys || !(playing || cdTimer)) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+};
+for (const t of ['keydown', 'keyup', 'keypress']) window.addEventListener(t, swallow, true);  // (window, capture: before every other key handler)
 // ---- the checkpoint: a line to start again from when you stop ----
 function setMark() { mark = mark === cur ? null : cur; save(); render(); }
-function toMark() { if (mark == null) return; cancelCd(); setPlay(false); go(mark); startWithCountdown(); }
+function toMark() { if (mark == null) return; cancelCd(); setPlay(false, true); go(mark); startWithCountdown(); }
 $('mark').onclick = setMark;
 $('tomark').onclick = toMark;
 $('paste').onclick = () => { $('txt').value = store.get('reader-pasted') || ''; $('nm').value = ''; $('np').checked = false; $('npRow').hidden = true; $('npErr').textContent = ''; setUseLabel(); $('dlg').showModal(); };
