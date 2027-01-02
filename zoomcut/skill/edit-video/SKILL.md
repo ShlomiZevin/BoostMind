@@ -857,6 +857,11 @@ no text. The file is the project's script (`episodes/<id>/script.txt`, or `scrip
   box to tick (2026-11-29). Every action he has to film = its own row. A translation stays inside the line, where he wrote
   it: `שטיל! (שקט!)` - small, grey, not counted, not in the subtitles.
 - `#` rows are not shown (the title `# ...` on row 1).
+- **He never records speech while typing** (his rule, osnat-war 2027-01-02: "we must remember already in the Reader that I must not
+  record with the typing" - the echo on her voice doubled every keystroke and no word was understood): a script where the character
+  types / makes noise with the hands gets a direction at the top, `(מדברים בלי להקליד - תנועות הקלדה באוויר, ההקלדה מצולמת / מוקלטת לבד)`,
+  and the typing sound is its own take or a ready sound. Already recorded together: split first (ElevenLabs voice isolator,
+  `/v1/audio-isolation`), the echo on the voice only, the typing back dry on its own row.
 - **Then ALWAYS run `node tools/reader_check.mjs <project>`** - the Reader's own parser (`render/reader/parse.js`):
   it prints monologue / dialogue, the count of spoken lines and every line as he will see it; exit 1 = rows he won't see.
   The count must equal the lines you wrote. Only then tell him "refresh the Reader".
