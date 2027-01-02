@@ -163,8 +163,10 @@ them below stay as reference for when he asks.
    - **THE SAME BREATH NEVER PLAYS TWICE** (tadar-7, 2027-01-02 - "loads of breaths that repeat", "something really weird with the sound"): at a
      cut inside one take the left tail + the right head must not reach the same seconds of the take (x.in + x.dur/30 <= y.in, check every
      neighbour pair). In a short pause: head ~0.07 s, tail = the word's own decay only, stopped where the level turns up again (the breath).
-     0.25-0.3 s handles only where the pause has room for both. Don't split small pauses ("too many close cuts"); a breath left inside a clip
-     = split only the VOICE there, the picture runs on. Sound = the Podcast setup, no boost; `nn` swallowed first words there -> `clean: fft`.
+     0.25-0.3 s handles only where the pause has room for both. Don't split small pauses ("too many close cuts").
+     **Never take a breath out of the voice alone** - I did, and it left dead holes in the talk ("why is there silence here?") and ate the first
+     letter of "אדושם". The voice rows together have NO hole: a long pause is cut in picture + sound, a short one stays as recorded.
+     Sound = the Podcast setup with `clean: off` when he filmed into a real mic: `nn` swallowed first words, `fft` + holes sounded odd to him.
    - **Two voice rows, alternating** (`voice` / `voice.2`, same settings): the overlapping voices never sit on one row,
      and he can drag each handle himself. Every voice keeps its picture's `link` (the group) - only its from / dur /
      `in` reach past the picture.
